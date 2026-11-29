@@ -1,9 +1,12 @@
 {
   "extends": "./tsconfig.node-base.json",
   "include": [
-    "vitest.workspace.ts",
     "**/vite.config.*",
     "**/vitest.config.*",
     "packages/build-tools/src/**/*"
-  ]
+  ],
+  "exclude": ["playground/src/js-framework-benchmark/**/*"],
+  "compilerOptions": {
+    "noEmit": true
+  }
 }

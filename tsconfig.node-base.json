@@ -1,7 +1,12 @@
 {
-  "extends": ["@tsconfig/node18/tsconfig.json", "./tsconfig.base.json"],
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "module": "Node16",
+    "composite": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "lib": ["ES2023"],
     "types": ["node"]
   }
 }

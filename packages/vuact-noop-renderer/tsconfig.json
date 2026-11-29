@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.dom-base.json",
-  "include": ["index.ts"]
+  "include": ["index.ts", "../../types/vuact-compat/index.d.ts"]
 }

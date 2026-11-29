@@ -12,6 +12,7 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue';
+import type React from 'react';
 import type { Context } from 'react';
 import type {
   VuactComponent,

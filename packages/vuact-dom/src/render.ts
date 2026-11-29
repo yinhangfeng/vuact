@@ -4,7 +4,7 @@ import {
   createVNode,
   getCurrentInstance,
 } from 'vue';
-import { reactToVue, useConfigProvider, type Config } from 'vuact';
+import { reactToVue, useConfigProvider, type VuactConfig } from 'vuact';
 import type { Container, Renderer } from 'react-dom';
 import type ReactDOM from 'react-dom';
 
@@ -30,7 +30,7 @@ VuactSyncRoot.props = {
   config: Object,
 };
 
-export function createRootNode(element: any, config?: Config) {
+export function createRootNode(element: any, config?: VuactConfig) {
   return createVNode(VuactSyncRoot, { children: element, config });
 }
 
@@ -40,7 +40,7 @@ export function _render(
   callback?: () => void,
   options?: {
     isHydrate?: boolean;
-    config?: Config;
+    config?: VuactConfig;
   }
 ) {
   const root = createRootNode(element, {

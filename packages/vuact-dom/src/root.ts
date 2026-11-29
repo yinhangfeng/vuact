@@ -13,8 +13,8 @@ import {
   Suspense,
   createElement,
   type VuactConfig,
+  type VuactComponentInternalInstance,
 } from 'vuact';
-import type { VuactComponentInternalInstance } from 'vuact/src/types';
 import { _render, setupIdPrefix, unmountComponentAtNode } from './render';
 
 export const createRoot: typeof ReactDOMClient.createRoot = function createRoot(

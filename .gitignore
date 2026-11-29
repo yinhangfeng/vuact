@@ -25,11 +25,10 @@ vite.config.ts.timestamp*
 config.ts.timestamp*
 vitest.config.ts.timestamp*
 
+*.tsbuildinfo
+
 package-lock.json
 yarn.lock
-
-.agents
-.trae
 
 /scripts/temp
 

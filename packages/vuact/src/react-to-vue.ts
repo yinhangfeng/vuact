@@ -31,6 +31,7 @@ import type {
 import {
   componentToElement,
   type SlotTransformConfig,
+  type VuePropsTransformConfig,
 } from './vnode-to-element';
 import { elementToVNode } from './element-to-vnode';
 import {
@@ -48,7 +49,10 @@ import { isThenable } from './thenable';
 export interface ReactToVueOptions {
   useConfig?: () => VuactConfig;
   slotsTransformConfig?: Record<string, SlotTransformConfig>;
+  vuePropsTransformConfig?: VuePropsTransformConfig;
 }
+
+export type R2VOptions = ReactToVueOptions;
 
 /**
  * react 组件转为 vue 组件
@@ -73,7 +77,7 @@ export function reactToVue<
     name: componentType.displayName ?? componentType.name,
     inheritAttrs: false,
     setup(_, { attrs, slots, expose }) {
-      const vInstance: VuactComponentInternalInstance = getCurrentInstance();
+      const vInstance = getCurrentInstance() as VuactComponentInternalInstance;
       const renderContext = useRenderContext();
       const config = useConfig();
 
@@ -147,7 +151,8 @@ export function reactToVue<
             vInstance.attrs,
             slots,
             internalInstance.imperativeHandleRef,
-            options.slotsTransformConfig
+            options.slotsTransformConfig,
+            options.vuePropsTransformConfig
           );
         }
 

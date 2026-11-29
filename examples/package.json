@@ -10,18 +10,18 @@
     "examples:preview": "vite preview"
   },
   "dependencies": {
-    "vuact": "workspace:^",
-    "vuact-dom": "workspace:^",
     "@vue/repl": "^4.5.1",
     "react": "*",
     "react-dom": "*",
+    "vuact": "workspace:^",
+    "vuact-dom": "workspace:^",
     "vue": "*",
-    "vue-router": "^4.2.5"
+    "vue-router": "^5.0.6"
   },
   "devDependencies": {
     "@types/react": "*",
     "@types/react-dom": "*",
-    "@vitejs/plugin-vue": "^5.0.0",
-    "@vitejs/plugin-vue-jsx": "^4.0.0"
+    "@vitejs/plugin-vue": "^6.0.6",
+    "@vitejs/plugin-vue-jsx": "^5.1.5"
   }
 }
