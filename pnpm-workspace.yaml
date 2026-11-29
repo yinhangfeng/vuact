@@ -5,6 +5,15 @@ packages:
   - fixtures/*
   - playground
   - examples
-onlyBuiltDependencies:
-  - esbuild
-  - simple-git-hooks
+overrides:
+  '@types/react': ^18.0.0
+  '@types/react-dom': ^18.0.0
+  '@vue/reactivity': 3.5.28
+  '@vue/runtime-dom': npm:@vuact/runtime-dom@3.5.28-vuact.2
+  '@vue/server-renderer': 3.5.28
+  react: ^18.0.0
+  react-dom: ^18.0.0
+  vue: 3.5.28
+allowBuilds:
+  esbuild: true
+  simple-git-hooks: true

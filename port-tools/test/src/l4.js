@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { hasTrustedManifestSource } from '../../shared/src/public-exports.js';
 import {
   assertNoIssues,
   getPublicExportPaths,
@@ -13,12 +14,12 @@ import {
   sourcePathToEntryFile,
 } from './utils.js';
 
-function validateManifestCoverage({ sourcePackageJson, manifest }) {
+async function validateManifestCoverage({ sourcePackageJson, manifest }) {
   const issues = [];
   const rawSourceExportPaths = Object.keys(
     sourcePackageJson.value.exports ?? {}
   ).filter((key) => key !== './package.json');
-  const sourceExports = getPublicExportPaths(
+  const sourceExports = await getPublicExportPaths(
     sourcePackageJson.value,
     join(sourcePackageJson.path, '..')
   );
@@ -38,9 +39,10 @@ function validateManifestCoverage({ sourcePackageJson, manifest }) {
       !(
         entry.sourcePath.includes('*') &&
         rawSourceExportPaths.includes(entry.sourcePath)
-      )
+      ) &&
+      !hasTrustedManifestSource(entry)
     ) {
-      issues.push(makeIssue('manifest 包含非官方公开导出', entry.sourcePath));
+      issues.push(makeIssue('manifest 额外入口缺少可信来源', entry.sourcePath));
     }
   }
 
@@ -227,7 +229,7 @@ export async function runL4({ portRoot, mode = 'beta' }) {
   );
   const knownDiffs = await readKnownDiffs(portRoot);
   const issues = [
-    ...validateManifestCoverage({ sourcePackageJson, manifest }),
+    ...(await validateManifestCoverage({ sourcePackageJson, manifest })),
     ...validatePackageExports({
       portPackageJson: packageJson,
       manifest,

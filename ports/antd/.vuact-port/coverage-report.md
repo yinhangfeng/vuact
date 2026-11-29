@@ -1,6 +1,6 @@
 # Vuact Port 覆盖率报告
 
-- 总公开入口数：251
+- 总公开入口数：253
 - 已支持入口数：1
 - unsupported 项数：250
 - known-diff 项数：2

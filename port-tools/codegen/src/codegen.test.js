@@ -224,6 +224,114 @@ test('manifest 将通配 unsupported hint 继承到展开后的具体入口', as
   }
 });
 
+test('manifest 在无 exports 时从传统发布布局推导 source-layout 入口', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-codegen-source-layout-'));
+  try {
+    const packageRoot = join(root, 'pkg');
+    await mkdir(join(packageRoot, 'es/button'), { recursive: true });
+    await mkdir(join(packageRoot, 'lib/button'), { recursive: true });
+    await mkdir(join(packageRoot, 'locale'), { recursive: true });
+    await mkdir(join(packageRoot, 'dist'), { recursive: true });
+    await writeFile(
+      join(packageRoot, 'package.json'),
+      JSON.stringify({
+        name: '@fixture/layout-ui',
+        version: '1.0.0',
+        main: 'lib/index.js',
+        module: 'es/index.js',
+        typings: 'es/index.d.ts',
+        files: ['es', 'lib', 'locale', 'dist'],
+      })
+    );
+    await writeFile(join(packageRoot, 'es/index.js'), 'export {};\n');
+    await writeFile(join(packageRoot, 'es/index.d.ts'), 'export {};\n');
+    await writeFile(join(packageRoot, 'es/button/index.js'), 'export {};\n');
+    await writeFile(join(packageRoot, 'es/button/index.d.ts'), 'export {};\n');
+    await writeFile(join(packageRoot, 'es/button/demo.test.js'), 'test();\n');
+    await writeFile(
+      join(packageRoot, 'lib/index.js'),
+      'module.exports = {};\n'
+    );
+    await writeFile(
+      join(packageRoot, 'lib/button/index.js'),
+      'module.exports = {};\n'
+    );
+    await writeFile(
+      join(packageRoot, 'locale/zh_CN.js'),
+      'export default {};\n'
+    );
+    await writeFile(join(packageRoot, 'locale/zh_CN.d.ts'), 'export {};\n');
+    await writeFile(join(packageRoot, 'dist/reset.css'), 'body {}\n');
+    await writeFile(join(packageRoot, 'dist/reset.css.map'), '{}\n');
+    await writeFile(join(packageRoot, 'dist/antd.min.js.LICENSE.txt'), 'MIT\n');
+    await writeFile(join(packageRoot, 'dist/README.md'), '# dist\n');
+
+    const manifest = await createExportManifest({
+      sourcePackage: '@fixture/layout-ui',
+      packageRoot,
+      packageJson: JSON.parse(
+        await readFile(join(packageRoot, 'package.json'), 'utf8')
+      ),
+      exportHints: {
+        entries: {},
+      },
+    });
+
+    expect(manifest.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourcePath: './es/button',
+          source: expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'source-layout',
+              viaPattern: './es/*',
+            }),
+          ]),
+        }),
+        expect.objectContaining({
+          sourcePath: './lib/button',
+          source: expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'source-layout',
+              viaPattern: './lib/*',
+            }),
+          ]),
+        }),
+        expect.objectContaining({
+          sourcePath: './locale/zh_CN',
+          source: expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'source-layout',
+              viaPattern: './locale/*',
+            }),
+          ]),
+        }),
+        expect.objectContaining({
+          sourcePath: './dist/reset.css',
+          kind: 'asset',
+          source: expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'source-layout',
+              viaPattern: './dist/*',
+            }),
+          ]),
+        }),
+      ])
+    );
+    expect(manifest.entries.map((entry) => entry.sourcePath)).not.toEqual(
+      expect.arrayContaining([
+        './es/button/demo.test',
+        './dist/reset',
+        './dist/reset.css.map',
+        './dist/antd.min.js.LICENSE',
+        './dist/README',
+      ])
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('CLI 支持通过 --port 读取 port config 并推导 codegen 路径', async () => {
   const { root, portRoot } = await createCodegenFixture();
   try {

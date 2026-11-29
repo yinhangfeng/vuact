@@ -3,7 +3,7 @@ import type { BenchResult } from './runner';
 declare global {
   interface Window {
     __VUACT_BENCH_RESULT__?: BenchResult;
-    __VUACT_BENCH_MARKS__?: Record<string, unknown[]>;
+    __VUACT_BENCH_MARKS__?: Record<string, unknown>;
   }
 }
 
@@ -45,6 +45,7 @@ export function createFailedBenchResult(input: {
       iterations: 0,
       warmup: 0,
       trace: false,
+      profile: false,
     },
     environment: getPageEnvironment(),
     operations: [],

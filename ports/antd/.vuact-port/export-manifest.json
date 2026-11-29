@@ -448,6 +448,10 @@
       "exports": [],
       "source": [
         {
+          "kind": "source-layout",
+          "viaPattern": "./dist/*"
+        },
+        {
           "kind": "manual-hint"
         }
       ],
@@ -604,6 +608,19 @@
       }
     },
     {
+      "sourcePath": "./dist/antd.css",
+      "targetPath": "./dist/antd.css",
+      "kind": "asset",
+      "exports": [],
+      "source": [
+        {
+          "kind": "source-layout",
+          "viaPattern": "./dist/*"
+        }
+      ],
+      "reason": "antd 传统 dist 发布布局中的样式资源入口；Beta 阶段暂不支持 dist 资源发布。"
+    },
+    {
       "sourcePath": "./dist/antd.js",
       "targetPath": "./dist/antd.js",
       "kind": "unsupported-temporary",
@@ -724,6 +741,19 @@
       }
     },
     {
+      "sourcePath": "./dist/reset.css",
+      "targetPath": "./dist/reset.css",
+      "kind": "asset",
+      "exports": [],
+      "source": [
+        {
+          "kind": "source-layout",
+          "viaPattern": "./dist/*"
+        }
+      ],
+      "reason": "antd 传统 dist 发布布局中的样式资源入口；Beta 阶段暂不支持 dist 资源发布。"
+    },
+    {
       "sourcePath": "./es/_util",
       "targetPath": "./es/_util",
       "kind": "unsupported-temporary",
@@ -753,6 +783,10 @@
       "kind": "unsupported-temporary",
       "exports": [],
       "source": [
+        {
+          "kind": "source-layout",
+          "viaPattern": "./es/*"
+        },
         {
           "kind": "manual-hint"
         }
@@ -2692,6 +2726,10 @@
       "exports": [],
       "source": [
         {
+          "kind": "source-layout",
+          "viaPattern": "./lib/*"
+        },
+        {
           "kind": "manual-hint"
         }
       ],
@@ -4605,6 +4643,10 @@
       "kind": "unsupported-temporary",
       "exports": [],
       "source": [
+        {
+          "kind": "source-layout",
+          "viaPattern": "./locale/*"
+        },
         {
           "kind": "manual-hint"
         }

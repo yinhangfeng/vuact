@@ -20,6 +20,13 @@ export interface BenchConfig {
   iterations: number;
   warmup: number;
   trace: boolean;
+  profile: boolean;
+}
+
+export interface BenchProfileEvent {
+  phase: 'start' | 'end';
+  operation: OperationName;
+  iteration: number;
 }
 
 export interface BenchOperationResult {
@@ -44,16 +51,25 @@ export interface BenchResult {
   config: BenchConfig;
   environment: ReturnType<typeof getPageEnvironment>;
   operations: BenchOperationResult[];
-  marks: Record<string, unknown[]>;
+  marks: Record<string, unknown>;
   errors: OperationError[];
+}
+
+declare global {
+  interface Window {
+    __VUACT_BENCH_PROFILE_EVENT__?: (
+      event: BenchProfileEvent
+    ) => void | Promise<void>;
+  }
 }
 
 export function parseBenchConfig(searchParams: URLSearchParams): BenchConfig {
   return {
     operations: parseOperations(searchParams.get('ops')),
-    iterations: parsePositiveInteger(searchParams.get('iterations'), 1),
+    iterations: parsePositiveInteger(searchParams.get('iterations'), 20),
     warmup: parseNonNegativeInteger(searchParams.get('warmup'), 0),
     trace: searchParams.get('trace') === 'true',
+    profile: searchParams.get('profile') === 'true',
   };
 }
 
@@ -92,7 +108,7 @@ export async function runBenchmark(input: {
     config: input.config,
     environment: getPageEnvironment(),
     operations: operationResults,
-    marks: window.__VUACT_BENCH_MARKS__ ?? {},
+    marks: __DEV__ ? (window.__VUACT_BENCH_MARKS__ ?? {}) : {},
     errors,
   };
 
@@ -123,11 +139,17 @@ async function runOperation(
       await operation.prepare?.(context);
 
       const beforeHeap = captureHeap();
+      await emitProfileEvent('start', operationName, i + 1);
+      performance.mark(`vuact-bench:${operationName}:${i + 1}:start`);
       const startedAt = performance.now();
 
-      await operation.execute(context);
-
-      durations.push(performance.now() - startedAt);
+      try {
+        await operation.execute(context);
+        durations.push(performance.now() - startedAt);
+      } finally {
+        performance.mark(`vuact-bench:${operationName}:${i + 1}:end`);
+        await emitProfileEvent('end', operationName, i + 1);
+      }
 
       const afterHeap = captureHeap();
       const check = operation.check();
@@ -153,6 +175,18 @@ async function runOperation(
     heap: heaps,
     errors,
   };
+}
+
+async function emitProfileEvent(
+  phase: BenchProfileEvent['phase'],
+  operation: OperationName,
+  iteration: number
+) {
+  await window.__VUACT_BENCH_PROFILE_EVENT__?.({
+    phase,
+    operation,
+    iteration,
+  });
 }
 
 function createFailedOperation(

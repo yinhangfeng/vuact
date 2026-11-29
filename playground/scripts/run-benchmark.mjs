@@ -6,15 +6,27 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import {
+  compareBrowserRuntimes,
+  createBrowserRuntimeInputs,
+  renderBrowserConsoleSummary,
+  renderBrowserMarkdown,
+} from './benchmark-report.mjs';
 
 const DEFAULT_FRAMEWORK = 'keyed/react-hooks-use-transition';
 const DEFAULT_OPS = 'run,select,clear';
+const DEFAULT_PERFORMANCE_TRACE_CATEGORIES = [
+  'devtools.timeline',
+  'v8.execute',
+  'blink.user_timing',
+  'disabled-by-default-devtools.timeline',
+].join(',');
 
 const args = parseArgs(process.argv.slice(2));
 
 if (!args.react || !args.vuact) {
   console.error(
-    '用法: pnpm --filter playground bench:compare -- --react <url> --vuact <url> [--framework keyed/react-hooks-use-transition] [--ops run,select,clear] [--iterations 3] [--warmup 1] [--json out.json] [--markdown out.md] [--trace trace-dir]'
+    '用法: pnpm --filter playground bench:compare -- --react <url> --vuact <url> [--vue-jsx <url>] [--framework keyed/react-hooks-use-transition] [--ops run,select,clear] [--iterations 20] [--warmup 1] [--json out.json] [--markdown out.md] [--playwright-trace trace-dir] [--cpu-profile profile-dir] [--performance-trace trace-dir] [--profile]'
   );
   process.exit(1);
 }
@@ -24,32 +36,38 @@ const browser = await chromium.launch();
 try {
   const framework = String(args.framework ?? DEFAULT_FRAMEWORK);
   const ops = String(args.ops ?? DEFAULT_OPS);
-  const iterations = String(args.iterations ?? '1');
+  const iterations = String(args.iterations ?? '20');
   const warmup = String(args.warmup ?? '0');
-  const traceDir = args.trace ? resolve(String(args.trace)) : null;
+  const playwrightTraceDir = args.playwrightTrace
+    ? resolve(String(args.playwrightTrace))
+    : args.trace
+      ? resolve(String(args.trace))
+      : null;
+  const cpuProfileDir = args.cpuProfile
+    ? resolve(String(args.cpuProfile))
+    : null;
+  const performanceTraceDir = args.performanceTrace
+    ? resolve(String(args.performanceTrace))
+    : null;
+  const profile = Boolean(args.profile);
 
-  const runtimes = await Promise.all([
-    runRuntime({
-      browser,
-      runtime: 'react',
-      baseUrl: String(args.react),
-      framework,
-      ops,
-      iterations,
-      warmup,
-      traceDir,
-    }),
-    runRuntime({
-      browser,
-      runtime: 'vuact',
-      baseUrl: String(args.vuact),
-      framework,
-      ops,
-      iterations,
-      warmup,
-      traceDir,
-    }),
-  ]);
+  const runtimeInputs = createBrowserRuntimeInputs({
+    browser,
+    reactUrl: String(args.react),
+    vuactUrl: String(args.vuact),
+    vueJsxUrl: args.vueJsx ? String(args.vueJsx) : undefined,
+    framework,
+    ops,
+    iterations,
+    warmup,
+    playwrightTraceDir,
+    cpuProfileDir,
+    performanceTraceDir,
+    profile,
+  });
+  const runtimes = performanceTraceDir
+    ? [await runRuntime(runtimeInputs[0]), await runRuntime(runtimeInputs[1])]
+    : await Promise.all(runtimeInputs.map((input) => runRuntime(input)));
 
   const report = {
     status: runtimes.every((runtime) => runtime.status === 'passed')
@@ -62,10 +80,14 @@ try {
       ops: ops.split(',').filter(Boolean),
       iterations: Number(iterations),
       warmup: Number(warmup),
-      trace: Boolean(traceDir),
+      trace: Boolean(playwrightTraceDir),
+      playwrightTrace: Boolean(playwrightTraceDir),
+      cpuProfile: Boolean(cpuProfileDir),
+      performanceTrace: Boolean(performanceTraceDir),
+      profile,
     },
     runtimes,
-    comparison: compareRuntimes(runtimes),
+    comparison: compareBrowserRuntimes(runtimes),
   };
 
   if (args.json) {
@@ -73,10 +95,10 @@ try {
   }
 
   if (args.markdown) {
-    await writeOutput(String(args.markdown), renderMarkdown(report));
+    await writeOutput(String(args.markdown), renderBrowserMarkdown(report));
   }
 
-  console.log(renderConsoleSummary(report));
+  console.log(renderBrowserConsoleSummary(report));
 
   if (report.status === 'failed') {
     process.exitCode = 1;
@@ -89,12 +111,26 @@ async function runRuntime(input) {
   const context = await input.browser.newContext();
   const page = await context.newPage();
   const url = buildBenchUrl(input);
-  const tracePath = input.traceDir
-    ? resolve(input.traceDir, `${input.runtime}-trace.zip`)
+  const playwrightTracePath = input.playwrightTraceDir
+    ? resolve(input.playwrightTraceDir, `${input.runtime}-playwright-trace.zip`)
     : null;
+  const client = await context.newCDPSession(page);
+  const profiler = createProfilerController({
+    client,
+    runtime: input.runtime,
+    cpuProfileDir: input.cpuProfileDir,
+    performanceTraceDir: input.performanceTraceDir,
+  });
 
-  if (tracePath) {
-    await mkdir(dirname(tracePath), { recursive: true });
+  await page.exposeBinding(
+    '__VUACT_BENCH_PROFILE_EVENT__',
+    async (_source, event) => {
+      await profiler.handleEvent(event);
+    }
+  );
+
+  if (playwrightTracePath) {
+    await mkdir(dirname(playwrightTracePath), { recursive: true });
     await context.tracing.start({
       screenshots: true,
       snapshots: true,
@@ -121,9 +157,15 @@ async function runRuntime(input) {
       runtime: input.runtime,
       status: result?.status ?? 'failed',
       url,
-      tracePath,
-      result: tracePath ? { ...result, tracePath } : result,
-      heap: await captureHeap(page),
+      tracePath: playwrightTracePath,
+      playwrightTracePath,
+      profiles: profiler.artifacts,
+      result: {
+        ...result,
+        playwrightTracePath,
+        profiles: profiler.artifacts,
+      },
+      heap: await captureHeap(client),
       errors: result?.errors ?? [],
     };
   } catch (error) {
@@ -131,7 +173,9 @@ async function runRuntime(input) {
       runtime: input.runtime,
       status: 'failed',
       url,
-      tracePath,
+      tracePath: playwrightTracePath,
+      playwrightTracePath,
+      profiles: profiler.artifacts,
       result: null,
       heap: {
         status: 'unavailable',
@@ -140,9 +184,11 @@ async function runRuntime(input) {
       errors: [serializeError(error)],
     };
   } finally {
-    if (tracePath) {
+    await profiler.stopActive();
+
+    if (playwrightTracePath) {
       await context.tracing.stop({
-        path: tracePath,
+        path: playwrightTracePath,
       });
     }
 
@@ -159,51 +205,15 @@ function buildBenchUrl(input) {
   url.searchParams.set('ops', input.ops);
   url.searchParams.set('iterations', input.iterations);
   url.searchParams.set('warmup', input.warmup);
-  url.searchParams.set('trace', input.traceDir ? 'true' : 'false');
+  url.searchParams.set(
+    'trace',
+    input.playwrightTraceDir || input.cpuProfileDir || input.performanceTraceDir
+      ? 'true'
+      : 'false'
+  );
+  url.searchParams.set('profile', input.profile ? 'true' : 'false');
 
   return url.href;
-}
-
-function compareRuntimes(runtimes) {
-  const react = runtimes.find((runtime) => runtime.runtime === 'react')?.result;
-  const vuact = runtimes.find((runtime) => runtime.runtime === 'vuact')?.result;
-
-  if (!react || !vuact) {
-    return [];
-  }
-
-  return react.operations.map((reactOperation) => {
-    const vuactOperation = vuact.operations.find(
-      (operation) => operation.name === reactOperation.name
-    );
-
-    if (!vuactOperation) {
-      return {
-        operation: reactOperation.name,
-        status: 'missing',
-      };
-    }
-
-    return {
-      operation: reactOperation.name,
-      status:
-        reactOperation.status === 'passed' && vuactOperation.status === 'passed'
-          ? 'passed'
-          : 'failed',
-      react: reactOperation.duration,
-      vuact: vuactOperation.duration,
-      ratio: {
-        mean: safeRatio(
-          vuactOperation.duration.mean,
-          reactOperation.duration.mean
-        ),
-        median: safeRatio(
-          vuactOperation.duration.median,
-          reactOperation.duration.median
-        ),
-      },
-    };
-  });
 }
 
 async function collectEnvironment(browser) {
@@ -216,9 +226,137 @@ async function collectEnvironment(browser) {
   };
 }
 
-async function captureHeap(page) {
+function createProfilerController(input) {
+  const artifacts = [];
+  let activeEvent = null;
+  let tracingEvents = [];
+
+  return {
+    artifacts,
+    async handleEvent(event) {
+      if (!event || !event.operation || !event.iteration) {
+        return;
+      }
+
+      if (event.phase === 'start') {
+        await this.stopActive();
+        activeEvent = {
+          ...normalizeProfileEvent(input.runtime, event),
+          cpuStarted: false,
+          tracingStarted: false,
+        };
+
+        if (input.performanceTraceDir) {
+          tracingEvents = [];
+          input.client.on('Tracing.dataCollected', collectTracingData);
+          await input.client.send('Tracing.start', {
+            categories: DEFAULT_PERFORMANCE_TRACE_CATEGORIES,
+            options: 'sampling-frequency=10000',
+          });
+          activeEvent.tracingStarted = true;
+        }
+
+        if (input.cpuProfileDir) {
+          await input.client.send('Profiler.enable');
+          await input.client.send('Profiler.start');
+          activeEvent.cpuStarted = true;
+        }
+      } else if (event.phase === 'end') {
+        await this.stopActive();
+      }
+    },
+    async stopActive() {
+      if (!activeEvent) {
+        return;
+      }
+
+      const event = activeEvent;
+      activeEvent = null;
+
+      if (input.cpuProfileDir && event.cpuStarted) {
+        const { profile } = await input.client.send('Profiler.stop');
+        const path = resolve(
+          input.cpuProfileDir,
+          `${event.runtime}-${event.operation}-${event.iteration}.cpuprofile`
+        );
+        await writeOutput(path, JSON.stringify(profile, null, 2));
+        artifacts.push({
+          type: 'cpu-profile',
+          runtime: event.runtime,
+          operation: event.operation,
+          iteration: event.iteration,
+          path,
+        });
+      }
+
+      if (input.performanceTraceDir && event.tracingStarted) {
+        const tracePath = resolve(
+          input.performanceTraceDir,
+          `${event.runtime}-${event.operation}-${event.iteration}.trace.json`
+        );
+        const traceEvents = await stopTracing(input.client, tracingEvents);
+        await writeOutput(
+          tracePath,
+          JSON.stringify(
+            {
+              traceEvents,
+              metadata: event,
+            },
+            null,
+            2
+          )
+        );
+        artifacts.push({
+          type: 'performance-trace',
+          runtime: event.runtime,
+          operation: event.operation,
+          iteration: event.iteration,
+          path: tracePath,
+        });
+      }
+
+      tracingEvents = [];
+    },
+  };
+
+  function collectTracingData(event) {
+    tracingEvents.push(...(event.value ?? []));
+  }
+
+  async function stopTracing(client, events) {
+    return await new Promise((resolveTrace, rejectTrace) => {
+      const cleanup = () => {
+        client.off('Tracing.dataCollected', collectTracingData);
+        client.off('Tracing.tracingComplete', handleComplete);
+      };
+      const handleComplete = () => {
+        cleanup();
+        resolveTrace(events);
+      };
+
+      client.on('Tracing.tracingComplete', handleComplete);
+      client.send('Tracing.end').catch((error) => {
+        cleanup();
+        rejectTrace(error);
+      });
+    });
+  }
+}
+
+function normalizeProfileEvent(runtime, event) {
+  return {
+    runtime,
+    operation: sanitizeFilePart(event.operation),
+    iteration: Number(event.iteration),
+  };
+}
+
+function sanitizeFilePart(value) {
+  return String(value).replace(/[^a-zA-Z0-9._-]+/g, '-');
+}
+
+async function captureHeap(client) {
   try {
-    const client = await page.context().newCDPSession(page);
     const metrics = await client.send('Performance.getMetrics');
     const heap = metrics.metrics.find(
       (metric) => metric.name === 'JSHeapUsedSize'
@@ -241,59 +379,6 @@ async function captureHeap(page) {
   }
 }
 
-function renderMarkdown(report) {
-  const lines = [
-    '# Vuact Benchmark 对比报告',
-    '',
-    `- Framework: \`${report.config.framework}\``,
-    `- Operations: \`${report.config.ops.join(',')}\``,
-    `- Iterations: \`${report.config.iterations}\``,
-    `- Warmup: \`${report.config.warmup}\``,
-    `- Node: \`${report.environment.node}\``,
-    `- Browser: \`${report.environment.browser}\``,
-    `- Git: \`${report.environment.gitCommit ?? 'unknown'}\``,
-    '',
-    '| Operation | React median | Vuact median | Ratio | Status |',
-    '| --- | ---: | ---: | ---: | --- |',
-  ];
-
-  for (const item of report.comparison) {
-    lines.push(
-      `| ${item.operation} | ${formatNumber(item.react?.median)} | ${formatNumber(
-        item.vuact?.median
-      )} | ${formatNumber(item.ratio?.median)} | ${item.status} |`
-    );
-  }
-
-  lines.push('');
-  lines.push('## Runtime 状态');
-  lines.push('');
-
-  for (const runtime of report.runtimes) {
-    lines.push(
-      `- \`${runtime.runtime}\`: ${runtime.status} (${runtime.url})${
-        runtime.tracePath ? `，trace: \`${runtime.tracePath}\`` : ''
-      }`
-    );
-  }
-
-  return `${lines.join('\n')}\n`;
-}
-
-function renderConsoleSummary(report) {
-  return [
-    `[vuact-bench] status=${report.status}`,
-    ...report.comparison.map(
-      (item) =>
-        `[vuact-bench] ${item.operation}: ratio(median)=${formatNumber(
-          item.ratio?.median
-        )} react=${formatNumber(item.react?.median)}ms vuact=${formatNumber(
-          item.vuact?.median
-        )}ms`
-    ),
-  ].join('\n');
-}
-
 async function writeOutput(filePath, content) {
   const target = resolve(filePath);
   await mkdir(dirname(target), { recursive: true });
@@ -310,7 +395,7 @@ function parseArgs(argv) {
       continue;
     }
 
-    const key = arg.slice(2);
+    const key = toCamelCase(arg.slice(2));
     const next = argv[i + 1];
 
     if (!next || next.startsWith('--')) {
@@ -325,6 +410,10 @@ function parseArgs(argv) {
   return result;
 }
 
+function toCamelCase(value) {
+  return value.replace(/-([a-z])/g, (_, char) => char.toUpperCase());
+}
+
 function getGitCommit() {
   try {
     return execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
@@ -335,20 +424,6 @@ function getGitCommit() {
   } catch {
     return null;
   }
-}
-
-function safeRatio(value, baseline) {
-  if (!Number.isFinite(value) || !Number.isFinite(baseline) || baseline === 0) {
-    return null;
-  }
-
-  return value / baseline;
-}
-
-function formatNumber(value) {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? value.toFixed(2)
-    : 'n/a';
 }
 
 function serializeError(error) {

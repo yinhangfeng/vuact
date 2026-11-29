@@ -5,6 +5,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 node_modules
+.pnpm-store/
 .DS_Store
 dist
 coverage
@@ -13,6 +14,7 @@ debug-storybook.log
 playwright-report
 test-results
 docs/benchmark-results/
+.genius/worktrees/
 
 # Editor directories and files
 .vscode/*
@@ -42,3 +44,4 @@ playground/src/js-framework-benchmark
 
 /ports/test-lib
 ports/*/.vuact-port/upstream/
+/logs

@@ -7,7 +7,14 @@ import { hasOwn } from './utils/utils';
  * TODO 如果是 vueStyleToReactStyle 转过来的不需要再次转换
  */
 export function reactStyleToVueStyle(style: any) {
+  if (__DEV__) {
+    (globalThis as any).__VUACT_BENCH_RECORD__?.('style.toVue.calls');
+  }
+
   if (!style) {
+    if (__DEV__) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.('style.toVue.reused');
+    }
     return;
   }
 
@@ -44,7 +51,17 @@ export function reactStyleToVueStyle(style: any) {
     }
     result[styleName] = styleValue;
   }
-  return updated ? result : style;
+  if (updated) {
+    if (__DEV__) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.('style.toVue.created');
+    }
+    return result;
+  }
+
+  if (__DEV__) {
+    (globalThis as any).__VUACT_BENCH_RECORD__?.('style.toVue.reused');
+  }
+  return style;
 }
 
 /**

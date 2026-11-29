@@ -40,12 +40,25 @@ export function normalizeEventPropKey(key: string) {
 }
 
 export function createEventProxy(listener: any) {
+  // 仅基准实验：__VUACT_BENCH_NO_PROXY__=true 时跳过 proxy 创建/缓存
+  // 直接返回原 listener。Node-only benchmark 中事件不会真的派发，
+  // 因此可用于量化 proxy 创建本身在 mount 阶段的耗时上限。
+  if (__DEV__ && (globalThis as any).__VUACT_BENCH_NO_PROXY__) {
+    return listener;
+  }
   let proxy = listener._$proxy;
   if (!proxy) {
+    if (__DEV__) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.('event.proxy.created');
+    }
     proxy = (event: Event) => {
       return listener(createSyntheticEvent(event));
     };
     listener._$proxy = proxy;
+  } else {
+    if (__DEV__) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.('event.proxy.reused');
+    }
   }
   return proxy;
 }
@@ -106,8 +119,16 @@ export function processEventProp(
     props[key] = prop && createEventProxy(prop);
   } else if (key === 'onInput') {
     if (prop) {
+      if (__DEV__ && (globalThis as any).__VUACT_BENCH_NO_PROXY__) {
+        // bypass proxy 创建路径，便于 A/B 量化 proxy 自身开销
+        props.onInput = prop;
+        return;
+      }
       let proxy = prop._$proxy;
       if (!proxy) {
+        if (__DEV__) {
+          (globalThis as any).__VUACT_BENCH_RECORD__?.('event.proxy.created');
+        }
         proxy = (event: Event) => {
           try {
             return prop(createSyntheticEvent(event));
@@ -116,6 +137,10 @@ export function processEventProp(
           }
         };
         prop._$proxy = proxy;
+      } else {
+        if (__DEV__) {
+          (globalThis as any).__VUACT_BENCH_RECORD__?.('event.proxy.reused');
+        }
       }
       props.onInput = proxy;
     }

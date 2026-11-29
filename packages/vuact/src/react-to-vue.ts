@@ -189,6 +189,52 @@ export function reactToVue<C extends VuactReactComponentType>(
       }
 
       function beforeUpdate() {
+        if (__DEV__) {
+          (globalThis as any).__VUACT_BENCH_RECORD__?.(
+            'reactToVue.beforeUpdate'
+          );
+          const __mode = (globalThis as any).__VUACT_BENCH_BAILOUT__;
+          // 模式 'full'：renderSkipped=true，让 render 闭包直接返回旧 subTree
+          //   → 量化整条 wrapper update 路径开销
+          // 模式 'beforeUpdate-only'：仅跳过 internalInstance.beforeUpdate(...)，
+          //   render/Vue patch 仍正常进行 → 量化 beforeUpdate 自身开销
+          if (__mode === 'full') {
+            internalInstance.renderSkipped = true;
+            internalInstance.force = false;
+            return;
+          }
+          if (__mode === 'beforeUpdate-only') {
+            // 仍需要 elementRef.value，否则 wrapper 收不到新 element
+            internalInstance.element = elementRef.value;
+            internalInstance.renderSkipped = false;
+            internalInstance.force = false;
+            return;
+          }
+          // 分段计时：elementRef computed 重计算 vs internalInstance.beforeUpdate
+          const __t0 = performance.now();
+          const __el = hasElementProp
+            ? (vInstance.attrs.$element as VuactElement)
+            : elementRef.value;
+          const __t1 = performance.now();
+          if (hasElementProp) {
+            (globalThis as any).__VUACT_BENCH_RECORD__?.(
+              'reactToVue.beforeUpdate.directElement'
+            );
+          }
+          internalInstance.renderSkipped = false;
+          internalInstance.beforeUpdate(__el);
+          internalInstance.force = false;
+          const __t2 = performance.now();
+          (globalThis as any).__VUACT_BENCH_RECORD__?.(
+            'reactToVue.beforeUpdate.elementRef',
+            __t1 - __t0
+          );
+          (globalThis as any).__VUACT_BENCH_RECORD__?.(
+            'reactToVue.beforeUpdate.internal',
+            __t2 - __t1
+          );
+          return;
+        }
         internalInstance.renderSkipped = false;
         internalInstance.beforeUpdate(elementRef.value);
         internalInstance.force = false;
@@ -388,6 +434,14 @@ export function reactToVue<C extends VuactReactComponentType>(
         internalInstance.beforeRender?.();
 
         if (internalInstance.renderSkipped) {
+          if (__DEV__) {
+            (globalThis as any).__VUACT_BENCH_RECORD__?.(
+              'reactToVue.renderSkipped'
+            );
+            (globalThis as any).__VUACT_BENCH_RECORD__?.(
+              'reactToVue.skipRender.calls'
+            );
+          }
           internalInstance.skipRender?.();
           internalInstance.dirty = false;
           // shouldComponentUpdate 为 false 的情况

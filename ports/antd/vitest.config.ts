@@ -11,6 +11,7 @@ export default defineConfig({
   },
   resolve: {
     alias: [
+      { find: /^antd$/, replacement: 'antd/es' },
       { find: 'react/jsx-runtime', replacement: 'vuact/jsx-runtime' },
       { find: 'react/jsx-dev-runtime', replacement: 'vuact/jsx-dev-runtime' },
       { find: /^react$/, replacement: 'vuact' },
