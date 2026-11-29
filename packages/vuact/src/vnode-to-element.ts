@@ -183,14 +183,48 @@ export interface SlotTransformConfig {
   transformVNode?: boolean;
 }
 
+export interface PropTransformConfig {
+  prop: string;
+  transform?: (vuePropValue: any) => any;
+}
+
+export type VuePropsTransformConfig = Record<string, string | PropTransformConfig>;
+
+function applyVuePropsTransform(
+  props: Record<string, any>,
+  attrs: Record<string, unknown>,
+  vuePropsTransformConfig?: VuePropsTransformConfig
+) {
+  if (!vuePropsTransformConfig) {
+    return;
+  }
+
+  for (const vueProp in vuePropsTransformConfig) {
+    if (!(vueProp in attrs)) {
+      continue;
+    }
+
+    const config = vuePropsTransformConfig[vueProp];
+    const reactProp = typeof config === 'string' ? config : config.prop;
+    const transform = typeof config === 'string' ? undefined : config.transform;
+    const vuePropValue = attrs[vueProp];
+    props[reactProp] = transform ? transform(vuePropValue) : vuePropValue;
+    if (vueProp !== reactProp) {
+      delete props[vueProp];
+    }
+  }
+}
+
 export function componentToElement(
   componentType: VuactFunctionComponent<any> | VuactComponentClass<any>,
   attrs: Record<string, unknown>,
   slots: Record<string, any>,
   ref?: VuactElement['ref'],
-  slotsTransformConfig?: Record<string, SlotTransformConfig>
+  slotsTransformConfig?: Record<string, SlotTransformConfig>,
+  vuePropsTransformConfig?: VuePropsTransformConfig
 ) {
   const props = vuePropsToReactProps(attrs);
+  applyVuePropsTransform(props, attrs, vuePropsTransformConfig);
 
   // 处理 slots
   // TODO 延迟计算?

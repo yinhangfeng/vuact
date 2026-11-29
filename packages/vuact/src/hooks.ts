@@ -68,8 +68,10 @@ export interface BaseHook<T extends HookType = HookType> {
 export type Effect = () => void | Cleanup;
 export type Cleanup = () => void;
 
-export interface BaseReducerHook<T extends HookType = HookType, Action = any>
-  extends BaseHook<T> {
+export interface BaseReducerHook<
+  T extends HookType = HookType,
+  Action = any,
+> extends BaseHook<T> {
   value: any;
   nextValue?: any;
   pendingActions: Action[];
@@ -77,21 +79,26 @@ export interface BaseReducerHook<T extends HookType = HookType, Action = any>
   pendingTransition?: boolean;
 }
 
-export interface StateHook<State = any>
-  extends BaseReducerHook<HookType.State, SetStateAction<State>> {
+export interface StateHook<State = any> extends BaseReducerHook<
+  HookType.State,
+  SetStateAction<State>
+> {
   value: [State, Dispatch<SetStateAction<State>>];
   nextValue?: [State, Dispatch<SetStateAction<State>>];
 }
 
-export interface ReducerHook<State = any, Action = any>
-  extends BaseReducerHook<HookType.Reducer, Action> {
+export interface ReducerHook<State = any, Action = any> extends BaseReducerHook<
+  HookType.Reducer,
+  Action
+> {
   value: [State, Dispatch<Action>];
   nextValue?: [State, Dispatch<Action>];
   reducer: Reducer<State, Action>;
 }
 
-export interface BaseEffectHook<T extends HookType = HookType>
-  extends BaseHook<T> {
+export interface BaseEffectHook<
+  T extends HookType = HookType,
+> extends BaseHook<T> {
   value?: Effect;
   cleanup?: Cleanup | void;
   deps?: DependencyList;
@@ -100,16 +107,16 @@ export interface BaseEffectHook<T extends HookType = HookType>
 
 export interface EffectHook extends BaseEffectHook<HookType.Effect> {}
 
-export interface LayoutEffectHook
-  extends BaseEffectHook<HookType.LayoutEffect> {}
+export interface LayoutEffectHook extends BaseEffectHook<HookType.LayoutEffect> {}
 
 export interface MemoHook<T = any> extends BaseHook<HookType.Memo> {
   value: T;
   deps?: DependencyList;
 }
 
-export interface CallbackHook<T extends Function = Function>
-  extends BaseHook<HookType.Callback> {
+export interface CallbackHook<
+  T extends Function = Function,
+> extends BaseHook<HookType.Callback> {
   value: T;
   deps?: DependencyList;
 }
@@ -122,8 +129,9 @@ export interface RefHook<T = any> extends BaseHook<HookType.Ref> {
   value?: RefObject<T>;
 }
 
-export interface DeferredValueHook<T = any>
-  extends BaseHook<HookType.DeferredValue> {
+export interface DeferredValueHook<
+  T = any,
+> extends BaseHook<HookType.DeferredValue> {
   value?: T;
   timer?: any;
   mounted: boolean;
@@ -133,8 +141,10 @@ export interface TransitionHook extends BaseHook<HookType.Transition> {
   value: [boolean, React.TransitionStartFunction];
 }
 
-export interface OptimisticHook<State = any, Action = any>
-  extends BaseHook<HookType.Optimistic> {
+export interface OptimisticHook<
+  State = any,
+  Action = any,
+> extends BaseHook<HookType.Optimistic> {
   value: [State, Dispatch<Action>];
   nextValue?: [State, Dispatch<Action>];
   optimisticActions: Action[];
@@ -142,8 +152,10 @@ export interface OptimisticHook<State = any, Action = any>
   dispatch: Dispatch<Action>;
 }
 
-export interface ActionStateHook<State = any, Action = any>
-  extends BaseHook<HookType.ActionState> {
+export interface ActionStateHook<
+  State = any,
+  Action = any,
+> extends BaseHook<HookType.ActionState> {
   value: [
     state: State,
     dispatch: (action?: Action) => void,
@@ -274,7 +286,7 @@ export const useState: typeof React.useState = function useState<S>(
   return value;
 };
 
-export const useReducer: typeof React.useReducer = function useReducer<S, A>(
+export const useReducer = function useReducer<S, A>(
   reducer: (prevState: S, action: A) => S,
   initialState?: any,
   init?: (arg: any) => any
@@ -334,7 +346,7 @@ export const useReducer: typeof React.useReducer = function useReducer<S, A>(
   }
 
   return value;
-};
+} as typeof React.useReducer;
 
 function baseEffectOnRerender(this: BaseEffectHook) {
   this.pendingDeps = undefined;

@@ -57,7 +57,7 @@ export function createLifecycleTestClassComponent({
     };
 
     static childContextTypes = {
-      aaa: null,
+      aaa: null as any,
     };
 
     state = {
@@ -135,13 +135,13 @@ export function createLifecycleTestClassComponent({
       });
     };
 
-    render() {
+    render(): any {
       log(this.tag, 'render', this.state);
       const div = React.createElement(
         'div',
         {
           key: 'a',
-          ref: (r) => {
+          ref: (r: any) => {
             log(this.tag, 'div ref', r != null);
             this.div = r;
           },
@@ -160,7 +160,7 @@ export function createLifecycleTestClassComponent({
           tag: `${this.tag}_0`,
           errorKey: this.props.errorKey,
           data: this.props.data,
-          ref: (r) => {
+          ref: (r: any) => {
             log(this.tag, `${this.tag}_0 ref`, r != null);
           },
         }),
@@ -169,7 +169,7 @@ export function createLifecycleTestClassComponent({
           tag: `${this.tag}_1`,
           errorKey: this.props.errorKey,
           data: this.props.data,
-          ref: (r) => {
+          ref: (r: any) => {
             log(this.tag, `${this.tag}_1 ref`, r != null);
           },
         }),
@@ -192,7 +192,12 @@ export function createLifecycleTestClassComponent({
     if (!key) {
       return;
     }
-    TestComp.prototype[key] = function (...args: any[]) {
+    (
+      TestComp.prototype as unknown as Record<
+        string,
+        (this: TestComp, ...args: any[]) => any
+      >
+    )[key] = function (this: TestComp, ...args: any[]) {
       log(this.tag, key, args);
 
       if (this.leaf && this.props.errorKey === key) {
@@ -212,7 +217,11 @@ export function createLifecycleTestClassComponent({
   });
 
   if (newApi) {
-    TestComp.getDerivedStateFromProps = function getDerivedStateFromProps(
+    (
+      TestComp as typeof TestComp & {
+        getDerivedStateFromProps?: (nextProps: any, prevState: any) => object;
+      }
+    ).getDerivedStateFromProps = function getDerivedStateFromProps(
       nextProps: any,
       prevState: any
     ) {
@@ -220,9 +229,11 @@ export function createLifecycleTestClassComponent({
       return {};
     };
   }
-  TestComp.getDerivedStateFromError = function getDerivedStateFromError(
-    error: any
-  ) {
+  (
+    TestComp as typeof TestComp & {
+      getDerivedStateFromError?: (error: any) => object;
+    }
+  ).getDerivedStateFromError = function getDerivedStateFromError(error: any) {
     log('getDerivedStateFromError', 'getDerivedStateFromError', error);
     return {};
   };
@@ -235,10 +246,10 @@ export function createLifecycleTestFunctionComponent({
   depth = 3,
   log,
 }: Options) {
-  function TestComp(props: any) {
+  function TestComp(props: any): any {
     const tag = props.tag ?? 'L0';
     const leaf = tag.split('_').length >= depth;
-    const divRef = React.useRef(null);
+    const divRef = React.useRef<any>(null);
     const [state, setState] = React.useState({});
     const [reducerState, dispatch] = React.useReducer(
       (prevState: any, action: any) => {
@@ -321,7 +332,7 @@ export function createLifecycleTestFunctionComponent({
       'div',
       {
         key: 'a',
-        ref: (r) => {
+        ref: (r: any) => {
           log(tag, 'div ref', r != null);
           divRef.current = r;
         },
@@ -340,10 +351,10 @@ export function createLifecycleTestFunctionComponent({
         tag: `${tag}_0`,
         errorKey: props.errorKey,
         data: props.data,
-        ref: (r) => {
+        ref: (r: any) => {
           log(tag, `${tag}_0 ref`, r != null);
         },
-        customRef: (r) => {
+        customRef: (r: any) => {
           log(tag, `${tag}_0 ref`, r != null);
         },
       }),
@@ -352,10 +363,10 @@ export function createLifecycleTestFunctionComponent({
         tag: `${tag}_1`,
         errorKey: props.errorKey,
         data: props.data,
-        ref: (r) => {
+        ref: (r: any) => {
           log(tag, `${tag}_1 ref`, r != null);
         },
-        customRef: (r) => {
+        customRef: (r: any) => {
           log(tag, `${tag}_1 ref`, r != null);
         },
       }),

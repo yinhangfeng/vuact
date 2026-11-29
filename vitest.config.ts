@@ -2,15 +2,24 @@ import { resolve } from 'path';
 import { defineConfig, configDefaults } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import commonjs from 'vite-plugin-commonjs';
+import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 export default defineConfig(() => {
   return {
     test: {
+      projects: [
+        {
+          extends: true as const,
+          test: {
+            name: 'vuact',
+          },
+        },
+      ],
       globals: true,
       environment: 'jsdom',
       setupFiles: ['./test/setup-environment.ts', './test/setup.ts'],
       coverage: {
-        provider: 'istanbul', // or 'v8'
+        provider: 'istanbul' as const, // or 'v8'
       },
       include: [
         // ...configDefaults.include,
@@ -21,9 +30,19 @@ export default defineConfig(() => {
         // '**/__tests__/react-reconciler-19/ReactUse-test.*',
       ],
       exclude: [...configDefaults.exclude, './scripts/temp', './playground'],
+      deps: {
+        optimizer: {
+          web: {
+            enabled: false,
+          },
+        },
+      },
       testTimeout: 4000,
     },
     plugins: [
+      nodePolyfills({
+        include: ['stream', 'util'],
+      }),
       commonjs(),
       testAliasPlugin(),
       // vue(),
@@ -76,7 +95,7 @@ export default defineConfig(() => {
 });
 
 function testAliasPlugin() {
-  const alias = {
+  const alias: Record<string, string> = {
     'react/jsx-runtime': resolve(
       __dirname,
       'packages/vuact/src/jsx-runtime.ts'
@@ -117,12 +136,12 @@ function testAliasPlugin() {
   return {
     name: 'vuact-test-alias',
     enforce: 'pre',
-    resolveId(source, importer) {
+    resolveId(source: string, importer?: string) {
       const target = alias[source];
       if (target) {
         // __tests__ 目录中 react- 开头的文件才将 react 替换成 vuact
         // XXX 依赖包内的 react 依赖没法 alias 比如 react-cache
-        if (importer.includes('__tests__/react-')) {
+        if (importer?.includes('__tests__/react-')) {
           return target;
         }
       }

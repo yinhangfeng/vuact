@@ -47,7 +47,7 @@ async function testLifeCycleTestClassComponent({
   log('root', 'before render');
   root.render(
     React.createElement(TestComponent, {
-      ref: (ref) => {
+      ref: (ref: any) => {
         rootInstance = ref;
       },
       tag: 'L0',
@@ -102,7 +102,7 @@ describe('lifecycle-test', () => {
       }),
     ]);
 
-    const ignoreLogs = [];
+    const ignoreLogs: any[][] = [];
     // let start = 0;
     // let end = 500;
     // vuactLog.logs = vuactLog.logs.slice(start, end)
@@ -145,7 +145,7 @@ describe('lifecycle-test', () => {
       }),
     ]);
 
-    const ignoreLogs = [];
+    const ignoreLogs: any[][] = [];
 
     expect(
       filterLog(vuactLog.logs, ignoreLogs).filter(
@@ -173,7 +173,7 @@ describe('lifecycle-test', () => {
       log('root', 'before render');
       ReactDOM.render(
         React.createElement(TestComponent, {
-          ref: (ref) => {
+          ref: (ref: any) => {
             rootInstance = ref;
           },
           tag: 'L0',
@@ -227,8 +227,7 @@ describe('lifecycle-test', () => {
     expect(vuactLog.logs).toEqual(reactLog.logs);
   });
 
-  it.skipIf(
-    __VUACT_SKIP_TEST__,
+  (__VUACT_SKIP_TEST__ ? it.skip : it)(
     'test function component client root lifecycle',
     async () => {
       async function testLifeCycleTestFunctionComponent({
@@ -243,7 +242,7 @@ describe('lifecycle-test', () => {
         log('root', 'before render');
         root.render(
           React.createElement(TestComponent, {
-            customRef: (ref) => {
+            customRef: (ref: any) => {
               rootInstance = ref;
             },
             tag: 'L0',
@@ -330,7 +329,7 @@ describe('lifecycle-test', () => {
       log('root', 'before render');
       ReactDOM.render(
         React.createElement(TestComponent, {
-          customRef: (ref) => {
+          customRef: (ref: any) => {
             rootInstance = ref;
           },
           tag: 'L0',

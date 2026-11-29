@@ -4,6 +4,7 @@ import { flushAll } from 'vuact';
 import 'vuact/setup-scheduler';
 import 'vuact/setup-renderer';
 import 'vuact-dom/register-dom-components';
+// @ts-ignore vitest 运行时通过 alias 解析，类型检查阶段不再走 tsconfig paths
 import RectNoop from 'react-noop-renderer';
 import reactTestMatchers from './matchers/reactTestMatchers.js';
 import toThrow from './matchers/toThrow.js';
@@ -36,7 +37,7 @@ expect.extend({
   ...reactTestMatchers,
   ...toThrow,
   ...toWarnDev,
-});
+} as any);
 
 // beforeAll(() => {});
 
@@ -57,13 +58,9 @@ global.jest = {
   ...vi,
 };
 
-global.xit = (...args: any[]) => {
-  return it.skip(...args);
-};
+global.xit = it.skip as any;
 
-global.xdescribe = (...args: any[]) => {
-  return it.skip(...args);
-};
+global.xdescribe = it.skip as any;
 
 global.gate = (fn) => {
   const flags = getTestFlags();

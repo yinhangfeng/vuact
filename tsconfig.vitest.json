@@ -1,9 +1,22 @@
 {
   "extends": ["./tsconfig.dom-base.json", "./tsconfig.node-base.json"],
-  "include": ["./test/**/*", "*/**/__tests__/**/*", "./packages/vuact-shared"],
-  "exclude": ["./scripts"],
+  "include": [
+    "./test/**/*",
+    "./packages/**/__tests__/**/*",
+    "./types/vuact-compat/index.d.ts"
+  ],
+  "exclude": [
+    "./playground",
+    "./examples",
+    "./packages/vuact/src/__tests__/react-*/**/*",
+    "./packages/vuact/src/__tests__/react-reconciler-*/**/*",
+    "./packages/vuact-dom/src/__tests__/react-dom-*/**/*"
+  ],
   "compilerOptions": {
+    "composite": false,
     "types": ["node", "vitest/globals"],
-    "lib": ["es2023", "dom", "dom.iterable"]
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "allowJs": true
   }
 }

@@ -1,4 +1,4 @@
-import { defineLibConfig } from './src/build/lib';
+import { defineLibConfig } from './src/build';
 
 export default defineLibConfig({
   nodejs: true,

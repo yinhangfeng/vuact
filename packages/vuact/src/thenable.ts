@@ -45,7 +45,7 @@ export function resolveThenable<T>(thenable: Thenable<T>): T {
       }
 
       // Check one more time in case the thenable resolved synchronously.
-      switch (thenable.status) {
+      switch (thenable.status as Thenable<T>['status']) {
         case 'fulfilled': {
           return thenable.value!;
         }

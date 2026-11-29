@@ -41,13 +41,15 @@ export function getTestFlags() {
       ? 'experimental'
       : 'stable';
 
+  const _featureFlags = featureFlags as any;
+
   // Return a proxy so we can throw if you attempt to access a flag that
   // doesn't exist.
   return new Proxy(
     {
       // Feature flag aliases
-      old: featureFlags.enableNewReconciler === false,
-      new: featureFlags.enableNewReconciler === true,
+      old: _featureFlags.enableNewReconciler === false,
+      new: _featureFlags.enableNewReconciler === true,
 
       channel: releaseChannel,
       modern: releaseChannel === 'modern',
@@ -64,12 +66,12 @@ export function getTestFlags() {
       // TODO: Maybe we should error on conflicts? Or we could namespace
       // the flags
       ...schedulerFeatureFlags,
-      ...featureFlags,
+      ..._featureFlags,
       ...environmentFlags,
     },
     {
       get(flags, flagName) {
-        const flagValue = flags[flagName];
+        const flagValue = (flags as any)[flagName];
         if (flagValue === undefined && typeof flagName === 'string') {
           throw Error(
             `Feature flag "${flagName}" does not exist. See TestFlags.js ` +

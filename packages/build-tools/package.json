@@ -9,7 +9,7 @@
     "README.md"
   ],
   "dependencies": {
-    "vite-plugin-dts": "^4.0.0"
+    "vite-plugin-dts": "^5.0.0"
   },
   "peerDependencies": {
     "vite": ">=4.3.0"

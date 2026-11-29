@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.dom-base.json",
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "../../types/vuact-compat/index.d.ts"],
   "compilerOptions": {
     "types": ["../vuact-shared/src/shared.d.ts"]
   }

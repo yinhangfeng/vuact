@@ -54,9 +54,9 @@ function getOrCreateRootContainer(id = '__DEFAULT__') {
 
 function elementToJson(element: Node) {
   let json: Record<string, any> | undefined;
-  if (element.tagName) {
+  if ((element as any).tagName) {
     json = {
-      type: element.tagName.toLocaleLowerCase(),
+      type: (element as any).tagName.toLocaleLowerCase(),
       hidden: false,
       children: [],
     };
@@ -69,12 +69,12 @@ function elementToJson(element: Node) {
         key !== 'addEventListener' &&
         key !== 'removeEventListener'
       ) {
-        json[key] = element[key];
+        json[key] = (element as unknown as Record<string, any>)[key];
       }
     }
 
     // 获取元素属性
-    for (const attr of element.attributes) {
+    for (const attr of (element as any).attributes) {
       let value: any = attr.value;
       const num = Number(value);
       if (!isNaN(num)) {
@@ -113,7 +113,7 @@ function toJSON() {
 }
 
 function getChildren() {
-  return toJSON().children;
+  return toJSON()!.children;
 }
 
 export default {

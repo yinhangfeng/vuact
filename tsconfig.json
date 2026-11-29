@@ -2,10 +2,28 @@
   "files": [],
   "references": [
     {
-      "path": "./tsconfig.vite.json"
+      "path": "./tsconfig.tooling.json"
     },
     {
       "path": "./tsconfig.vitest.json"
+    },
+    {
+      "path": "./packages/build-tools/tsconfig.json"
+    },
+    {
+      "path": "./packages/vuact/tsconfig.json"
+    },
+    {
+      "path": "./packages/vuact-dom/tsconfig.json"
+    },
+    {
+      "path": "./packages/vuact-noop-renderer/tsconfig.json"
+    },
+    {
+      "path": "./packages/vuact-shared/tsconfig.json"
+    },
+    {
+      "path": "./packages/vuact-test-renderer/tsconfig.json"
     }
   ]
 }

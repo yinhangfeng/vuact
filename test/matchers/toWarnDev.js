@@ -1,7 +1,54 @@
-import util from 'util';
 import jestDiff from 'jest-diff';
 
 const shouldIgnoreConsoleError = true;
+
+function formatValue(value) {
+  if (typeof value === 'string') {
+    return value;
+  }
+  if (value instanceof Error) {
+    return value.stack || value.message;
+  }
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+}
+
+// This matcher only relies on a small subset of util.format behaviour.
+function formatMessage(format, ...args) {
+  if (typeof format !== 'string') {
+    return [format, ...args].map(formatValue).join(' ');
+  }
+
+  let argIndex = 0;
+  const message = format.replace(/%([sdifoOj%])/g, (match, token) => {
+    if (token === '%') {
+      return '%';
+    }
+
+    const value = args[argIndex++];
+    if (token === 'd' || token === 'i' || token === 'f') {
+      return String(Number(value));
+    }
+    if (token === 'j') {
+      try {
+        return JSON.stringify(value);
+      } catch {
+        return '[Circular]';
+      }
+    }
+
+    return formatValue(value);
+  });
+
+  if (argIndex >= args.length) {
+    return message;
+  }
+
+  return `${message} ${args.slice(argIndex).map(formatValue).join(' ')}`;
+}
 
 function normalizeCodeLocInfo(str) {
   if (typeof str !== 'string') {
@@ -78,7 +125,7 @@ const createMatcherFor = (consoleMethod, matcherName) =>
           return;
         }
 
-        const message = util.format(format, ...args);
+        const message = formatMessage(format, ...args);
         const normalizedMessage = normalizeCodeLocInfo(message);
 
         // Remember if the number of %s interpolations
