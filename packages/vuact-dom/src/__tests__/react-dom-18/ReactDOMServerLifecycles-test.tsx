@@ -212,7 +212,7 @@ describe('ReactDOMServerLifecycles', () => {
     await ReactDOMServer.renderToString(<Component />);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should invoke both deprecated and new lifecycles if both are present', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should invoke both deprecated and new lifecycles if both are present', async () => {
     const log = [];
 
     class Component extends React.Component {
@@ -233,7 +233,7 @@ describe('ReactDOMServerLifecycles', () => {
     expect(log).toEqual(['componentWillMount', 'UNSAFE_componentWillMount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'tracks state updates across components', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('tracks state updates across components', () => {
     class Outer extends React.Component {
       UNSAFE_componentWillMount() {
         this.setState({x: 1});

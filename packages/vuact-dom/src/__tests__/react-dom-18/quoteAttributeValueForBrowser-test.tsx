@@ -29,7 +29,7 @@ describe('quoteAttributeValueForBrowser', () => {
     expect(response).toMatch('<img data-attr="&quot;"');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'single quote is escaped inside attributes', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('single quote is escaped inside attributes', async () => {
     const response = await ReactDOMServer.renderToString(<img data-attr="'" />);
     expect(response).toMatch('<img data-attr="&#x27;"/>');
   });
@@ -49,7 +49,7 @@ describe('quoteAttributeValueForBrowser', () => {
     expect(response).toMatch('<img data-attr="42"');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'object is passed to a string inside attributes', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('object is passed to a string inside attributes', async () => {
     const sampleObject = {
       toString: function() {
         return 'ponys';
@@ -62,7 +62,7 @@ describe('quoteAttributeValueForBrowser', () => {
     expect(response).toMatch('<img data-attr="ponys"/>');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'script tag is escaped inside attributes', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('script tag is escaped inside attributes', async () => {
     const response = await ReactDOMServer.renderToString(
       <img data-attr={'<script type=\'\' src=""></script>'} />,
     );

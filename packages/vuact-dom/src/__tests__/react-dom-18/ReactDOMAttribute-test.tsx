@@ -41,7 +41,7 @@ describe('ReactDOM unknown attribute', () => {
       testUnknownAttributeRemoval(undefined);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'changes values true, false to null, and also warns once', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('changes values true, false to null, and also warns once', () => {
       expect(() => testUnknownAttributeAssignment(true, null)).toErrorDev(
         'Received `true` for a non-boolean attribute `unknown`.\n\n' +
           'If you want to write it to the DOM, pass a string instead: ' +
@@ -89,7 +89,7 @@ describe('ReactDOM unknown attribute', () => {
       testUnknownAttributeAssignment(lol, 'lol');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'throws with Temporal-like objects', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('throws with Temporal-like objects', () => {
       class TemporalLike {
         valueOf() {
           // Throwing here is the behavior of ECMAScript "Temporal" date/time API.
@@ -110,7 +110,7 @@ describe('ReactDOM unknown attribute', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'removes symbols and warns', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('removes symbols and warns', () => {
       expect(() => testUnknownAttributeRemoval(Symbol('foo'))).toErrorDev(
         'Warning: Invalid value for prop `unknown` on <div> tag. Either remove it ' +
           'from the element, or pass a string or number value to keep it ' +
@@ -119,7 +119,7 @@ describe('ReactDOM unknown attribute', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'removes functions and warns', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('removes functions and warns', () => {
       expect(() =>
         testUnknownAttributeRemoval(function someFunction() {}),
       ).toErrorDev(

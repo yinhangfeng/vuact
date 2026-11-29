@@ -186,7 +186,10 @@ function nativeElementToVNode(
             vnodeProps.class = prop;
             break;
           case 'style':
-            vnodeProps.style = reactStyleToVueStyle(prop);
+            {
+              const style = reactStyleToVueStyle(prop);
+              if (style != null) vnodeProps.style = style;
+            }
             break;
           case 'dangerouslySetInnerHTML':
             if (prop) {
@@ -364,7 +367,8 @@ function vueComponentElementToVNode(
 }
 
 function reactComponentElementToVNode(element: any) {
-  const cachedComponent = (element.type as VuactComponentTypeInner)._$vue_component;
+  const cachedComponent = (element.type as VuactComponentTypeInner)
+    ._$vue_component;
   if (__DEV__) {
     (globalThis as any).__VUACT_BENCH_RECORD__?.(
       'reactComponentElementToVNode.calls'

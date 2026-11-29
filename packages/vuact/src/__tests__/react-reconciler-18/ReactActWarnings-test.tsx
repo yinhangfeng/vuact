@@ -321,7 +321,7 @@ describe('act warnings', () => {
 
   // @gate __DEV__
   // @gate enableCache
-  test.skipIf(__VUACT_SKIP_TEST__, 'warns if Suspense ping is not wrapped', () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('warns if Suspense ping is not wrapped', () => {
     function App({showMore}) {
       return (
         <Suspense fallback={<Text text="Loading..." />}>

@@ -704,7 +704,7 @@ describe('ReactErrorBoundaries', () => {
     };
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not swallow exceptions on mounting without boundaries', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not swallow exceptions on mounting without boundaries', () => {
     let container = document.createElement('div');
     expect(() => {
       ReactDOM.render(<BrokenRender />, container);
@@ -721,7 +721,7 @@ describe('ReactErrorBoundaries', () => {
     }).toThrow('Hello');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not swallow exceptions on updating without boundaries', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not swallow exceptions on updating without boundaries', () => {
     let container = document.createElement('div');
     ReactDOM.render(<BrokenComponentWillUpdate />, container);
     expect(() => {
@@ -741,7 +741,7 @@ describe('ReactErrorBoundaries', () => {
     }).toThrow('Hello');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not swallow exceptions on unmounting without boundaries', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not swallow exceptions on unmounting without boundaries', () => {
     const container = document.createElement('div');
     ReactDOM.render(<BrokenComponentWillUnmount />, container);
     expect(() => {
@@ -749,7 +749,7 @@ describe('ReactErrorBoundaries', () => {
     }).toThrow('Hello');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'prevents errors from leaking into other roots', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('prevents errors from leaking into other roots', () => {
     const container1 = document.createElement('div');
     const container2 = document.createElement('div');
     const container3 = document.createElement('div');
@@ -1032,7 +1032,7 @@ describe('ReactErrorBoundaries', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'propagates errors on retry on mounting', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('propagates errors on retry on mounting', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1072,7 +1072,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'propagates errors inside boundary during componentWillMount', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('propagates errors inside boundary during componentWillMount', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1099,7 +1099,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'propagates errors inside boundary while rendering error state', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('propagates errors inside boundary while rendering error state', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1136,7 +1136,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not call componentWillUnmount when aborting initial mount', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not call componentWillUnmount when aborting initial mount', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1175,7 +1175,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'resets callback refs if mounting aborts', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('resets callback refs if mounting aborts', async () => {
     function childRef(x) {
       Scheduler.unstable_yieldValue('Child ref is set to ' + x);
     }
@@ -1215,7 +1215,7 @@ describe('ReactErrorBoundaries', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'resets object refs if mounting aborts', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('resets object refs if mounting aborts', async () => {
     const childRef = React.createRef();
     const errorMessageRef = React.createRef();
 
@@ -1271,7 +1271,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches if child throws in constructor during update', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches if child throws in constructor during update', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1317,7 +1317,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches if child throws in componentWillMount during update', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches if child throws in componentWillMount during update', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1365,7 +1365,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches if child throws in componentWillReceiveProps during update', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches if child throws in componentWillReceiveProps during update', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1411,7 +1411,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches if child throws in componentWillUpdate during update', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches if child throws in componentWillUpdate during update', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1455,7 +1455,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches if child throws in render during update', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches if child throws in render during update', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1503,7 +1503,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'keeps refs up-to-date during updates', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('keeps refs up-to-date during updates', async () => {
     function child1Ref(x) {
       Scheduler.unstable_yieldValue('Child1 ref is set to ' + x);
     }
@@ -1565,7 +1565,7 @@ describe('ReactErrorBoundaries', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'recovers from componentWillUnmount errors on update', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('recovers from componentWillUnmount errors on update', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1622,7 +1622,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'recovers from nested componentWillUnmount errors on update', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('recovers from nested componentWillUnmount errors on update', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -1683,7 +1683,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'picks the right boundary when handling unmounting errors', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('picks the right boundary when handling unmounting errors', async () => {
     function renderInnerError(error) {
       return <div>Caught an inner error: {error.message}.</div>;
     }
@@ -1960,7 +1960,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches errors in componentDidMount', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches errors in componentDidMount', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -2019,7 +2019,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches errors in componentDidUpdate', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches errors in componentDidUpdate', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -2059,7 +2059,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'catches errors in useEffect', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('catches errors in useEffect', () => {
     const container = document.createElement('div');
     act(() => {
       ReactDOM.render(
@@ -2093,7 +2093,7 @@ describe('ReactErrorBoundaries', () => {
     expect(container.firstChild.textContent).toBe('Caught an error: Hello.');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches errors in useLayoutEffect', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches errors in useLayoutEffect', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -2121,7 +2121,7 @@ describe('ReactErrorBoundaries', () => {
     expect(container.firstChild.textContent).toBe('Caught an error: Hello.');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'propagates errors inside boundary during componentDidMount', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('propagates errors inside boundary during componentDidMount', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -2158,7 +2158,7 @@ describe('ReactErrorBoundaries', () => {
     expect(Scheduler).toHaveYielded(['ErrorBoundary componentWillUnmount']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'calls static getDerivedStateFromError for each error that is captured', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('calls static getDerivedStateFromError for each error that is captured', async () => {
     function renderUnmountError(error) {
       return <div>Caught an unmounting error: {error.message}.</div>;
     }
@@ -2260,7 +2260,7 @@ describe('ReactErrorBoundaries', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'discards a bad root if the root component fails', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('discards a bad root if the root component fails', async () => {
     const X = null;
     const Y = undefined;
     let err1;
@@ -2291,7 +2291,7 @@ describe('ReactErrorBoundaries', () => {
     expect(err2.message).toMatch(/got: undefined/);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'renders empty output if error boundary does not handle the error', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('renders empty output if error boundary does not handle the error', () => {
     const container = document.createElement('div');
     expect(() =>
       ReactDOM.render(
@@ -2321,7 +2321,7 @@ describe('ReactErrorBoundaries', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'passes first error when two errors happen in commit', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('passes first error when two errors happen in commit', () => {
     const errors = [];
     let caughtError;
     class Parent extends React.Component {
@@ -2360,7 +2360,7 @@ describe('ReactErrorBoundaries', () => {
     expect(caughtError.message).toBe('child sad');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'propagates uncaught error inside unbatched initial mount', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('propagates uncaught error inside unbatched initial mount', () => {
     function Foo() {
       throw new Error('foo error');
     }
@@ -2372,7 +2372,7 @@ describe('ReactErrorBoundaries', () => {
     }).toThrow('foo error');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'handles errors that occur in before-mutation commit hook', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('handles errors that occur in before-mutation commit hook', () => {
     const errors = [];
     let caughtError;
     class Parent extends React.Component {
@@ -2444,7 +2444,7 @@ describe('ReactErrorBoundaries', () => {
     expect(container.textContent).toBe('');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should call both componentDidCatch and getDerivedStateFromError if both exist on a component', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should call both componentDidCatch and getDerivedStateFromError if both exist on a component', () => {
     let componentDidCatchError, getDerivedStateFromErrorError;
     class ErrorBoundaryWithBothMethods extends React.Component {
       state = {error: null};
@@ -2477,7 +2477,7 @@ describe('ReactErrorBoundaries', () => {
     expect(getDerivedStateFromErrorError).toBe(thrownError);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should catch errors from invariants in completion phase', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should catch errors from invariants in completion phase', async () => {
     const container = document.createElement('div');
     ReactDOM.render(
       <ErrorBoundary>
@@ -2560,7 +2560,7 @@ describe('ReactErrorBoundaries', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches errors thrown in componentWillUnmount', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches errors thrown in componentWillUnmount', async () => {
     class LocalErrorBoundary extends React.Component {
       state = {error: null};
       static getDerivedStateFromError(error) {
@@ -2646,7 +2646,7 @@ describe('ReactErrorBoundaries', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'catches errors thrown while detaching refs', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('catches errors thrown while detaching refs', async () => {
     class LocalErrorBoundary extends React.Component {
       state = {error: null};
       static getDerivedStateFromError(error) {

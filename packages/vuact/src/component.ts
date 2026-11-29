@@ -50,9 +50,11 @@ baseComponentProtoType.setState = function setState<
 ): void {
   const internalInstance = this._$internalInstance;
   if (internalInstance?.element) {
-    internalInstance.pendingStates.push(state);
     deferInTransition(() => {
-      internalInstance.enqueueUpdateState(callback);
+      if (internalInstance.element) {
+        internalInstance.pendingStates.push(state);
+        internalInstance.enqueueUpdateState(callback);
+      }
     });
   }
 };

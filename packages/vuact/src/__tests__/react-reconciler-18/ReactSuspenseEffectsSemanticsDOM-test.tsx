@@ -97,7 +97,7 @@ describe('ReactSuspenseEffectsSemanticsDOM', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not destroy ref cleanup twice when hidden child is removed', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not destroy ref cleanup twice when hidden child is removed', async () => {
     function ChildA({label}) {
       return (
         <span
@@ -163,7 +163,7 @@ describe('ReactSuspenseEffectsSemanticsDOM', () => {
     expect(container.innerHTML).toBe('<span>B</span>');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not call componentWillUnmount twice when hidden child is removed', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not call componentWillUnmount twice when hidden child is removed', async () => {
     class ChildA extends React.Component {
       componentDidMount() {
         Scheduler.unstable_yieldValue('Did mount: ' + this.props.label);
@@ -221,7 +221,7 @@ describe('ReactSuspenseEffectsSemanticsDOM', () => {
     expect(container.innerHTML).toBe('B');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not destroy layout effects twice when parent suspense is removed', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not destroy layout effects twice when parent suspense is removed', async () => {
     function ChildA({label}) {
       React.useLayoutEffect(() => {
         Scheduler.unstable_yieldValue('Did mount: ' + label);
@@ -276,7 +276,7 @@ describe('ReactSuspenseEffectsSemanticsDOM', () => {
     expect(container.innerHTML).toBe('<h1>Hello</h1>');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not destroy ref cleanup twice when parent suspense is removed', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not destroy ref cleanup twice when parent suspense is removed', async () => {
     function ChildA({label}) {
       return (
         <span
@@ -345,7 +345,7 @@ describe('ReactSuspenseEffectsSemanticsDOM', () => {
     expect(container.innerHTML).toBe('<h1>Hello</h1>');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not call componentWillUnmount twice when parent suspense is removed', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not call componentWillUnmount twice when parent suspense is removed', async () => {
     class ChildA extends React.Component {
       componentDidMount() {
         Scheduler.unstable_yieldValue('Did mount: ' + this.props.label);
@@ -406,7 +406,7 @@ describe('ReactSuspenseEffectsSemanticsDOM', () => {
     expect(container.innerHTML).toBe('<h1>Hello</h1>');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'regression: unmount hidden tree, in legacy mode', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('regression: unmount hidden tree, in legacy mode', async () => {
     // In legacy mode, when a tree suspends and switches to a fallback, the
     // effects are not unmounted. So we have to unmount them during a deletion.
 

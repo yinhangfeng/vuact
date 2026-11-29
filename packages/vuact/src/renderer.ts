@@ -79,6 +79,15 @@ export function setupRenderer() {
           nextValue = reactStyleToVueStyle(nextValue);
           break;
         case 'formAction':
+          if (typeof nextValue === 'symbol' || typeof nextValue === 'boolean') {
+            nextValue = null;
+          } else if (
+            nextValue != null &&
+            typeof nextValue !== 'function' &&
+            typeof nextValue !== 'string'
+          ) {
+            nextValue = String(nextValue);
+          }
           Object.defineProperty(el, '_$formAction', {
             enumerable: false,
             value: nextValue,

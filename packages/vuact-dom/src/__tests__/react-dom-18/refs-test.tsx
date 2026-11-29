@@ -17,7 +17,7 @@ let ReactTestUtils = require('react-dom/test-utils');
 // This is testing if string refs are deleted from `instance.refs`
 // Once support for string refs is removed, this test can be removed.
 // Detaching is already tested in refs-detruction-test.js
-describe.skipIf(__VUACT_SKIP_TEST2__, 'reactiverefs', () => {
+describe.skipIf(__VUACT_SKIP_TEST2__)('reactiverefs', () => {
   let container;
 
   beforeEach(() => {
@@ -161,7 +161,7 @@ describe.skipIf(__VUACT_SKIP_TEST2__, 'reactiverefs', () => {
    * Ensure that for every click log there is a corresponding ref (from the
    * perspective of the injected ClickCounter component.
    */
-  it.skipIf(__VUACT_SKIP_TEST2__, 'Should increase refs with an increase in divs', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('Should increase refs with an increase in divs', () => {
     const testRefsComponent = renderTestRefsComponent();
     const clickIncrementer = ReactTestUtils.findRenderedDOMComponentWithClass(
       testRefsComponent,
@@ -265,7 +265,7 @@ describe('ref swapping', () => {
     };
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'Allow refs to hop around children correctly', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('Allow refs to hop around children correctly', () => {
     const refHopsAround = ReactTestUtils.renderIntoDocument(<RefHopsAround />);
 
     const firstDiv = ReactTestUtils.findRenderedDOMComponentWithClass(
@@ -340,7 +340,7 @@ describe('ref swapping', () => {
     expect(refCalled).toBe(1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'coerces numbers to strings', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('coerces numbers to strings', () => {
     class A extends React.Component {
       render() {
         return <div ref={1} />;
@@ -363,7 +363,7 @@ describe('ref swapping', () => {
     expect(a.refs[1].nodeName).toBe('DIV');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'provides an error for invalid refs', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('provides an error for invalid refs', () => {
     expect(() => {
       ReactTestUtils.renderIntoDocument(<div ref={10} />);
     }).toThrow(
@@ -402,7 +402,7 @@ describe('ref swapping', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should warn about callback refs returning a function', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should warn about callback refs returning a function', () => {
     const container = document.createElement('div');
     expect(() => {
       ReactDOM.render(<div ref={() => () => {}} />, container);
@@ -432,8 +432,8 @@ describe('ref swapping', () => {
   });
 });
 
-describe.skipIf(__VUACT_SKIP_TEST2__, 'root level refs', () => {
-  it.skipIf(__VUACT_SKIP_TEST2__, 'attaches and detaches root refs', () => {
+describe.skipIf(__VUACT_SKIP_TEST2__)('root level refs', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('attaches and detaches root refs', () => {
     let inst = null;
 
     // host node
@@ -514,7 +514,7 @@ describe.skipIf(__VUACT_SKIP_TEST2__, 'root level refs', () => {
   });
 });
 
-describe.skipIf(__VUACT_SKIP_TEST2__, 'creating element with string ref in constructor', () => {
+describe.skipIf(__VUACT_SKIP_TEST2__)('creating element with string ref in constructor', () => {
   class RefTest extends React.Component {
     constructor(props) {
       super(props);
@@ -526,7 +526,7 @@ describe.skipIf(__VUACT_SKIP_TEST2__, 'creating element with string ref in const
     }
   }
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'throws an error', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('throws an error', () => {
     ReactTestUtils = require('react-dom/test-utils');
 
     expect(function() {
@@ -542,8 +542,8 @@ describe.skipIf(__VUACT_SKIP_TEST2__, 'creating element with string ref in const
   });
 });
 
-describe.skipIf(__VUACT_SKIP_TEST2__, 'strings refs across renderers', () => {
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not break', () => {
+describe.skipIf(__VUACT_SKIP_TEST2__)('strings refs across renderers', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not break', () => {
     class Parent extends React.Component {
       render() {
         // This component owns both refs.

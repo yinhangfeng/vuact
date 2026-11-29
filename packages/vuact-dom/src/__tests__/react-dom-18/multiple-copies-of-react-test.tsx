@@ -21,7 +21,7 @@ class TextWithStringRef extends React.Component {
 }
 
 describe.skip('when different React version is used with string ref', () => {
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws the "Refs must have owner" warning', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws the "Refs must have owner" warning', () => {
     expect(() => {
       ReactTestUtils.renderIntoDocument(<TextWithStringRef />);
     }).toThrow(

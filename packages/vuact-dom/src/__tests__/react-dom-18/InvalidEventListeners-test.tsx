@@ -30,7 +30,7 @@ describe('InvalidEventListeners', () => {
     container = null;
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should prevent non-function listeners, at dispatch', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should prevent non-function listeners, at dispatch', () => {
     let node;
     expect(() => {
       node = ReactDOM.render(<div onClick="not a function" />, container);

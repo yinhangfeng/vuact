@@ -41,6 +41,25 @@ describe('vuact-dom root public api', () => {
     expect((secondContainer as any)._vnode).toBeNull();
   });
 
+  it('preserves an SVG root container namespace', async () => {
+    const container = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'svg'
+    );
+    const root = createRoot(container as any);
+
+    root.render(createElement('image', { xlinkHref: 'about:blank' }));
+    await nextTick();
+
+    const image = container.firstElementChild!;
+    expect(image.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(image.getAttributeNS('http://www.w3.org/1999/xlink', 'href')).toBe(
+      'about:blank'
+    );
+
+    root.unmount();
+  });
+
   it('hydrates root containers through the returned root render function', async () => {
     const container = document.createElement('div');
     container.innerHTML = '<p>updated</p>';

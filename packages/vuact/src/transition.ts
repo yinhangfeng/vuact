@@ -29,7 +29,10 @@ export function startTransitionWithCallback(
   ++runningCount;
 
   let _onTransitionFinish = onTransitionFinish;
-  let _onTransitionError = onTransitionError;
+  let _onTransitionError = (error: any) => {
+    onTransitionError(error);
+    reportGlobalError(error);
+  };
   if (callback) {
     _onTransitionFinish = () => {
       transitionCallbacks.push(callback);
@@ -54,9 +57,6 @@ export function startTransitionWithCallback(
   } catch (err: any) {
     _isInTransition = false;
     _onTransitionError(err);
-    if (!callback) {
-      reportGlobalError(err);
-    }
   }
 }
 
@@ -70,6 +70,12 @@ export function isInTransition() {
 
 export function getTransitionRunningCount() {
   return runningCount;
+}
+
+export function resetTransitionsForTests() {
+  _isInTransition = false;
+  runningCount = 0;
+  transitionCallbacks = [];
 }
 
 export function addTransitionEndCallback(callback: () => void) {

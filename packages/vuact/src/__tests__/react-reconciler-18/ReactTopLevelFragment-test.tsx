@@ -33,7 +33,7 @@ describe('ReactTopLevelFragment', function() {
   });
 
   // TODO vuact3 vue 不支持，如果组件统一改成返回数组又会有额外性能开销
-  it.skipIf(__VUACT_SKIP_TEST__, 'should preserve state when switching from a single child', function() {
+  it.skipIf(__VUACT_SKIP_TEST__)('should preserve state when switching from a single child', function() {
     let instance = null;
 
     class Stateful extends React.Component {

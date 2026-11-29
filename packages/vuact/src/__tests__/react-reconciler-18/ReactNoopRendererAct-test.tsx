@@ -39,7 +39,7 @@ describe('internal act()', () => {
     expect(calledLog).toEqual([0]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should work with async/await', async () => {
+  it('should work with async/await', async () => {
     function App() {
       const [ctr, setCtr] = React.useState(0);
       async function someAsyncFunction() {

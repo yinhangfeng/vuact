@@ -668,7 +668,7 @@ describe('ReactNewContext', () => {
       });
 
       // @gate www
-      it.skipIf(__VUACT_SKIP_TEST__, "context consumer doesn't bail out inside hidden subtree", () => {
+      it.skipIf(__VUACT_SKIP_TEST__)("context consumer doesn't bail out inside hidden subtree", () => {
         const Context = React.createContext('dark');
         const Consumer = getConsumer(Context);
 
@@ -828,7 +828,7 @@ describe('ReactNewContext', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'warns if multiple renderers concurrently render the same context', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('warns if multiple renderers concurrently render the same context', () => {
       spyOnDev(console, 'error');
       const Context = React.createContext(0);
 
@@ -974,7 +974,7 @@ describe('ReactNewContext', () => {
   });
 
   describe('Context.Consumer', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'warns if child is not a function', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('warns if child is not a function', () => {
       spyOnDev(console, 'error');
       const Context = React.createContext(0);
       ReactNoop.render(<Context.Consumer />);
@@ -1084,7 +1084,7 @@ describe('ReactNewContext', () => {
     // Unstable changedBits API was removed. Port this test to context selectors
     // once that exists.
     // @gate FIXME
-    it.skipIf(__VUACT_SKIP_TEST__, 'can read the same context multiple times in the same function', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('can read the same context multiple times in the same function', () => {
       const Context = React.createContext({foo: 0, bar: 0, baz: 0}, (a, b) => {
         let result = 0;
         if (a.foo !== b.foo) {
@@ -1244,7 +1244,7 @@ describe('ReactNewContext', () => {
   });
 
   describe('useContext', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'throws when used in a class component', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('throws when used in a class component', () => {
       const Context = React.createContext(0);
       class Foo extends React.Component {
         render() {
@@ -1334,7 +1334,7 @@ describe('ReactNewContext', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'unwinds after errors in complete phase', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('unwinds after errors in complete phase', () => {
     const Context = React.createContext(0);
 
     // This is a regression test for stack misalignment
@@ -1355,7 +1355,7 @@ describe('ReactNewContext', () => {
     expect(ReactNoop.getChildren()).toEqual([span(10)]);
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'fuzz test', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('fuzz test', () => {
     const contextKeys = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
     const FLUSH_ALL = 'FLUSH_ALL';
@@ -1537,12 +1537,12 @@ describe('ReactNewContext', () => {
       return {simulate};
     }
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'hard-coded tests', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('hard-coded tests', () => {
       const {simulate} = ContextSimulator(5);
       simulate('randomSeed', [flush(3), update('A', 4)]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'generated tests', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('generated tests', () => {
       const {simulate} = ContextSimulator(5);
 
       const LIMIT = 100;

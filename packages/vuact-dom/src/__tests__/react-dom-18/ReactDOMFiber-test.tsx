@@ -108,7 +108,7 @@ describe('ReactDOMFiber', () => {
     expect(textNode.nodeValue).toBe('foo');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'finds the first child when a component returns a fragment', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('finds the first child when a component returns a fragment', () => {
     class Fragment extends React.Component {
       render() {
         return [<div key="a" />, <span key="b" />];
@@ -126,7 +126,7 @@ describe('ReactDOMFiber', () => {
     expect(firstNode.tagName).toBe('DIV');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'finds the first child even when fragment is nested', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('finds the first child even when fragment is nested', () => {
     class Wrapper extends React.Component {
       render() {
         return this.props.children;
@@ -155,7 +155,7 @@ describe('ReactDOMFiber', () => {
     expect(firstNode.tagName).toBe('DIV');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'finds the first child even when first child renders null', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('finds the first child even when first child renders null', () => {
     class NullComponent extends React.Component {
       render() {
         return null;
@@ -179,7 +179,7 @@ describe('ReactDOMFiber', () => {
     expect(firstNode.tagName).toBe('DIV');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'renders an empty fragment', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('renders an empty fragment', () => {
     const Div = () => <div />;
     const EmptyFragment = () => <></>;
     const NonEmptyFragment = () => (
@@ -475,7 +475,7 @@ describe('ReactDOMFiber', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should keep track of namespace across portals (simple)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should keep track of namespace across portals (simple)', () => {
     assertNamespacesMatch(
       <svg {...expectSVG}>
         <image {...expectSVG} />
@@ -503,7 +503,7 @@ describe('ReactDOMFiber', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should keep track of namespace across portals (medium)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should keep track of namespace across portals (medium)', () => {
     assertNamespacesMatch(
       <svg {...expectSVG}>
         <image {...expectSVG} />
@@ -567,7 +567,7 @@ describe('ReactDOMFiber', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should keep track of namespace across portals (complex)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should keep track of namespace across portals (complex)', () => {
     assertNamespacesMatch(
       <div {...expectHTML}>
         {usePortal(
@@ -641,7 +641,7 @@ describe('ReactDOMFiber', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should unwind namespaces on uncaught errors', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should unwind namespaces on uncaught errors', () => {
     function BrokenRender() {
       throw new Error('Hello');
     }
@@ -689,7 +689,7 @@ describe('ReactDOMFiber', () => {
     assertNamespacesMatch(<div {...expectHTML} />);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should unwind namespaces on caught errors in a portal', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should unwind namespaces on caught errors in a portal', () => {
     function BrokenRender() {
       throw new Error('Hello');
     }
@@ -895,7 +895,7 @@ describe('ReactDOMFiber', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not onMouseLeave when staying in the portal', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not onMouseLeave when staying in the portal', () => {
     const portalContainer = document.createElement('div');
     document.body.appendChild(portalContainer);
 
@@ -971,7 +971,7 @@ describe('ReactDOMFiber', () => {
   });
 
   // Regression test for https://github.com/facebook/react/issues/19562
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not fire mouseEnter twice when relatedTarget is the root node', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not fire mouseEnter twice when relatedTarget is the root node', () => {
     let ops = [];
     let target = null;
 
@@ -1021,7 +1021,7 @@ describe('ReactDOMFiber', () => {
     expect(ops).toEqual([]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'listens to events that do not exist in the Portal subtree', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('listens to events that do not exist in the Portal subtree', () => {
     const onClick = jest.fn();
 
     const ref = React.createRef();
@@ -1039,7 +1039,7 @@ describe('ReactDOMFiber', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw on bad createPortal argument', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw on bad createPortal argument', () => {
     expect(() => {
       ReactDOM.createPortal(<div>portal</div>, null);
     }).toThrow('Target container is not a DOM element.');
@@ -1076,7 +1076,7 @@ describe('ReactDOMFiber', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not update event handlers until commit', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not update event handlers until commit', async () => {
     spyOnDev(console, 'error');
 
     let ops = [];
@@ -1259,7 +1259,7 @@ describe('ReactDOMFiber', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should render a text component with a text DOM node on the same document as the container', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render a text component with a text DOM node on the same document as the container', () => {
     // 1. Create a new document through the use of iframe
     // 2. Set up the spy to make asserts when a text component
     //    is rendered inside the iframe container

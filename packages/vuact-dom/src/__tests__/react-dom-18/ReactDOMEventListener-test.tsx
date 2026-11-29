@@ -9,7 +9,7 @@
 
 'use strict';
 
-describe.skip('ReactDOMEventListener', () => {
+describe('ReactDOMEventListener', () => {
   let React;
   let ReactDOM;
   let ReactDOMServer;
@@ -93,7 +93,7 @@ describe.skip('ReactDOMEventListener', () => {
     });
 
     // Regression test for https://github.com/facebook/react/issues/1105
-    it('should not get confused by disappearing elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not get confused by disappearing elements', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
 
@@ -131,7 +131,7 @@ describe.skip('ReactDOMEventListener', () => {
       }
     });
 
-    it('should batch between handlers from different roots', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should batch between handlers from different roots', () => {
       const mock = jest.fn();
 
       const childContainer = document.createElement('div');
@@ -284,7 +284,7 @@ describe.skip('ReactDOMEventListener', () => {
   // This tests an implementation detail that submit/reset events are listened to
   // at the document level, which is necessary for event replaying to work.
   // They bubble in all modern browsers.
-  it('should not receive submit events if native, interim DOM handler prevents it', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not receive submit events if native, interim DOM handler prevents it', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -326,7 +326,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should dispatch loadstart only for media elements', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should dispatch loadstart only for media elements', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -364,7 +364,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should not attempt to listen to unnecessary events on the top level', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not attempt to listen to unnecessary events on the top level', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -507,7 +507,7 @@ describe.skip('ReactDOMEventListener', () => {
 
   // Unlike browsers, we delegate media events.
   // (This doesn't make a lot of sense but it would be a breaking change not to.)
-  it('should delegate media events even without a direct listener', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should delegate media events even without a direct listener', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const handleVideoPlayDelegated = jest.fn();
@@ -533,7 +533,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should delegate dialog events even without a direct listener', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should delegate dialog events even without a direct listener', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onCancel = jest.fn();
@@ -566,7 +566,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should bubble non-native bubbling toggle events', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bubble non-native bubbling toggle events', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onToggle = jest.fn();
@@ -589,7 +589,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should bubble non-native bubbling cancel/close events', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bubble non-native bubbling cancel/close events', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onCancel = jest.fn();
@@ -619,7 +619,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should bubble non-native bubbling media events events', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bubble non-native bubbling media events events', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onPlay = jest.fn();
@@ -642,7 +642,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should bubble non-native bubbling invalid events', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bubble non-native bubbling invalid events', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onInvalid = jest.fn();
@@ -665,7 +665,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should handle non-bubbling capture events correctly', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should handle non-bubbling capture events correctly', () => {
     const container = document.createElement('div');
     const innerRef = React.createRef();
     const outerRef = React.createRef();
@@ -712,7 +712,7 @@ describe.skip('ReactDOMEventListener', () => {
   // We're moving towards aligning more closely with the browser.
   // Currently we emulate bubbling for all non-bubbling events except scroll.
   // We may expand this list in the future, removing emulated bubbling altogether.
-  it('should not emulate bubbling of scroll events', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not emulate bubbling of scroll events', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const log = [];
@@ -762,7 +762,9 @@ describe.skip('ReactDOMEventListener', () => {
   // We're moving towards aligning more closely with the browser.
   // Currently we emulate bubbling for all non-bubbling events except scroll.
   // We may expand this list in the future, removing emulated bubbling altogether.
-  it('should not emulate bubbling of scroll events (no own handler)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)(
+    'should not emulate bubbling of scroll events (no own handler)',
+    () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const log = [];
@@ -801,9 +803,10 @@ describe.skip('ReactDOMEventListener', () => {
     } finally {
       document.body.removeChild(container);
     }
-  });
+    }
+  );
 
-  it('should subscribe to scroll during updates', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should subscribe to scroll during updates', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const log = [];
@@ -913,7 +916,7 @@ describe.skip('ReactDOMEventListener', () => {
   });
 
   // Regression test.
-  it('should subscribe to scroll during hydration', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should subscribe to scroll during hydration', async () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const log = [];
@@ -977,7 +980,7 @@ describe.skip('ReactDOMEventListener', () => {
     }
   });
 
-  it('should not subscribe to selectionchange twice', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not subscribe to selectionchange twice', () => {
     const log = [];
 
     const originalDocAddEventListener = document.addEventListener;

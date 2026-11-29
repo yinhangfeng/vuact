@@ -150,7 +150,7 @@ describe('rendering React components at document', () => {
       expect(testDocument.body.innerHTML).toBe('Hello world');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'cannot render over an existing text child at the root', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('cannot render over an existing text child at the root', () => {
       const container = document.createElement('div');
       container.textContent = 'potato';
       expect(() => ReactDOM.hydrate(<div>parsnip</div>, container)).toErrorDev(
@@ -203,7 +203,7 @@ describe('rendering React components at document', () => {
       expect(testDocument.body.innerHTML).toBe('Hello world');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should render w/ no markup to full document', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should render w/ no markup to full document', () => {
       const testDocument = getTestDocument();
 
       class Component extends React.Component {

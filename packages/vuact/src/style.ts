@@ -20,6 +20,7 @@ export function reactStyleToVueStyle(style: any) {
 
   const result: Record<string, any> = {};
   let updated = false;
+  let hasValue = false;
   for (let styleName in style) {
     if (!hasOwn(style, styleName)) {
       continue;
@@ -27,6 +28,10 @@ export function reactStyleToVueStyle(style: any) {
     const isCustomProperty = styleName.startsWith('--');
 
     let styleValue = style[styleName];
+    if (styleValue == null) {
+      updated = true;
+      continue;
+    }
     if (
       !isCustomProperty &&
       typeof styleValue === 'number' &&
@@ -50,7 +55,9 @@ export function reactStyleToVueStyle(style: any) {
       updated = true;
     }
     result[styleName] = styleValue;
+    hasValue = true;
   }
+  if (!hasValue) return null;
   if (updated) {
     if (__DEV__) {
       (globalThis as any).__VUACT_BENCH_RECORD__?.('style.toVue.created');

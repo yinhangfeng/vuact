@@ -298,7 +298,7 @@ describe('ReactLazyContextPropagation', () => {
     expect(root).toMatchRenderedOutput('1');
   });
 
-  test.skipIf(__VUACT_SKIP_TEST__, "context consumer bails out if context hasn't changed", async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)("context consumer bails out if context hasn't changed", async () => {
     const root = ReactNoop.createRoot();
 
     const Context = React.createContext(0);
@@ -346,7 +346,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableCache
-  test.skipIf(__VUACT_SKIP_TEST__, 'context is propagated across retries', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('context is propagated across retries', async () => {
     const root = ReactNoop.createRoot();
 
     const Context = React.createContext('A');
@@ -407,7 +407,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableCache
-  test.skipIf(__VUACT_SKIP_TEST__, 'multiple contexts are propagated across retries', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('multiple contexts are propagated across retries', async () => {
     // Same as previous test, but with multiple context providers
     const root = ReactNoop.createRoot();
 
@@ -487,7 +487,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableCache
-  test.skipIf(__VUACT_SKIP_TEST__, 'context is propagated across retries (legacy)', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('context is propagated across retries (legacy)', async () => {
     const root = ReactNoop.createLegacyRoot();
 
     const Context = React.createContext('A');
@@ -548,7 +548,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate www
-  test.skipIf(__VUACT_SKIP_TEST__, 'context is propagated through offscreen trees', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('context is propagated through offscreen trees', async () => {
     const LegacyHidden = React.unstable_LegacyHidden;
 
     const root = ReactNoop.createRoot();
@@ -594,7 +594,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate www
-  test.skipIf(__VUACT_SKIP_TEST__, 'multiple contexts are propagated across through offscreen trees', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('multiple contexts are propagated across through offscreen trees', async () => {
     // Same as previous test, but with multiple context providers
     const LegacyHidden = React.unstable_LegacyHidden;
 
@@ -751,7 +751,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableCache
-  test.skipIf(__VUACT_SKIP_TEST__, 'nested bailouts across retries', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('nested bailouts across retries', async () => {
     // Lazy context propagation will stop propagating when it hits the first
     // match. If we bail out again inside that tree, we must resume propagating.
 
@@ -820,7 +820,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate www
-  test.skipIf(__VUACT_SKIP_TEST__, 'nested bailouts through offscreen trees', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('nested bailouts through offscreen trees', async () => {
     // Lazy context propagation will stop propagating when it hits the first
     // match. If we bail out again inside that tree, we must resume propagating.
 

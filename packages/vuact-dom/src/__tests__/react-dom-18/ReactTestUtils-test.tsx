@@ -388,7 +388,7 @@ describe.skip('ReactTestUtils', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should throw when attempting to use a React element', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should throw when attempting to use a React element', () => {
       class SomeComponent extends React.Component {
         render() {
           return <div onClick={this.props.handleClick}>hello, world.</div>;

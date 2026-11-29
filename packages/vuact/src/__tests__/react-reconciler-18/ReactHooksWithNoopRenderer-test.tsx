@@ -156,7 +156,7 @@ describe('ReactHooksWithNoopRenderer', () => {
     return Promise.resolve().then(() => {});
   }
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'resumes after an interruption', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('resumes after an interruption', () => {
     function Counter(props, ref) {
       const [count, updateCount] = useState(0);
       useImperativeHandle(ref, () => ({updateCount}));
@@ -198,7 +198,7 @@ describe('ReactHooksWithNoopRenderer', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws inside class components', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws inside class components', () => {
     class BadCounter extends React.Component {
       render() {
         const [count] = useState(0);
@@ -264,7 +264,7 @@ describe('ReactHooksWithNoopRenderer', () => {
     });
   }
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws when called outside the render phase', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws when called outside the render phase', () => {
     expect(() => {
       expect(() => useState(0)).toThrow(
         "Cannot read property 'useState' of null",
@@ -547,7 +547,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([span(12)]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'throws after too many iterations', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('throws after too many iterations', () => {
       function Counter({row: newRow}) {
         const [count, setCount] = useState(0);
         setCount(count + 1);
@@ -585,7 +585,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([span(3)]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'uses reducer passed at time of render, not time of dispatch', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('uses reducer passed at time of render, not time of dispatch', () => {
       // This test is a bit contrived but it demonstrates a subtle edge case.
 
       // Reducer A increments by 1. Reducer B increments by 10.
@@ -653,7 +653,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([span(22)]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'discards render phase updates if something suspends', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('discards render phase updates if something suspends', async () => {
       const thenable = {then() {}};
       function Foo({signal}) {
         return (
@@ -709,7 +709,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(Scheduler).toFlushAndYield(['Suspend!']);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'discards render phase updates if something suspends, but not other updates in the same component', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('discards render phase updates if something suspends, but not other updates in the same component', async () => {
       const thenable = {then() {}};
       function Foo({signal}) {
         return (
@@ -930,7 +930,7 @@ describe('ReactHooksWithNoopRenderer', () => {
     });
 
     // Regression test for https://github.com/facebook/react/issues/14360
-    it.skipIf(__VUACT_SKIP_TEST__, 'handles dispatches with mixed priorities', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('handles dispatches with mixed priorities', () => {
       const INCREMENT = 'INCREMENT';
 
       function reducer(state, action) {
@@ -968,7 +968,7 @@ describe('ReactHooksWithNoopRenderer', () => {
   });
 
   describe('useEffect', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'simple mount and update', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('simple mount and update', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Passive effect [${props.count}]`);
@@ -996,7 +996,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'flushes passive effects even with sibling deletions', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('flushes passive effects even with sibling deletions', () => {
       function LayoutEffect(props) {
         useLayoutEffect(() => {
           Scheduler.unstable_yieldValue(`Layout effect`);
@@ -1031,7 +1031,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(Scheduler).toHaveYielded([]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'flushes passive effects even if siblings schedule an update', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('flushes passive effects even if siblings schedule an update', () => {
       function PassiveEffect(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue('Passive effect');
@@ -1069,7 +1069,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'flushes passive effects even if siblings schedule a new root', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('flushes passive effects even if siblings schedule a new root', () => {
       function PassiveEffect(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue('Passive effect');
@@ -1100,7 +1100,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 
+    it.skipIf(__VUACT_SKIP_TEST__)(
       'flushes effects serially by flushing old effects before flushing ' +
         "new ones, if they haven't already fired",
       () => {
@@ -1145,7 +1145,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       },
     );
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'defers passive effect destroy functions during unmount', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('defers passive effect destroy functions during unmount', () => {
       function Child({bar, foo}) {
         React.useEffect(() => {
           Scheduler.unstable_yieldValue('passive bar create');
@@ -1229,7 +1229,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not warn about state updates for unmounted components with pending passive unmounts', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not warn about state updates for unmounted components with pending passive unmounts', () => {
       let completePendingRequest = null;
       function Component() {
         Scheduler.unstable_yieldValue('Component');
@@ -1276,7 +1276,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not warn about state updates for unmounted components with pending passive unmounts for alternates', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not warn about state updates for unmounted components with pending passive unmounts for alternates', () => {
       let setParentState = null;
       const setChildStates = [];
 
@@ -1369,7 +1369,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not warn about state updates for unmounted components with no pending passive unmounts', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not warn about state updates for unmounted components with no pending passive unmounts', () => {
       let completePendingRequest = null;
       function Component() {
         Scheduler.unstable_yieldValue('Component');
@@ -1404,7 +1404,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not warn if there are pending passive unmount effects but not for the current fiber', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not warn if there are pending passive unmount effects but not for the current fiber', () => {
       let completePendingRequest = null;
       function ComponentWithXHR() {
         Scheduler.unstable_yieldValue('Component');
@@ -1462,7 +1462,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not warn if there are updates after pending passive unmount effects have been flushed', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not warn if there are updates after pending passive unmount effects have been flushed', () => {
       let updaterFunction;
 
       function Component() {
@@ -1497,7 +1497,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not show a warning when a component updates its own state from within passive unmount function', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not show a warning when a component updates its own state from within passive unmount function', () => {
       function Component() {
         Scheduler.unstable_yieldValue('Component');
         const [didLoad, setDidLoad] = React.useState(false);
@@ -1527,7 +1527,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not show a warning when a component updates a child state from within passive unmount function', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not show a warning when a component updates a child state from within passive unmount function', () => {
       function Parent() {
         Scheduler.unstable_yieldValue('Parent');
         const updaterRef = useRef(null);
@@ -1566,7 +1566,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not show a warning when a component updates a parents state from within passive unmount function', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not show a warning when a component updates a parents state from within passive unmount function', () => {
       function Parent() {
         const [state, setState] = React.useState(false);
         Scheduler.unstable_yieldValue('Parent');
@@ -1599,7 +1599,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'updates have async priority', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('updates have async priority', () => {
       function Counter(props) {
         const [count, updateCount] = useState('(empty)');
         useEffect(() => {
@@ -1634,7 +1634,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'updates have async priority even if effects are flushed early', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('updates have async priority even if effects are flushed early', () => {
       function Counter(props) {
         const [count, updateCount] = useState('(empty)');
         useEffect(() => {
@@ -1693,7 +1693,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not flush non-discrete passive effects when flushing sync', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not flush non-discrete passive effects when flushing sync', () => {
       let _updateCount;
       function Counter(props) {
         const [count, updateCount] = useState(0);
@@ -1730,7 +1730,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([span('Count: 1')]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 
+    it.skipIf(__VUACT_SKIP_TEST__)(
       'in legacy mode, useEffect is deferred and updates finish synchronously ' +
         '(in a single batch)',
       async () => {
@@ -1766,7 +1766,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       },
     );
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'flushSync is not allowed', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('flushSync is not allowed', () => {
       function Counter(props) {
         const [count, updateCount] = useState('(empty)');
         useEffect(() => {
@@ -1796,7 +1796,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([span('Count: 0')]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'unmounts previous effect', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('unmounts previous effect', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Did create [${props.count}]`);
@@ -1827,7 +1827,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(Scheduler).toHaveYielded(['Did destroy [0]', 'Did create [1]']);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'unmounts on deletion', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('unmounts on deletion', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Did create [${props.count}]`);
@@ -1852,7 +1852,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'unmounts on deletion after skipped effect', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('unmounts on deletion after skipped effect', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Did create [${props.count}]`);
@@ -1887,7 +1887,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'always fires effects if no dependencies are provided', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('always fires effects if no dependencies are provided', () => {
       function effect() {
         Scheduler.unstable_yieldValue(`Did create`);
         return () => {
@@ -1923,7 +1923,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'skips effect if inputs have not changed', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('skips effect if inputs have not changed', () => {
       function Counter(props) {
         const text = `${props.label}: ${props.count}`;
         useEffect(() => {
@@ -1984,7 +1984,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'multiple effects', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('multiple effects', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Did commit 1 [${props.count}]`);
@@ -2014,7 +2014,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(Scheduler).toHaveYielded(['Did commit 1 [1]', 'Did commit 2 [1]']);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'unmounts all previous effects before creating any new ones', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('unmounts all previous effects before creating any new ones', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Mount A [${props.count}]`);
@@ -2055,7 +2055,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'unmounts all previous effects between siblings before creating any new ones', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('unmounts all previous effects between siblings before creating any new ones', () => {
       function Counter({count, label}) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Mount ${label} [${count}]`);
@@ -2116,7 +2116,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'handles errors in create on mount', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('handles errors in create on mount', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Mount A [${props.count}]`);
@@ -2154,7 +2154,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'handles errors in create on update', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('handles errors in create on update', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Mount A [${props.count}]`);
@@ -2207,7 +2207,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'handles errors in destroy on update', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('handles errors in destroy on update', () => {
       function Counter(props) {
         useEffect(() => {
           Scheduler.unstable_yieldValue(`Mount A [${props.count}]`);
@@ -2265,7 +2265,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'works with memo', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('works with memo', () => {
       function Counter({count}) {
         useLayoutEffect(() => {
           Scheduler.unstable_yieldValue('Mount: ' + count);
@@ -2773,7 +2773,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'fires insertion effects before layout effects', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('fires insertion effects before layout effects', () => {
       let committedText = '(empty)';
 
       function Counter(props) {
@@ -2835,7 +2835,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(Scheduler).toHaveYielded(['Destroy passive [current: 0]']);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'force flushes passive effects before firing new insertion effects', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('force flushes passive effects before firing new insertion effects', () => {
       let committedText = '(empty)';
 
       function Counter(props) {
@@ -2902,7 +2902,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'fires all insertion effects (interleaved) before firing any layout effects', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('fires all insertion effects (interleaved) before firing any layout effects', () => {
       let committedA = '(empty)';
       let committedB = '(empty)';
 
@@ -3121,7 +3121,7 @@ describe('ReactHooksWithNoopRenderer', () => {
         }
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'warns when setState is called from insertion effect setup', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('warns when setState is called from insertion effect setup', () => {
       function App(props) {
         const [, setX] = useState(0);
         useInsertionEffect(() => {
@@ -3159,7 +3159,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'warns when setState is called from insertion effect cleanup', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('warns when setState is called from insertion effect cleanup', () => {
       function App(props) {
         const [, setX] = useState(0);
         useInsertionEffect(() => {
@@ -3204,7 +3204,7 @@ describe('ReactHooksWithNoopRenderer', () => {
   });
 
   describe('useLayoutEffect', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'fires layout effects after the host has been mutated', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('fires layout effects after the host has been mutated', () => {
       function getCommittedText() {
         const yields = Scheduler.unstable_clearYields();
         const children = ReactNoop.getChildren();
@@ -3243,7 +3243,7 @@ describe('ReactHooksWithNoopRenderer', () => {
       expect(ReactNoop.getChildren()).toEqual([span(1)]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'force flushes passive effects before firing new layout effects', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('force flushes passive effects before firing new layout effects', () => {
       let committedText = '(empty)';
 
       function Counter(props) {
@@ -3692,8 +3692,8 @@ describe('ReactHooksWithNoopRenderer', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'useTransition', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'delays showing loading state until after timeout', async () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('useTransition', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('delays showing loading state until after timeout', async () => {
       let transition;
       function App() {
         const [show, setShow] = useState(false);
@@ -3753,8 +3753,8 @@ describe('ReactHooksWithNoopRenderer', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'useDeferredValue', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'defers text value', async () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('useDeferredValue', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('defers text value', async () => {
       function TextBox({text}) {
         return <AsyncText text={text} />;
       }
@@ -3822,7 +3822,7 @@ describe('ReactHooksWithNoopRenderer', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'progressive enhancement (not supported)', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('progressive enhancement (not supported)', () => {
     it('mount additional state', () => {
       let updateA;
       let updateB;
@@ -4143,7 +4143,7 @@ describe('ReactHooksWithNoopRenderer', () => {
     expect(ReactNoop).toMatchRenderedOutput('0');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'useReducer applies potential no-op changes if made relevant by other updates in the batch', () => {
+  it('useReducer applies potential no-op changes if made relevant by other updates in the batch', () => {
     let setDisabled;
     let increment;
 
@@ -4419,7 +4419,7 @@ describe('ReactHooksWithNoopRenderer', () => {
   });
 
   // @gate enableSuspenseList
-  it.skipIf(__VUACT_SKIP_TEST__, 'regression: SuspenseList causes unmounts to be dropped on deletion', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('regression: SuspenseList causes unmounts to be dropped on deletion', async () => {
     function Row({label}) {
       useEffect(() => {
         Scheduler.unstable_yieldValue('Mount ' + label);

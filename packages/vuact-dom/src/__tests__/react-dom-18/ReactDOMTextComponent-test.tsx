@@ -285,7 +285,7 @@ describe('ReactDOMTextComponent', () => {
     expect(el.innerHTML).toBe('<div></div>');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws for Temporal-like text nodes', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws for Temporal-like text nodes', () => {
     const el = document.createElement('div');
     class TemporalLike {
       valueOf() {

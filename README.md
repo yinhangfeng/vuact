@@ -19,7 +19,7 @@ Vuact = Vue + React. It is a compatibility layer that simulates the React runtim
 - Compatible with React 18 and all earlier versions (React 19 support is in progress)
 - Vue and React components can call each other and nest freely
 - Extends both Vue and React: Vuact is like the union of Vue and React, so you can use Vue reactivity directly inside React components
-- Tested: passes most of the core React test cases
+- Tested against selected upstream React test cases; compatibility is still being expanded
 
 ## Hello World
 React component `Select.tsx`:
@@ -209,14 +209,12 @@ pnpm examples
 ## Compatibility
 - Vuact currently targets React 16–18, and already implements most React 19 features
 - Vuact ships ESM only, while React is CJS; you may hit CJS-imports-ESM issues, so please use a modern bundler
-- Since Vuact is based on Vue, there are limitations that make it impossible to fully simulate React
-  - Vue uses recursive rendering, so React concurrent rendering cannot be implemented
-  - Vue mutates the DOM while rendering recursively and does not have a React-like commit phase, so the call timing of useInsertionEffect and getSnapshotBeforeUpdate differs from React
-- Places where @vue/runtime-dom cannot fully align with react-dom
-  - react-dom’s SyntheticEvent system differs from the standard web event system (e.g. input triggers change)
-  - react-dom has special handling for certain native DOM elements, such as input/form
+- Vuact renders recursively through Vue rather than React Fiber, so concurrent rendering, interruption/replay, and exact commit/effect timing are not fully equivalent; this can affect `useInsertionEffect`, `getSnapshotBeforeUpdate`, Suspense, transitions, and `flushSync`
+- DOM events use Vue/standard browser semantics rather than React's complete SyntheticEvent behavior; event delegation and synthesized events such as `input`/`change` may differ
+- Test coverage for React-specific form controls, hydration/streaming SSR, legacy context/string refs, and some development warnings is still incomplete, so behavior may differ
 - React 19 RSC is not supported
-- For other mismatches vs React, search this repo for `TODO vuact` and check the corresponding test cases. By importance: `TODO vuact0` `TODO vuact1` `TODO vuact2` `TODO vuact3`, where `TODO vuact0` has the biggest impact
+- React internals such as custom reconcilers, persistent renderers, Fiber profiling, and DevTools Fiber integration are outside Vuact's compatibility target
+- See the [React 18 upstream test report](docs/react-18-upstream-test-report.md) for verified coverage and remaining gaps. For code-level mismatches, search for `TODO vuact0` through `TODO vuact3` (`vuact0` has the highest impact)
 
 ## Advanced Configuration
 

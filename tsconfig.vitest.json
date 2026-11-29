@@ -1,5 +1,6 @@
 {
   "extends": ["./tsconfig.dom-base.json", "./tsconfig.node-base.json"],
+  "files": ["./playground/env.d.ts"],
   "include": [
     "./test/**/*",
     "./scripts/__tests__/**/*",

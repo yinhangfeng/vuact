@@ -121,7 +121,7 @@ describe('ReactDOM', () => {
     expect(dog.className).toBe('bigdog');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws in render() if the mount callback is not a function', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws in render() if the mount callback is not a function', () => {
     function Foo() {
       this.a = 1;
       this.b = 2;
@@ -173,7 +173,7 @@ describe('ReactDOM', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws in render() if the update callback is not a function', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws in render() if the update callback is not a function', () => {
     function Foo() {
       this.a = 1;
       this.b = 2;
@@ -228,7 +228,7 @@ describe('ReactDOM', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'preserves focus', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('preserves focus', () => {
     let input;
     let input2;
     class A extends React.Component {
@@ -288,7 +288,7 @@ describe('ReactDOM', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'calls focus() on autoFocus elements after they have been mounted to the DOM', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('calls focus() on autoFocus elements after they have been mounted to the DOM', () => {
     const originalFocus = HTMLElement.prototype.focus;
 
     try {

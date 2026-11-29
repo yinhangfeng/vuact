@@ -14,7 +14,7 @@ let getCacheForType;
 let caches;
 let seededCache;
 
-describe.skip('ReactSuspenseFallback', () => {
+describe('ReactSuspenseFallback', () => {
   beforeEach(() => {
     jest.resetModules();
 

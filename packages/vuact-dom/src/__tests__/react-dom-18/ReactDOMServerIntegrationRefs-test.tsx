@@ -81,7 +81,7 @@ describe('ReactDOMServerIntegration', () => {
       expect(refElement).toBe(e);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should have string refs on client when rendered over server markup', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should have string refs on client when rendered over server markup', async () => {
       class RefsComponent extends React.Component {
         render() {
           return <div ref="myDiv" />;

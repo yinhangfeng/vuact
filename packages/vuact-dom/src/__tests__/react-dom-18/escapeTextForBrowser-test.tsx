@@ -29,7 +29,7 @@ describe('escapeTextForBrowser', () => {
     expect(response).toMatch('<span>&quot;</span>');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'single quote is escaped when passed as text content', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('single quote is escaped when passed as text content', async () => {
     const response = await ReactDOMServer.renderToString(<span>{"'"}</span>);
     expect(response).toMatch('<span>&#x27;</span>');
   });
@@ -54,7 +54,7 @@ describe('escapeTextForBrowser', () => {
     expect(response).toMatch('<img data-attr="42"');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'escape text content representing a script tag', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('escape text content representing a script tag', async () => {
     const response = await ReactDOMServer.renderToString(
       <span>{'<script type=\'\' src=""></script>'}</span>,
     );

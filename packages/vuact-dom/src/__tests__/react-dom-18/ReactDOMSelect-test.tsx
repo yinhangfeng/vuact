@@ -25,7 +25,7 @@ describe('ReactDOMSelect', () => {
     ReactTestUtils = require('react-dom/test-utils');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should allow setting `defaultValue`', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should allow setting `defaultValue`', () => {
     const stub = (
       <select defaultValue="giraffe">
         <option value="monkey">A monkey!</option>
@@ -55,7 +55,7 @@ describe('ReactDOMSelect', () => {
     }).not.toThrow();
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not control when using `defaultValue`', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not control when using `defaultValue`', () => {
     const el = (
       <select defaultValue="giraffe">
         <option value="monkey">A monkey!</option>
@@ -74,7 +74,7 @@ describe('ReactDOMSelect', () => {
     expect(node.value).toEqual('monkey');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should allow setting `defaultValue` with multiple', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should allow setting `defaultValue` with multiple', () => {
     const stub = (
       <select multiple={true} defaultValue={['giraffe', 'gorilla']}>
         <option value="monkey">A monkey!</option>
@@ -174,7 +174,7 @@ describe('ReactDOMSelect', () => {
     }).not.toThrow();
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should allow setting `value` with multiple', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should allow setting `value` with multiple', () => {
     const stub = (
       <select multiple={true} value={['giraffe', 'gorilla']} onChange={noop}>
         <option value="monkey">A monkey!</option>
@@ -203,7 +203,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(false); // gorilla
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should allow setting `value` to __proto__ with multiple', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should allow setting `value` to __proto__ with multiple', () => {
     const stub = (
       <select multiple={true} value={['__proto__', 'gorilla']} onChange={noop}>
         <option value="monkey">A monkey!</option>
@@ -232,7 +232,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(false); // gorilla
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not select other options automatically', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not select other options automatically', () => {
     const stub = (
       <select multiple={true} value={['12']} onChange={noop}>
         <option value="1">one</option>
@@ -247,7 +247,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(true); // twelve
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should reset child options selected when they are changed and `value` is set', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should reset child options selected when they are changed and `value` is set', () => {
     const stub = <select multiple={true} value={['a', 'b']} onChange={noop} />;
     const container = document.createElement('div');
     const node = ReactDOM.render(stub, container);
@@ -266,7 +266,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(false); // c
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should allow setting `value` with `objectToString`', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should allow setting `value` with `objectToString`', () => {
     const objectToString = {
       animal: 'giraffe',
       toString: function() {
@@ -305,7 +305,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(false); // gorilla
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should allow switching to multiple', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should allow switching to multiple', () => {
     const stub = (
       <select defaultValue="giraffe">
         <option value="monkey">A monkey!</option>
@@ -334,7 +334,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(true); // gorilla
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should allow switching from multiple', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should allow switching from multiple', () => {
     const stub = (
       <select multiple={true} defaultValue={['giraffe', 'gorilla']}>
         <option value="monkey">A monkey!</option>
@@ -362,7 +362,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(true); // gorilla
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not select an item when size is initially set to greater than 1', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not select an item when size is initially set to greater than 1', () => {
     const stub = (
       <select size="2">
         <option value="monkey">A monkey!</option>
@@ -381,7 +381,7 @@ describe('ReactDOMSelect', () => {
     expect(select.selectedIndex).toBe(-1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should remember value when switching to uncontrolled', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should remember value when switching to uncontrolled', () => {
     const stub = (
       <select value={'giraffe'} onChange={noop}>
         <option value="monkey">A monkey!</option>
@@ -404,7 +404,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(false); // gorilla
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should remember updated value when switching to uncontrolled', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should remember updated value when switching to uncontrolled', () => {
     const stub = (
       <select value={'giraffe'} onChange={noop}>
         <option value="monkey">A monkey!</option>
@@ -434,7 +434,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(true); // gorilla
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should support server-side rendering', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support server-side rendering', async () => {
     const stub = (
       <select value="giraffe" onChange={noop}>
         <option value="monkey">A monkey!</option>
@@ -453,7 +453,7 @@ describe('ReactDOMSelect', () => {
     expect(options[2].selected).toBe(false);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should support server-side rendering with defaultValue', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support server-side rendering with defaultValue', async () => {
     const stub = (
       <select defaultValue="giraffe">
         <option value="monkey">A monkey!</option>
@@ -472,7 +472,7 @@ describe('ReactDOMSelect', () => {
     expect(options[2].selected).toBe(false);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should support server-side rendering with dangerouslySetInnerHTML', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should support server-side rendering with dangerouslySetInnerHTML', async () => {
     const stub = (
       <select defaultValue="giraffe">
         <option
@@ -508,7 +508,7 @@ describe('ReactDOMSelect', () => {
     expect(options[2].selected).toBe(false);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should support server-side rendering with multiple', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should support server-side rendering with multiple', async () => {
     const stub = (
       <select multiple={true} value={['giraffe', 'gorilla']} onChange={noop}>
         <option value="monkey">A monkey!</option>
@@ -527,7 +527,7 @@ describe('ReactDOMSelect', () => {
     expect(options[2].selected).toBe(true);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not control defaultValue if re-adding options', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not control defaultValue if re-adding options', () => {
     const container = document.createElement('div');
 
     const node = ReactDOM.render(
@@ -616,7 +616,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(false); // gorilla
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should warn if value is null', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn if value is null', () => {
     expect(() =>
       ReactTestUtils.renderIntoDocument(
         <select value={null}>
@@ -675,7 +675,7 @@ describe('ReactDOMSelect', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should refresh state on change', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should refresh state on change', () => {
     const stub = (
       <select value="giraffe" onChange={noop}>
         <option value="monkey">A monkey!</option>
@@ -699,7 +699,7 @@ describe('ReactDOMSelect', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should warn if value and defaultValue props are specified', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn if value and defaultValue props are specified', () => {
     expect(() =>
       ReactTestUtils.renderIntoDocument(
         <select value="giraffe" defaultValue="giraffe" readOnly={true}>
@@ -725,14 +725,14 @@ describe('ReactDOMSelect', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not warn about missing onChange in uncontrolled textareas', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not warn about missing onChange in uncontrolled textareas', () => {
     const container = document.createElement('div');
     ReactDOM.render(<select />, container);
     ReactDOM.unmountComponentAtNode(container);
     ReactDOM.render(<select value={undefined} />, container);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should be able to safely remove select onChange', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should be able to safely remove select onChange', () => {
     function changeView() {
       ReactDOM.unmountComponentAtNode(container);
     }
@@ -750,7 +750,7 @@ describe('ReactDOMSelect', () => {
     expect(() => ReactTestUtils.Simulate.change(node)).not.toThrow();
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should select grandchild options nested inside an optgroup', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should select grandchild options nested inside an optgroup', () => {
     const stub = (
       <select value="b" onChange={noop}>
         <optgroup label="group">
@@ -768,7 +768,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(false); // c
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should allow controlling `value` in a nested render', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should allow controlling `value` in a nested render', () => {
     let selectNode;
 
     class Parent extends React.Component {
@@ -832,7 +832,7 @@ describe('ReactDOMSelect', () => {
     document.body.removeChild(container);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not select first option by default when multiple is set and no defaultValue is set', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not select first option by default when multiple is set and no defaultValue is set', () => {
     const stub = (
       <select multiple={true} onChange={noop}>
         <option value="a">a</option>
@@ -848,7 +848,7 @@ describe('ReactDOMSelect', () => {
     expect(node.options[2].selected).toBe(false); // c
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'When given a Symbol value', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('When given a Symbol value', () => {
     it('treats initial Symbol value as an empty string', () => {
       let node;
 
@@ -934,7 +934,7 @@ describe('ReactDOMSelect', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'When given a function value', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('When given a function value', () => {
     it('treats initial function value as an empty string', () => {
       let node;
 
@@ -1020,7 +1020,7 @@ describe('ReactDOMSelect', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'When given a Temporal.PlainDate-like value', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('When given a Temporal.PlainDate-like value', () => {
     class TemporalLike {
       valueOf() {
         // Throwing here is the behavior of ECMAScript "Temporal" date/time API.

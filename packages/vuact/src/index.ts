@@ -32,6 +32,7 @@ export { provideContext, injectContext, VueContextProvider } from './context';
 export { lazyReactToVue } from './lazy';
 export * from './use-vue-effect-scope';
 export { domComponentsRegistry } from './dom-components';
+export * from './vue-interop';
 export type {
   ReactComponentRefType,
   ToVuactDefineComponent,

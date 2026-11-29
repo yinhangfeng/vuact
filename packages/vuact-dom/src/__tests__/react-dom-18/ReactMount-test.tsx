@@ -28,7 +28,7 @@ describe('ReactMount', () => {
   });
 
   describe('unmountComponentAtNode', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'throws when given a non-node', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('throws when given a non-node', () => {
       const nodeArray = document.getElementsByTagName('div');
       expect(() => {
         ReactDOM.unmountComponentAtNode(nodeArray);
@@ -207,7 +207,7 @@ describe('ReactMount', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should warn if the unmounted node was rendered by another copy of React', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn if the unmounted node was rendered by another copy of React', () => {
     jest.resetModules();
     const ReactDOMOther = require('react-dom');
     const container = document.createElement('div');
@@ -278,7 +278,7 @@ describe('ReactMount', () => {
     expect(calls).toBe(5);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'initial mount of legacy root is sync inside batchedUpdates, as if it were wrapped in flushSync', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('initial mount of legacy root is sync inside batchedUpdates, as if it were wrapped in flushSync', () => {
     const container1 = document.createElement('div');
     const container2 = document.createElement('div');
 
@@ -313,7 +313,7 @@ describe('ReactMount', () => {
     expect(container2.textContent).toEqual('a!');
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'mount point is a comment node', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('mount point is a comment node', () => {
     let containerDiv;
     let mountPoint;
 

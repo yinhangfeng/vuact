@@ -61,7 +61,7 @@ describe.skip('ReactIncrementalErrorHandling', () => {
     );
   }
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'recovers from errors asynchronously', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('recovers from errors asynchronously', () => {
     class ErrorBoundary extends React.Component {
       state = {error: null};
       static getDerivedStateFromError(error) {
@@ -271,7 +271,7 @@ describe.skip('ReactIncrementalErrorHandling', () => {
     expect(ReactNoop.getChildren()).toEqual([span('Caught an error: oops!')]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, "retries at a lower priority if there's additional pending work", async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)("retries at a lower priority if there's additional pending work", async () => {
     function App(props) {
       if (props.isBroken) {
         Scheduler.unstable_yieldValue('error');
@@ -312,7 +312,7 @@ describe.skip('ReactIncrementalErrorHandling', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not include offscreen work when retrying after an error', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not include offscreen work when retrying after an error', () => {
     function App(props) {
       if (props.isBroken) {
         Scheduler.unstable_yieldValue('error');
@@ -428,7 +428,7 @@ describe.skip('ReactIncrementalErrorHandling', () => {
     expect(ReactNoop.getChildren()).toEqual([]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'retries one more time if an error occurs during a render that expires midway through the tree', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('retries one more time if an error occurs during a render that expires midway through the tree', async () => {
     function Oops({unused}) {
       Scheduler.unstable_yieldValue('Oops');
       throw new Error('Oops');
@@ -564,7 +564,7 @@ describe.skip('ReactIncrementalErrorHandling', () => {
     expect(ReactNoop.getChildren()).toEqual([span('Caught an error: Hello.')]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'catches render error in a boundary during partial deferred mounting', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('catches render error in a boundary during partial deferred mounting', () => {
     class ErrorBoundary extends React.Component {
       state = {error: null};
       componentDidCatch(error) {

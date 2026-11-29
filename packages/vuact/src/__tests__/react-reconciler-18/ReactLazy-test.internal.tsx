@@ -119,7 +119,7 @@ describe('ReactLazy', () => {
     expect(root).toMatchRenderedOutput('Error: oh no');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'multiple lazy components', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('multiple lazy components', async () => {
     function Foo() {
       return <Text text="Foo" />;
     }
@@ -160,7 +160,7 @@ describe('ReactLazy', () => {
     expect(root).toMatchRenderedOutput('FooBar');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not support arbitrary promises, only module objects', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not support arbitrary promises, only module objects', async () => {
     spyOnDev(console, 'error');
 
     const LazyText = lazy(async () => Text);
@@ -187,7 +187,7 @@ describe('ReactLazy', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'throws if promise rejects', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('throws if promise rejects', async () => {
     const LazyText = lazy(async () => {
       throw new Error('Bad network');
     });
@@ -211,7 +211,7 @@ describe('ReactLazy', () => {
     expect(Scheduler).toFlushAndThrow('Bad network');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'mount and reorder', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('mount and reorder', async () => {
     class Child extends React.Component {
       componentDidMount() {
         Scheduler.unstable_yieldValue('Did mount: ' + this.props.label);
@@ -364,7 +364,7 @@ describe('ReactLazy', () => {
     expect(root).toMatchRenderedOutput('SiblingB');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'resolves defaultProps without breaking bailout due to unchanged props and state, #17151', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('resolves defaultProps without breaking bailout due to unchanged props and state, #17151', async () => {
     class LazyImpl extends React.Component {
       static defaultProps = {value: 0};
 
@@ -455,7 +455,7 @@ describe('ReactLazy', () => {
     expect(root).toMatchRenderedOutput('Not lazy: 0Lazy: 0');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'sets defaultProps for modern lifecycles', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('sets defaultProps for modern lifecycles', async () => {
     class C extends React.Component {
       static defaultProps = {text: 'A'};
       state = {};
@@ -682,7 +682,7 @@ describe('ReactLazy', () => {
     expect(root).toMatchRenderedOutput('Friends Bye');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'throws with a useful error when wrapping invalid type with lazy()', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('throws with a useful error when wrapping invalid type with lazy()', async () => {
     const BadLazy = lazy(() => fakeImport(42));
 
     const root = ReactTestRenderer.create(
@@ -708,7 +708,7 @@ describe('ReactLazy', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'throws with a useful error when wrapping lazy() multiple times', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('throws with a useful error when wrapping lazy() multiple times', async () => {
     const Lazy1 = lazy(() => fakeImport(Text));
     const Lazy2 = lazy(() => fakeImport(Lazy1));
 
@@ -831,7 +831,7 @@ describe('ReactLazy', () => {
     await verifyInnerPropTypesAreChecked(Add, true);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'respects propTypes on function component without defaultProps', async () => {
+  it('respects propTypes on function component without defaultProps', async () => {
     function Add(props) {
       return props.inner + props.outer;
     }
@@ -841,7 +841,7 @@ describe('ReactLazy', () => {
     await verifyInnerPropTypesAreChecked(Add);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'respects propTypes on class component with defaultProps', async () => {
+  it('respects propTypes on class component with defaultProps', async () => {
     class Add extends React.Component {
       render() {
         expect(this.props.innerWithDefault).toBe(42);
@@ -1233,7 +1233,7 @@ describe('ReactLazy', () => {
     }).toErrorDev('Function components cannot be given refs');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should error with a component stack naming the resolved component', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should error with a component stack naming the resolved component', async () => {
     let componentStackMessage;
 
     const LazyText = lazy(() =>
@@ -1277,7 +1277,7 @@ describe('ReactLazy', () => {
     expect(componentStackMessage).toContain('in ResolvedText');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should error with a component stack containing Lazy if unresolved', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should error with a component stack containing Lazy if unresolved', () => {
     let componentStackMessage;
 
     const LazyText = lazy(() => ({
@@ -1314,7 +1314,7 @@ describe('ReactLazy', () => {
     expect(componentStackMessage).toContain('in Lazy');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'mount and reorder lazy types', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('mount and reorder lazy types', async () => {
     class Child extends React.Component {
       componentWillUnmount() {
         Scheduler.unstable_yieldValue('Did unmount: ' + this.props.label);
@@ -1430,7 +1430,7 @@ describe('ReactLazy', () => {
     expect(root).toMatchRenderedOutput('ba');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'mount and reorder lazy types (legacy mode)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('mount and reorder lazy types (legacy mode)', async () => {
     class Child extends React.Component {
       componentDidMount() {
         Scheduler.unstable_yieldValue('Did mount: ' + this.props.label);
@@ -1518,7 +1518,7 @@ describe('ReactLazy', () => {
     expect(root).toMatchRenderedOutput('ba');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'mount and reorder lazy elements', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('mount and reorder lazy elements', async () => {
     class Child extends React.Component {
       componentDidMount() {
         Scheduler.unstable_yieldValue('Did mount: ' + this.props.label);
@@ -1599,7 +1599,7 @@ describe('ReactLazy', () => {
     expect(root).toMatchRenderedOutput('ba');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'mount and reorder lazy elements (legacy mode)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('mount and reorder lazy elements (legacy mode)', async () => {
     class Child extends React.Component {
       componentDidMount() {
         Scheduler.unstable_yieldValue('Did mount: ' + this.props.label);

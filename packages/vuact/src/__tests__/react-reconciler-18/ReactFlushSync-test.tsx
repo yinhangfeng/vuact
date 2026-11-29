@@ -8,7 +8,7 @@ let startTransition;
 
 // TODO: Migrate tests to React DOM instead of React Noop
 
-describe.skip('ReactFlushSync', () => {
+describe('ReactFlushSync', () => {
   beforeEach(() => {
     jest.resetModules();
 
@@ -26,7 +26,7 @@ describe.skip('ReactFlushSync', () => {
     return text;
   }
 
-  test('changes priority of updates in useEffect', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('changes priority of updates in useEffect', async () => {
     function App() {
       const [syncState, setSyncState] = useState(0);
       const [state, setState] = useState(0);
@@ -67,7 +67,7 @@ describe.skip('ReactFlushSync', () => {
     expect(root).toMatchRenderedOutput('1, 1');
   });
 
-  test('nested with startTransition', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('nested with startTransition', async () => {
     let setSyncState;
     let setState;
     function App() {
@@ -130,7 +130,7 @@ describe.skip('ReactFlushSync', () => {
     });
   });
 
-  test('do not flush passive effects synchronously after render in legacy mode', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('do not flush passive effects synchronously after render in legacy mode', async () => {
     function App() {
       useEffect(() => {
         Scheduler.unstable_yieldValue('Effect');
@@ -154,7 +154,7 @@ describe.skip('ReactFlushSync', () => {
     expect(Scheduler).toHaveYielded(['Effect']);
   });
 
-  test('flush pending passive effects before scope is called in legacy mode', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('flush pending passive effects before scope is called in legacy mode', async () => {
     let currentStep = 0;
 
     function App({step}) {
@@ -210,7 +210,7 @@ describe.skip('ReactFlushSync', () => {
     expect(Scheduler).toHaveYielded(['Effect']);
   });
 
-  test('does not flush pending passive effects', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('does not flush pending passive effects', async () => {
     function App() {
       useEffect(() => {
         Scheduler.unstable_yieldValue('Effect');

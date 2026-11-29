@@ -1,0 +1,158 @@
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join, relative } from 'path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { REACT_18_BASELINE } from '../react-18-tests/manifest.js';
+import { REACT_19_BASELINE } from '../react-19-tests/manifest.js';
+import {
+  assertReact18Commit,
+  assertReact19Commit,
+  copySelectedReact18Sources,
+  copySelectedReact19Sources,
+} from '../sync-react-tests.js';
+
+const temporaryRoots: string[] = [];
+
+function createTemporaryDirectory(name: string) {
+  const directory = join(
+    tmpdir(),
+    `vuact-${name}-${process.pid}-${temporaryRoots.length}`
+  );
+  rmSync(directory, { recursive: true, force: true });
+  mkdirSync(directory, { recursive: true });
+  temporaryRoots.push(directory);
+  return directory;
+}
+
+function writeUpstreamTest(
+  reactRootDir: string,
+  packageName: string,
+  fileName: string
+) {
+  const directory = join(
+    reactRootDir,
+    'packages',
+    packageName,
+    'src',
+    '__tests__'
+  );
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, fileName), `// ${packageName}/${fileName}\n`);
+}
+
+function listRelativeFiles(root: string, directory = root): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory()
+      ? listRelativeFiles(root, path)
+      : [relative(root, path)];
+  });
+}
+
+afterEach(() => {
+  for (const root of temporaryRoots.splice(0)) {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+describe('React 19 upstream test synchronization', () => {
+  it('pins the approved stable React baseline', () => {
+    expect(REACT_19_BASELINE).toEqual({
+      repository: 'https://github.com/facebook/react.git',
+      tag: 'v19.2.8',
+      commit: '1dd4ecbdabf826f527fc9a58c05ea70375b7d170',
+    });
+  });
+
+  it('copies only selected upstream sources into staging', () => {
+    const reactRootDir = createTemporaryDirectory('react-upstream');
+    const stagingRoot = createTemporaryDirectory('react-staging');
+
+    writeUpstreamTest(reactRootDir, 'react-reconciler', 'ReactUse-test.js');
+    writeUpstreamTest(
+      reactRootDir,
+      'react-reconciler',
+      'ReactAsyncActions-test.js'
+    );
+    writeUpstreamTest(
+      reactRootDir,
+      'react-reconciler',
+      'ReactDeferredValue-test.js'
+    );
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMForm-test.js');
+    writeUpstreamTest(reactRootDir, 'react-dom', 'refs-test.js');
+    writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
+
+    copySelectedReact19Sources({ reactRootDir, stagingRoot });
+
+    expect(listRelativeFiles(stagingRoot).sort()).toEqual([
+      'react-dom/ReactDOMForm-test.ts',
+      'react-dom/refs-test.ts',
+      'react-reconciler/ReactAsyncActions-test.ts',
+      'react-reconciler/ReactDeferredValue-test.ts',
+      'react-reconciler/ReactUse-test.ts',
+    ]);
+    expect(existsSync(join(stagingRoot, 'react-dom/Unsupported-test.ts'))).toBe(
+      false
+    );
+  });
+
+  it('rejects an upstream checkout at the wrong commit', () => {
+    expect(() => assertReact19Commit('deadbeef')).toThrow(
+      `React 19 commit mismatch: expected ${REACT_19_BASELINE.commit}, received deadbeef`
+    );
+  });
+});
+
+describe('React 18 upstream test synchronization', () => {
+  it('copies React 18 sources only into staging', () => {
+    const reactRootDir = createTemporaryDirectory('react-18-upstream');
+    const allowedStagingRoot = createTemporaryDirectory('react-18-staging');
+    const stagingRoot = join(allowedStagingRoot, 'selected');
+
+    writeUpstreamTest(reactRootDir, 'react', 'ReactChildren-test.js');
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOM-test.js');
+    writeUpstreamTest(
+      reactRootDir,
+      'react-reconciler',
+      'ReactFragment-test.js'
+    );
+
+    copySelectedReact18Sources({
+      reactRootDir,
+      stagingRoot,
+      allowedStagingRoot,
+    });
+
+    expect(listRelativeFiles(stagingRoot).sort()).toEqual([
+      'react-dom/ReactDOM-test.js',
+      'react-reconciler/ReactFragment-test.js',
+      'react/ReactChildren-test.js',
+    ]);
+  });
+
+  it('rejects a React 18 staging path outside the allowed root before deleting it', () => {
+    const reactRootDir = createTemporaryDirectory('react-18-unsafe-upstream');
+    const allowedStagingRoot = createTemporaryDirectory(
+      'react-18-allowed-staging'
+    );
+    const protectedRoot = createTemporaryDirectory('react-18-protected');
+    const marker = join(protectedRoot, 'keep.txt');
+    writeFileSync(marker, 'keep');
+
+    expect(() =>
+      copySelectedReact18Sources({
+        reactRootDir,
+        stagingRoot: protectedRoot,
+        allowedStagingRoot,
+      })
+    ).toThrow('Unsafe React 18 staging path');
+    expect(existsSync(marker)).toBe(true);
+  });
+
+  it('rejects an upstream checkout at the wrong commit', () => {
+    expect(() => assertReact18Commit('deadbeef')).toThrow(
+      `React 18 commit mismatch: expected ${REACT_18_BASELINE.commit}, received deadbeef`
+    );
+  });
+});

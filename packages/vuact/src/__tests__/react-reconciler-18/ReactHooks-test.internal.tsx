@@ -552,7 +552,7 @@ describe('ReactHooks', () => {
     expect(root).toMatchRenderedOutput('3');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'can rebase on top of a previously skipped update', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can rebase on top of a previously skipped update', () => {
     const {useState} = React;
 
     function Child({text}) {
@@ -868,7 +868,7 @@ describe('ReactHooks', () => {
     expect(root.toJSON()).toMatchSnapshot();
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, "throws when calling hooks inside .memo's compare function", () => {
+  it.skipIf(__VUACT_SKIP_TEST__)("throws when calling hooks inside .memo's compare function", () => {
     const {useState} = React;
     function App() {
       useState(0);
@@ -1080,7 +1080,7 @@ describe('ReactHooks', () => {
     ]);
   });
 
-  it.skipIf(!__VUACT_SKIP_TEST__, 'warns when calling hooks inside useReducer', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('warns when calling hooks inside useReducer', () => {
     const {useReducer, useState, useRef} = React;
 
     function App() {
@@ -1638,7 +1638,7 @@ describe('ReactHooks', () => {
         .replace('use', '')
         .replace('Helper', '');
 
-      it.skipIf(__VUACT_SKIP_TEST__, `warns when fewer hooks (${hookNameA}, ${hookNameB}) are used during update than mount`, () => {
+      it.skipIf(__VUACT_SKIP_TEST__)(`warns when fewer hooks (${hookNameA}, ${hookNameB}) are used during update than mount`, () => {
         function App(props) {
           /* eslint-disable no-unused-vars */
           if (props.update) {
@@ -1709,7 +1709,7 @@ describe('ReactHooks', () => {
       },
     );
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'detects a bad hook order even if the component throws', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('detects a bad hook order even if the component throws', () => {
       const {useState, useReducer} = React;
       function useCustomHook() {
         useState(0);

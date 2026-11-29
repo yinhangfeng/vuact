@@ -40,7 +40,12 @@ export function reactRefToVueRef(
 ) {
   let vRef = ref._$v_ref;
   if (!vRef) {
+    let currentValue: any;
     vRef = (v: any) => {
+      if (Object.is(v, currentValue)) {
+        return;
+      }
+      currentValue = v;
       if (renderContext?.currentUpdateRootInstance) {
         if (v == null) {
           renderContext.beforeCommitQueue.push(() => setRef(ref, null));

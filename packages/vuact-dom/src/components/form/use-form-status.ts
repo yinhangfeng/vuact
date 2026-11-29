@@ -1,5 +1,5 @@
 import { inject, provide, shallowRef, type InjectionKey } from 'vue';
-import { type FormStatus } from 'react-dom';
+import type { FormStatus } from 'react-dom';
 
 interface FormStatusContext {
   value: FormStatus;

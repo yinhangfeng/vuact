@@ -34,6 +34,7 @@ import {
   type SlotTransformConfig,
   type VuePropsTransformConfig,
 } from './vnode-to-element';
+import type { VueInteropConfig } from './vue-interop';
 import { elementToVNode } from './element-to-vnode';
 import {
   useRenderContext,
@@ -46,11 +47,18 @@ import { fixExternalDomModification } from './fix-external-dom-modification';
 import { useConfig as _useConfig, type VuactConfig } from './config';
 import { EMPTY_OBJ } from './constants';
 import { isThenable } from './thenable';
+import { REACT_FORWARD_REF_TYPE } from './symbols';
+
+const normalizedForwardRefCache = new WeakMap<
+  object,
+  VuactReactComponentType
+>();
 
 export interface ReactToVueOptions {
   useConfig?: () => VuactConfig;
   slotsTransformConfig?: Record<string, SlotTransformConfig>;
   vuePropsTransformConfig?: VuePropsTransformConfig;
+  vueInterop?: VueInteropConfig;
 }
 
 export type R2VOptions = ReactToVueOptions;
@@ -69,14 +77,39 @@ export function reactToVue<C extends VuactReactComponentType>(
   componentType: C,
   options?: ReactToVueOptions
 ): ToVuactDefineComponent<C> {
+  const originalComponentType = componentType;
   let resolvedOptions = options as ReactToVueOptions | undefined;
-  const componentTypeExtra = componentType as C &
+  let componentTypeExtra = componentType as C &
     VuactComponentTypeInner & {
       name?: string;
       displayName?: string;
       contextType?: any;
       contextTypes?: Record<string, any> | undefined;
     };
+  if (
+    (componentTypeExtra as any).$$typeof === REACT_FORWARD_REF_TYPE &&
+    typeof componentTypeExtra !== 'function' &&
+    typeof (componentTypeExtra as any).render === 'function'
+  ) {
+    let normalizedComponent = normalizedForwardRefCache.get(
+      componentTypeExtra as object
+    );
+    if (!normalizedComponent) {
+      const forwardRefComponent = componentTypeExtra as any;
+      normalizedComponent = Object.assign(function ForwardedComponent(
+        this: VuactInternalFunctionInstance,
+        props: any
+      ) {
+        return forwardRefComponent.render(props, this.element?.ref);
+      }, forwardRefComponent) as VuactReactComponentType;
+      normalizedForwardRefCache.set(
+        componentTypeExtra as object,
+        normalizedComponent
+      );
+    }
+    componentType = normalizedComponent as C;
+    componentTypeExtra = componentType as typeof componentTypeExtra;
+  }
   if (!resolvedOptions) {
     if (componentTypeExtra._$vue_component) {
       return componentTypeExtra._$vue_component;
@@ -169,7 +202,8 @@ export function reactToVue<C extends VuactReactComponentType>(
             slots,
             internalInstance.imperativeHandleRef,
             resolvedOptions.slotsTransformConfig,
-            resolvedOptions.vuePropsTransformConfig
+            resolvedOptions.vuePropsTransformConfig,
+            resolvedOptions.vueInterop
           );
         }
 
@@ -491,7 +525,7 @@ export function reactToVue<C extends VuactReactComponentType>(
       };
     },
   }) as any;
-  component._$origin_react_component = componentType;
+  component._$origin_react_component = originalComponentType;
   if (resolvedOptions === EMPTY_OBJ) {
     componentTypeExtra._$vue_component = component;
   }

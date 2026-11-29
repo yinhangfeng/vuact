@@ -19,7 +19,7 @@ describe.skip('ReactClassSetStateCallback', () => {
     return text;
   }
 
-  test.skipIf(__VUACT_SKIP_TEST__, 'regression: setState callback (2nd arg) should only fire once, even after a rebase', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('regression: setState callback (2nd arg) should only fire once, even after a rebase', async () => {
     let app;
     class App extends React.Component {
       state = {step: 0};

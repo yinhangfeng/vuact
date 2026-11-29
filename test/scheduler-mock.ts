@@ -38,7 +38,9 @@ export function unstable_scheduleCallback(priority: any, callback: any) {
   queuePostFlushCb(callback);
 }
 
-export function log() {}
+export function log(value: unknown) {
+  unstable_yieldValue(value);
+}
 
 export default {
   log,

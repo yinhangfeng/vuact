@@ -11,7 +11,7 @@
 
 function emptyFunction() {}
 
-describe.skip('ReactDOMTextarea', () => {
+describe('ReactDOMTextarea', () => {
   let React;
   let ReactDOM;
   let ReactDOMServer;
@@ -42,7 +42,7 @@ describe.skip('ReactDOMTextarea', () => {
     };
   });
 
-  it('should allow setting `defaultValue`', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should allow setting `defaultValue`', () => {
     const container = document.createElement('div');
     const node = renderTextarea(<textarea defaultValue="giraffe" />, container);
 
@@ -93,7 +93,7 @@ describe.skip('ReactDOMTextarea', () => {
     expect(container.firstChild.defaultValue).toBe('noise');
   });
 
-  it('should not render value as an attribute', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not render value as an attribute', () => {
     const stub = <textarea value="giraffe" onChange={emptyFunction} />;
     const node = renderTextarea(stub);
 
@@ -128,7 +128,7 @@ describe.skip('ReactDOMTextarea', () => {
     expect(node.value).toEqual('gorilla');
   });
 
-  it('will not initially assign an empty value (covers case where firefox throws a validation error when required attribute is set)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('will not initially assign an empty value (covers case where firefox throws a validation error when required attribute is set)', () => {
     const container = document.createElement('div');
 
     let counter = 0;
@@ -155,7 +155,7 @@ describe.skip('ReactDOMTextarea', () => {
     expect(counter).toEqual(0);
   });
 
-  it('should render defaultValue for SSR', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render defaultValue for SSR', async () => {
     const markup = await ReactDOMServer.renderToString(<textarea defaultValue="1" />);
     const div = document.createElement('div');
     div.innerHTML = markup;
@@ -219,7 +219,7 @@ describe.skip('ReactDOMTextarea', () => {
     expect(node.value).toEqual('foo');
   });
 
-  it('should throw when value is set to a Temporal-like object', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw when value is set to a Temporal-like object', () => {
     class TemporalLike {
       valueOf() {
         // Throwing here is the behavior of ECMAScript "Temporal" date/time API.
@@ -249,7 +249,7 @@ describe.skip('ReactDOMTextarea', () => {
     );
   });
 
-  it('should take updates to `defaultValue` for uncontrolled textarea', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should take updates to `defaultValue` for uncontrolled textarea', () => {
     const container = document.createElement('div');
 
     const node = ReactDOM.render(<textarea defaultValue="0" />, container);
@@ -261,7 +261,7 @@ describe.skip('ReactDOMTextarea', () => {
     expect(node.value).toBe('0');
   });
 
-  it('should take updates to children in lieu of `defaultValue` for uncontrolled textarea', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should take updates to children in lieu of `defaultValue` for uncontrolled textarea', () => {
     const container = document.createElement('div');
 
     const node = ReactDOM.render(<textarea defaultValue="0" />, container);
@@ -296,7 +296,7 @@ describe.skip('ReactDOMTextarea', () => {
     expect(nodeValueSetter).toHaveBeenCalledTimes(1);
   });
 
-  it('should properly control a value of number `0`', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should properly control a value of number `0`', () => {
     const stub = <textarea value={0} onChange={emptyFunction} />;
     const setUntrackedValue = Object.getOwnPropertyDescriptor(
       HTMLTextAreaElement.prototype,
@@ -353,7 +353,7 @@ describe.skip('ReactDOMTextarea', () => {
   }
 
   if (!ReactFeatureFlags.disableTextareaChildren) {
-    it('should treat children like `defaultValue`', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should treat children like `defaultValue`', () => {
       const container = document.createElement('div');
       let stub = <textarea>giraffe</textarea>;
       let node;
@@ -372,7 +372,7 @@ describe.skip('ReactDOMTextarea', () => {
     });
   }
 
-  it('should keep value when switching to uncontrolled element if not changed', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should keep value when switching to uncontrolled element if not changed', () => {
     const container = document.createElement('div');
 
     const node = renderTextarea(
@@ -387,7 +387,7 @@ describe.skip('ReactDOMTextarea', () => {
     expect(node.value).toEqual('kitten');
   });
 
-  it('should keep value when switching to uncontrolled element if changed', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should keep value when switching to uncontrolled element if changed', () => {
     const container = document.createElement('div');
 
     const node = renderTextarea(
@@ -446,7 +446,7 @@ describe.skip('ReactDOMTextarea', () => {
   }
 
   if (!ReactFeatureFlags.disableTextareaChildren) {
-    it('should allow booleans as children', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should allow booleans as children', () => {
       let node;
       expect(() => {
         node = renderTextarea(<textarea>{false}</textarea>);
@@ -475,7 +475,7 @@ describe.skip('ReactDOMTextarea', () => {
   }
 
   if (!ReactFeatureFlags.disableTextareaChildren) {
-    it('should allow objects as children', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should allow objects as children', () => {
       const obj = {
         toString: function() {
           return 'sharkswithlasers';
@@ -492,7 +492,7 @@ describe.skip('ReactDOMTextarea', () => {
   }
 
   if (!ReactFeatureFlags.disableTextareaChildren) {
-    it('should throw with multiple or invalid children', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should throw with multiple or invalid children', () => {
       expect(() => {
         expect(() =>
           ReactTestUtils.renderIntoDocument(
@@ -610,7 +610,7 @@ describe.skip('ReactDOMTextarea', () => {
   });
 
   describe('When given a Symbol value', () => {
-    it('treats initial Symbol value as an empty string', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats initial Symbol value as an empty string', () => {
       const container = document.createElement('div');
       expect(() =>
         ReactDOM.render(
@@ -623,7 +623,7 @@ describe.skip('ReactDOMTextarea', () => {
       expect(node.value).toBe('');
     });
 
-    it('treats initial Symbol children as an empty string', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats initial Symbol children as an empty string', () => {
       const container = document.createElement('div');
       expect(() =>
         ReactDOM.render(
@@ -636,7 +636,7 @@ describe.skip('ReactDOMTextarea', () => {
       expect(node.value).toBe('');
     });
 
-    it('treats updated Symbol value as an empty string', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats updated Symbol value as an empty string', () => {
       const container = document.createElement('div');
       ReactDOM.render(<textarea value="foo" onChange={() => {}} />, container);
       expect(() =>
@@ -671,7 +671,7 @@ describe.skip('ReactDOMTextarea', () => {
   });
 
   describe('When given a function value', () => {
-    it('treats initial function value as an empty string', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats initial function value as an empty string', () => {
       const container = document.createElement('div');
       expect(() =>
         ReactDOM.render(
@@ -697,7 +697,7 @@ describe.skip('ReactDOMTextarea', () => {
       expect(node.value).toBe('');
     });
 
-    it('treats updated function value as an empty string', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats updated function value as an empty string', () => {
       const container = document.createElement('div');
       ReactDOM.render(<textarea value="foo" onChange={() => {}} />, container);
       expect(() =>
@@ -711,7 +711,7 @@ describe.skip('ReactDOMTextarea', () => {
       expect(node.value).toBe('');
     });
 
-    it('treats initial function defaultValue as an empty string', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats initial function defaultValue as an empty string', () => {
       const container = document.createElement('div');
       ReactDOM.render(<textarea defaultValue={() => {}} />, container);
       const node = container.firstChild;
@@ -720,7 +720,7 @@ describe.skip('ReactDOMTextarea', () => {
       expect(node.value).toBe('');
     });
 
-    it('treats updated function defaultValue as an empty string', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats updated function defaultValue as an empty string', () => {
       const container = document.createElement('div');
       ReactDOM.render(<textarea defaultValue="foo" />, container);
       ReactDOM.render(<textarea defaultValue={() => {}} />, container);

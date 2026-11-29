@@ -30,7 +30,7 @@ describe.skip('ReactOffscreen', () => {
   }
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'unstable-defer-without-hiding should never toggle the visibility of its children', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('unstable-defer-without-hiding should never toggle the visibility of its children', async () => {
     function App({mode}) {
       return (
         <>
@@ -89,7 +89,7 @@ describe.skip('ReactOffscreen', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not defer in legacy mode', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not defer in legacy mode', async () => {
     let setState;
     function Foo() {
       const [state, _setState] = useState('A');
@@ -181,7 +181,7 @@ describe.skip('ReactOffscreen', () => {
 
   // @gate experimental || www
   // @gate enableSuspenseLayoutEffectSemantics
-  it.skipIf(__VUACT_SKIP_TEST2__, 'mounts without layout effects when hidden', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('mounts without layout effects when hidden', async () => {
     function Child({text}) {
       useLayoutEffect(() => {
         Scheduler.unstable_yieldValue('Mount layout');
@@ -267,7 +267,7 @@ describe.skip('ReactOffscreen', () => {
 
   // @gate experimental || www
   // @gate enableSuspenseLayoutEffectSemantics
-  it.skipIf(__VUACT_SKIP_TEST2__, 'mounts/unmounts layout effects when visibility changes (starting hidden)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('mounts/unmounts layout effects when visibility changes (starting hidden)', async () => {
     function Child({text}) {
       useLayoutEffect(() => {
         Scheduler.unstable_yieldValue('Mount layout');
@@ -315,7 +315,7 @@ describe.skip('ReactOffscreen', () => {
 
   // @gate experimental || www
   // @gate enableSuspenseLayoutEffectSemantics
-  it.skipIf(__VUACT_SKIP_TEST2__, 'hides children of offscreen after layout effects are destroyed', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('hides children of offscreen after layout effects are destroyed', async () => {
     const root = ReactNoop.createRoot();
     function Child({text}) {
       useLayoutEffect(() => {
@@ -432,7 +432,7 @@ describe.skip('ReactOffscreen', () => {
   });
 
   // @gate experimental || www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'hides updated nodes inside an already hidden tree', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('hides updated nodes inside an already hidden tree', async () => {
     const root = ReactNoop.createRoot();
     await act(async () => {
       root.render(
@@ -479,7 +479,7 @@ describe.skip('ReactOffscreen', () => {
 
   // Only works in new reconciler
   // @gate variant
-  it.skipIf(__VUACT_SKIP_TEST2__, 'revealing a hidden tree at high priority does not cause tearing', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('revealing a hidden tree at high priority does not cause tearing', async () => {
     // When revealing an offscreen tree, we need to include updates that were
     // previously deferred because the tree was hidden, even if they are lower
     // priority than the current render. However, we should *not* include low

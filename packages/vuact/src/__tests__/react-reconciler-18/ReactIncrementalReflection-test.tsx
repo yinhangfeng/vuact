@@ -34,7 +34,7 @@ describe.skip('ReactIncrementalReflection', () => {
     return {type: 'span', children: [], prop, hidden: false};
   }
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'handles isMounted even when the initial render is deferred', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('handles isMounted even when the initial render is deferred', () => {
     const instances = [];
 
     class Component extends React.Component {
@@ -82,7 +82,7 @@ describe.skip('ReactIncrementalReflection', () => {
     expect(instances[0]._isMounted()).toBe(true);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'handles isMounted when an unmount is deferred', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('handles isMounted when an unmount is deferred', () => {
     const instances = [];
 
     class Component extends React.Component {
@@ -136,7 +136,7 @@ describe.skip('ReactIncrementalReflection', () => {
     expect(instances[0]._isMounted()).toBe(false);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'finds no node before insertion and correct node before deletion', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('finds no node before insertion and correct node before deletion', () => {
     let classInstance = null;
 
     function findInstance(inst) {

@@ -86,7 +86,7 @@ describe('ReactDeprecationWarnings', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should warn when owner and self are the same for string refs', () => {
+  it('should warn when owner and self are the same for string refs', () => {
     class RefComponent extends React.Component {
       render() {
         return null;

@@ -15,7 +15,12 @@ import {
   type VuactConfig,
   type VuactComponentInternalInstance,
 } from 'vuact';
-import { _render, setupIdPrefix, unmountComponentAtNode } from './render';
+import {
+  _render,
+  resolveRootNamespace,
+  setupIdPrefix,
+  unmountComponentAtNode,
+} from './render';
 
 export const createRoot: typeof ReactDOMClient.createRoot = function createRoot(
   container: Container,
@@ -52,6 +57,7 @@ export const createRoot: typeof ReactDOMClient.createRoot = function createRoot(
 
   const rootVNode = createVNode(VuactAsyncRoot);
   rootVNode.appContext = vAppContext ?? null;
+  const namespace = resolveRootNamespace(container);
 
   return {
     render: (children) => {
@@ -59,7 +65,9 @@ export const createRoot: typeof ReactDOMClient.createRoot = function createRoot(
         if (!(container as any)._vnode) {
           (container as any).innerHTML = '';
         }
-        vRender(rootVNode, container as any);
+        // Vue supports a root namespace argument at runtime, but does not
+        // expose it in the public render type.
+        (vRender as any)(rootVNode, container, namespace);
       }
       element = children;
       deferInTransition(() => {

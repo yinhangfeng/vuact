@@ -3,12 +3,16 @@
   "include": [
     "**/vite.config.*",
     "**/vitest.config.*",
+    "scripts/js-framework-benchmark/**/*.ts",
     "scripts/node-framework-benchmark/**/*.ts",
     "packages/build-tools/src/**/*",
     "port-tools/shared/src/**/*",
     "port-tools/scaffold/template/files/**/*.ts"
   ],
-  "exclude": ["playground/src/js-framework-benchmark/**/*"],
+  "exclude": [
+    "playground/src/js-framework-benchmark/**/*",
+    "scripts/temp/**/*"
+  ],
   "compilerOptions": {
     "noEmit": true
   }

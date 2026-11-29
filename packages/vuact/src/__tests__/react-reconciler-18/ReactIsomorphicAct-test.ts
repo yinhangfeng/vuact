@@ -28,7 +28,7 @@ describe('isomorphic act()', () => {
   });
 
   // @gate __DEV__
-  test.skipIf(__VUACT_SKIP_TEST__, 'bypasses queueMicrotask', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('bypasses queueMicrotask', async () => {
     const root = ReactNoop.createRoot();
 
     // First test what happens without wrapping in act. This update would
@@ -86,7 +86,7 @@ describe('isomorphic act()', () => {
   });
 
   // @gate __DEV__
-  test.skipIf(__VUACT_SKIP_TEST__, 'in legacy mode, updates are batched', () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('in legacy mode, updates are batched', () => {
     const root = ReactNoop.createLegacyRoot();
 
     // Outside of `act`, legacy updates are flushed completely synchronously
@@ -114,7 +114,7 @@ describe('isomorphic act()', () => {
   });
 
   // @gate __DEV__
-  test.skipIf(__VUACT_SKIP_TEST__, 'in legacy mode, in an async scope, updates are batched until the first `await`', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('in legacy mode, in an async scope, updates are batched until the first `await`', async () => {
     const root = ReactNoop.createLegacyRoot();
 
     await act(async () => {

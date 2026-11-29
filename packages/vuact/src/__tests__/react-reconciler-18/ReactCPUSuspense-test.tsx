@@ -205,7 +205,7 @@ describe('ReactSuspenseWithNoopRenderer', () => {
   });
 
   // @gate enableCPUSuspense
-  it.skipIf(__VUACT_SKIP_TEST__, 'suspend inside CPU-bound tree', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('suspend inside CPU-bound tree', async () => {
     function App() {
       return (
         <>

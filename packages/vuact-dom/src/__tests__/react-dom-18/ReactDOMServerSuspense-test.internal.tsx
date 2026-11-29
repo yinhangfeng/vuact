@@ -111,7 +111,7 @@ describe('ReactDOMServerSuspense', () => {
     expect(getVisibleChildren(c)).toEqual(<div>Children</div>);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should render the fallback when a promise thrown', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render the fallback when a promise thrown', async () => {
     const c = await serverRender(
       <div>
         <React.Suspense fallback={<Text text="Fallback" />}>
@@ -122,7 +122,7 @@ describe('ReactDOMServerSuspense', () => {
     expect(getVisibleChildren(c)).toEqual(<div>Fallback</div>);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should work with nested suspense components', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should work with nested suspense components', async () => {
     const c = await serverRender(
       <div>
         <React.Suspense fallback={<Text text="Fallback" />}>
@@ -207,7 +207,7 @@ describe('ReactDOMServerSuspense', () => {
     );
   }
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not get confused by throwing null', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not get confused by throwing null', async () => {
     function Bad() {
       // eslint-disable-next-line no-throw-literal
       throw null;
@@ -225,7 +225,7 @@ describe('ReactDOMServerSuspense', () => {
     expect(error).toBe(null);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not get confused by throwing undefined', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not get confused by throwing undefined', async () => {
     function Bad() {
       // eslint-disable-next-line no-throw-literal
       throw undefined;
@@ -243,7 +243,7 @@ describe('ReactDOMServerSuspense', () => {
     expect(error).toBe(undefined);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not get confused by throwing a primitive', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not get confused by throwing a primitive', async () => {
     function Bad() {
       // eslint-disable-next-line no-throw-literal
       throw 'foo';

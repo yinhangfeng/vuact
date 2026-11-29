@@ -176,7 +176,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should warn for unknown string event handlers', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should warn for unknown string event handlers', () => {
       const container = document.createElement('div');
       expect(() =>
         ReactDOM.render(<div onUnknown='alert("hack")' />, container),
@@ -201,7 +201,7 @@ describe('ReactDOMComponent', () => {
       expect(container.firstChild['on-unknown']).toBe(undefined);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should warn for unknown function event handlers', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should warn for unknown function event handlers', () => {
       const container = document.createElement('div');
       expect(() =>
         ReactDOM.render(<div onUnknown={function() {}} />, container),
@@ -254,7 +254,7 @@ describe('ReactDOMComponent', () => {
       ReactDOM.render(<span style={style} />, div);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'throws with Temporal-like objects as style values', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('throws with Temporal-like objects as style values', () => {
       class TemporalLike {
         valueOf() {
           // Throwing here is the behavior of ECMAScript "Temporal" date/time API.
@@ -327,7 +327,7 @@ describe('ReactDOMComponent', () => {
       expect(lightDOM[1].getAttribute('slot')).toBe('second');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should skip reserved props on web components', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should skip reserved props on web components', () => {
       const container = document.createElement('div');
 
       ReactDOM.render(
@@ -464,7 +464,7 @@ describe('ReactDOMComponent', () => {
     });
 
     if (ReactFeatureFlags.enableFilterEmptyStringAttributesDOM) {
-      it.skipIf(__VUACT_SKIP_TEST__, 'should not add an empty src attribute', () => {
+      it.skipIf(__VUACT_SKIP_TEST__)('should not add an empty src attribute', () => {
         const container = document.createElement('div');
         expect(() => ReactDOM.render(<img src="" />, container)).toErrorDev(
           'An empty string ("") was passed to the src attribute. ' +
@@ -487,7 +487,7 @@ describe('ReactDOMComponent', () => {
         expect(node.hasAttribute('src')).toBe(false);
       });
 
-      it.skipIf(__VUACT_SKIP_TEST__, 'should not add an empty href attribute', () => {
+      it.skipIf(__VUACT_SKIP_TEST__)('should not add an empty href attribute', () => {
         const container = document.createElement('div');
         expect(() => ReactDOM.render(<link href="" />, container)).toErrorDev(
           'An empty string ("") was passed to the href attribute. ' +
@@ -508,7 +508,7 @@ describe('ReactDOMComponent', () => {
         expect(node.hasAttribute('href')).toBe(false);
       });
 
-      it.skipIf(__VUACT_SKIP_TEST__, 'should not add an empty action attribute', () => {
+      it.skipIf(__VUACT_SKIP_TEST__)('should not add an empty action attribute', () => {
         const container = document.createElement('div');
         expect(() => ReactDOM.render(<form action="" />, container)).toErrorDev(
           'An empty string ("") was passed to the action attribute. ' +
@@ -529,7 +529,7 @@ describe('ReactDOMComponent', () => {
         expect(node.hasAttribute('action')).toBe(false);
       });
 
-      it.skipIf(__VUACT_SKIP_TEST__, 'should not add an empty formAction attribute', () => {
+      it.skipIf(__VUACT_SKIP_TEST__)('should not add an empty formAction attribute', () => {
         const container = document.createElement('div');
         expect(() =>
           ReactDOM.render(<button formAction="" />, container),
@@ -568,7 +568,7 @@ describe('ReactDOMComponent', () => {
       });
     }
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should apply React-specific aliases to HTML elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should apply React-specific aliases to HTML elements', () => {
       const container = document.createElement('div');
       ReactDOM.render(<form acceptCharset="foo" />, container);
       const node = container.firstChild;
@@ -601,7 +601,7 @@ describe('ReactDOMComponent', () => {
       expect(node.hasAttribute('acceptCharset')).toBe(false);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should apply React-specific aliases to SVG elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should apply React-specific aliases to SVG elements', () => {
       const container = document.createElement('div');
       ReactDOM.render(<svg arabicForm="foo" />, container);
       const node = container.firstChild;
@@ -643,7 +643,7 @@ describe('ReactDOMComponent', () => {
       expect(node.getAttribute('bar')).toBe('buzz');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not apply React-specific aliases to custom elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not apply React-specific aliases to custom elements', () => {
       const container = document.createElement('div');
       ReactDOM.render(<some-custom-element arabicForm="foo" />, container);
       const node = container.firstChild;
@@ -724,7 +724,7 @@ describe('ReactDOMComponent', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should reject attribute key injection attack on mount for regular DOM', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should reject attribute key injection attack on mount for regular DOM', () => {
       expect(() => {
         for (let i = 0; i < 3; i++) {
           const container = document.createElement('div');
@@ -755,7 +755,7 @@ describe('ReactDOMComponent', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should reject attribute key injection attack on mount for custom elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should reject attribute key injection attack on mount for custom elements', () => {
       expect(() => {
         for (let i = 0; i < 3; i++) {
           const container = document.createElement('div');
@@ -785,7 +785,7 @@ describe('ReactDOMComponent', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should reject attribute key injection attack on update for regular DOM', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should reject attribute key injection attack on update for regular DOM', () => {
       expect(() => {
         for (let i = 0; i < 3; i++) {
           const container = document.createElement('div');
@@ -816,7 +816,7 @@ describe('ReactDOMComponent', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should reject attribute key injection attack on update for custom elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should reject attribute key injection attack on update for custom elements', () => {
       expect(() => {
         for (let i = 0; i < 3; i++) {
           const container = document.createElement('div');
@@ -982,7 +982,7 @@ describe('ReactDOMComponent', () => {
       expect(container.textContent).toEqual('bonjour');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not incur unnecessary DOM mutations for attributes', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not incur unnecessary DOM mutations for attributes', () => {
       const container = document.createElement('div');
       ReactDOM.render(<div id="" />, container);
 
@@ -1020,7 +1020,7 @@ describe('ReactDOMComponent', () => {
       expect(node.removeAttribute).toHaveBeenCalledTimes(2);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not incur unnecessary DOM mutations for string properties', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not incur unnecessary DOM mutations for string properties', () => {
       const container = document.createElement('div');
       ReactDOM.render(<div value="" />, container);
 
@@ -1098,7 +1098,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not update when switching between null/undefined', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not update when switching between null/undefined', () => {
       const container = document.createElement('div');
       const node = ReactDOM.render(<div />, container);
 
@@ -1177,7 +1177,7 @@ describe('ReactDOMComponent', () => {
       expectToHaveAttribute(await genMarkup({className: ''}), ['class', '']);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should escape style names and values', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should escape style names and values', async () => {
       expectToHaveAttribute(
         await genMarkup({
           style: {'b&ckground': '<3'},
@@ -1330,7 +1330,7 @@ describe('ReactDOMComponent', () => {
       }
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should throw on children for void elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should throw on children for void elements', () => {
       const container = document.createElement('div');
       expect(() => {
         ReactDOM.render(<input>children</input>, container);
@@ -1340,7 +1340,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should throw on dangerouslySetInnerHTML for void elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should throw on dangerouslySetInnerHTML for void elements', () => {
       const container = document.createElement('div');
       expect(() => {
         ReactDOM.render(
@@ -1353,7 +1353,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should treat menuitem as a void element but still create the closing tag', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should treat menuitem as a void element but still create the closing tag', async () => {
       // menuitem is not implemented in jsdom, so this triggers the unknown warning error
       const container = document.createElement('div');
 
@@ -1380,7 +1380,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should validate against multiple children props', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should validate against multiple children props', () => {
       expect(function() {
         mountComponent({children: '', dangerouslySetInnerHTML: ''});
       }).toThrowError(
@@ -1400,7 +1400,7 @@ describe('ReactDOMComponent', () => {
       ).toErrorDev('Directly setting property `innerHTML` is not permitted. ');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should validate use of dangerouslySetInnerHTML', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should validate use of dangerouslySetInnerHTML', () => {
       expect(function() {
         mountComponent({dangerouslySetInnerHTML: '<span>Hi Jim!</span>'});
       }).toThrowError(
@@ -1409,7 +1409,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should validate use of dangerouslySetInnerHTML', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should validate use of dangerouslySetInnerHTML', () => {
       expect(function() {
         mountComponent({dangerouslySetInnerHTML: {foo: 'bar'}});
       }).toThrowError(
@@ -1443,7 +1443,7 @@ describe('ReactDOMComponent', () => {
       });
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should validate against invalid styles', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should validate against invalid styles', () => {
       expect(function() {
         mountComponent({style: 'display: none'});
       }).toThrowError(
@@ -1453,7 +1453,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should throw for children on void elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should throw for children on void elements', () => {
       class X extends React.Component {
         render() {
           return <input>moo</input>;
@@ -1469,7 +1469,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should support custom elements which extend native elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should support custom elements which extend native elements', () => {
       const container = document.createElement('div');
       spyOnDevAndProd(document, 'createElement').and.callThrough();
       ReactDOM.render(<div is="custom-div" />, container);
@@ -1552,7 +1552,7 @@ describe('ReactDOMComponent', () => {
       container = document.createElement('div');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should warn against children for void elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should warn against children for void elements', () => {
       ReactDOM.render(<input />, container);
 
       expect(function() {
@@ -1563,7 +1563,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should warn against dangerouslySetInnerHTML for void elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should warn against dangerouslySetInnerHTML for void elements', () => {
       ReactDOM.render(<input />, container);
 
       expect(function() {
@@ -1577,7 +1577,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should validate against multiple children props', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should validate against multiple children props', () => {
       ReactDOM.render(<div />, container);
 
       expect(function() {
@@ -1601,7 +1601,7 @@ describe('ReactDOMComponent', () => {
       }).toErrorDev('contentEditable');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should validate against invalid styles', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should validate against invalid styles', () => {
       ReactDOM.render(<div />, container);
 
       expect(function() {
@@ -1613,7 +1613,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should report component containing invalid styles', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should report component containing invalid styles', () => {
       class Animal extends React.Component {
         render() {
           return <div style={1} />;
@@ -1629,7 +1629,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should properly escape text content and attributes values', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should properly escape text content and attributes values', () => {
       expect(
         ReactDOMServer.renderToStaticMarkup(
           React.createElement(
@@ -1676,14 +1676,14 @@ describe('ReactDOMComponent', () => {
   });
 
   describe('tag sanitization', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'should throw when an invalid tag name is used server-side', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should throw when an invalid tag name is used server-side', async () => {
       const hackzor = React.createElement('script tag');
       expect(() => ReactDOMServer.renderToString(hackzor)).toThrowError(
         'Invalid tag: script tag',
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should throw when an attack vector is used server-side', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should throw when an attack vector is used server-side', () => {
       const hackzor = React.createElement('div><img /><div');
       expect(() => ReactDOMServer.renderToString(hackzor)).toThrowError(
         'Invalid tag: div><img /><div',
@@ -2394,7 +2394,7 @@ describe('ReactDOMComponent', () => {
       expect(container.firstChild.hasAttribute('whatever')).toBe(false);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not assign a boolean custom attributes as a string', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not assign a boolean custom attributes as a string', function() {
       let el;
       expect(() => {
         el = ReactTestUtils.renderIntoDocument(<div whatever={true} />);
@@ -2407,7 +2407,7 @@ describe('ReactDOMComponent', () => {
       expect(el.hasAttribute('whatever')).toBe(false);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not assign an implicit boolean custom attributes', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not assign an implicit boolean custom attributes', function() {
       let el;
       expect(() => {
         // eslint-disable-next-line react/jsx-boolean-value
@@ -2427,7 +2427,7 @@ describe('ReactDOMComponent', () => {
       expect(el.getAttribute('whatever')).toBe('3');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'will not assign a function custom attributes', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('will not assign a function custom attributes', function() {
       let el;
       expect(() => {
         el = ReactTestUtils.renderIntoDocument(<div whatever={() => {}} />);
@@ -2505,7 +2505,7 @@ describe('ReactDOMComponent', () => {
       expect(el.getAttribute('whatever')).toBe('NaN');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'removes a property when it becomes invalid', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('removes a property when it becomes invalid', function() {
       const container = document.createElement('div');
       ReactDOM.render(<div whatever={0} />, container);
       expect(() =>
@@ -2528,12 +2528,12 @@ describe('ReactDOMComponent', () => {
   });
 
   describe('Object stringification', function() {
-    it.skipIf(__VUACT_SKIP_TEST__, 'allows objects on known properties', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('allows objects on known properties', function() {
       const el = ReactTestUtils.renderIntoDocument(<div acceptCharset={{}} />);
       expect(el.getAttribute('accept-charset')).toBe('[object Object]');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should pass objects as attributes if they define toString', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should pass objects as attributes if they define toString', () => {
       const obj = {
         toString() {
           return 'hello';
@@ -2551,7 +2551,7 @@ describe('ReactDOMComponent', () => {
       expect(container.firstChild.getAttribute('unknown')).toBe('hello');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'passes objects on known SVG attributes if they do not define toString', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('passes objects on known SVG attributes if they do not define toString', () => {
       const obj = {};
       const container = document.createElement('div');
 
@@ -2571,7 +2571,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'allows objects that inherit a custom toString method', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('allows objects that inherit a custom toString method', function() {
       const parent = {toString: () => 'hello.jpg'};
       const child = Object.create(parent);
       const el = ReactTestUtils.renderIntoDocument(<img src={child} />);
@@ -2588,7 +2588,7 @@ describe('ReactDOMComponent', () => {
   });
 
   describe('String boolean attributes', function() {
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not assign string boolean attributes for custom attributes', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not assign string boolean attributes for custom attributes', function() {
       let el;
       expect(() => {
         el = ReactTestUtils.renderIntoDocument(<div whatever={true} />);
@@ -2649,8 +2649,8 @@ describe('ReactDOMComponent', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'Hyphenated SVG elements', function() {
-    it.skipIf(__VUACT_SKIP_TEST__, 'the font-face element is not a custom element', function() {
+  describe.skipIf(__VUACT_SKIP_TEST__)('Hyphenated SVG elements', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('the font-face element is not a custom element', function() {
       let el;
       expect(() => {
         el = ReactTestUtils.renderIntoDocument(
@@ -2667,7 +2667,7 @@ describe('ReactDOMComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'the font-face element does not allow unknown boolean values', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('the font-face element does not allow unknown boolean values', function() {
       let el;
       expect(() => {
         el = ReactTestUtils.renderIntoDocument(
@@ -2790,7 +2790,7 @@ describe('ReactDOMComponent', () => {
   });
 
   describe('iOS Tap Highlight', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'adds onclick handler to elements with onClick prop', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('adds onclick handler to elements with onClick prop', () => {
       const container = document.createElement('div');
 
       const elementRef = React.createRef();
@@ -2802,7 +2802,7 @@ describe('ReactDOMComponent', () => {
       expect(typeof elementRef.current.onclick).toBe('function');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'adds onclick handler to a portal root', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('adds onclick handler to a portal root', () => {
       const container = document.createElement('div');
       const portalContainer = document.createElement('div');
 

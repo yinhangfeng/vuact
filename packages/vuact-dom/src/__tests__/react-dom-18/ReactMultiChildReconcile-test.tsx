@@ -514,7 +514,7 @@ describe('ReactMultiChildReconcile', () => {
    * `FriendsStatusDisplay` renders nulls as empty children (it's a convention
    * of `FriendsStatusDisplay`, nothing related to React or these test cases.
    */
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should remove nulled out children at the beginning', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should remove nulled out children at the beginning', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -532,7 +532,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should remove nulled out children at the end', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should remove nulled out children at the end', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -550,7 +550,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should reverse the order of two children', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should reverse the order of two children', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -568,7 +568,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should reverse the order of more than two children', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should reverse the order of more than two children', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -588,7 +588,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should cycle order correctly', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should cycle order correctly', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -635,7 +635,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should cycle order correctly in the other direction', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should cycle order correctly in the other direction', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -682,7 +682,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should remove nulled out children and ignore new null children', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should remove nulled out children and ignore new null children', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -701,7 +701,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should remove nulled out children and reorder remaining', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should remove nulled out children and reorder remaining', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -722,7 +722,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should append children to the end', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should append children to the end', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -741,7 +741,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should append multiple children to the end', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should append multiple children to the end', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -761,7 +761,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should prepend children to the beginning', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should prepend children to the beginning', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -780,7 +780,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should prepend multiple children to the beginning', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should prepend multiple children to the beginning', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -800,7 +800,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should not prepend an empty child to the beginning', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should not prepend an empty child to the beginning', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -819,7 +819,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should not append an empty child to the end', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should not append an empty child to the end', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -838,7 +838,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should not insert empty children in the middle', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should not insert empty children in the middle', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -859,7 +859,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should insert one new child in the middle', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should insert one new child in the middle', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -878,7 +878,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should insert multiple new truthy children in the middle', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should insert multiple new truthy children in the middle', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {
@@ -899,7 +899,7 @@ describe('ReactMultiChildReconcile', () => {
     testPropsSequence(PROPS_SEQUENCE);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should insert non-empty children in middle where nulls were', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should insert non-empty children in middle where nulls were', () => {
     const PROPS_SEQUENCE = [
       {
         usernameToStatus: {

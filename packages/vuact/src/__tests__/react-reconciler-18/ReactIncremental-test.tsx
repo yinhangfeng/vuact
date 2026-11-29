@@ -49,7 +49,7 @@ describe('ReactIncremental', () => {
     expect(Scheduler).toFlushWithoutYielding();
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should render a simple component, in steps if needed', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render a simple component, in steps if needed', () => {
     function Bar() {
       Scheduler.unstable_yieldValue('Bar');
       return (
@@ -82,7 +82,7 @@ describe('ReactIncremental', () => {
     expect(Scheduler).toFlushAndYield(['Bar', 'Bar', 'callback']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'updates a previous render', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('updates a previous render', () => {
     function Header() {
       Scheduler.unstable_yieldValue('Header');
       return <h1>Hi</h1>;
@@ -141,7 +141,7 @@ describe('ReactIncremental', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'can cancel partially rendered work and restart', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can cancel partially rendered work and restart', () => {
     function Bar(props) {
       Scheduler.unstable_yieldValue('Bar');
       return <div>{props.children}</div>;
@@ -189,7 +189,7 @@ describe('ReactIncremental', () => {
     expect(Scheduler).toFlushAndYield(['Bar']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should call callbacks even if updates are aborted', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should call callbacks even if updates are aborted', () => {
     let inst;
 
     class Foo extends React.Component {
@@ -270,7 +270,7 @@ describe('ReactIncremental', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST__, 'can deprioritize unfinished work and resume it later', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can deprioritize unfinished work and resume it later', () => {
     function Bar(props) {
       Scheduler.unstable_yieldValue('Bar');
       return <div>{props.children}</div>;
@@ -316,7 +316,7 @@ describe('ReactIncremental', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST__, 'can deprioritize a tree from without dropping work', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can deprioritize a tree from without dropping work', () => {
     function Bar(props) {
       Scheduler.unstable_yieldValue('Bar');
       return <div>{props.children}</div>;
@@ -933,7 +933,7 @@ describe('ReactIncremental', () => {
     expect(instance.state).toEqual({a: 'a', b: 'b', c: 'c', d: 'd'});
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'can use updater form of setState', () => {
+  it('can use updater form of setState', () => {
     let instance;
     class Bar extends React.Component {
       constructor() {
@@ -1674,7 +1674,7 @@ describe('ReactIncremental', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'can nest batchedUpdates', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can nest batchedUpdates', () => {
     let instance;
 
     class Foo extends React.Component {
@@ -1722,7 +1722,7 @@ describe('ReactIncremental', () => {
     expect(instance.state.n).toEqual(4);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'can handle if setState callback throws', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can handle if setState callback throws', () => {
     let instance;
 
     class Foo extends React.Component {
@@ -1760,7 +1760,7 @@ describe('ReactIncremental', () => {
     expect(instance.state.n).toEqual(3);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'merges and masks context', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('merges and masks context', () => {
     class Intl extends React.Component {
       static childContextTypes = {
         locale: PropTypes.string,
@@ -2000,7 +2000,7 @@ describe('ReactIncremental', () => {
   }
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST__, 'provides context when reusing work', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('provides context when reusing work', () => {
     class Intl extends React.Component {
       static childContextTypes = {
         locale: PropTypes.string,
@@ -2597,7 +2597,7 @@ describe('ReactIncremental', () => {
   });
 
   // TODO vuact2 context 会穿透 scu
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not update descendants with new context values if shouldComponentUpdate returns false', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not update descendants with new context values if shouldComponentUpdate returns false', () => {
     let instance;
 
     class TopContextProvider extends React.Component {
@@ -2661,7 +2661,7 @@ describe('ReactIncremental', () => {
     expect(Scheduler).toFlushWithoutYielding();
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should update descendants with new context values if setState() is called in the middle of the tree', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should update descendants with new context values if setState() is called in the middle of the tree', () => {
     let middleInstance;
     let topInstance;
 
@@ -2739,7 +2739,7 @@ describe('ReactIncremental', () => {
     expect(Scheduler).toFlushAndYield(['count:1, name:not brian']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not interrupt for update at same priority', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not interrupt for update at same priority', () => {
     function Parent(props) {
       Scheduler.unstable_yieldValue('Parent: ' + props.step);
       return <Child step={props.step} />;
@@ -2765,7 +2765,7 @@ describe('ReactIncremental', () => {
     expect(Scheduler).toFlushAndYield(['Child: 1', 'Parent: 2', 'Child: 2']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not interrupt for update at lower priority', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not interrupt for update at lower priority', () => {
     function Parent(props) {
       Scheduler.unstable_yieldValue('Parent: ' + props.step);
       return <Child step={props.step} />;
@@ -2792,7 +2792,7 @@ describe('ReactIncremental', () => {
     expect(Scheduler).toFlushAndYield(['Child: 1', 'Parent: 2', 'Child: 2']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does interrupt for update at higher priority', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does interrupt for update at higher priority', () => {
     function Parent(props) {
       Scheduler.unstable_yieldValue('Parent: ' + props.step);
       return <Child step={props.step} />;

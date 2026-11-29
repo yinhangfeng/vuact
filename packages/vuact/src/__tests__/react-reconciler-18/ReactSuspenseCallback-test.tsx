@@ -180,7 +180,7 @@ describe('ReactSuspense', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST__, 'competing suspense promises', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('competing suspense promises', async () => {
     const {
       promise: promise1,
       resolve: resolve1,

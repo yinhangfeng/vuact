@@ -176,7 +176,7 @@ describe('ReactBrowserEventEmitter', () => {
     expect(idCallOrder[2]).toBe(GRANDPARENT);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should set currentTarget', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should set currentTarget', () => {
     putListener(CHILD, ON_CLICK_KEY, function(event) {
       recordID(CHILD);
       expect(event.currentTarget).toBe(CHILD);
@@ -197,7 +197,7 @@ describe('ReactBrowserEventEmitter', () => {
     expect(idCallOrder[2]).toBe(GRANDPARENT);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should support stopPropagation()', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support stopPropagation()', () => {
     putListener(CHILD, ON_CLICK_KEY, recordID.bind(null, CHILD));
     putListener(
       PARENT,
@@ -211,7 +211,7 @@ describe('ReactBrowserEventEmitter', () => {
     expect(idCallOrder[1]).toBe(PARENT);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should support overriding .isPropagationStopped()', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support overriding .isPropagationStopped()', () => {
     // Ew. See D4504876.
     putListener(CHILD, ON_CLICK_KEY, recordID.bind(null, CHILD));
     putListener(PARENT, ON_CLICK_KEY, function(e) {
@@ -260,7 +260,7 @@ describe('ReactBrowserEventEmitter', () => {
    * these new listeners.
    */
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should invoke handlers that were removed while bubbling', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should invoke handlers that were removed while bubbling', () => {
     const handleParentClick = jest.fn();
     const handleChildClick = function(event) {
       deleteAllListeners(PARENT);
@@ -271,7 +271,7 @@ describe('ReactBrowserEventEmitter', () => {
     expect(handleParentClick).toHaveBeenCalledTimes(1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not invoke newly inserted handlers while bubbling', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not invoke newly inserted handlers while bubbling', () => {
     const handleParentClick = jest.fn();
     const handleChildClick = function(event) {
       putListener(PARENT, ON_CLICK_KEY, handleParentClick);
@@ -281,7 +281,7 @@ describe('ReactBrowserEventEmitter', () => {
     expect(handleParentClick).toHaveBeenCalledTimes(0);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should have mouse enter simulated by test utils', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should have mouse enter simulated by test utils', () => {
     putListener(CHILD, ON_MOUSE_ENTER_KEY, recordID.bind(null, CHILD));
     ReactTestUtils.Simulate.mouseEnter(CHILD);
     expect(idCallOrder.length).toBe(1);

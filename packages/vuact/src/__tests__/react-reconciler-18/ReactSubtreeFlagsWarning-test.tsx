@@ -128,7 +128,7 @@ describe.skip('ReactSuspenseWithNoopRenderer', () => {
   const resolveText = resolveMostRecentTextCache;
 
   // @gate experimental || www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'regression: false positive for legacy suspense', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('regression: false positive for legacy suspense', async () => {
     // Wrapping in memo because regular function components go through the
     // mountIndeterminateComponent path, which acts like there's no `current`
     // fiber even though there is. `memo` is not indeterminate, so it goes

@@ -147,7 +147,7 @@ describe('ReactFunctionComponent', () => {
     }).not.toThrowError();
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw on string refs in pure functions', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw on string refs in pure functions', () => {
     function Child() {
       return <div ref="me" />;
     }

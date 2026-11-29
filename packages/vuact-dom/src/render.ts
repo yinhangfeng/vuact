@@ -34,6 +34,13 @@ export function createRootNode(element: any, config?: VuactConfig) {
   return createVNode(VuactSyncRoot, { children: element, config });
 }
 
+export function resolveRootNamespace(container: Container | null) {
+  const namespaceURI = (container as Element | null)?.namespaceURI;
+  if (namespaceURI === 'http://www.w3.org/2000/svg') return 'svg';
+  if (namespaceURI === 'http://www.w3.org/1998/Math/MathML') return 'mathml';
+  return undefined;
+}
+
 export function _render(
   element: any,
   container: Container | null,
@@ -47,6 +54,7 @@ export function _render(
     asyncMode: false,
     ...options?.config,
   });
+  const namespace = resolveRootNamespace(container);
   // TODO vue app 处理
   if (options?.isHydrate) {
     vHydrate(root as any, container as any);
@@ -54,7 +62,7 @@ export function _render(
     if (container && !(container as any)._vnode) {
       (container as any).innerHTML = '';
     }
-    vRender(root as any, container as any);
+    (vRender as any)(root, container, namespace);
   }
 
   const vnode = root.component?.subTree;
