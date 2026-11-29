@@ -8,14 +8,9 @@ test('ConfigProvider Size story 切换 componentSize @e2e', async ({ page }) => 
   await expect(page.locator('body')).not.toHaveClass(/sb-show-errordisplay/);
   const root = page.getByTestId('config-provider-size-story');
   await expect(root).toBeVisible();
-  // 默认 small
   await expect(root.locator('.ant-input').first()).toHaveClass(/ant-input-sm/);
 
-  // 点击 Large 切换（点击 label 而非隐藏的 radio input）
-  await root
-    .locator('label.ant-radio-button-wrapper')
-    .filter({ hasText: 'Large' })
-    .click();
+  await root.getByRole('button', { name: 'Large' }).click();
   await expect(root.locator('.ant-input').first()).toHaveClass(/ant-input-lg/);
 });
 

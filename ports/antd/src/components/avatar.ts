@@ -1,6 +1,5 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { Avatar as ReactAvatar } from 'antd';
 
-export const Avatar: DefineComponent<any, any> = r2v(ReactAvatar);
+export const Avatar = r2v(ReactAvatar);

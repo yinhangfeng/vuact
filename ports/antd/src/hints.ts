@@ -1,17 +1,77 @@
 // 组件桥接 hints：只描述 slots、props transform、子组件等 r2v 覆盖配置。
 // 该文件是 codegen 输入，不应被生成的组件 wrapper 在运行时集中读取。
-const eventTargetValue = (update) => (event) => update?.(event?.target?.value);
-const eventTargetChecked = (update) => (event) =>
-  update?.(event?.target?.checked);
-const firstArg = (update) => (value) => update?.(value);
-const closeToFalse = (update) => () => update?.(false);
-const uploadFileList = (update) => (info) => update?.(info?.fileList ?? []);
+const eventTargetValue =
+  (update = Function.prototype) =>
+  (event = { target: { value: undefined } }) =>
+    update(event?.target?.value);
+const eventTargetChecked =
+  (update = Function.prototype) =>
+  (event = { target: { checked: undefined } }) =>
+    update(event?.target?.checked);
+const firstArg =
+  (update = Function.prototype) =>
+  (value = undefined) =>
+    update(value);
+const closeToFalse =
+  (update = Function.prototype) =>
+  () =>
+    update(false);
+const uploadFileList =
+  (update = Function.prototype) =>
+  (info = { fileList: [] }) =>
+    update(info?.fileList ?? []);
 
 export default {
+  Affix: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Alert: {
+    slotsTransformConfig: {
+      action: { elementProp: true, transformVNode: true },
+    },
+  },
+  App: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
   AutoComplete: {
     vuePropsTransformConfig: {
       modelValue: 'value',
       'onUpdate:modelValue': 'onChange',
+    },
+  },
+  BackTop: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Badge: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  BorderBeam: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Button: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Card: {
+    slotsTransformConfig: {
+      extra: { elementProp: true, transformVNode: true },
+      default: { transformVNode: true },
+    },
+  },
+  Carousel: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
     },
   },
   Checkbox: {
@@ -21,6 +81,29 @@ export default {
         prop: 'onChange',
         transform: eventTargetChecked,
       },
+    },
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Col: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  ConfigProvider: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Divider: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Row: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
     },
   },
   DatePicker: {
@@ -55,6 +138,30 @@ export default {
       open: 'open',
       'onUpdate:open': 'onOpenChange',
     },
+    slotsTransformConfig: {
+      default: { transformVNode: true, unwrapSingle: true },
+    },
+  },
+  Empty: {
+    slotsTransformConfig: {
+      description: { elementProp: true, transformVNode: true },
+      default: { transformVNode: true },
+    },
+  },
+  Flex: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  FloatButton: {
+    slotsTransformConfig: {
+      icon: { elementProp: true, transformVNode: true },
+    },
+  },
+  Form: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
   },
   Input: {
     vuePropsTransformConfig: {
@@ -71,6 +178,11 @@ export default {
       'onUpdate:modelValue': 'onChange',
     },
   },
+  Layout: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
   Mentions: {
     vuePropsTransformConfig: {
       modelValue: 'value',
@@ -84,6 +196,9 @@ export default {
         prop: 'onCancel',
         transform: closeToFalse,
       },
+    },
+    slotsTransformConfig: {
+      default: { transformVNode: true },
     },
     meta: {
       review: [
@@ -100,11 +215,45 @@ export default {
       open: 'open',
       'onUpdate:open': 'onOpenChange',
     },
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
   },
   Popover: {
     vuePropsTransformConfig: {
       open: 'open',
       'onUpdate:open': 'onOpenChange',
+    },
+    slotsTransformConfig: {
+      content: { elementProp: true, transformVNode: true },
+      default: { transformVNode: true },
+    },
+  },
+  Space: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Spin: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Splitter: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  SplitterPanel: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Tag: {
+    slotsTransformConfig: {
+      closeIcon: { elementProp: true, transformVNode: true },
+      default: { transformVNode: true },
+      icon: { elementProp: true, transformVNode: true },
     },
   },
   Radio: {
@@ -115,11 +264,19 @@ export default {
         transform: eventTargetChecked,
       },
     },
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
   },
   Rate: {
     vuePropsTransformConfig: {
       modelValue: 'value',
       'onUpdate:modelValue': 'onChange',
+    },
+  },
+  Result: {
+    slotsTransformConfig: {
+      extra: { elementProp: true, transformVNode: true },
     },
   },
   Segmented: {
@@ -137,6 +294,11 @@ export default {
       },
     },
   },
+  Skeleton: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
   Slider: {
     vuePropsTransformConfig: {
       modelValue: 'value',
@@ -147,6 +309,10 @@ export default {
     vuePropsTransformConfig: {
       checked: 'checked',
       'onUpdate:checked': 'onChange',
+    },
+    slotsTransformConfig: {
+      checkedChildren: { elementProp: true, transformVNode: true },
+      unCheckedChildren: { elementProp: true, transformVNode: true },
     },
   },
   Tabs: {
@@ -169,6 +335,9 @@ export default {
       open: 'open',
       'onUpdate:open': 'onOpenChange',
     },
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
   },
   Tour: {
     vuePropsTransformConfig: {
@@ -185,6 +354,31 @@ export default {
       },
     },
   },
+  Typography: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  TypographyLink: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  TypographyParagraph: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  TypographyText: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  TypographyTitle: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
   Upload: {
     vuePropsTransformConfig: {
       fileList: 'fileList',
@@ -192,6 +386,19 @@ export default {
         prop: 'onChange',
         transform: uploadFileList,
       },
+    },
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  UploadDragger: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  Watermark: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
     },
   },
 };

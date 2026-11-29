@@ -1,16 +1,16 @@
 {
   "sourcePackage": "antd",
-  "generatedAt": "2026-05-18T02:22:23.629Z",
+  "generatedAt": "2026-05-23T04:55:08.144Z",
   "components": [
     {
       "name": "Affix",
       "filePath": "ports/antd/src/components/affix.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Alert",
       "filePath": "ports/antd/src/components/alert.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Anchor",
@@ -20,7 +20,7 @@
     {
       "name": "App",
       "filePath": "ports/antd/src/components/app.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "AutoComplete",
@@ -35,17 +35,17 @@
     {
       "name": "BackTop",
       "filePath": "ports/antd/src/components/back-top.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Badge",
       "filePath": "ports/antd/src/components/badge.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "BorderBeam",
       "filePath": "ports/antd/src/components/border-beam.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Breadcrumb",
@@ -55,7 +55,7 @@
     {
       "name": "Button",
       "filePath": "ports/antd/src/components/button.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Calendar",
@@ -65,12 +65,12 @@
     {
       "name": "Card",
       "filePath": "ports/antd/src/components/card.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Carousel",
       "filePath": "ports/antd/src/components/carousel.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Cascader",
@@ -85,7 +85,7 @@
     {
       "name": "Col",
       "filePath": "ports/antd/src/components/col.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Collapse",
@@ -100,7 +100,7 @@
     {
       "name": "ConfigProvider",
       "filePath": "ports/antd/src/components/config-provider.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "DatePicker",
@@ -115,7 +115,7 @@
     {
       "name": "Divider",
       "filePath": "ports/antd/src/components/divider.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Drawer",
@@ -136,22 +136,22 @@
     {
       "name": "Empty",
       "filePath": "ports/antd/src/components/empty.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Flex",
       "filePath": "ports/antd/src/components/flex.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "FloatButton",
       "filePath": "ports/antd/src/components/float-button.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Form",
       "filePath": "ports/antd/src/components/form.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Image",
@@ -171,7 +171,7 @@
     {
       "name": "Layout",
       "filePath": "ports/antd/src/components/layout.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "List",
@@ -242,12 +242,12 @@
     {
       "name": "Result",
       "filePath": "ports/antd/src/components/result.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Row",
       "filePath": "ports/antd/src/components/row.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Segmented",
@@ -262,7 +262,7 @@
     {
       "name": "Skeleton",
       "filePath": "ports/antd/src/components/skeleton.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Slider",
@@ -272,17 +272,22 @@
     {
       "name": "Space",
       "filePath": "ports/antd/src/components/space.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Spin",
       "filePath": "ports/antd/src/components/spin.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Splitter",
       "filePath": "ports/antd/src/components/splitter.ts",
-      "configSource": "none"
+      "configSource": "manual"
+    },
+    {
+      "name": "SplitterPanel",
+      "filePath": "ports/antd/src/components/splitter-panel.ts",
+      "configSource": "manual"
     },
     {
       "name": "Statistic",
@@ -312,7 +317,7 @@
     {
       "name": "Tag",
       "filePath": "ports/antd/src/components/tag.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "TimePicker",
@@ -352,7 +357,27 @@
     {
       "name": "Typography",
       "filePath": "ports/antd/src/components/typography.ts",
-      "configSource": "none"
+      "configSource": "manual"
+    },
+    {
+      "name": "TypographyTitle",
+      "filePath": "ports/antd/src/components/typography-title.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "TypographyParagraph",
+      "filePath": "ports/antd/src/components/typography-paragraph.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "TypographyText",
+      "filePath": "ports/antd/src/components/typography-text.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "TypographyLink",
+      "filePath": "ports/antd/src/components/typography-link.ts",
+      "configSource": "manual"
     },
     {
       "name": "Upload",
@@ -360,9 +385,14 @@
       "configSource": "manual"
     },
     {
+      "name": "UploadDragger",
+      "filePath": "ports/antd/src/components/upload-dragger.ts",
+      "configSource": "manual"
+    },
+    {
       "name": "Watermark",
       "filePath": "ports/antd/src/components/watermark.ts",
-      "configSource": "none"
+      "configSource": "manual"
     }
   ],
   "reexports": [

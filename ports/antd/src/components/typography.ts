@@ -1,6 +1,11 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { Typography as ReactTypography } from 'antd';
 
-export const Typography: DefineComponent<any, any> = r2v(ReactTypography);
+export const Typography = r2v(ReactTypography, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+    },
+  },
+});

@@ -327,6 +327,12 @@
       "reviewPlaceholder": false
     },
     {
+      "name": "SplitterPanel",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
       "name": "Statistic",
       "generatedStory": true,
       "manualStory": false,
@@ -411,7 +417,37 @@
       "reviewPlaceholder": false
     },
     {
+      "name": "TypographyTitle",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "TypographyParagraph",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "TypographyText",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "TypographyLink",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
       "name": "Upload",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "UploadDragger",
       "generatedStory": true,
       "manualStory": false,
       "reviewPlaceholder": false

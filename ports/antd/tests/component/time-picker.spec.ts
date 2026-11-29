@@ -2,6 +2,7 @@
 // 如需调整样板规则，请回 port-tools/codegen 修改后再重跑 codegen。
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
+import dayjs from 'dayjs';
 import 'vuact/setup-scheduler';
 import 'vuact/setup-renderer';
 import 'vuact-dom/register-dom-components';
@@ -22,7 +23,7 @@ describe('TimePicker', () => {
     const onUpdate = vi.fn();
     const wrapper = mount(TimePicker, {
       props: {
-        modelValue: 'initial',
+        modelValue: dayjs('12:00:00', 'HH:mm:ss'),
         'onUpdate:modelValue': onUpdate,
         placeholder: '选择时间',
       },

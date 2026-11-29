@@ -1,144 +1,126 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import { Card, Switch } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Card',
 };
 
 export default meta;
 
-const cardContent = (...lines) =>
-  createElement(
-    'div',
-    null,
-    lines.map((line, index) =>
-      createElement('p', { key: `${line}-${index}` }, line)
-    )
-  );
+type Story = StoryObj;
 
-const moreLink = createElement('a', { href: '#' }, 'More');
+const cardContent = (...lines: string[]) => (
+  <div>
+    {lines.map((line, index) => (
+      <p key={`${line}-${index}`}>{line}</p>
+    ))}
+  </div>
+);
 
-export const Basic = {
+const moreLink = () => <a href="#">More</a>;
+
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'card-manual-story' }, [
-        h('p', { 'data-testid': 'card-story-marker' }, 'Card manual coverage'),
-        h(Card, { title: '项目概览', children: '本周活跃用户增长' }),
-      ]),
+    setup: () => () => (
+      <section data-testid="card-manual-story">
+        <p data-testid="card-story-marker">Card manual coverage</p>
+        <Card title="项目概览">
+          <span>本周活跃用户增长</span>
+        </Card>
+      </section>
+    ),
   }),
 };
 
-export const SizeVariants = {
+export const SizeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'card-size-story' }, [
-        h(
-          'div',
-          { style: { display: 'flex', flexDirection: 'column', gap: '16px' } },
-          [
-            h(Card, {
-              title: 'Default size card',
+    setup: () => () => (
+      <section data-testid="card-size-story">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <Card title="Default size card" style={{ width: '300px' }}>
+            {{
               extra: moreLink,
-              style: { width: '300px' },
-              children: cardContent(
-                'Card content',
-                'Card content',
-                'Card content'
-              ),
-            }),
-            h(Card, {
-              size: 'small',
-              title: 'Small size card',
+              default: () =>
+                cardContent('Card content', 'Card content', 'Card content'),
+            }}
+          </Card>
+          <Card size="small" title="Small size card" style={{ width: '300px' }}>
+            {{
               extra: moreLink,
-              style: { width: '300px' },
-              children: cardContent(
-                'Card content',
-                'Card content',
-                'Card content'
-              ),
-            }),
-          ]
-        ),
-      ]),
+              default: () =>
+                cardContent('Card content', 'Card content', 'Card content'),
+            }}
+          </Card>
+        </div>
+      </section>
+    ),
   }),
 };
 
-export const InnerCards = {
+export const InnerCards: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'card-inner-story' }, [
-        h(Card, {
-          title: 'Card title',
-          children: createElement(
-            'div',
-            null,
-            createElement(
-              'section',
-              {
-                className: 'ant-card ant-card-type-inner',
-                style: { border: '1px solid #f0f0f0', borderRadius: 8 },
-              },
-              createElement('h3', null, 'Inner Card title'),
-              createElement('p', null, 'Inner Card content'),
-              moreLink
-            ),
-            createElement(
-              'section',
-              {
-                className: 'ant-card ant-card-type-inner',
-                style: {
-                  border: '1px solid #f0f0f0',
-                  borderRadius: 8,
-                  marginTop: 16,
-                },
-              },
-              createElement('h3', null, 'Inner Card title'),
-              createElement('p', null, 'Inner Card content'),
-              moreLink
-            )
-          ),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="card-inner-story">
+        <Card title="Card title">
+          <div>
+            <section
+              class="ant-card ant-card-type-inner"
+              style={{ border: '1px solid #f0f0f0', borderRadius: '8px' }}
+            >
+              <h3>Inner Card title</h3>
+              <p>Inner Card content</p>
+              {moreLink()}
+            </section>
+            <section
+              class="ant-card ant-card-type-inner"
+              style={{
+                border: '1px solid #f0f0f0',
+                borderRadius: '8px',
+                marginTop: '16px',
+              }}
+            >
+              <h3>Inner Card title</h3>
+              <p>Inner Card content</p>
+              {moreLink()}
+            </section>
+          </div>
+        </Card>
+      </section>
+    ),
   }),
 };
 
-export const LoadingControls = {
+export const LoadingControls: Story = {
   render: () => ({
     setup: () => {
       const loading = ref(true);
 
-      return () =>
-        h('section', { 'data-testid': 'card-loading-story' }, [
-          h(Switch, {
-            checked: !loading.value,
-            onChange: (checked) => {
+      return () => (
+        <section data-testid="card-loading-story">
+          <Switch
+            checked={!loading.value}
+            onUpdate:checked={(checked: boolean) => {
               loading.value = !checked;
-            },
-          }),
-          h(
-            'p',
-            { 'data-testid': 'card-loading-state' },
-            loading.value ? 'loading' : 'loaded'
-          ),
-          h(Card, {
-            loading: loading.value,
-            actions: [
-              createElement('span', { key: 'edit' }, 'edit'),
-              createElement('span', { key: 'setting' }, 'setting'),
-              createElement('span', { key: 'ellipsis' }, 'ellipsis'),
-            ],
-            style: { minWidth: '300px' },
-            children: createElement(
-              'article',
-              null,
-              createElement('h3', null, 'Card title'),
-              createElement('p', null, 'This is the description'),
-              createElement('p', null, 'This is the description')
-            ),
-          }),
-        ]);
+            }}
+          />
+          <p data-testid="card-loading-state">
+            {loading.value ? 'loading' : 'loaded'}
+          </p>
+          <Card loading={loading.value} style={{ minWidth: '300px' }}>
+            <article>
+              <h3>Card title</h3>
+              <p>This is the description</p>
+              <p>This is the description</p>
+              <footer style={{ display: 'flex', gap: '8px' }}>
+                <span>edit</span>
+                <span>setting</span>
+                <span>ellipsis</span>
+              </footer>
+            </article>
+          </Card>
+        </section>
+      );
     },
   }),
 };

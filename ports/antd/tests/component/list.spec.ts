@@ -12,7 +12,7 @@ describe('List', () => {
     const wrapper = mount(List, {
       props: {
         dataSource: ['任务 A', '任务 B'],
-        renderItem: (item) => item,
+        renderItem: (item) => String(item),
       },
     });
 

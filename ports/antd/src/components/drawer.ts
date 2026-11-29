@@ -1,13 +1,15 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { Drawer as ReactDrawer } from 'antd';
 
-export const Drawer: DefineComponent<any, any> = r2v(ReactDrawer, {
+export const Drawer = r2v(ReactDrawer, {
   vuePropsTransformConfig: {
     'onUpdate:open': {
       prop: 'onClose',
-      transform: (update) => () => update?.(false),
+      transform:
+        (update = Function.prototype) =>
+        () =>
+          update(false),
     },
     open: 'open',
   },

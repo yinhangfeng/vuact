@@ -1,11 +1,10 @@
-// @ts-nocheck
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import { Mentions } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Mentions',
-} satisfies Meta;
+};
 
 export default meta;
 
@@ -28,50 +27,44 @@ const options = [
 
 export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'mentions-basic-story' }, [
-        h(Mentions, {
-          style: { width: '100%' },
-          modelValue: '@afc163',
-          options,
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="mentions-basic-story">
+        <Mentions
+          style={{ width: '100%' }}
+          modelValue="@afc163"
+          options={options}
+        />
+      </section>
+    ),
   }),
 };
 
 export const SizeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'mentions-size-story',
-          style: {
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-          },
-        },
-        [
-          h(Mentions, {
-            size: 'large',
-            modelValue: '',
-            placeholder: 'large size',
-            options,
-          }),
-          h(Mentions, {
-            modelValue: '',
-            placeholder: 'default size',
-            options,
-          }),
-          h(Mentions, {
-            size: 'small',
-            modelValue: '',
-            placeholder: 'small size',
-            options,
-          }),
-        ]
-      ),
+    setup: () => () => (
+      <section
+        data-testid="mentions-size-story"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+        }}
+      >
+        <Mentions
+          size="large"
+          modelValue=""
+          placeholder="large size"
+          options={options}
+        />
+        <Mentions modelValue="" placeholder="default size" options={options} />
+        <Mentions
+          size="small"
+          modelValue=""
+          placeholder="small size"
+          options={options}
+        />
+      </section>
+    ),
   }),
 };
 
@@ -80,32 +73,29 @@ export const ControlledClearable: Story = {
     setup: () => {
       const value = ref('hello world');
 
-      return () =>
-        h('section', { 'data-testid': 'mentions-controlled-story' }, [
-          h(
-            'p',
-            { 'data-testid': 'mentions-controlled-state' },
-            `Value: ${value.value}`
-          ),
-          h(Mentions, {
-            modelValue: value.value,
-            'onUpdate:modelValue': (nextValue) => {
+      return () => (
+        <section data-testid="mentions-controlled-story">
+          <p data-testid="mentions-controlled-state">Value: {value.value}</p>
+          <Mentions
+            modelValue={value.value}
+            onUpdate:modelValue={(nextValue: string) => {
               value.value = nextValue;
-            },
-            allowClear: true,
-            options,
-          }),
-          h('br'),
-          h(Mentions, {
-            modelValue: value.value,
-            'onUpdate:modelValue': (nextValue) => {
+            }}
+            allowClear
+            options={options}
+          />
+          <br />
+          <Mentions
+            modelValue={value.value}
+            onUpdate:modelValue={(nextValue: string) => {
               value.value = nextValue;
-            },
-            allowClear: true,
-            rows: 3,
-            options,
-          }),
-        ]);
+            }}
+            allowClear
+            rows={3}
+            options={options}
+          />
+        </section>
+      );
     },
   }),
 };

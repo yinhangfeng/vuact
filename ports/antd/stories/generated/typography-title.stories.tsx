@@ -1,0 +1,34 @@
+import * as portExports from '../../src';
+
+export default {
+  title: 'Generated/TypographyTitle',
+  component: portExports.TypographyTitle,
+};
+
+export const Smoke = {
+  render: () => ({
+    setup() {
+      return () => <portExports.TypographyTitle {...({} as any)} />;
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.TypographyTitle {...({} as any)}>
+            {slots}
+          </portExports.TypographyTitle>
+        </section>
+      );
+    },
+  }),
+};

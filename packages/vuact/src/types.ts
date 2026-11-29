@@ -19,6 +19,7 @@ import {
   type ReactiveEffect,
   type SlotsType,
   type VNode,
+  type VNodeChild,
 } from 'vue';
 import { type GlobalContext } from './context';
 import type { UpdateQueue } from './updater';
@@ -237,6 +238,13 @@ export type VuactComponentClass<
   S = React.ComponentState,
 > = React.ComponentClass<P, S> & VuactComponentTypeInner;
 
+export type VuactReactComponentType =
+  | VuactFunctionComponent<any>
+  | VuactComponentClass<any>
+  | React.ForwardRefExoticComponent<any>
+  | React.MemoExoticComponent<any>
+  | React.LazyExoticComponent<any>;
+
 /**
  * vue 组件上的额外属性
  */
@@ -255,9 +263,12 @@ export type VuactDefineComponent<
   P extends Record<string, any>,
   RawBindings = {},
 > = DefineComponent<P, RawBindings> & {
+  _$props_type?: P;
+  _$exposed_type?: RawBindings;
   new (): {
+    $props: P;
     $slots: ExtractSlotsFromProps;
-  };
+  } & RawBindings;
 } & VuactVueComponentTypeInner;
 
 type ModifyFunctionReturn<T, NewReturn> = T extends (...args: infer Args) => any
@@ -279,15 +290,127 @@ type ExtractSlotsFromProps =
     default?: (...args: any[]) => any;
   } & SlotsType;
 
+type ExtractReactComponentProps<C> =
+  C extends React.MemoExoticComponent<infer Inner>
+    ? ExtractReactComponentProps<Inner>
+    : C extends React.LazyExoticComponent<infer Inner>
+      ? ExtractReactComponentProps<Inner>
+      : C extends React.ForwardRefExoticComponent<infer Props>
+        ? React.PropsWithoutRef<Props>
+        : C extends React.ComponentType<infer Props>
+          ? Props
+          : C extends VuactFunctionComponent<infer Props>
+            ? Props
+            : C extends VuactComponentClass<infer Props>
+              ? Props
+              : never;
+
+type NormalizeVueRenderable<T> = T extends (...args: infer Args) => infer Return
+  ? BivariantCallback<
+      Args,
+      Extract<Return, ReactElement | ReactPortal> extends never
+        ? Return
+        : Return | VNodeChild
+    >
+  : Extract<T, ReactElement | ReactPortal> extends never
+    ? T
+    : T | VNodeChild;
+
+type BivariantCallback<Args extends any[], Return> = {
+  bivarianceHack(...args: Args): Return;
+}['bivarianceHack'];
+
+type NormalizeVueProps<P extends Record<string, any>> = {
+  [K in keyof P]: NormalizeVueRenderable<P[K]>;
+};
+
+type VuePropsTransformConfigLike = Record<
+  string,
+  string | { prop?: string; transform?: (...args: any[]) => any }
+>;
+
+type SlotTransformConfigLike = Record<string, any>;
+
+type TransformTarget<Value> = Value extends string
+  ? Value
+  : Value extends { prop?: infer Prop }
+    ? Prop
+    : never;
+
+type TransformTargets<Config> = [Config] extends [never]
+  ? never
+  : Config extends VuePropsTransformConfigLike
+    ? TransformTarget<Config[keyof Config]>
+    : never;
+
+type SlotPropKeys<P extends Record<string, any>, Config> = [Config] extends [
+  never,
+]
+  ? never
+  : Config extends SlotTransformConfigLike
+    ? Extract<keyof Config, keyof P>
+    : never;
+
+type VueUpdateHandler = (...args: any[]) => any;
+
+type VuePropsFromTransformConfig<P extends Record<string, any>, Config> = [
+  Config,
+] extends [never]
+  ? {}
+  : Config extends VuePropsTransformConfigLike
+    ? {
+        [K in keyof Config as K extends string
+          ? K
+          : never]?: K extends `onUpdate:${string}`
+          ? VueUpdateHandler
+          : TransformTarget<Config[K]> extends keyof P
+            ? NormalizeVueRenderable<P[TransformTarget<Config[K]>]>
+            : any;
+      }
+    : {};
+
+type VuePropsFromSlotConfig<P extends Record<string, any>, Config> = [
+  Config,
+] extends [never]
+  ? {}
+  : Config extends SlotTransformConfigLike
+    ? {
+        [K in keyof Config as K extends keyof P
+          ? K
+          : never]?: NormalizeVueRenderable<P[Extract<K, keyof P>]>;
+      }
+    : {};
+
+type OptionalVueChildren<P extends Record<string, any>> = Omit<P, 'children'> &
+  (P extends { children?: infer Children }
+    ? { children?: Children }
+    : P extends { children: infer Children }
+      ? { children?: Children }
+      : {});
+
+type ApplyReactToVueOptions<
+  P extends Record<string, any>,
+  Options,
+  VueConfig = Options extends { vuePropsTransformConfig?: infer Config }
+    ? Config
+    : never,
+  SlotConfig = Options extends { slotsTransformConfig?: infer Config }
+    ? Config
+    : never,
+> = OptionalVueChildren<
+  Omit<
+    NormalizeVueProps<P>,
+    Extract<TransformTargets<VueConfig>, keyof P> | SlotPropKeys<P, SlotConfig>
+  > &
+    VuePropsFromTransformConfig<P, VueConfig> &
+    VuePropsFromSlotConfig<P, SlotConfig>
+>;
+
 export type ToVuactDefineComponent<
-  C extends VuactFunctionComponent<any> | VuactComponentClass<any>,
-  P extends Record<string, any> = Omit<
-    C extends VuactFunctionComponent<infer Props>
-      ? Props
-      : C extends VuactComponentClass<infer Props>
-        ? Props
-        : never,
-    'ref'
+  C extends VuactReactComponentType,
+  P extends Record<string, any> = ApplyReactToVueOptions<
+    Omit<ExtractReactComponentProps<C>, 'ref'>,
+    {}
   >,
 > = VuactDefineComponent<P, ExtractComponentExposed<C>>;
 
@@ -295,24 +418,44 @@ type ExtractClassComponentInstance<T> =
   T extends VuactComponentClass<any, any> ? InstanceType<T> : never;
 
 type ExtractFunctionComponentRef<T> =
-  T extends VuactFunctionComponent<infer P>
-    ? P extends { ref?: infer R }
-      ? R extends { current: infer Handle }
-        ? Handle
-        : never
-      : never
-    : never;
+  T extends React.MemoExoticComponent<infer Inner>
+    ? ExtractFunctionComponentRef<Inner>
+    : T extends React.LazyExoticComponent<infer Inner>
+      ? ExtractFunctionComponentRef<Inner>
+      : T extends React.ForwardRefExoticComponent<infer P>
+        ? P extends React.RefAttributes<infer Handle>
+          ? Handle
+          : never
+        : T extends VuactFunctionComponent<infer P>
+          ? P extends { ref?: infer R }
+            ? R extends { current: infer Handle }
+              ? Handle
+              : never
+            : never
+          : never;
 
 export type ExtractComponentExposed<T> = (T extends VuactComponentClass<
   any,
   any
 >
   ? { instance: ExtractClassComponentInstance<T> }
-  : T extends VuactFunctionComponent<any>
+  : T extends
+        | VuactFunctionComponent<any>
+        | React.ForwardRefExoticComponent<any>
+        | React.MemoExoticComponent<any>
+        | React.LazyExoticComponent<any>
     ? { instance?: ExtractFunctionComponentRef<T> }
     : never) & {
   internalInstance: VuactInternalInstance;
 };
+
+export type ToVuactDefineComponentWithOptions<
+  C extends VuactReactComponentType,
+  Options,
+> = ToVuactDefineComponent<
+  C,
+  ApplyReactToVueOptions<Omit<ExtractReactComponentProps<C>, 'ref'>, Options>
+>;
 
 export type VuactVueComponent = (
   | DefineComponent

@@ -1,4 +1,3 @@
-import { h } from 'vue';
 import * as portExports from '../../src';
 
 export default {
@@ -9,7 +8,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Progress);
+      return () => <portExports.Progress {...({} as any)} />;
     },
   }),
 };

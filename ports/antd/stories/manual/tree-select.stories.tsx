@@ -1,14 +1,15 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { TreeSelect as ReactTreeSelect } from 'antd';
-import { h, ref, computed } from 'vue';
-import { TreeSelect } from '../../src';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { vNodeToElement } from 'vuact';
+import { computed, ref } from 'vue';
+import { TreeSelect, TreeSelectSHOW_PARENT } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/TreeSelect',
 };
 
 export default meta;
+
+type Story = StoryObj;
 
 const basicTreeData = [
   {
@@ -33,7 +34,7 @@ const basicTreeData = [
         children: [
           {
             value: 'leaf11',
-            title: createElement('b', { style: { color: '#08c' } }, 'leaf11'),
+            title: vNodeToElement(<b style={{ color: '#08c' }}>leaf11</b>),
           },
         ],
       },
@@ -41,31 +42,32 @@ const basicTreeData = [
   },
 ];
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
     setup: () => {
-      const value = ref(undefined);
+      const value = ref<string | undefined>(undefined);
 
-      return () =>
-        h('section', { 'data-testid': 'tree-select-basic-story' }, [
-          h(TreeSelect, {
-            showSearch: true,
-            style: { width: '100%' },
-            modelValue: value.value,
-            'onUpdate:modelValue': (next) => {
+      return () => (
+        <section data-testid="tree-select-basic-story">
+          <TreeSelect
+            showSearch
+            style={{ width: '100%' }}
+            modelValue={value.value}
+            onUpdate:modelValue={(next: string) => {
               value.value = next;
-            },
-            styles: {
+            }}
+            styles={{
               popup: {
                 root: { maxHeight: 400, overflow: 'auto' },
               },
-            },
-            placeholder: 'Please select',
-            allowClear: true,
-            treeDefaultExpandAll: true,
-            treeData: basicTreeData,
-          }),
-        ]);
+            }}
+            placeholder="Please select"
+            allowClear
+            treeDefaultExpandAll
+            treeData={basicTreeData}
+          />
+        </section>
+      );
     },
   }),
 };
@@ -89,38 +91,31 @@ const checkableTreeData = [
   },
 ];
 
-export const Checkable = {
+export const Checkable: Story = {
   render: () => ({
     setup: () => {
       const value = ref(['0-0-0']);
       const summary = computed(() => `value: ${value.value.join(',')}`);
 
-      return () =>
-        h(
-          'section',
-          {
-            'data-testid': 'tree-select-checkable-story',
-            style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-          },
-          [
-            h(
-              'p',
-              { 'data-testid': 'tree-select-checkable-state' },
-              summary.value
-            ),
-            h(TreeSelect, {
-              treeData: checkableTreeData,
-              modelValue: value.value,
-              'onUpdate:modelValue': (next) => {
-                value.value = next;
-              },
-              treeCheckable: true,
-              showCheckedStrategy: ReactTreeSelect.SHOW_PARENT,
-              placeholder: 'Please select',
-              style: { width: '100%' },
-            }),
-          ]
-        );
+      return () => (
+        <section
+          data-testid="tree-select-checkable-story"
+          style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+        >
+          <p data-testid="tree-select-checkable-state">{summary.value}</p>
+          <TreeSelect
+            treeData={checkableTreeData}
+            modelValue={value.value}
+            onUpdate:modelValue={(next: string[]) => {
+              value.value = next;
+            }}
+            treeCheckable
+            showCheckedStrategy={TreeSelectSHOW_PARENT}
+            placeholder="Please select"
+            style={{ width: '100%' }}
+          />
+        </section>
+      );
     },
   }),
 };

@@ -1,12 +1,15 @@
-// @ts-nocheck
-import { h, ref, computed } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { vNodeToElement } from 'vuact';
+import { computed, ref } from 'vue';
 import { Transfer } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Transfer',
 };
 
 export default meta;
+
+type Story = StoryObj;
 
 const buildMockData = () =>
   Array.from({ length: 20 }).map((_, i) => ({
@@ -15,7 +18,7 @@ const buildMockData = () =>
     description: `description of content${i + 1}`,
   }));
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
     setup: () => {
       const dataSource = buildMockData();
@@ -23,29 +26,30 @@ export const Basic = {
         .filter((item) => Number(item.key) > 10)
         .map((item) => item.key);
       const targetKeys = ref(initialTargetKeys);
-      const selectedKeys = ref([]);
+      const selectedKeys = ref<string[]>([]);
 
-      return () =>
-        h('section', { 'data-testid': 'transfer-basic-story' }, [
-          h(Transfer, {
-            dataSource,
-            titles: ['Source', 'Target'],
-            targetKeys: targetKeys.value,
-            selectedKeys: selectedKeys.value,
-            onChange: (next) => {
+      return () => (
+        <section data-testid="transfer-basic-story">
+          <Transfer
+            dataSource={dataSource}
+            titles={['Source', 'Target']}
+            targetKeys={targetKeys.value}
+            selectedKeys={selectedKeys.value}
+            onChange={(next: string[]) => {
               targetKeys.value = next;
-            },
-            onSelectChange: (sourceSel, targetSel) => {
+            }}
+            onSelectChange={(sourceSel: string[], targetSel: string[]) => {
               selectedKeys.value = [...sourceSel, ...targetSel];
-            },
-            render: (item) => item.title,
-          }),
-        ]);
+            }}
+            render={(item: { title: string }) => item.title}
+          />
+        </section>
+      );
     },
   }),
 };
 
-export const Advanced = {
+export const Advanced: Story = {
   render: () => ({
     setup: () => {
       const dataSource = buildMockData();
@@ -55,45 +59,52 @@ export const Advanced = {
           .map((item) => item.key)
       );
 
-      const renderFooter = (_, info) => {
+      const renderFooter = (
+        _props: any,
+        info?: { direction: 'left' | 'right' }
+      ) => {
         const isLeft = info?.direction === 'left';
-        return h(
-          'button',
-          {
-            type: 'button',
-            class: 'ant-btn ant-btn-sm',
-            style: {
+
+        return vNodeToElement(
+          <button
+            type="button"
+            class="ant-btn ant-btn-sm"
+            style={{
               display: 'flex',
               margin: '8px',
               [isLeft ? 'marginInlineEnd' : 'marginInlineStart']: 'auto',
-            },
-          },
-          isLeft ? 'Left button reload' : 'Right button reload'
+            }}
+          >
+            {isLeft ? 'Left button reload' : 'Right button reload'}
+          </button>
         );
       };
 
-      return () =>
-        h('section', { 'data-testid': 'transfer-advanced-story' }, [
-          h(Transfer, {
-            dataSource,
-            showSearch: true,
-            styles: {
+      return () => (
+        <section data-testid="transfer-advanced-story">
+          <Transfer
+            dataSource={dataSource}
+            showSearch
+            styles={{
               section: { width: 250, height: 300 },
-            },
-            actions: ['to right', 'to left'],
-            targetKeys: targetKeys.value,
-            onChange: (next) => {
+            }}
+            actions={['to right', 'to left']}
+            targetKeys={targetKeys.value}
+            onChange={(next: string[]) => {
               targetKeys.value = next;
-            },
-            render: (item) => `${item.title}-${item.description}`,
-            footer: renderFooter,
-          }),
-        ]);
+            }}
+            render={(item: { title: string; description: string }) =>
+              `${item.title}-${item.description}`
+            }
+            footer={renderFooter}
+          />
+        </section>
+      );
     },
   }),
 };
 
-export const ControlledKeys = {
+export const ControlledKeys: Story = {
   render: () => ({
     setup: () => {
       const dataSource = buildMockData();
@@ -106,25 +117,22 @@ export const ControlledKeys = {
         () => `targetKeys: ${targetKeys.value.join(',')}`
       );
 
-      return () =>
-        h(
-          'section',
-          {
-            'data-testid': 'transfer-controlled-keys-story',
-            style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-          },
-          [
-            h('p', { 'data-testid': 'transfer-target-keys' }, summary.value),
-            h(Transfer, {
-              dataSource,
-              targetKeys: targetKeys.value,
-              onChange: (next) => {
-                targetKeys.value = next;
-              },
-              render: (item) => item.title,
-            }),
-          ]
-        );
+      return () => (
+        <section
+          data-testid="transfer-controlled-keys-story"
+          style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+        >
+          <p data-testid="transfer-target-keys">{summary.value}</p>
+          <Transfer
+            dataSource={dataSource}
+            targetKeys={targetKeys.value}
+            onChange={(next: string[]) => {
+              targetKeys.value = next;
+            }}
+            render={(item: { title: string }) => item.title}
+          />
+        </section>
+      );
     },
   }),
 };

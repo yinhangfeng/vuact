@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
-    "check": "prettier --check . && pnpm typecheck && pnpm test:non-vuact",
-    "check:all": "prettier --check . && pnpm typecheck && pnpm test",
+    "check": "oxfmt --check . && pnpm typecheck && pnpm test:non-vuact",
+    "check:all": "oxfmt --check . && pnpm typecheck && pnpm test",
     "clean": "pnpm -r clean",
-    "format": "prettier --write .",
-    "lint": "eslint --fix",
+    "benchmark:compare": "pnpm --filter playground bench:compare",
+    "format": "oxfmt --write .",
+    "lint": "oxlint --fix",
     "lint-staged": "lint-staged",
     "playground": "pnpm --filter playground playground:dev",
     "examples": "pnpm --filter examples examples:dev",
@@ -30,16 +31,14 @@
   },
   "lint-staged": {
     "*.{js,cjs,mjs,ts,jsx,tsx,vue}": [
-      "eslint --fix",
-      "prettier --write"
+      "oxlint --fix",
+      "oxfmt --write"
     ],
     "*": [
-      "prettier --write"
+      "oxfmt --write"
     ]
   },
   "devDependencies": {
-    "@eslint/compat": "^1.4.1",
-    "@eslint/js": "^9.39.3",
     "@jest/expect-utils": "^29.7.0",
     "@types/jsdom": "^28.0.2",
     "@types/lodash-es": "^4.17.0",
@@ -50,16 +49,10 @@
     "@vitest/coverage-istanbul": "^4.1.6",
     "@vitest/coverage-v8": "^4.1.6",
     "@vitest/ui": "^4.1.6",
-    "@vue/eslint-config-prettier": "^10.0.0",
-    "@vue/eslint-config-typescript": "^14.0.0",
     "@vue/test-utils": "^2.4.3",
     "chalk": "^5.3.0",
     "ejs": "^5.0.2",
     "enquirer": "^2.4.1",
-    "eslint": "^9.39.3",
-    "eslint-plugin-import": "^2.30.0",
-    "eslint-plugin-unused-imports": "^4.1.4",
-    "eslint-plugin-vue": "^10.9.1",
     "expect": "^29.7.0",
     "immutable": "^5.1.5",
     "jest-diff": "^29.7.0",
@@ -69,7 +62,8 @@
     "lint-staged": "^17.0.4",
     "lodash-es": "^4.18.1",
     "picocolors": "^1.1.1",
-    "prettier": "^3.8.3",
+    "oxfmt": "^0.51.0",
+    "oxlint": "^1.66.0",
     "pretty-format": "^29.7.0",
     "prop-types": "^15.8.1",
     "random-seed": "^0.3.0",

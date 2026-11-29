@@ -1,4 +1,3 @@
-import { h } from 'vue';
 import * as portExports from '../../src';
 
 export default {
@@ -9,7 +8,25 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.FloatButton);
+      return () => <portExports.FloatButton {...({} as any)} />;
+    },
+  }),
+};
+
+export const SlotIcon = {
+  render: () => ({
+    setup() {
+      const slots = {
+        icon: () => <span data-testid="state-slot-icon-slot">slot:icon</span>,
+      };
+      return () => (
+        <section data-testid="slot-icon">
+          <output data-testid="state-slot-icon">slot:icon</output>
+          <portExports.FloatButton {...({} as any)}>
+            {slots}
+          </portExports.FloatButton>
+        </section>
+      );
     },
   }),
 };

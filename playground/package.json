@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bench:compare": "node scripts/run-benchmark.mjs",
     "clean": "rm -rf dist",
     "playground:build": "vite build",
     "playground:dev": "vite",
@@ -28,6 +29,7 @@
     "vue-router": "^5.0.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.60.0",
     "@types/react": "*",
     "@types/react-dom": "*",
     "@types/react-is": "^19.0.0",

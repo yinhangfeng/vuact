@@ -1,12 +1,15 @@
-// @ts-nocheck
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import type { DescriptionsProps } from 'antd';
+import { ref } from 'vue';
 import { Button, Descriptions } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Descriptions',
 };
 
 export default meta;
+
+type Story = StoryObj;
 
 const userItems = [
   {
@@ -71,7 +74,7 @@ const borderedItems = [
   },
 ];
 
-const filledItems = [
+const filledItems: NonNullable<DescriptionsProps['items']> = [
   {
     label: 'UserName',
     children: 'Zhou Maomao',
@@ -93,107 +96,90 @@ const filledItems = [
   },
 ];
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'descriptions-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'descriptions-story-marker' },
-          'Descriptions manual coverage'
-        ),
-        h(Descriptions, {
-          title: '用户信息',
-          items: [
+    setup: () => () => (
+      <section data-testid="descriptions-manual-story">
+        <p data-testid="descriptions-story-marker">
+          Descriptions manual coverage
+        </p>
+        <Descriptions
+          title="用户信息"
+          items={[
             { key: 'name', label: '姓名', children: '张三' },
             { key: 'role', label: '角色', children: '管理员' },
-          ],
-        }),
-      ]),
+          ]}
+        />
+      </section>
+    ),
   }),
 };
 
-export const UserInfo = {
+export const UserInfo: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'descriptions-user-info-story' }, [
-        h(Descriptions, {
-          title: 'User Info',
-          items: userItems,
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="descriptions-user-info-story">
+        <Descriptions title="User Info" items={userItems} />
+      </section>
+    ),
   }),
 };
 
-export const SizeVariants = {
+export const SizeVariants: Story = {
   render: () => ({
     setup: () => {
-      const size = ref('large');
+      const size = ref<'small' | 'middle' | 'large'>('large');
 
-      return () =>
-        h('section', { 'data-testid': 'descriptions-size-story' }, [
-          h(
-            'div',
-            { style: { display: 'flex', gap: '8px', marginBottom: '12px' } },
-            ['large', 'medium', 'small'].map((value) =>
-              h(
-                'button',
-                {
-                  key: value,
-                  type: 'button',
-                  onClick: () => {
-                    size.value = value;
-                  },
-                },
-                value
-              )
-            )
-          ),
-          h(
-            'p',
-            { 'data-testid': 'descriptions-size-state' },
-            `size: ${size.value}`
-          ),
-          h(Descriptions, {
-            bordered: true,
-            title: 'Custom Size',
-            size: size.value,
-            extra: h(Button, { type: 'primary', children: 'Edit' }),
-            items: borderedItems,
-          }),
-          h(Descriptions, {
-            title: 'Custom Size',
-            size: size.value,
-            extra: h(Button, { type: 'primary', children: 'Edit' }),
-            items: borderedItems.slice(0, 4),
-          }),
-        ]);
+      return () => (
+        <section data-testid="descriptions-size-story">
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+            {(['large', 'middle', 'small'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => {
+                  size.value = value;
+                }}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+          <p data-testid="descriptions-size-state">size: {size.value}</p>
+          <Descriptions
+            bordered
+            title="Custom Size"
+            size={size.value}
+            items={borderedItems}
+          />
+          <Descriptions
+            title="Custom Size"
+            size={size.value}
+            items={borderedItems.slice(0, 4)}
+          />
+          <Button type="primary">Edit</Button>
+        </section>
+      );
     },
   }),
 };
 
-export const BorderedOrderInfo = {
+export const BorderedOrderInfo: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'descriptions-bordered-story' }, [
-        h(Descriptions, {
-          title: 'User Info',
-          bordered: true,
-          items: borderedItems,
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="descriptions-bordered-story">
+        <Descriptions title="User Info" bordered items={borderedItems} />
+      </section>
+    ),
   }),
 };
 
-export const FilledRows = {
+export const FilledRows: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'descriptions-filled-story' }, [
-        h(Descriptions, {
-          bordered: true,
-          title: 'User Info',
-          items: filledItems,
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="descriptions-filled-story">
+        <Descriptions bordered title="User Info" items={filledItems} />
+      </section>
+    ),
   }),
 };

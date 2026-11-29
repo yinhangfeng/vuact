@@ -1,4 +1,4 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import * as portExports from '../../src';
 
 export default {
@@ -9,7 +9,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Drawer);
+      return () => <portExports.Drawer {...({} as any)} />;
     },
   }),
 };
@@ -18,27 +18,28 @@ export const ModelOpen = {
   render: () => ({
     setup() {
       const value = ref(false);
-      return () =>
-        h('section', { 'data-testid': 'model-open' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-open',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          open: value.value,
+        };
+        return (
+          <section data-testid="model-open">
+            <button
+              data-testid="trigger-model-open"
+              type="button"
+              onClick={() => {
                 value.value = true;
-              },
-            },
-            'update open'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-model-open' },
-            value.value ? 'after:open' : 'before:open'
-          ),
-          h(portExports.Drawer, {
-            open: value.value,
-          }),
-        ]);
+              }}
+            >
+              update open
+            </button>
+            <output data-testid="state-model-open">
+              {value.value ? 'after:open' : 'before:open'}
+            </output>
+            <portExports.Drawer {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -52,25 +53,23 @@ export const EventOnUpdateOpen = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-open' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-open',
-              onClick: () => {
-                props['onUpdate:open']('playwright');
-              },
-            },
-            'trigger onUpdate:open'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-open' },
-            String(count.value)
-          ),
-          h(portExports.Drawer, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-open">
+          <button
+            data-testid="trigger-event-onupdate-open"
+            type="button"
+            onClick={() => {
+              props['onUpdate:open']('playwright');
+            }}
+          >
+            trigger onUpdate:open
+          </button>
+          <output data-testid="state-event-onupdate-open">
+            {String(count.value)}
+          </output>
+          <portExports.Drawer {...(props as any)} />
+        </section>
+      );
     },
   }),
 };

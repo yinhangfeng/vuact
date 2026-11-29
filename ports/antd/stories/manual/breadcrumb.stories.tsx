@@ -1,105 +1,99 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Breadcrumb } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Breadcrumb',
 };
 
 export default meta;
 
-const linkTitle = (text) => createElement('a', { href: '#' }, text);
+type Story = StoryObj;
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'breadcrumb-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'breadcrumb-story-marker' },
-          'Breadcrumb manual coverage'
-        ),
-        h(Breadcrumb, { items: [{ title: '首页' }, { title: '工作台' }] }),
-      ]),
+    setup: () => () => (
+      <section data-testid="breadcrumb-manual-story">
+        <p data-testid="breadcrumb-story-marker">Breadcrumb manual coverage</p>
+        <Breadcrumb items={[{ title: '首页' }, { title: '工作台' }]} />
+      </section>
+    ),
   }),
 };
 
-export const ItemLinks = {
+export const ItemLinks: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'breadcrumb-links-story' }, [
-        h(Breadcrumb, {
-          items: [
-            { title: 'Home' },
-            { title: linkTitle('Application Center') },
-            { title: linkTitle('Application List') },
-            { title: 'An Application' },
-          ],
-        }),
-      ]),
-  }),
-};
-
-export const CustomSeparator = {
-  render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'breadcrumb-separator-story' }, [
-        h(Breadcrumb, {
-          separator: '>',
-          items: [
+    setup: () => () => (
+      <section data-testid="breadcrumb-links-story">
+        <Breadcrumb
+          items={[
             { title: 'Home' },
             { title: 'Application Center', href: '#' },
             { title: 'Application List', href: '#' },
             { title: 'An Application' },
-          ],
-        }),
-      ]),
+          ]}
+        />
+      </section>
+    ),
   }),
 };
 
-export const IconItems = {
+export const CustomSeparator: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'breadcrumb-icon-story' }, [
-        h(Breadcrumb, {
-          items: [
-            {
-              href: '#',
-              title: createElement('span', { 'aria-label': 'home icon' }, '⌂'),
-            },
-            {
-              href: '#',
-              title: createElement('span', null, '👤 Application List'),
-            },
+    setup: () => () => (
+      <section data-testid="breadcrumb-separator-story">
+        <Breadcrumb
+          separator=">"
+          items={[
+            { title: 'Home' },
+            { title: 'Application Center', href: '#' },
+            { title: 'Application List', href: '#' },
+            { title: 'An Application' },
+          ]}
+        />
+      </section>
+    ),
+  }),
+};
+
+export const IconItems: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section data-testid="breadcrumb-icon-story">
+        <Breadcrumb
+          items={[
+            { href: '#', title: '⌂ Home' },
+            { href: '#', title: 'User Application List' },
             { title: 'Application' },
-          ],
-        }),
-      ]),
+          ]}
+        />
+      </section>
+    ),
   }),
 };
 
-export const MenuItems = {
+export const MenuItems: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'breadcrumb-menu-story' }, [
-        h(Breadcrumb, {
-          items: [
+    setup: () => () => (
+      <section data-testid="breadcrumb-menu-story">
+        <Breadcrumb
+          items={[
             { title: 'Ant Design' },
-            { title: linkTitle('Component') },
+            { title: 'Component', href: '#' },
             {
-              title: linkTitle('General'),
+              title: 'General',
+              href: '#',
               menu: {
                 items: [
-                  { key: '1', label: linkTitle('General') },
-                  { key: '2', label: linkTitle('Layout') },
-                  { key: '3', label: linkTitle('Navigation') },
+                  { key: '1', label: 'General' },
+                  { key: '2', label: 'Layout' },
+                  { key: '3', label: 'Navigation' },
                 ],
               },
             },
             { title: 'Button' },
-          ],
-        }),
-      ]),
+          ]}
+        />
+      </section>
+    ),
   }),
 };

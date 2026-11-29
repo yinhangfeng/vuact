@@ -1,6 +1,6 @@
 ---
 name: vuact-port
-description: 将 React UI 库接入 vuact 主仓 ports/ 工作区，生成 @vuact/<lib> 适配包，并完成 source repository 记录、upstream 同步、组件证据索引、scaffold、codegen、AI 语义审阅、基线测试 / Storybook scaffold、L1-L4 质量门禁和覆盖率报告。当用户要求接入 antd/MUI/Arco/Semi 等 React UI 库、新增 ports/<lib>、生成适配包或完成 port 基线验收时必须使用；如果用户明确要求把空壳 stories/tests/e2e 补成真实组件验收，应转用 vuact-port-tests。
+description: 将 React UI 库接入 vuact 主仓 ports/ 工作区，生成 @vuact/<lib> 适配包，并完成 source repository 记录、upstream 同步、组件证据索引、scaffold、codegen、AI 语义审阅、基线测试 / Storybook scaffold、L1-L4 质量门禁和覆盖率报告；Storybook scaffold/codegen 必须面向 r2v 后的 Vue 组件与真实 Vue TSX 写法，不能把 React createElement 或 h() 空壳当作最终 story。当用户要求接入 antd/MUI/Arco/Semi 等 React UI 库、新增 ports/<lib>、生成适配包或完成 port 基线验收时必须使用；如果用户明确要求把空壳 stories/tests/e2e 补成真实组件验收，应转用 vuact-port-tests。
 ---
 
 # vuact-port
@@ -22,6 +22,8 @@ description: 将 React UI 库接入 vuact 主仓 ports/ 工作区，生成 @vuac
 - 新 port 的 Storybook、测试入口和 `.vuact-port` 元数据骨架由 EJS 模板统一提供；如果缺失，优先修模板或 scaffold 脚本，不在 skill 中维护第二份清单。
 - Storybook 必须运行在 Vuact runtime 之上：`.storybook/main.ts` 通过 `optimizeDeps.exclude` + alias 把 `react`、`react-dom`、`react/jsx-runtime`、`react/jsx-dev-runtime`、`react-dom/client`、`react-dom/server`、`react-dom/test-utils` 解析到 vuact / vuact-dom；`.storybook/preview.ts` 在最顶部按 `vuact/setup-scheduler` → `vuact/setup-renderer` → `vuact-dom/register-dom-components` 顺序初始化 runtime；默认不启用 `@storybook/addon-docs`（docs preview 会重新引入原生 react-dom）。这些规则由 scaffold 模板和 codegen 维护，发现 port 与目标状态不一致时优先修模板或 codegen，不在 skill 中维护副本。
 - L2 Vitest 也必须运行在 Vuact runtime 之上：`vitest.config.ts` 应包含 React/Vuact alias、`optimizeDeps.exclude: ['react', 'react-dom']`、`ssr.noExternal` 覆盖 React UI 库依赖族，并对默认解析到 CJS 的依赖补 ESM 根入口 alias（例如 AntD 的 `@ant-design/cssinjs`、`@ant-design/cssinjs-utils`、`@rc-component/util`、`@emotion/hash`）。遇到 `Invalid hook call` 时先确认依赖是否仍从 `react/cjs/react.development.js` 进入，而不是直接标记为长期 runtime 限制。
+- Storybook stories 与人工测试必须体现 port 的目标使用方式：React UI 库组件已经由 `r2v` 包装为 Vue 组件，因此 stories / component tests / component-e2e 应从 `ports/<lib>/src` 或包入口导入 port 后组件，用 Vue 侧 API、Vue reactivity 和 Vue TSX/slot 写法表达；不要在人工 stories 中重新 `import { createElement } from 'react'` 或直接 `from '<source-package>'` 构造 React 组件树来绕过 port。
+- 直接 ReactNode prop、element prop、render prop 和 default children 应优先沉淀为 wrapper hints 或 codegen 能力：使用 `slotsTransformConfig.<prop>.elementProp`、`transformVNode` 和必要的 `unwrapSingle` 暴露 Vue slot API。`vNodeToElement` 只用于 `items[]`、`treeData[]`、`options[]`、普通 callback 返回值等 r2v 无法通过 slot 名称识别的间接字段；禁止用它替代本应存在的 direct prop slot transform。
 
 ## 固定流程
 
@@ -116,6 +118,9 @@ description: 将 React UI 库接入 vuact 主仓 ports/ 工作区，生成 @vuac
    - 所有组件都必须有 generated story，至少一个 smoke story，保证 Storybook 可构建、可打开并能作为 L3 验收入口。
    - codegen 可为安全推断的 model/event/slot/open/checked/value 生成基线交互 story，但这些不等同于真实官方 usage 示例。
    - Storybook stories 与测试矩阵应共用同一份 case manifest，避免基线覆盖逻辑不一致。
+   - 生成 `.stories.tsx` 时必须生成真正的 Vue TSX/JSX：`setup: () => () => <Component ...>children</Component>`，而不是把 `.ts` 风格的 `h(Component, ...)` 简单改名为 `.tsx`。如果当前 codegen 模板仍输出 `import { h } from 'vue'` 的 TSX 文件，应记录为 `port-tools/codegen` 改进项并回到模板修复。
+   - generated / manual / enhanced stories 都应只消费 port 后的 Vue 组件。禁止为了处理 children、icon、title、extra、render props 或 namespace 子组件而在 story 中直接 `import { createElement } from 'react'`；也禁止直接 `from '<source-package>'` 导入原始 React 组件。确实缺少 `Form.Item`、`Typography.Title`、`Upload.Dragger`、`Splitter.Panel`、`TreeSelect.SHOW_PARENT` 等 namespace / static API 时，应补 port 导出、补 codegen 能力或记录 `needs-codegen-improvement` / known diff，而不是在 story 中绕过 port。
+   - 如果 story 需要传递直接 ReactNode prop（例如 `icon`、`title`、`extra`、`action` 或 render prop），优先回到 `src/hints.ts` / codegen 补 `slotsTransformConfig`；只有 ReactNode 位于 `items[]`、`treeData[]`、`options[]` 或 callback 返回值等间接数据结构时，才允许局部使用 `vNodeToElement`，并在审阅记录中说明原因。
    - 如果 generated story 仍只是 `h(Component)` 或缺少真实用户可见状态，应在输出中建议进入 `vuact-port-tests`，由第二阶段基于原组件库官方用法补 `stories/manual/**` 或 `stories/enhanced/**`；新增 manual / enhanced stories 默认使用 `*.stories.tsx`。
 
 10. 运行 L1-L4 质量门禁：
@@ -185,6 +190,7 @@ description: 将 React UI 库接入 vuact 主仓 ports/ 工作区，生成 @vuac
 AI / 人工补充测试时的硬规则：
 
 - 第二阶段真实测试只允许在 `tests/component/**` 与 `tests/component-e2e/**` 中扩写断言；禁止修改 `tests/generated/**` 与 `tests/visual/**`。
+- 人工补充的 stories 和 tests 必须验证 Vue 使用语义：从 port 入口导入 r2v 后的 Vue 组件，通过 Vue props、slots、`ref` / `reactive`、`onUpdate:*` 和 Playwright 用户动作断言结果。不要把 React 原 API、React element、`createElement` 或原始 source package 组件当成验收目标。
 - 补 vitest mount 断言时注意 vuact + jsdom + React 函数式组件存在 frozen element 问题（`Cannot add property _$vnode_props, object is not extensible`）；如果某组件确实无法独立挂载，保留 `it.todo` 并在 known-diff 中记录原因，不得将失败用例改成绿色或静默删除。
 - 必填 props 必须由人工 / AI 提供合理值后再补 mount 断言；样板会在注释中提示需要补的 props 列表。
 - 如果发现样板规则不合理（例如某个 overlay 组件应跳过 e2e、或 smoke 应升级为真实 mount），必须回到 `port-tools/codegen` 修改 `createComponentScaffoldSource` / `createComponentE2eScaffoldSource` / `needsE2e`，再重跑 `pnpm port:codegen`，禁止仅在 port 内打补丁。

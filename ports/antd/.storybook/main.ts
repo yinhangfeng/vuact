@@ -1,4 +1,5 @@
 import type { StorybookConfig } from '@storybook/vue3-vite';
+import vueJsx from '@vitejs/plugin-vue-jsx';
 import { mergeConfig } from 'vite';
 
 const config: StorybookConfig = {
@@ -15,6 +16,7 @@ const config: StorybookConfig = {
   },
   viteFinal(baseConfig) {
     return mergeConfig(baseConfig, {
+      plugins: [vueJsx()],
       define: {
         __TEST_SCHEDULER__: true,
         __DEV__: false,

@@ -1,7 +1,7 @@
 ---
 name: vuact-port-tests
 description: >
-  为已经生成的 Vuact port 补齐真实组件验收材料。用户要求“补齐 port stories/tests/e2e”“把空壳 Storybook 或 it.todo 改成真实测试”“完善 MUI/antd/Arco/Semi port 的组件级测试矩阵”“提升 ports/<lib> 的 L2/L3 覆盖”“manual stories/component-e2e 要全组件覆盖或每组件一个文件”时必须使用。本 skill 会优先读取 `.vuact-port/upstream-index.md`，必要时调用 `vuact-upstream-analyzer` 分析原始仓库，再对照 Vuact wrapper/hints/case manifest，按每组件独立文件补齐真实 Storybook stories、Vitest component tests 和 Playwright component-e2e tests，并增加必要的组件组合使用用例，维护 review cases、known diffs 与覆盖报告。
+  为已经生成的 Vuact port 补齐真实组件验收材料。用户要求“补齐 port stories/tests/e2e”“把空壳 Storybook 或 it.todo 改成真实测试”“完善 MUI/antd/Arco/Semi port 的组件级测试矩阵”“提升 ports/<lib> 的 L2/L3 覆盖”“manual stories/component-e2e 要全组件覆盖或每组件一个文件”“stories 要用真正 Vue TSX 而不是 React createElement/h() 空壳”时必须使用。本 skill 会优先读取 `.vuact-port/upstream-index.md`，必要时调用 `vuact-upstream-analyzer` 分析原始仓库，再对照 Vuact wrapper/hints/case manifest，按每组件独立文件补齐真实 Vue TSX Storybook stories、Vitest component tests 和 Playwright component-e2e tests，并增加必要的组件组合使用用例，维护 review cases、known diffs 与覆盖报告。
 ---
 
 # vuact-port-tests
@@ -28,6 +28,9 @@ description: >
 - `tests/component/**` 与 `tests/component-e2e/**` 是真实断言的主要编辑区，但每组件测试壳子的创建职责属于 `port-tools/codegen`；如果缺少 `<component>.spec.ts`，先重跑或修复 codegen，不要长期手写零散壳子。
 - generated stories 不手改；如果需要真实人工 story，优先写入 `stories/manual/**` 或 `stories/enhanced/**`，并确保 Storybook 能发现。
 - manual/enhanced stories 和 component-e2e 都应以“组件列表全覆盖”为目标；除组合用例外，默认每个组件一个文件，便于审阅、归属和增量维护。
+- manual/enhanced stories 必须体现 Vuact port 的消费方式：React UI 库已经被 `r2v` 包装成 Vue 组件，story 应从 port 入口导入这些 Vue 组件，用 Vue TSX/JSX、Vue `ref` / `reactive` 和 Vue slots 表达用法，而不是回到 React `createElement` 或原始 React 组件树。
+- `.stories.tsx` 必须是真 TSX：不要只是把文件扩展名改为 `.tsx` 却继续用 `h(Component, ...)` 写渲染函数。除非是在修复历史文件前的临时阅读状态，新增或重写 story 应使用 JSX 结构。
+- 审查 `vNodeToElement` 时不要一刀切禁止或一律允许。直接 ReactNode prop、element prop、render prop 和 default children 应优先通过 wrapper `slotsTransformConfig` 暴露为 Vue slot；`vNodeToElement` 只适合 `items[]`、`treeData[]`、`options[]`、普通 callback 返回值等 r2v 无法通过 slot 名称识别语义的间接字段。
 - 组件库真实使用常常来自组合关系，不应只写孤立单组件；对 layout/form/data/overlay/namespace 类组件，要补充能体现协作语义的组合 story 和 e2e。
 - 无法确认语义时，不要写“看起来会过”的低价值测试；保留 todo/fixme，并写入 review case、known-diff 或覆盖报告的 blocked 项。
 - 如果发现可稳定自动化的规则，回推到 `port-tools/codegen`；不要在 skill 中复制生成器逻辑。
@@ -131,7 +134,6 @@ Demo 转写流程：
 5. story 名称应对应真实用法，例如 `PrimaryAndLoading`、`Sizes`、`ControlledOpen`、`WithDataSource`，而不是 `UpstreamVariants` 这类泛化占位名。
 6. 只有在报告中记录来源时才写 demo 路径；不要把路径渲染到 Storybook UI 里作为验收内容。
 
-
 - 默认写 `stories/manual/<component>.stories.tsx` 或 `stories/enhanced/<component>.stories.tsx`，每个组件一个文件；不要把多个组件长期塞进一个 `static-display.stories.tsx` 这类聚合文件。除非存在明确的 TSX 兼容问题，否则不要新增 `.stories.ts`。
 - 组合用例单独写入 `stories/manual/compositions/<scenario>.stories.tsx` 或 `stories/enhanced/compositions/<scenario>.stories.tsx`，文件名按业务场景命名，例如 `form-login.stories.tsx`、`dashboard-card.stories.tsx`。
 - 只有临时探索可以使用聚合文件；提交前应拆分到每组件文件或组合场景文件。
@@ -143,6 +145,11 @@ Demo 转写流程：
 - 需要 provider/theme/locale 的组件，在 story 内局部包装，或使用已有 preview/provider 约定。
 - 必填 props 必须显式填写合理值。
 - 如果组件只有样式/上下文副作用，story 应说明验收点，例如 DOM class、文本、可见节点或不抛错。
+- 发现 `vNodeToElement` 时必须分类：
+  - `indirect-data-field`：节点位于 `items[].icon`、`treeData[].title`、`options[].label`、`columns[].render` 等普通对象字段中，可保留并记录原因。
+  - `callback-return`：第三方 API 要求回调返回 ReactNode，可保留并用 E2E 验证。
+  - `direct-prop-should-be-slot`：直接 prop 本应通过 `slotsTransformConfig` 表达，应优先补 hints/codegen，再把 story 改成 Vue TSX slot。
+  - `acceptable-type-bridge`：主要为类型兼容或已验证的运行时限制而桥接，应在质量报告中记录。
 
 ## Vitest Component Tests
 
@@ -153,6 +160,7 @@ Demo 转写流程：
 基础断言：
 
 - 组件能通过 `@vue/test-utils` mount。
+- 组件从 port 入口导入，验证 r2v 后的 Vue 组件；不要直接 mount 原始 React source package 组件，也不要用 React `createElement` 构造被测树。
 - 渲染出核心文本、role、class、属性或 slot 内容。
 - 必填 props、children、slots 使用真实值。
 

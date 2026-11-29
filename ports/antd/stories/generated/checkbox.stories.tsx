@@ -1,4 +1,4 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import * as portExports from '../../src';
 
 export default {
@@ -9,7 +9,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Checkbox);
+      return () => <portExports.Checkbox {...({} as any)} />;
     },
   }),
 };
@@ -18,23 +18,26 @@ export const ModelChecked = {
   render: () => ({
     setup() {
       const value = ref('before:checked');
-      return () =>
-        h('section', { 'data-testid': 'model-checked' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-checked',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          checked: value.value,
+        };
+        return (
+          <section data-testid="model-checked">
+            <button
+              data-testid="trigger-model-checked"
+              type="button"
+              onClick={() => {
                 value.value = 'after:checked';
-              },
-            },
-            'update checked'
-          ),
-          h('output', { 'data-testid': 'state-model-checked' }, value.value),
-          h(portExports.Checkbox, {
-            checked: value.value,
-          }),
-        ]);
+              }}
+            >
+              update checked
+            </button>
+            <output data-testid="state-model-checked">{value.value}</output>
+            <portExports.Checkbox {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -48,25 +51,41 @@ export const EventOnUpdateChecked = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-checked' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-checked',
-              onClick: () => {
-                props['onUpdate:checked']('playwright');
-              },
-            },
-            'trigger onUpdate:checked'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-checked' },
-            String(count.value)
-          ),
-          h(portExports.Checkbox, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-checked">
+          <button
+            data-testid="trigger-event-onupdate-checked"
+            type="button"
+            onClick={() => {
+              props['onUpdate:checked']('playwright');
+            }}
+          >
+            trigger onUpdate:checked
+          </button>
+          <output data-testid="state-event-onupdate-checked">
+            {String(count.value)}
+          </output>
+          <portExports.Checkbox {...(props as any)} />
+        </section>
+      );
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.Checkbox {...({} as any)}>{slots}</portExports.Checkbox>
+        </section>
+      );
     },
   }),
 };

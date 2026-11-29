@@ -12,6 +12,7 @@ storybook-static
 debug-storybook.log
 playwright-report
 test-results
+docs/benchmark-results/
 
 # Editor directories and files
 .vscode/*

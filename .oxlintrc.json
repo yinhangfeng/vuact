@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "import", "vue"],
+  "env": {
+    "builtin": true,
+    "browser": true,
+    "node": true,
+    "vitest": true,
+    "vue": true
+  },
+  "globals": {
+    "__DEV__": "readonly"
+  },
+  "ignorePatterns": [
+    "**/__tests__/react-*/**",
+    "**/playground/src/**",
+    "!**/playground/src/examples/**",
+    "examples/src/components/repl/repl.vue",
+    ".prettierrc.cjs",
+    "scripts/**",
+    "test/matchers/**"
+  ],
+  "rules": {
+    "prefer-rest-params": "off",
+    "no-case-declarations": "off",
+    "import/no-duplicates": "error",
+    "typescript/no-explicit-any": "off",
+    "typescript/no-empty-object-type": "off",
+    "typescript/no-unsafe-function-type": "off",
+    "typescript/no-floating-promises": "off",
+    "typescript/unbound-method": "off",
+    "typescript/only-throw-error": "off",
+    "typescript/no-base-to-string": "off",
+    "no-unused-vars": [
+      "warn",
+      {
+        "args": "none"
+      }
+    ],
+    "no-unused-expressions": "off"
+  }
+}

@@ -32,7 +32,7 @@ test('Affix offset controls story 转写 upstream basic demo @e2e', async ({
   ).toBeVisible();
   await expect(page.getByTestId('affix-top-offset')).toContainText('100');
 
-  await page.getByRole('button', { name: 'Affix top' }).click();
+  await page.getByRole('button', { name: 'Increase top offset' }).click();
   await expect(page.getByTestId('affix-top-offset')).toContainText('110');
 });
 

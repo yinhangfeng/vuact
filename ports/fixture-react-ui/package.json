@@ -26,7 +26,7 @@
     "test": "pnpm test:l1 && pnpm test:l2 && pnpm test:l3 && pnpm test:l4",
     "test:l1": "node ../../port-tools/test/src/index.js l1 --port .",
     "test:l4": "node ../../port-tools/test/src/index.js l4 --port .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.typecheck.json",
     "test:l2": "vitest --run --config vitest.config.ts",
     "test:l3": "pnpm storybook:build && playwright test --config playwright.config.ts",
     "storybook": "storybook dev -p 6006",
@@ -50,7 +50,6 @@
     "@vue/test-utils": "^2.4.10",
     "jsdom": "^29.1.1",
     "storybook": "^10.4.0",
-    "vite": "^8.0.13",
-    "vite-plugin-dts": "^5.0.0"
+    "vite": "^8.0.13"
   }
 }

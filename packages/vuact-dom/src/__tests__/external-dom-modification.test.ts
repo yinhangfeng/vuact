@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createElement, useRef, useState, useEffect } from 'vuact';
+import { createElement, nextTick, useEffect, useRef, useState } from 'vuact';
 import { createRoot } from 'vuact-dom/client';
 
 describe('external dom modification test', () => {
@@ -36,8 +36,13 @@ describe('external dom modification test', () => {
 
     root.render(createElement(Foo));
 
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    await nextTick();
 
+    expect(
+      (container as any)._vnode.component.subTree.component.subTree
+    ).toBeTruthy();
     expect(container.innerHTML).toBe('<div><span></span></div>');
   });
 });

@@ -210,10 +210,6 @@ function getInteractionStories(component) {
         const stateText = isBooleanProp
           ? `value.value ? 'after:${item.name}' : 'before:${item.name}'`
           : 'value.value';
-        // 合法 JS 标识符直接作为裸 key，避免 JSON.stringify 加引号干扰人工审阅。
-        const propKey = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(item.name)
-          ? item.name
-          : JSON.stringify(item.name);
         return {
           ...item,
           storyName,
@@ -227,23 +223,26 @@ function getInteractionStories(component) {
   render: () => ({
     setup() {
       const value = ref(${initialState});
-      return () =>
-        h('section', { 'data-testid': '${caseKey}' }, [
-          h(
-            'button',
-            {
-              'data-testid': '${triggerTestId}',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          ${JSON.stringify(item.name)}: value.value,
+        };
+        return (
+          <section data-testid="${caseKey}">
+            <button
+              data-testid="${triggerTestId}"
+              type="button"
+              onClick={() => {
                 value.value = ${updatedState};
-              },
-            },
-            'update ${item.name}'
-          ),
-          h('output', { 'data-testid': '${stateTestId}' }, ${stateText}),
-          h(portExports.${component.name}, {
-            ${propKey}: value.value,
-          }),
-        ]);
+              }}
+            >
+              update ${item.name}
+            </button>
+            <output data-testid="${stateTestId}">{${stateText}}</output>
+            <portExports.${component.name} {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -270,21 +269,21 @@ function getInteractionStories(component) {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': '${caseKey}' }, [
-          h(
-            'button',
-            {
-              'data-testid': '${triggerTestId}',
-              onClick: () => {
-                props[${JSON.stringify(item.name)}]('playwright');
-              },
-            },
-            'trigger ${item.name}'
-          ),
-          h('output', { 'data-testid': '${stateTestId}' }, String(count.value)),
-          h(portExports.${component.name}, props),
-        ]);
+      return () => (
+        <section data-testid="${caseKey}">
+          <button
+            data-testid="${triggerTestId}"
+            type="button"
+            onClick={() => {
+              props[${JSON.stringify(item.name)}]('playwright');
+            }}
+          >
+            trigger ${item.name}
+          </button>
+          <output data-testid="${stateTestId}">{String(count.value)}</output>
+          <portExports.${component.name} {...(props as any)} />
+        </section>
+      );
     },
   }),
 };
@@ -304,22 +303,21 @@ function getInteractionStories(component) {
           source: `export const ${storyName} = {
   render: () => ({
     setup() {
-      return () =>
-        h('section', { 'data-testid': '${caseKey}' }, [
-          h(
-            'output',
-            { 'data-testid': '${stateTestId}' },
-            ${JSON.stringify(`slot:${item.name}`)}
-          ),
-          h(portExports.${component.name}, null, {
-            ${JSON.stringify(item.name)}: () =>
-              h(
-                'span',
-                { 'data-testid': '${stateTestId}-slot' },
-                ${JSON.stringify(`slot:${item.name}`)}
-              ),
-          }),
-        ]);
+      const slots = {
+        ${JSON.stringify(item.name)}: () => (
+          <span data-testid="${stateTestId}-slot">
+            ${`slot:${item.name}`}
+          </span>
+        ),
+      };
+      return () => (
+        <section data-testid="${caseKey}">
+          <output data-testid="${stateTestId}">
+            ${`slot:${item.name}`}
+          </output>
+          <portExports.${component.name} {...({} as any)}>{slots}</portExports.${component.name}>
+        </section>
+      );
     },
   }),
 };
@@ -341,17 +339,16 @@ function getInteractionStories(component) {
     setup() {
       const namespaceValue = ${JSON.stringify(item.exportName)}
         .split('.')
-        .reduce((current, key) => current?.[key], portExports);
-      const directValue = portExports[${JSON.stringify(directExportName)}];
-      return () =>
-        h('section', { 'data-testid': '${caseKey}' }, [
-          h(
-            'output',
-            { 'data-testid': '${stateTestId}' },
-            String(namespaceValue === directValue)
-          ),
-          h(portExports.${component.name}),
-        ]);
+        .reduce((current, key) => current?.[key], portExports as Record<string, any>);
+      const directValue = (portExports as Record<string, any>)[${JSON.stringify(directExportName)}];
+      return () => (
+        <section data-testid="${caseKey}">
+          <output data-testid="${stateTestId}">
+            {String(namespaceValue === directValue)}
+          </output>
+          <portExports.${component.name} {...({} as any)} />
+        </section>
+      );
     },
   }),
 };
@@ -365,11 +362,10 @@ function createGeneratedStory(component) {
   const imports = interactionStories.some((item) =>
     ['model', 'event'].includes(item.kind)
   )
-    ? `import { h, ref } from 'vue';`
-    : `import { h } from 'vue';`;
+    ? `import { ref } from 'vue';`
+    : '';
 
-  return `${imports}
-import * as portExports from '../../src';
+  return `${imports ? `${imports}\n` : ''}import * as portExports from '../../src';
 
 export default {
   title: 'Generated/${component.name}',
@@ -379,7 +375,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.${component.name});
+      return () => <portExports.${component.name} {...({} as any)} />;
     },
   }),
 };
@@ -389,20 +385,19 @@ ${interactionStories.map((item) => item.source).join('\n')}
 }
 
 function createReviewStory(reviewCase) {
-  return `import { h } from 'vue';
-
-export default {
+  return `export default {
   title: 'Generated/Review/${reviewCase.componentName}',
 };
 
 export const NeedsReview = {
   render: () => ({
     setup() {
-      return () =>
-        h('section', { style: 'padding: 24px; font-family: sans-serif;' }, [
-          h('h2', '${reviewCase.componentName} 需要人工审阅'),
-          h('p', '${reviewCase.reason}'),
-        ]);
+      return () => (
+        <section style="padding: 24px; font-family: sans-serif;">
+          <h2>${reviewCase.componentName} 需要人工审阅</h2>
+          <p>${reviewCase.reason}</p>
+        </section>
+      );
     },
   }),
 };

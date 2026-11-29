@@ -957,7 +957,7 @@ target:  目标库最近 3 个 minor 版本
 | 包管理 | pnpm workspace |
 | 构建 | Vite library build（ESM only，d.ts emit） |
 | 版本/发布 | changesets + npm provenance |
-| Lint/格式 | 复用 vuact 主仓的 eslint + prettier |
+| Lint/格式 | 复用 vuact 主仓的 ESLint + oxfmt |
 | CI | GitHub Actions |
 | 文档站 | VitePress |
 

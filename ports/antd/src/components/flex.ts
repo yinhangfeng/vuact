@@ -1,6 +1,11 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { Flex as ReactFlex } from 'antd';
 
-export const Flex: DefineComponent<any, any> = r2v(ReactFlex);
+export const Flex = r2v(ReactFlex, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+    },
+  },
+});

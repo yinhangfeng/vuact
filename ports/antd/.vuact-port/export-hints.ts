@@ -275,6 +275,12 @@ export default {
           handling: 'r2v',
         },
         {
+          name: 'Splitter.Panel',
+          as: 'SplitterPanel',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
           name: 'Statistic',
           type: 'value',
           handling: 'r2v',
@@ -340,12 +346,48 @@ export default {
           handling: 'r2v',
         },
         {
+          name: 'TreeSelect.SHOW_PARENT',
+          as: 'TreeSelectSHOW_PARENT',
+          type: 'value',
+          handling: 'reexport',
+        },
+        {
           name: 'Typography',
           type: 'value',
           handling: 'r2v',
         },
         {
+          name: 'Typography.Title',
+          as: 'TypographyTitle',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
+          name: 'Typography.Paragraph',
+          as: 'TypographyParagraph',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
+          name: 'Typography.Text',
+          as: 'TypographyText',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
+          name: 'Typography.Link',
+          as: 'TypographyLink',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
           name: 'Upload',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
+          name: 'Upload.Dragger',
+          as: 'UploadDragger',
           type: 'value',
           handling: 'r2v',
         },

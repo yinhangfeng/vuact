@@ -1,70 +1,63 @@
 // @ts-nocheck
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
-import { h } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { TimePicker } from '../../src';
 
 dayjs.extend(customParseFormat);
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/TimePicker',
 };
 
 export default meta;
 
+type Story = StoryObj;
+
 const noon = () => dayjs('12:08:23', 'HH:mm:ss');
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'time-picker-basic-story' }, [
-        h(TimePicker, {
-          placeholder: 'Select time',
-          defaultOpenValue: dayjs('00:00:00', 'HH:mm:ss'),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="time-picker-basic-story">
+        <TimePicker
+          placeholder="Select time"
+          defaultOpenValue={dayjs('00:00:00', 'HH:mm:ss')}
+        />
+      </section>
+    ),
   }),
 };
 
-export const SizeVariants = {
+export const SizeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'time-picker-size-story',
-          style: {
-            display: 'flex',
-            gap: '12px',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-          },
-        },
-        [
-          h(TimePicker, { defaultValue: noon(), size: 'large' }),
-          h(TimePicker, { defaultValue: noon() }),
-          h(TimePicker, { defaultValue: noon(), size: 'small' }),
-        ]
-      ),
+    setup: () => () => (
+      <section
+        data-testid="time-picker-size-story"
+        style={{
+          alignItems: 'center',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '12px',
+        }}
+      >
+        <TimePicker defaultValue={noon()} size="large" />
+        <TimePicker defaultValue={noon()} />
+        <TimePicker defaultValue={noon()} size="small" />
+      </section>
+    ),
   }),
 };
 
-export const DisabledStates = {
+export const DisabledStates: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'time-picker-disabled-story',
-          style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-        },
-        [
-          h(TimePicker, {
-            defaultValue: noon(),
-            disabled: true,
-            placeholder: 'Disabled',
-          }),
-        ]
-      ),
+    setup: () => () => (
+      <section
+        data-testid="time-picker-disabled-story"
+        style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+      >
+        <TimePicker defaultValue={noon()} disabled placeholder="Disabled" />
+      </section>
+    ),
   }),
 };

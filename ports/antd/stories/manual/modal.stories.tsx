@@ -1,59 +1,49 @@
-// @ts-nocheck
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { createElement } from 'react';
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import { Modal } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Modal',
-} satisfies Meta;
+};
 
 export default meta;
 
 type Story = StoryObj;
-
-const modalContent = [
-  createElement('p', { key: 'content-1' }, 'Some contents...'),
-  createElement('p', { key: 'content-2' }, 'Some contents...'),
-  createElement('p', { key: 'content-3' }, 'Some contents...'),
-];
 
 export const Basic: Story = {
   render: () => ({
     setup: () => {
       const open = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'modal-basic-story' }, [
-          h(
-            'p',
-            { 'data-testid': 'modal-open-state' },
-            open.value ? 'open' : 'closed'
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: () => {
-                open.value = true;
-              },
-            },
-            'Open Modal'
-          ),
-          h(Modal, {
-            title: 'Basic Modal',
-            open: open.value,
-            getContainer: false,
-            closable: { 'aria-label': 'Custom Close Button' },
-            'onUpdate:open': (nextOpen) => {
+      return () => (
+        <section data-testid="modal-basic-story">
+          <p data-testid="modal-open-state">{open.value ? 'open' : 'closed'}</p>
+          <button
+            type="button"
+            onClick={() => {
+              open.value = true;
+            }}
+          >
+            Open Modal
+          </button>
+          <Modal
+            title="Basic Modal"
+            open={open.value}
+            getContainer={false}
+            closable={{ 'aria-label': 'Custom Close Button' }}
+            onUpdate:open={(nextOpen: boolean) => {
               open.value = nextOpen;
-            },
-            onOk: () => {
+            }}
+            onOk={() => {
               open.value = false;
-            },
-            children: modalContent,
-          }),
-        ]);
+            }}
+          >
+            <p>Some contents...</p>
+            <p>Some contents...</p>
+            <p>Some contents...</p>
+          </Modal>
+        </section>
+      );
     },
   }),
 };
@@ -65,36 +55,36 @@ export const AsyncLoading: Story = {
       const confirmLoading = ref(false);
       const modalText = ref('Content of the modal');
 
-      return () =>
-        h('section', { 'data-testid': 'modal-async-story' }, [
-          h('p', { 'data-testid': 'modal-async-state' }, modalText.value),
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: () => {
-                open.value = true;
-                modalText.value = 'Content of the modal';
-                confirmLoading.value = false;
-              },
-            },
-            'Open Modal with async logic'
-          ),
-          h(Modal, {
-            title: 'Title',
-            open: open.value,
-            confirmLoading: confirmLoading.value,
-            getContainer: false,
-            'onUpdate:open': (nextOpen) => {
+      return () => (
+        <section data-testid="modal-async-story">
+          <p data-testid="modal-async-state">{modalText.value}</p>
+          <button
+            type="button"
+            onClick={() => {
+              open.value = true;
+              modalText.value = 'Content of the modal';
+              confirmLoading.value = false;
+            }}
+          >
+            Open Modal with async logic
+          </button>
+          <Modal
+            title="Title"
+            open={open.value}
+            confirmLoading={confirmLoading.value}
+            getContainer={false}
+            onUpdate:open={(nextOpen: boolean) => {
               open.value = nextOpen;
-            },
-            onOk: () => {
+            }}
+            onOk={() => {
               modalText.value = 'The modal will be closed after two seconds';
               confirmLoading.value = true;
-            },
-            children: createElement('p', null, modalText.value),
-          }),
-        ]);
+            }}
+          >
+            <p>{modalText.value}</p>
+          </Modal>
+        </section>
+      );
     },
   }),
 };
@@ -104,30 +94,30 @@ export const ButtonProps: Story = {
     setup: () => {
       const open = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'modal-button-props-story' }, [
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: () => {
-                open.value = true;
-              },
-            },
-            'Open Modal with customized button props'
-          ),
-          h(Modal, {
-            title: 'Basic Modal',
-            open: open.value,
-            getContainer: false,
-            okButtonProps: { disabled: true },
-            cancelButtonProps: { disabled: true },
-            'onUpdate:open': (nextOpen) => {
+      return () => (
+        <section data-testid="modal-button-props-story">
+          <button
+            type="button"
+            onClick={() => {
+              open.value = true;
+            }}
+          >
+            Open Modal with customized button props
+          </button>
+          <Modal
+            title="Basic Modal"
+            open={open.value}
+            getContainer={false}
+            okButtonProps={{ disabled: true }}
+            cancelButtonProps={{ disabled: true }}
+            onUpdate:open={(nextOpen: boolean) => {
               open.value = nextOpen;
-            },
-            children: createElement('p', null, 'Disabled footer actions'),
-          }),
-        ]);
+            }}
+          >
+            <p>Disabled footer actions</p>
+          </Modal>
+        </section>
+      );
     },
   }),
 };

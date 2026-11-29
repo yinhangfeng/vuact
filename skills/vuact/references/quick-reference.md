@@ -97,6 +97,13 @@ export default function Example() {
 />
 ```
 
+### ReactNode Props
+
+- 直接 ReactNode prop、element prop、render prop 和 default children 优先使用 `slotsTransformConfig` 暴露为 Vue slot。
+- `vNodeToElement` 仅作为局部桥接工具，用于 `items[].icon`、`treeData[].title`、`options[].label` 或普通 callback 返回值等 r2v 无法通过 slot 名称识别的间接字段。
+- 如果 React 组件内部使用 `React.Children`、`React.cloneElement`、`isValidElement` 或读取 element props，直接 slot 应启用 `transformVNode`，单子节点约束可启用 `unwrapSingle`。
+- 完整说明见 `references/r2v-render-props.md`。
+
 ## Context
 
 ```tsx

@@ -1,63 +1,63 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Empty } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Empty',
 };
 
 export default meta;
 
-export const Basic = {
+type Story = StoryObj;
+
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'empty-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'empty-story-marker' },
-          'Empty manual coverage'
-        ),
-        h(Empty, { description: '暂无数据' }),
-      ]),
+    setup: () => () => (
+      <section data-testid="empty-manual-story">
+        <p data-testid="empty-story-marker">Empty manual coverage</p>
+        <Empty description="暂无数据" />
+      </section>
+    ),
   }),
 };
 
-export const DefaultEmpty = {
+export const DefaultEmpty: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'empty-default-story' }, [
-        h('p', 'No Data'),
-        h(Empty),
-      ]),
+    setup: () => () => (
+      <section data-testid="empty-default-story">
+        <p>No Data</p>
+        <Empty />
+      </section>
+    ),
   }),
 };
 
-export const SimpleDescription = {
+export const SimpleDescription: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'empty-simple-story' }, [
-        h(Empty, { description: '暂无数据' }),
-      ]),
+    setup: () => () => (
+      <section data-testid="empty-simple-story">
+        <Empty description="暂无数据" />
+      </section>
+    ),
   }),
 };
 
-export const CustomizedContent = {
+export const CustomizedContent: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'empty-customized-story' }, [
-        h(Empty, {
-          image:
-            'https://gw.alipayobjects.com/zos/antfincdn/ZHrcdLPrvN/empty.svg',
-          styles: { image: { height: 60 } },
-          description: createElement(
-            'span',
-            null,
-            'Customize ',
-            createElement('a', { href: '#API' }, 'Description')
-          ),
-          children: createElement('button', { type: 'button' }, 'Create Now'),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="empty-customized-story">
+        <Empty
+          image="https://gw.alipayobjects.com/zos/antfincdn/ZHrcdLPrvN/empty.svg"
+          styles={{ image: { height: 60 } }}
+          v-slots={{
+            description: () => (
+              <span>
+                Customize <a href="#API">Description</a>
+              </span>
+            ),
+            default: () => <button type="button">Create Now</button>,
+          }}
+        />
+      </section>
+    ),
   }),
 };

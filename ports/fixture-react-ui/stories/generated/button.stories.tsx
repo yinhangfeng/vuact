@@ -1,4 +1,4 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import * as portExports from '../../src';
 
 export default {
@@ -9,7 +9,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Button);
+      return () => <portExports.Button {...({} as any)} />;
     },
   }),
 };
@@ -18,23 +18,26 @@ export const ModelModelValue = {
   render: () => ({
     setup() {
       const value = ref('before:modelValue');
-      return () =>
-        h('section', { 'data-testid': 'model-modelvalue' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-modelvalue',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          modelValue: value.value,
+        };
+        return (
+          <section data-testid="model-modelvalue">
+            <button
+              data-testid="trigger-model-modelvalue"
+              type="button"
+              onClick={() => {
                 value.value = 'after:modelValue';
-              },
-            },
-            'update modelValue'
-          ),
-          h('output', { 'data-testid': 'state-model-modelvalue' }, value.value),
-          h(portExports.Button, {
-            modelValue: value.value,
-          }),
-        ]);
+              }}
+            >
+              update modelValue
+            </button>
+            <output data-testid="state-model-modelvalue">{value.value}</output>
+            <portExports.Button {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -48,25 +51,23 @@ export const EventOnUpdateModelValue = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-modelvalue' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-modelvalue',
-              onClick: () => {
-                props['onUpdate:modelValue']('playwright');
-              },
-            },
-            'trigger onUpdate:modelValue'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-modelvalue' },
-            String(count.value)
-          ),
-          h(portExports.Button, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-modelvalue">
+          <button
+            data-testid="trigger-event-onupdate-modelvalue"
+            type="button"
+            onClick={() => {
+              props['onUpdate:modelValue']('playwright');
+            }}
+          >
+            trigger onUpdate:modelValue
+          </button>
+          <output data-testid="state-event-onupdate-modelvalue">
+            {String(count.value)}
+          </output>
+          <portExports.Button {...(props as any)} />
+        </section>
+      );
     },
   }),
 };
@@ -74,22 +75,17 @@ export const EventOnUpdateModelValue = {
 export const SlotSuffixIcon = {
   render: () => ({
     setup() {
-      return () =>
-        h('section', { 'data-testid': 'slot-suffixicon' }, [
-          h(
-            'output',
-            { 'data-testid': 'state-slot-suffixicon' },
-            'slot:suffixIcon'
-          ),
-          h(portExports.Button, null, {
-            suffixIcon: () =>
-              h(
-                'span',
-                { 'data-testid': 'state-slot-suffixicon-slot' },
-                'slot:suffixIcon'
-              ),
-          }),
-        ]);
+      const slots = {
+        suffixIcon: () => (
+          <span data-testid="state-slot-suffixicon-slot">slot:suffixIcon</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-suffixicon">
+          <output data-testid="state-slot-suffixicon">slot:suffixIcon</output>
+          <portExports.Button {...({} as any)}>{slots}</portExports.Button>
+        </section>
+      );
     },
   }),
 };

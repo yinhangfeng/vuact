@@ -1,4 +1,4 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import * as portExports from '../../src';
 
 export default {
@@ -9,7 +9,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Tabs);
+      return () => <portExports.Tabs {...({} as any)} />;
     },
   }),
 };
@@ -18,23 +18,26 @@ export const ModelActiveKey = {
   render: () => ({
     setup() {
       const value = ref('before:activeKey');
-      return () =>
-        h('section', { 'data-testid': 'model-activekey' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-activekey',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          activeKey: value.value,
+        };
+        return (
+          <section data-testid="model-activekey">
+            <button
+              data-testid="trigger-model-activekey"
+              type="button"
+              onClick={() => {
                 value.value = 'after:activeKey';
-              },
-            },
-            'update activeKey'
-          ),
-          h('output', { 'data-testid': 'state-model-activekey' }, value.value),
-          h(portExports.Tabs, {
-            activeKey: value.value,
-          }),
-        ]);
+              }}
+            >
+              update activeKey
+            </button>
+            <output data-testid="state-model-activekey">{value.value}</output>
+            <portExports.Tabs {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -48,25 +51,23 @@ export const EventOnUpdateActiveKey = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-activekey' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-activekey',
-              onClick: () => {
-                props['onUpdate:activeKey']('playwright');
-              },
-            },
-            'trigger onUpdate:activeKey'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-activekey' },
-            String(count.value)
-          ),
-          h(portExports.Tabs, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-activekey">
+          <button
+            data-testid="trigger-event-onupdate-activekey"
+            type="button"
+            onClick={() => {
+              props['onUpdate:activeKey']('playwright');
+            }}
+          >
+            trigger onUpdate:activeKey
+          </button>
+          <output data-testid="state-event-onupdate-activekey">
+            {String(count.value)}
+          </output>
+          <portExports.Tabs {...(props as any)} />
+        </section>
+      );
     },
   }),
 };

@@ -23,7 +23,7 @@ describe('Rate', () => {
     const onUpdate = vi.fn();
     const wrapper = mount(Rate, {
       props: {
-        modelValue: 'initial',
+        modelValue: 0,
         'onUpdate:modelValue': onUpdate,
         allowHalf: true,
       },

@@ -48,11 +48,44 @@
 - `pnpm --dir ports/antd exec playwright test --config playwright.config.ts`: passed 194/194.
 - Full port and repository checks are tracked in the OpenSpec task status.
 
+## Vue TSX Migration Completion: rewrite-antd-stories-to-vue-tsx
+
+- Batch: `rewrite-antd-stories-to-vue-tsx`
+- Coverage: generated stories and 75 manual/composition stories now use Vue TSX/JSX story render functions instead of React `createElement(...)` or Vue `h(...)` shells.
+- Manual story audit: `ports/antd/stories/manual/**` has no remaining `from 'react'`, `createElement(` or direct `from 'antd'` imports.
+- Generated story audit: `ports/antd/stories/generated/**` has no remaining `import { h } from 'vue'` or `h(...)` render calls; scaffold `overview.stories.tsx` was updated to TSX so new ports do not inherit the old shell pattern.
+- Namespace/static API handling: `Splitter.Panel` is exported as `SplitterPanel`, `TreeSelect.SHOW_PARENT` as `TreeSelectSHOW_PARENT`, `Typography.Title/Paragraph/Text/Link` as `TypographyTitle/TypographyParagraph/TypographyText/TypographyLink`, and `Upload.Dragger` as `UploadDragger`.
+- Wrapper hint updates: `Upload`, `UploadDragger` and `Watermark` now include default slot transforms so Vue TSX children validate the public port API.
+- E2E scan: 75 manual story specs and 6 generated/namespace specs directly open Storybook iframe ids; every component-e2e test keeps a `body` not containing `sb-show-errordisplay` assertion.
+- Focused verification: representative Playwright batches covered controlled inputs, buttons, hover/portal overlays, upload, tree, table, switch, select and composition form interactions.
+- Remaining risk: L2 runtime expected failures listed earlier in this report are not resolved by this story migration; they remain deeper Vuact/AntD/rc interop work rather than story authoring gaps.
+
+## vNodeToElement Boundary Audit: clarify-vnode-to-element-usage
+
+- Batch: `clarify-vnode-to-element-usage`
+- Rule correction: direct ReactNode prop、element prop、render prop 和 default children 应优先由 `slotsTransformConfig` 暴露为 Vue slot；`vNodeToElement` 只作为 `items[]`、`treeData[]`、`options[]`、callback return 等间接字段的局部桥接。
+- Audit record: `openspec/changes/clarify-vnode-to-element-usage/audit.md` 已登记 `ports/antd/stories/manual/**` 的全部 `vNodeToElement` 命中。
+- Fixed direct prop slots: `Popover.content`、`Switch.checkedChildren`、`Switch.unCheckedChildren`、`Tag.icon`、`Tag.closeIcon` 已补入 `ports/antd/src/hints.ts`，并通过 `pnpm port:codegen -- --port antd` 同步 wrapper。
+- Story updates: `qrcode.stories.tsx`、`switch.stories.tsx`、`tag.stories.tsx` 已将直接 prop 手工桥接改为 Vue TSX named slots。
+- Retained bridges: `List.renderItem`、`Masonry.items[].children`、`Tabs.items[].icon`、`Timeline.items[].icon`、`Transfer.footer`、`Tree.treeData[].title`、`TreeSelect.treeData[].title` 和 `Tag.closable.closeIcon` 保留局部 `vNodeToElement`，原因是回调返回值或对象/数组深层字段无法由 r2v slot 名称直接识别。
+- Verification: `pnpm --dir ports/antd exec playwright test --config playwright.config.ts tests/component-e2e/qrcode.spec.ts tests/component-e2e/switch.spec.ts tests/component-e2e/tag.spec.ts --project chromium` passed 9/9.
+- Remaining risk: 本次不引入 deep transform schema；如果未来多个 port 对 `items[].icon`、`treeData[].title` 反复手工桥接，可单独设计 port-tools deep transform 能力。
+
 ## Follow-up Improvements
 
 - `port-tools/codegen` should derive component-e2e Storybook ids from Storybook/PascalCase rules instead of file-name kebab assumptions.
 - `vuact-port-tests` should prefer reading actual `storybook-static/index.json` or story metadata before adding e2e URL assertions for PascalCase component names.
 - Remaining AntD L2 `it.fails` need deeper Vuact runtime investigation for complex rc hooks, portal/overlay paths and controlled update semantics before further conversion.
+
+## Vue TSX Migration Spike: Avatar
+
+- Batch: `rewrite-antd-stories-to-vue-tsx-avatar-spike`
+- Scope: migrated `stories/manual/avatar.stories.ts` to `stories/manual/avatar.stories.tsx` as the first technical verification story.
+- Story style: `Basic`, `SizesAndShapes`, `WithBadge` and `DynamicUserAndGap` now use native Vue TSX with `setup: () => () => <JSX />`, importing `Avatar` and `Badge` from the local port entry instead of React or raw `antd`.
+- Build finding: Storybook failed before `@vitejs/plugin-vue-jsx` was enabled in `.storybook/main.ts`; adding the Vue JSX Vite plugin made real Vue TSX stories compile before Storybook's export-order transform.
+- Interop finding: ported `Button` did not expose JSX children as a stable accessible button label in the dynamic Avatar spike, so the control buttons are native HTML buttons while the story continues to validate ported `Avatar` and `Badge`.
+- Verification: `pnpm --dir ports/antd storybook:build` passed after enabling Vue JSX support.
+- Verification: `pnpm --dir ports/antd exec playwright test --config playwright.config.ts tests/component-e2e/avatar.spec.ts --project chromium` passed 3/3.
 
 ## Upstream Demo Source Rewrite Batch
 

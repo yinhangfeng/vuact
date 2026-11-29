@@ -75,7 +75,7 @@ describe('scaffold-vuact-port', () => {
     expect(packageJson.devDependencies.storybook).toBe('^10.4.0');
     expect(packageJson.devDependencies.vitest).toBe('^4.1.6');
     expect(packageJson.devDependencies['@playwright/test']).toBe('^1.60.0');
-    expect(packageJson.devDependencies['vite-plugin-dts']).toBe('^5.0.0');
+    expect(packageJson.devDependencies['vite-plugin-dts']).toBeUndefined();
     expect(packageJson.devDependencies['vite-plugin-commonjs']).toBe('^0.10.0');
     expect(packageJson.devDependencies.tsup).toBeUndefined();
     // Storybook docs addon 会在 preview iframe 中重新引入原始 react-dom，
@@ -84,6 +84,9 @@ describe('scaffold-vuact-port', () => {
       packageJson.devDependencies['@storybook/addon-docs']
     ).toBeUndefined();
     expect(packageJson.scripts.build).toBe('vite build');
+    expect(packageJson.scripts.typecheck).toBe(
+      'tsc -p tsconfig.typecheck.json'
+    );
     expect(packageJson.scripts).toMatchObject({
       'test:l1': expect.any(String),
       'test:l2': expect.any(String),
@@ -101,7 +104,14 @@ describe('scaffold-vuact-port', () => {
       'node ../../port-tools/test/src/index.js l4 --port .'
     );
     expect(existsSync(join(portDir, 'vite.config.ts'))).toBe(true);
+    expect(existsSync(join(portDir, 'tsconfig.typecheck.json'))).toBe(true);
     expect(existsSync(join(portDir, 'tsup.config.ts'))).toBe(false);
+    const viteConfig = readFileSync(join(portDir, 'vite.config.ts'), 'utf8');
+    expect(viteConfig).toContain('../../port-tools/shared/src/portable-dts');
+    expect(viteConfig).toContain('createPortableDtsPlugin');
+    expect(viteConfig).not.toContain('vite-plugin-dts');
+    expect(viteConfig).not.toContain('writePortableComponentDeclarations');
+    expect(viteConfig).not.toContain('emitComponentDeclaration');
 
     for (const path of [
       'tests/generated/smoke.spec.ts',
@@ -119,6 +129,19 @@ describe('scaffold-vuact-port', () => {
       listFiles(portDir).filter((path) => path.endsWith('.gitkeep'))
     ).toEqual([]);
     expect(existsSync(join(portDir, 'playground'))).toBe(false);
+
+    const overviewStory = readFileSync(
+      join(portDir, 'stories/generated/overview.stories.tsx'),
+      'utf8'
+    );
+    expect(overviewStory).not.toContain('import { defineComponent, h }');
+    expect(overviewStory).not.toContain('h(');
+    expect(overviewStory).toContain(
+      '<section style="font-family: sans-serif; padding: 24px;">'
+    );
+    expect(overviewStory).toContain(
+      'React UI 库 @scope/react-ui 的 Vuact port 已创建。'
+    );
 
     // Storybook 必须按 Vuact runtime 接管 React 入口，避免 antd 一类
     // React UI 库在 preview iframe 中加载原始 react / react-dom。
