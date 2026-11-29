@@ -1,0 +1,29 @@
+{
+  "name": "@vuact-fixture/react-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.tsx"
+    },
+    "./icons/*": {
+      "types": "./src/icons/*.d.ts",
+      "import": "./src/icons/*.ts"
+    },
+    "./sub": {
+      "types": "./src/sub.d.ts",
+      "import": "./src/sub.ts"
+    },
+    "./style.css": "./src/style.css",
+    "./unsupported": {
+      "types": "./src/unsupported.d.ts",
+      "import": "./src/unsupported.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0"
+  }
+}

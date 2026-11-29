@@ -16,7 +16,7 @@ export default defineConfig({
     __DEV__: false,
     __VUACT_SKIP_TEST__: true,
   },
-  plugins: [commonjs(), vue()],
+  plugins: [commonjs() as any, vue()],
   resolve: {
     alias: {
       '@': resolvePath('./src'),

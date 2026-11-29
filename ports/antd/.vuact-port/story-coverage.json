@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/antd",
+  "components": [
+    {
+      "name": "Affix",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Alert",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Anchor",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "App",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "AutoComplete",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Avatar",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "BackTop",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Badge",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "BorderBeam",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Breadcrumb",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Button",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Calendar",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Card",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Carousel",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Cascader",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Checkbox",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Col",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Collapse",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "ColorPicker",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "ConfigProvider",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "DatePicker",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Descriptions",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Divider",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Drawer",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": true
+    },
+    {
+      "name": "Dropdown",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Empty",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Flex",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "FloatButton",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Form",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Image",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Input",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "InputNumber",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Layout",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "List",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Masonry",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Mentions",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Menu",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Modal",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": true
+    },
+    {
+      "name": "Pagination",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Popconfirm",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Popover",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Progress",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "QRCode",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Radio",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Rate",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Result",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Row",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Segmented",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Select",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Skeleton",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Slider",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Space",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Spin",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Splitter",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Statistic",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Steps",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Switch",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Table",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Tabs",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Tag",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "TimePicker",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Timeline",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Tooltip",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Tour",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Transfer",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Tree",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "TreeSelect",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Typography",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Upload",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Watermark",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    }
+  ]
+}

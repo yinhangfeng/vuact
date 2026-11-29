@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "portName": "antd",
+  "packageName": "@vuact/antd",
+  "sourcePackage": "antd",
+  "paths": {
+    "hints": "src/hints.ts",
+    "exportHints": ".vuact-port/export-hints.ts",
+    "out": "src",
+    "manifest": ".vuact-port/export-manifest.json"
+  }
+}

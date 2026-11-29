@@ -37,8 +37,7 @@ interface MaybeElementInner {
 }
 
 export interface VuactElement
-  extends Omit<ReactElement, 'key'>,
-    MaybeElementInner {
+  extends Omit<ReactElement, 'key'>, MaybeElementInner {
   key: string | null;
   type: any;
   props: any;
@@ -66,14 +65,18 @@ export type MaybeElement =
 export type MaybeElements = MaybeElement | MaybeElementArray;
 
 export interface VuactPortal
-  extends Omit<ReactPortal, 'type' | 'key' | 'children' | 'props'>,
+  extends
+    Omit<ReactPortal, 'type' | 'key' | 'children' | 'props'>,
     VuactElement {
   containerInfo: any;
   children: any;
 }
 
-export interface VuactComponent<P = {}, S = {}, SS = any>
-  extends Component<P, S, SS> {
+export interface VuactComponent<P = {}, S = {}, SS = any> extends Component<
+  P,
+  S,
+  SS
+> {
   props: Readonly<P>;
   _$internalInstance?: VuactInternalClassInstance;
   updater: UpdateQueue;
@@ -202,8 +205,7 @@ export type VuactRef<T> = (RefCallback<T> | MutableRefObject<T>) & {
   // _$pending_set_null?: boolean;
 };
 
-export interface VuactComponentInternalInstance
-  extends ComponentInternalInstance {
+export interface VuactComponentInternalInstance extends ComponentInternalInstance {
   _$vuactInternalInstance?: VuactInternalInstance;
   _$shouldDestroy?: boolean;
 }

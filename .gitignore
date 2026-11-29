@@ -8,6 +8,9 @@ node_modules
 .DS_Store
 dist
 coverage
+storybook-static
+playwright-report
+test-results
 
 # Editor directories and files
 .vscode/*
@@ -35,3 +38,4 @@ yarn.lock
 playground/types/components.d.ts
 playground/src/js-framework-benchmark
 
+/ports/test-lib

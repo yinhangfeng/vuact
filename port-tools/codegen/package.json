@@ -1,0 +1,12 @@
+{
+  "name": "@vuact/codegen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "vuact-codegen": "./src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  }
+}

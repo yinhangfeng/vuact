@@ -14,3 +14,7 @@ package.json
 *.ico
 **/__tests__/react-*
 **/js-framework-benchmark
+
+.agents
+.claude
+openspec
