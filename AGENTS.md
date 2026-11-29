@@ -58,10 +58,11 @@ pnpm typecheck
 ```bash
 pnpm build            # 构建所有 workspace 包
 pnpm typecheck        # tsc -b --noEmit，全仓库类型检查
-pnpm test             # test:non-vuact 后再 test:vuact
+pnpm test             # 运行所有测试：test:non-vuact、test:vuact、test:ports
 pnpm test:ports       # 完整运行当前所有 port 的 L1-L4，包含 Storybook/Playwright
 pnpm test:coverage    # vitest --coverage
 pnpm check            # 必跑：prettier --check + typecheck + test:non-vuact
+pnpm check:all        # 完整门禁：prettier --check + typecheck + 所有测试
 pnpm format           # prettier --write，统一代码风格
 pnpm lint             # eslint --fix
 pnpm clean            # 清理所有包的构建产物
@@ -88,7 +89,8 @@ pnpm --dir ports/<lib> storybook
 Port 工具链命令（详见 [skills/vuact-port/SKILL.md](./skills/vuact-port/SKILL.md)）：
 
 ```bash
-pnpm port:scaffold -- --port <lib> --source <source-package>   # 初始化 ports/<lib>
+pnpm port:scaffold -- --port <lib> --source <source-package> --source-repo <git-url> # 初始化 ports/<lib>
+pnpm port:upstream sync --port <lib>                            # clone / 更新 source repository 到 .vuact-port/upstream
 pnpm port:codegen -- --port <lib>                              # 基于 hints 生成 wrapper / re-export / 测试 / stories
 pnpm port:test -- --port <lib>                                 # 执行 L1-L4 验收
 ```
@@ -96,7 +98,8 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 脚本含义：
 
 - `pnpm check`：执行 `prettier --check .`、`pnpm typecheck` 和 `pnpm test:non-vuact`，是所有变更的最低验收门槛。
-- `pnpm test`：依次执行 `test:non-vuact` 和 `test:vuact`。
+- `pnpm check:all`：执行 `prettier --check .`、`pnpm typecheck` 和 `pnpm test`，是包含完整测试的全量门禁。
+- `pnpm test`：依次执行 `test:non-vuact`、`test:vuact` 和 `test:ports`，覆盖所有 Vitest 项目与所有 port L1-L4。
 - `pnpm test:ports`：通过 `ports/*` workspace 自动发现并串行运行当前所有 port 的包级 `test` 脚本，覆盖 L1-L4；该命令会运行 Storybook build / Playwright，可能产生 `dist`、`storybook-static`、`playwright-report`、`test-results` 等已被 `.gitignore` 忽略的运行产物，提交前需确认未被纳入版本控制。
 - `pnpm test:non-vuact`：生产环境运行除 `vuact` 项目外的 Vitest 项目。
 - `pnpm test:vuact`：生产环境运行 `vuact` 项目，覆盖 React 兼容性测试。
@@ -109,6 +112,7 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 - `tools` 项目使用 Node 环境，匹配 `scripts/**`、`tools/**` 和 `port-tools/**` 下的测试。
 - `ports/*/vitest.config.ts` 会作为 port 测试项目接入根 Vitest。
 - `vuact` 项目通过 `testAliasPlugin()` 只在 `__tests__/react-` 相关用例中将 React 入口 alias 到 Vuact 源码。
+- port 的 L2 Vitest 配置必须与 L3 Storybook 一样接管 React runtime：保留 React/Vuact alias，排除真实 `react` / `react-dom` 预构建，并用 `ssr.noExternal` 与必要的 ESM 入口 alias 让 React UI 依赖经过 Vite 解析。遇到 `Invalid hook call` 时先看栈是否进入 `react/cjs/react.development.js`，若是则优先修 externalization/CJS 入口，不要直接归因为 Vuact runtime 限制。
 
 验证选择（按改动范围选择最小可行验证）：
 
@@ -135,6 +139,7 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 ## Port 工程硬约束
 
 - `port-tools/` 是 toolchain 逻辑的唯一持有方，禁止在 ports/skills 中复制工具逻辑。
+- 新 port 必须记录 source package 的原始仓库地址；`ports/<lib>/.vuact-port/upstream/` 是 `port:upstream sync` 维护的本地缓存，必须被 gitignore；`ports/<lib>/.vuact-port/upstream-index.md` 是可提交的 AI 组件证据索引。
 - `ports/<lib>` 必须有自包含的 `vite.config.ts`，不得引入 `packages/build-tools`。
 - Vite 入口必须从 `ExportManifest` 动态生成，`unsupported` 路径必须排除，避免 `src/es`、`src/lib` 残留 stub 污染构建。
 - 复杂 port 生成必须在 `docs/` 下产出可审计的生成计划与审阅记录。

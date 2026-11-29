@@ -3,6 +3,10 @@
   "portName": "antd",
   "packageName": "@vuact/antd",
   "sourcePackage": "antd",
+  "sourceRepository": "https://github.com/ant-design/ant-design.git",
+  "upstream": {
+    "path": ".vuact-port/upstream"
+  },
   "paths": {
     "hints": "src/hints.ts",
     "exportHints": ".vuact-port/export-hints.ts",

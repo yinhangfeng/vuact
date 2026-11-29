@@ -1,0 +1,1644 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/mui",
+  "sourcePackage": "@mui/material",
+  "generatedAt": "2026-05-18T02:22:23.753Z",
+  "components": [
+    {
+      "name": "Accordion",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Accordion:smoke"
+        }
+      ]
+    },
+    {
+      "name": "AccordionActions",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "AccordionActions:smoke"
+        }
+      ]
+    },
+    {
+      "name": "AccordionDetails",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "AccordionDetails:smoke"
+        }
+      ]
+    },
+    {
+      "name": "AccordionSummary",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "AccordionSummary:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Alert",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Alert:smoke"
+        }
+      ]
+    },
+    {
+      "name": "AlertTitle",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "AlertTitle:smoke"
+        }
+      ]
+    },
+    {
+      "name": "AppBar",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "AppBar:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Autocomplete",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Autocomplete:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Autocomplete:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "Autocomplete:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Avatar",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Avatar:smoke"
+        }
+      ]
+    },
+    {
+      "name": "AvatarGroup",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "AvatarGroup:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Backdrop",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Backdrop:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Badge",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Badge:smoke"
+        }
+      ]
+    },
+    {
+      "name": "BottomNavigation",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "BottomNavigation:smoke"
+        }
+      ]
+    },
+    {
+      "name": "BottomNavigationAction",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "BottomNavigationAction:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Box",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Box:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Breadcrumbs",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Breadcrumbs:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Button",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Button:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ButtonBase",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ButtonBase:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ButtonGroup",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ButtonGroup:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Card",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Card:smoke"
+        }
+      ]
+    },
+    {
+      "name": "CardActionArea",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "CardActionArea:smoke"
+        }
+      ]
+    },
+    {
+      "name": "CardActions",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "CardActions:smoke"
+        }
+      ]
+    },
+    {
+      "name": "CardContent",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "CardContent:smoke"
+        }
+      ]
+    },
+    {
+      "name": "CardHeader",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "CardHeader:smoke"
+        }
+      ]
+    },
+    {
+      "name": "CardMedia",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "CardMedia:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Checkbox",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Checkbox:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Checkbox:checked",
+          "name": "checked",
+          "target": "checked"
+        },
+        {
+          "kind": "event",
+          "id": "Checkbox:onUpdate:checked",
+          "name": "onUpdate:checked",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chip",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Chip:smoke"
+        }
+      ]
+    },
+    {
+      "name": "CircularProgress",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "CircularProgress:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ClickAwayListener",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ClickAwayListener:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Collapse",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Collapse:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Container",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Container:smoke"
+        }
+      ]
+    },
+    {
+      "name": "CssBaseline",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "CssBaseline:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Dialog",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Dialog:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Dialog:open",
+          "name": "open",
+          "target": "open"
+        },
+        {
+          "kind": "event",
+          "id": "Dialog:onUpdate:open",
+          "name": "onUpdate:open",
+          "target": {
+            "prop": "onClose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "DialogActions",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "DialogActions:smoke"
+        }
+      ]
+    },
+    {
+      "name": "DialogContent",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "DialogContent:smoke"
+        }
+      ]
+    },
+    {
+      "name": "DialogContentText",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "DialogContentText:smoke"
+        }
+      ]
+    },
+    {
+      "name": "DialogTitle",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "DialogTitle:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Divider",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Divider:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Drawer",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Drawer:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Drawer:open",
+          "name": "open",
+          "target": "open"
+        },
+        {
+          "kind": "event",
+          "id": "Drawer:onUpdate:open",
+          "name": "onUpdate:open",
+          "target": {
+            "prop": "onClose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fab",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Fab:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Fade",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Fade:smoke"
+        }
+      ]
+    },
+    {
+      "name": "FilledInput",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "FilledInput:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "FilledInput:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "FilledInput:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FormControl",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "FormControl:smoke"
+        }
+      ]
+    },
+    {
+      "name": "FormControlLabel",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "FormControlLabel:smoke"
+        }
+      ]
+    },
+    {
+      "name": "FormGroup",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "FormGroup:smoke"
+        }
+      ]
+    },
+    {
+      "name": "FormHelperText",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "FormHelperText:smoke"
+        }
+      ]
+    },
+    {
+      "name": "FormLabel",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "FormLabel:smoke"
+        }
+      ]
+    },
+    {
+      "name": "GlobalStyles",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "GlobalStyles:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Grid",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Grid:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Grow",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Grow:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Icon",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Icon:smoke"
+        }
+      ]
+    },
+    {
+      "name": "IconButton",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "IconButton:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ImageList",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ImageList:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ImageListItem",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ImageListItem:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ImageListItemBar",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ImageListItemBar:smoke"
+        }
+      ]
+    },
+    {
+      "name": "InitColorSchemeScript",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "InitColorSchemeScript:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Input",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Input:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Input:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "Input:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "InputAdornment",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "InputAdornment:smoke"
+        }
+      ]
+    },
+    {
+      "name": "InputBase",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "InputBase:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "InputBase:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "InputBase:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "InputLabel",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "InputLabel:smoke"
+        }
+      ]
+    },
+    {
+      "name": "LinearProgress",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "LinearProgress:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Link",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Link:smoke"
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "List:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ListItem",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ListItem:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ListItemAvatar",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ListItemAvatar:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ListItemButton",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ListItemButton:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ListItemIcon",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ListItemIcon:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ListItemSecondaryAction",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ListItemSecondaryAction:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ListItemText",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ListItemText:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ListSubheader",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ListSubheader:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Menu",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Menu:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Menu:open",
+          "name": "open",
+          "target": "open"
+        },
+        {
+          "kind": "event",
+          "id": "Menu:onUpdate:open",
+          "name": "onUpdate:open",
+          "target": {
+            "prop": "onClose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MenuItem",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "MenuItem:smoke"
+        }
+      ]
+    },
+    {
+      "name": "MenuList",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "MenuList:smoke"
+        }
+      ]
+    },
+    {
+      "name": "MobileStepper",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "MobileStepper:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Modal",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Modal:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Modal:open",
+          "name": "open",
+          "target": "open"
+        },
+        {
+          "kind": "event",
+          "id": "Modal:onUpdate:open",
+          "name": "onUpdate:open",
+          "target": {
+            "prop": "onClose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "NativeSelect",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "NativeSelect:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "NativeSelect:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "NativeSelect:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "NoSsr",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "NoSsr:smoke"
+        }
+      ]
+    },
+    {
+      "name": "OutlinedInput",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "OutlinedInput:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "OutlinedInput:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "OutlinedInput:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pagination",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Pagination:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Pagination:page",
+          "name": "page",
+          "target": "page"
+        },
+        {
+          "kind": "event",
+          "id": "Pagination:onUpdate:page",
+          "name": "onUpdate:page",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PaginationItem",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "PaginationItem:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Paper",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Paper:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Popover",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Popover:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Popover:open",
+          "name": "open",
+          "target": "open"
+        },
+        {
+          "kind": "event",
+          "id": "Popover:onUpdate:open",
+          "name": "onUpdate:open",
+          "target": {
+            "prop": "onClose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Popper",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Popper:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Portal",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Portal:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Radio",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Radio:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Radio:checked",
+          "name": "checked",
+          "target": "checked"
+        },
+        {
+          "kind": "event",
+          "id": "Radio:onUpdate:checked",
+          "name": "onUpdate:checked",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "RadioGroup",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "RadioGroup:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Rating",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Rating:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Rating:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "Rating:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ScopedCssBaseline",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ScopedCssBaseline:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Select",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Select:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Select:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "Select:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skeleton",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Skeleton:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Slide",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Slide:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Slider",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Slider:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Slider:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "Slider:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Snackbar",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Snackbar:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Snackbar:open",
+          "name": "open",
+          "target": "open"
+        },
+        {
+          "kind": "event",
+          "id": "Snackbar:onUpdate:open",
+          "name": "onUpdate:open",
+          "target": {
+            "prop": "onClose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SnackbarContent",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "SnackbarContent:smoke"
+        }
+      ]
+    },
+    {
+      "name": "SpeedDial",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "SpeedDial:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "SpeedDial:open",
+          "name": "open",
+          "target": "open"
+        },
+        {
+          "kind": "event",
+          "id": "SpeedDial:onUpdate:open",
+          "name": "onUpdate:open",
+          "target": {
+            "prop": "onClose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SpeedDialAction",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "SpeedDialAction:smoke"
+        }
+      ]
+    },
+    {
+      "name": "SpeedDialIcon",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "SpeedDialIcon:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Stack",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Stack:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Step",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Step:smoke"
+        }
+      ]
+    },
+    {
+      "name": "StepButton",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "StepButton:smoke"
+        }
+      ]
+    },
+    {
+      "name": "StepConnector",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "StepConnector:smoke"
+        }
+      ]
+    },
+    {
+      "name": "StepContent",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "StepContent:smoke"
+        }
+      ]
+    },
+    {
+      "name": "StepIcon",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "StepIcon:smoke"
+        }
+      ]
+    },
+    {
+      "name": "StepLabel",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "StepLabel:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Stepper",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Stepper:smoke"
+        }
+      ]
+    },
+    {
+      "name": "SvgIcon",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "SvgIcon:smoke"
+        }
+      ]
+    },
+    {
+      "name": "SwipeableDrawer",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "SwipeableDrawer:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Switch",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Switch:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Switch:checked",
+          "name": "checked",
+          "target": "checked"
+        },
+        {
+          "kind": "event",
+          "id": "Switch:onUpdate:checked",
+          "name": "onUpdate:checked",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tab",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Tab:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TabScrollButton",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TabScrollButton:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Table",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Table:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TableBody",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TableBody:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TableCell",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TableCell:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TableContainer",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TableContainer:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TableFooter",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TableFooter:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TableHead",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TableHead:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TablePagination",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TablePagination:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TablePaginationActions",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TablePaginationActions:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TableRow",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TableRow:smoke"
+        }
+      ]
+    },
+    {
+      "name": "TableSortLabel",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TableSortLabel:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Tabs",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Tabs:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Tabs:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "Tabs:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TextField",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TextField:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "TextField:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "TextField:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TextareaAutosize",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "TextareaAutosize:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ToggleButton",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ToggleButton:smoke"
+        }
+      ]
+    },
+    {
+      "name": "ToggleButtonGroup",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "ToggleButtonGroup:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "ToggleButtonGroup:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "ToggleButtonGroup:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": {
+            "prop": "onChange"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toolbar",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Toolbar:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Tooltip",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Tooltip:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Tooltip:open",
+          "name": "open",
+          "target": "open"
+        },
+        {
+          "kind": "event",
+          "id": "Tooltip:onUpdate:open",
+          "name": "onUpdate:open",
+          "target": {
+            "prop": "onClose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Typography",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Typography:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Unstable_TrapFocus",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Unstable_TrapFocus:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Zoom",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Zoom:smoke"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,6 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { writeIfMissing } from './shared/write-if-missing.js';
-import { needsE2e } from './needs-e2e.js';
 
 function hasKeys(value) {
   return value && Object.keys(value).length > 0;
@@ -30,6 +29,18 @@ function toStorybookId(title, storyName) {
   return `${normalizeTitle(title)}--${normalizeStoryName(storyName)}`;
 }
 
+async function pathExists(filePath) {
+  try {
+    await stat(filePath);
+    return true;
+  } catch (error) {
+    if (error && error.code === 'ENOENT') {
+      return false;
+    }
+    throw error;
+  }
+}
+
 function toPascalCase(value) {
   return value
     .replace(/[^a-zA-Z0-9]+/g, ' ')
@@ -45,6 +56,13 @@ function toCaseKey(value) {
     .replace(/[^a-zA-Z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .toLowerCase();
+}
+
+async function replaceGeneratedStory(filePath, source) {
+  await rm(filePath.replace(/\.stories\.tsx$/, '.stories.ts'), {
+    force: true,
+  });
+  await writeFile(filePath, source);
 }
 
 function collectNamespaceCases(manifest, componentName) {
@@ -248,7 +266,7 @@ function getInteractionStories(component) {
     setup() {
       const count = ref(0);
       const props = {
-        ${JSON.stringify(item.name)}: () => {
+        ${JSON.stringify(item.name)}: (..._args: unknown[]) => {
           count.value += 1;
         },
       };
@@ -418,7 +436,24 @@ function createGeneratedVisualSpec({ packageName, caseManifest, reviewCases }) {
   return `import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test } from '@playwright/test';
+import { expect, test, type TestInfo } from '@playwright/test';
+
+interface KnownDiff {
+  kind?: string;
+  storyId?: string;
+  componentName?: string;
+  scope?: string;
+  reason?: string;
+}
+
+interface AllowTemporaryL3FailureOptions {
+  releaseMode: string;
+  componentName: string;
+  storyId: string;
+  testInfo: TestInfo;
+  step: string;
+  run: () => Promise<void>;
+}
 
 const smokeStories = ${JSON.stringify(smokeStories, null, 2)};
 const interactionStories = ${JSON.stringify(interactionStories, null, 2)};
@@ -427,7 +462,7 @@ const reviewBlockers = ${JSON.stringify(reviewBlockers, null, 2)};
 const releaseMode = process.env.VUACT_RELEASE_MODE ?? 'beta';
 const knownDiffsPromise = loadKnownDiffs();
 
-async function loadKnownDiffs() {
+async function loadKnownDiffs(): Promise<KnownDiff[]> {
   try {
     const filePath = join(
       dirname(fileURLToPath(import.meta.url)),
@@ -440,7 +475,7 @@ async function loadKnownDiffs() {
   }
 }
 
-async function findTemporaryKnownDiff(componentName, storyId) {
+async function findTemporaryKnownDiff(componentName: string, storyId: string) {
   const knownDiffs = await knownDiffsPromise;
   return knownDiffs.find((item) => {
     if (item.kind !== 'temporary') {
@@ -456,7 +491,7 @@ async function findTemporaryKnownDiff(componentName, storyId) {
   });
 }
 
-function toStoryUrl(storyId) {
+function toStoryUrl(storyId: string) {
   return \`/iframe.html?id=\${storyId}&viewMode=story\`;
 }
 
@@ -467,7 +502,7 @@ async function allowTemporaryL3Failure({
   testInfo,
   step,
   run,
-}) {
+}: AllowTemporaryL3FailureOptions) {
   try {
     await run();
   } catch (error) {
@@ -764,16 +799,16 @@ export async function emitGeneratedArtifacts({
   );
 
   for (const component of caseManifest.components) {
-    await writeFile(
-      join(storiesDir, `${toKebabCase(component.name)}.stories.ts`),
+    await replaceGeneratedStory(
+      join(storiesDir, `${toKebabCase(component.name)}.stories.tsx`),
       createGeneratedStory(component)
     );
   }
   for (const reviewCase of reviewCases.cases) {
-    await writeFile(
+    await replaceGeneratedStory(
       join(
         storiesDir,
-        `${toKebabCase(reviewCase.componentName)}.review.stories.ts`
+        `${toKebabCase(reviewCase.componentName)}.review.stories.tsx`
       ),
       createReviewStory(reviewCase)
     );
@@ -883,13 +918,11 @@ export async function emitComponentScaffold({
 
 // ===== 人工区样板：tests/component-e2e/<name>.spec.ts =====
 //
-// 仅为 overlay / 浮层 / 动画类组件生成 Playwright 样板，避免给纯静态组件
-// （Divider / Typography 等）产生雷同冗余。组件级 hints 可通过 forceE2e /
-// skipE2e 覆盖启发式判定。
+// 为每个组件生成 Playwright 壳子，确保后续人工 / AI 补真实交互时有稳定入口。
+// 组件级 hints 可通过 skipE2e 显式跳过需要外部能力或暂不可验证的组件。
 
 function createComponentE2eScaffoldSource({ component }) {
-  const kebab = toKebabCase(component.name);
-  const smokeStoryId = `generated-${kebab}--smoke`;
+  const smokeStoryId = toStorybookId(`Generated/${component.name}`, 'Smoke');
   // Playwright 没有 test.todo，使用 test.fixme 标记"待补充"用例：
   // 会出现在报告中但不执行，由 AI / 人工补全后改为 test。
   return `// 由 codegen 首次生成，后续不覆盖 —— 这是人工区，AI / 人工可在此扩写组件交互测试。
@@ -899,6 +932,7 @@ import { test, expect } from '@playwright/test';
 test('${component.name} smoke @e2e', async ({ page }) => {
   await page.goto('/iframe.html?id=${smokeStoryId}&viewMode=story');
   await expect(page.locator('body')).toBeVisible();
+  await expect(page.locator('body')).not.toHaveClass(/sb-show-errordisplay/);
 });
 
 test.fixme('${component.name} open / visible 切换可见性正确', async () => {});
@@ -915,9 +949,11 @@ export async function emitComponentE2eScaffold({
 }) {
   const e2eDir = join(portRoot, 'tests/component-e2e');
   await mkdir(e2eDir, { recursive: true });
+  const skipped = [];
   for (const component of caseManifest.components) {
     const hints = componentHints[component.name] ?? {};
-    if (!needsE2e({ component, hints })) {
+    if (hints.skipE2e) {
+      skipped.push(component.name);
       continue;
     }
     const filePath = join(e2eDir, `${toKebabCase(component.name)}.spec.ts`);
@@ -926,4 +962,69 @@ export async function emitComponentE2eScaffold({
       createComponentE2eScaffoldSource({ component })
     );
   }
+  await writeTestShellCoverageReport({
+    portRoot,
+    caseManifest,
+    skippedE2e: skipped,
+  });
+}
+
+async function writeTestShellCoverageReport({
+  portRoot,
+  caseManifest,
+  skippedE2e = [],
+}) {
+  const dotVuactDir = join(portRoot, '.vuact-port');
+  await mkdir(dotVuactDir, { recursive: true });
+  const skippedE2eSet = new Set(skippedE2e);
+  const component = {
+    total: caseManifest.components.length,
+    covered: [],
+    missing: [],
+  };
+  const componentE2e = {
+    total: caseManifest.components.length,
+    covered: [],
+    skipped: skippedE2e,
+    missing: [],
+  };
+
+  for (const item of caseManifest.components) {
+    const kebabName = toKebabCase(item.name);
+    if (
+      await pathExists(
+        join(portRoot, 'tests/component', `${kebabName}.spec.ts`)
+      )
+    ) {
+      component.covered.push(item.name);
+    } else {
+      component.missing.push(item.name);
+    }
+    if (skippedE2eSet.has(item.name)) {
+      continue;
+    }
+    if (
+      await pathExists(
+        join(portRoot, 'tests/component-e2e', `${kebabName}.spec.ts`)
+      )
+    ) {
+      componentE2e.covered.push(item.name);
+    } else {
+      componentE2e.missing.push(item.name);
+    }
+  }
+
+  await writeFile(
+    join(dotVuactDir, 'test-shell-coverage.json'),
+    `${JSON.stringify(
+      {
+        schemaVersion: 1,
+        packageName: caseManifest.packageName,
+        component,
+        componentE2e,
+      },
+      null,
+      2
+    )}\n`
+  );
 }

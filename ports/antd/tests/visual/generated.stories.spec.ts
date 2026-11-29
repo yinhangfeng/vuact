@@ -1,7 +1,24 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test } from '@playwright/test';
+import { expect, test, type TestInfo } from '@playwright/test';
+
+interface KnownDiff {
+  kind?: string;
+  storyId?: string;
+  componentName?: string;
+  scope?: string;
+  reason?: string;
+}
+
+interface AllowTemporaryL3FailureOptions {
+  releaseMode: string;
+  componentName: string;
+  storyId: string;
+  testInfo: TestInfo;
+  step: string;
+  run: () => Promise<void>;
+}
 
 const smokeStories = [
   {
@@ -286,6 +303,24 @@ const smokeStories = [
   },
 ];
 const interactionStories = [
+  {
+    componentName: 'AutoComplete',
+    storyId: 'generated-autocomplete--model-model-value',
+    storyName: 'ModelModelValue',
+    kind: 'model',
+    stateTestId: 'state-model-modelvalue',
+    triggerTestId: 'trigger-model-modelvalue',
+    expectedText: 'after:modelValue',
+  },
+  {
+    componentName: 'AutoComplete',
+    storyId: 'generated-autocomplete--event-on-update-model-value',
+    storyName: 'EventOnUpdateModelValue',
+    kind: 'event',
+    stateTestId: 'state-event-onupdate-modelvalue',
+    triggerTestId: 'trigger-event-onupdate-modelvalue',
+    expectedText: '1',
+  },
   {
     componentName: 'Checkbox',
     storyId: 'generated-checkbox--model-checked',
@@ -702,7 +737,7 @@ const reviewBlockers = [
 const releaseMode = process.env.VUACT_RELEASE_MODE ?? 'beta';
 const knownDiffsPromise = loadKnownDiffs();
 
-async function loadKnownDiffs() {
+async function loadKnownDiffs(): Promise<KnownDiff[]> {
   try {
     const filePath = join(
       dirname(fileURLToPath(import.meta.url)),
@@ -715,7 +750,7 @@ async function loadKnownDiffs() {
   }
 }
 
-async function findTemporaryKnownDiff(componentName, storyId) {
+async function findTemporaryKnownDiff(componentName: string, storyId: string) {
   const knownDiffs = await knownDiffsPromise;
   return knownDiffs.find((item) => {
     if (item.kind !== 'temporary') {
@@ -731,7 +766,7 @@ async function findTemporaryKnownDiff(componentName, storyId) {
   });
 }
 
-function toStoryUrl(storyId) {
+function toStoryUrl(storyId: string) {
   return `/iframe.html?id=${storyId}&viewMode=story`;
 }
 
@@ -742,7 +777,7 @@ async function allowTemporaryL3Failure({
   testInfo,
   step,
   run,
-}) {
+}: AllowTemporaryL3FailureOptions) {
   try {
     await run();
   } catch (error) {

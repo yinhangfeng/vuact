@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@vuact/fixture-react-ui",
   "sourcePackage": "@vuact-fixture/react-ui",
-  "generatedAt": "2026-05-16T09:48:42.509Z",
+  "generatedAt": "2026-05-18T02:22:13.817Z",
   "components": [
     {
       "name": "Button",

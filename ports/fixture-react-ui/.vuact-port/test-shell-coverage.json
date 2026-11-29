@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/fixture-react-ui",
+  "component": {
+    "total": 3,
+    "covered": ["Button", "DefaultButton", "Upload"],
+    "missing": []
+  },
+  "componentE2e": {
+    "total": 3,
+    "covered": ["Button", "DefaultButton", "Upload"],
+    "skipped": [],
+    "missing": []
+  }
+}

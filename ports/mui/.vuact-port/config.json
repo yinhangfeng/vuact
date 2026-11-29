@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "portName": "mui",
+  "packageName": "@vuact/mui",
+  "sourcePackage": "@mui/material",
+  "paths": {
+    "hints": "src/hints.ts",
+    "exportHints": ".vuact-port/export-hints.ts",
+    "out": "src",
+    "manifest": ".vuact-port/export-manifest.json"
+  }
+}

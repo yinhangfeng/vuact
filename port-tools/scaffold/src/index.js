@@ -21,6 +21,9 @@ function parseCliArgs() {
       source: {
         type: 'string',
       },
+      'source-repo': {
+        type: 'string',
+      },
       'skip-install': {
         type: 'boolean',
       },
@@ -29,6 +32,7 @@ function parseCliArgs() {
   return {
     port: values.port ?? positionals[0],
     source: values.source ?? positionals[1] ?? positionals[0],
+    sourceRepository: values['source-repo'],
     skipInstall: values['skip-install'] ?? false,
   };
 }
@@ -98,8 +102,11 @@ async function main() {
   const args = parseCliArgs();
   if (!args.port || !args.source) {
     throw new Error(
-      '用法：pnpm port:scaffold <lib> 或 pnpm port:scaffold -- --port <name> --source <package>'
+      '用法：pnpm port:scaffold -- --port <name> --source <package> --source-repo <git-url>'
     );
+  }
+  if (!args.sourceRepository) {
+    throw new Error('创建 port 必须显式提供 --source-repo <git-url>');
   }
 
   const portName = normalizePortName(args.port);
@@ -115,6 +122,7 @@ async function main() {
     portName,
     packageName: `@vuact/${portName}`,
     sourcePackage,
+    sourceRepository: args.sourceRepository,
     sourcePackageVar: toIdentifier(sourcePackage),
   });
 

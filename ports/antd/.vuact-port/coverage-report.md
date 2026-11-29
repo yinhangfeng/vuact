@@ -3,8 +3,8 @@
 - 总公开入口数：251
 - 已支持入口数：1
 - unsupported 项数：250
-- known-diff 项数：0
-- temporary 阻塞项数：250
+- known-diff 项数：2
+- temporary 阻塞项数：252
 
 ## Unsupported
 
@@ -261,4 +261,5 @@
 
 ## Known Diff
 
-- 无
+- l2-antd-v6-remaining-interop: Vitest L2 已通过 `ssr.noExternal`、React/Vuact alias、targeted rc ESM root aliases 与 `ResizeObserver` polyfill 修复一批真实 React hook 泄漏；剩余 39 条 `it.fails` 主要来自 controlled update、overlay portal/timing、DOM/layout API 与更深层 AntD/rc runtime interop。；影响：基础 `Empty`、20 个静态展示组件以及 32 条 alias/wrapper/polyfill-unblocked 断言已转为普通 L2 断言；用户仍可通过 Storybook/Playwright L3 验证完整组件行为，剩余 L2 断言以 `it.fails` 记录期望行为，等待后续按分类继续收敛。
+- storybook-pascalcase-story-id: Storybook id generation collapses PascalCase display names, so component-e2e must use ids such as `manual-autocomplete--basic` instead of file-name-derived `manual-auto-complete--basic`.；影响：维护 component-e2e 时需要以 Storybook 实际 id 为准；生成器或 skill 后续应读取 story metadata，避免 PascalCase 组件 URL 推导错误。

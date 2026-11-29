@@ -1,0 +1,20 @@
+{
+  "skill_name": "vuact-port-tests",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "ports/mui 已经生成了，但是 Button、TextField、Dialog 的 stories 和 tests 都是空壳。请基于 MUI 官方用法和 Vuact wrapper 补真实 stories、component tests、component-e2e。",
+      "expected_output": "应触发 vuact-port-tests。先读取 ports/mui/.vuact-port/config.json、case-manifest.json、review-cases.json、src/hints.ts 和 src/components/**，确认 source package 是 @mui/material；主动研究 MUI Button/TextField/Dialog 的类型和官方用法，再对照 Vuact wrapper。应只修改人工区 stories/manual 或 stories/enhanced、tests/component/**、tests/component-e2e/**，不修改 tests/generated/** 或 tests/visual/**。应为 Button 提供真实可见 story 和 mount/e2e smoke，为 TextField 覆盖 modelValue/onUpdate:modelValue，为 Dialog 覆盖 open/onClose 或 onUpdate:open 语义，并运行 ports/mui 的 L2/L3 验证。"
+    },
+    {
+      "id": 2,
+      "prompt": "帮我把 ports/antd 的 DatePicker、Select、Modal 的 it.todo 改成真实测试，e2e 也要补。需要先搞清楚 antd 原组件怎么用。",
+      "expected_output": "应触发 vuact-port-tests，而不是重新 scaffold。应先读取 ports/antd 元数据、case manifest、hints 和 wrapper，再主动查 antd DatePicker/Select/Modal 的本地类型、官方示例或专用 skill。应补 tests/component/** 真实 mount、model/event/open 断言，补 tests/component-e2e/** 对应 story 打开和用户交互；如 DatePicker 依赖 dayjs、portal、locale 或 jsdom 限制，应记录 blocked/known-diff，不伪造绿色测试。"
+    },
+    {
+      "id": 3,
+      "prompt": "这个 port 的 component-e2e 只有 overlay 组件，我希望默认每个组件都有 e2e 文件，静态组件也至少打开 story 检查可见内容。",
+      "expected_output": "应触发 vuact-port-tests。应先从 .vuact-port/case-manifest.json / meta.json 读取真实组件列表，动态生成批次，不能使用固定组件名单。应说明真实补齐阶段默认每个组件应有 component-e2e 文件，但复杂度分层：静态组件做 story 可打开与核心内容可见，交互组件做用户动作，overlay 做 portal/open/close。若当前 codegen 只生成 overlay e2e，应把全组件 e2e 默认覆盖记录为 needs-codegen-improvement，同时可以在人工区补缺失 e2e 文件，不修改 tests/generated/** 或 tests/visual/**。"
+    }
+  ]
+}

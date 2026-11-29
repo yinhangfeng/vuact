@@ -1,0 +1,12 @@
+{
+  "name": "@vuact/upstream",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "vuact-upstream": "./src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  }
+}

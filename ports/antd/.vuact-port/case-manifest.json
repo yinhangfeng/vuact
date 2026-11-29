@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@vuact/antd",
   "sourcePackage": "antd",
-  "generatedAt": "2026-05-16T09:51:59.562Z",
+  "generatedAt": "2026-05-18T02:22:23.632Z",
   "components": [
     {
       "name": "Affix",
@@ -46,11 +46,23 @@
     },
     {
       "name": "AutoComplete",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "AutoComplete:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "AutoComplete:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "AutoComplete:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": "onChange"
         }
       ]
     },

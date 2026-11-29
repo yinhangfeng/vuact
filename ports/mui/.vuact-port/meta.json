@@ -1,0 +1,1538 @@
+{
+  "sourcePackage": "@mui/material",
+  "generatedAt": "2026-05-18T02:22:23.750Z",
+  "components": [
+    {
+      "name": "Accordion",
+      "filePath": "ports/mui/src/components/accordion.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "AccordionActions",
+      "filePath": "ports/mui/src/components/accordion-actions.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "AccordionDetails",
+      "filePath": "ports/mui/src/components/accordion-details.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "AccordionSummary",
+      "filePath": "ports/mui/src/components/accordion-summary.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Alert",
+      "filePath": "ports/mui/src/components/alert.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "AlertTitle",
+      "filePath": "ports/mui/src/components/alert-title.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "AppBar",
+      "filePath": "ports/mui/src/components/app-bar.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Autocomplete",
+      "filePath": "ports/mui/src/components/autocomplete.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "multi-arg-change-event",
+          "reason": "Autocomplete 的 onChange 接收 event、value、reason、details，多参数语义需人工确认。"
+        }
+      ]
+    },
+    {
+      "name": "Avatar",
+      "filePath": "ports/mui/src/components/avatar.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "AvatarGroup",
+      "filePath": "ports/mui/src/components/avatar-group.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Backdrop",
+      "filePath": "ports/mui/src/components/backdrop.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Badge",
+      "filePath": "ports/mui/src/components/badge.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "BottomNavigation",
+      "filePath": "ports/mui/src/components/bottom-navigation.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "BottomNavigationAction",
+      "filePath": "ports/mui/src/components/bottom-navigation-action.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Box",
+      "filePath": "ports/mui/src/components/box.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Breadcrumbs",
+      "filePath": "ports/mui/src/components/breadcrumbs.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Button",
+      "filePath": "ports/mui/src/components/button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ButtonBase",
+      "filePath": "ports/mui/src/components/button-base.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ButtonGroup",
+      "filePath": "ports/mui/src/components/button-group.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Card",
+      "filePath": "ports/mui/src/components/card.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "CardActionArea",
+      "filePath": "ports/mui/src/components/card-action-area.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "CardActions",
+      "filePath": "ports/mui/src/components/card-actions.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "CardContent",
+      "filePath": "ports/mui/src/components/card-content.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "CardHeader",
+      "filePath": "ports/mui/src/components/card-header.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "CardMedia",
+      "filePath": "ports/mui/src/components/card-media.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Checkbox",
+      "filePath": "ports/mui/src/components/checkbox.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Chip",
+      "filePath": "ports/mui/src/components/chip.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "CircularProgress",
+      "filePath": "ports/mui/src/components/circular-progress.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ClickAwayListener",
+      "filePath": "ports/mui/src/components/click-away-listener.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Collapse",
+      "filePath": "ports/mui/src/components/collapse.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Container",
+      "filePath": "ports/mui/src/components/container.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "CssBaseline",
+      "filePath": "ports/mui/src/components/css-baseline.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Dialog",
+      "filePath": "ports/mui/src/components/dialog.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Dialog 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "DialogActions",
+      "filePath": "ports/mui/src/components/dialog-actions.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "DialogContent",
+      "filePath": "ports/mui/src/components/dialog-content.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "DialogContentText",
+      "filePath": "ports/mui/src/components/dialog-content-text.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "DialogTitle",
+      "filePath": "ports/mui/src/components/dialog-title.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Divider",
+      "filePath": "ports/mui/src/components/divider.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Drawer",
+      "filePath": "ports/mui/src/components/drawer.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Drawer 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "Fab",
+      "filePath": "ports/mui/src/components/fab.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Fade",
+      "filePath": "ports/mui/src/components/fade.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "FilledInput",
+      "filePath": "ports/mui/src/components/filled-input.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "FormControl",
+      "filePath": "ports/mui/src/components/form-control.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "FormControlLabel",
+      "filePath": "ports/mui/src/components/form-control-label.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "FormGroup",
+      "filePath": "ports/mui/src/components/form-group.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "FormHelperText",
+      "filePath": "ports/mui/src/components/form-helper-text.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "FormLabel",
+      "filePath": "ports/mui/src/components/form-label.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "GlobalStyles",
+      "filePath": "ports/mui/src/components/global-styles.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Grid",
+      "filePath": "ports/mui/src/components/grid.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Grow",
+      "filePath": "ports/mui/src/components/grow.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Icon",
+      "filePath": "ports/mui/src/components/icon.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "IconButton",
+      "filePath": "ports/mui/src/components/icon-button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ImageList",
+      "filePath": "ports/mui/src/components/image-list.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ImageListItem",
+      "filePath": "ports/mui/src/components/image-list-item.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ImageListItemBar",
+      "filePath": "ports/mui/src/components/image-list-item-bar.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "InitColorSchemeScript",
+      "filePath": "ports/mui/src/components/init-color-scheme-script.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Input",
+      "filePath": "ports/mui/src/components/input.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "InputAdornment",
+      "filePath": "ports/mui/src/components/input-adornment.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "InputBase",
+      "filePath": "ports/mui/src/components/input-base.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "InputLabel",
+      "filePath": "ports/mui/src/components/input-label.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "LinearProgress",
+      "filePath": "ports/mui/src/components/linear-progress.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Link",
+      "filePath": "ports/mui/src/components/link.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "List",
+      "filePath": "ports/mui/src/components/list.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ListItem",
+      "filePath": "ports/mui/src/components/list-item.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ListItemAvatar",
+      "filePath": "ports/mui/src/components/list-item-avatar.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ListItemButton",
+      "filePath": "ports/mui/src/components/list-item-button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ListItemIcon",
+      "filePath": "ports/mui/src/components/list-item-icon.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ListItemSecondaryAction",
+      "filePath": "ports/mui/src/components/list-item-secondary-action.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ListItemText",
+      "filePath": "ports/mui/src/components/list-item-text.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ListSubheader",
+      "filePath": "ports/mui/src/components/list-subheader.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Menu",
+      "filePath": "ports/mui/src/components/menu.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Menu 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "MenuItem",
+      "filePath": "ports/mui/src/components/menu-item.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "MenuList",
+      "filePath": "ports/mui/src/components/menu-list.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "MobileStepper",
+      "filePath": "ports/mui/src/components/mobile-stepper.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Modal",
+      "filePath": "ports/mui/src/components/modal.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Modal 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "NativeSelect",
+      "filePath": "ports/mui/src/components/native-select.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "NoSsr",
+      "filePath": "ports/mui/src/components/no-ssr.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "OutlinedInput",
+      "filePath": "ports/mui/src/components/outlined-input.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Pagination",
+      "filePath": "ports/mui/src/components/pagination.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "PaginationItem",
+      "filePath": "ports/mui/src/components/pagination-item.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Paper",
+      "filePath": "ports/mui/src/components/paper.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Popover",
+      "filePath": "ports/mui/src/components/popover.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Popover 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "Popper",
+      "filePath": "ports/mui/src/components/popper.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Portal",
+      "filePath": "ports/mui/src/components/portal.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Radio",
+      "filePath": "ports/mui/src/components/radio.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "RadioGroup",
+      "filePath": "ports/mui/src/components/radio-group.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Rating",
+      "filePath": "ports/mui/src/components/rating.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "ScopedCssBaseline",
+      "filePath": "ports/mui/src/components/scoped-css-baseline.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Select",
+      "filePath": "ports/mui/src/components/select.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Skeleton",
+      "filePath": "ports/mui/src/components/skeleton.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Slide",
+      "filePath": "ports/mui/src/components/slide.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Slider",
+      "filePath": "ports/mui/src/components/slider.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Snackbar",
+      "filePath": "ports/mui/src/components/snackbar.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Snackbar 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "SnackbarContent",
+      "filePath": "ports/mui/src/components/snackbar-content.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "SpeedDial",
+      "filePath": "ports/mui/src/components/speed-dial.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "SpeedDial 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "SpeedDialAction",
+      "filePath": "ports/mui/src/components/speed-dial-action.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "SpeedDialIcon",
+      "filePath": "ports/mui/src/components/speed-dial-icon.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Stack",
+      "filePath": "ports/mui/src/components/stack.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Step",
+      "filePath": "ports/mui/src/components/step.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "StepButton",
+      "filePath": "ports/mui/src/components/step-button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "StepConnector",
+      "filePath": "ports/mui/src/components/step-connector.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "StepContent",
+      "filePath": "ports/mui/src/components/step-content.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "StepIcon",
+      "filePath": "ports/mui/src/components/step-icon.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "StepLabel",
+      "filePath": "ports/mui/src/components/step-label.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Stepper",
+      "filePath": "ports/mui/src/components/stepper.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "SvgIcon",
+      "filePath": "ports/mui/src/components/svg-icon.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "SwipeableDrawer",
+      "filePath": "ports/mui/src/components/swipeable-drawer.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Switch",
+      "filePath": "ports/mui/src/components/switch.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Tab",
+      "filePath": "ports/mui/src/components/tab.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TabScrollButton",
+      "filePath": "ports/mui/src/components/tab-scroll-button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Table",
+      "filePath": "ports/mui/src/components/table.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TableBody",
+      "filePath": "ports/mui/src/components/table-body.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TableCell",
+      "filePath": "ports/mui/src/components/table-cell.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TableContainer",
+      "filePath": "ports/mui/src/components/table-container.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TableFooter",
+      "filePath": "ports/mui/src/components/table-footer.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TableHead",
+      "filePath": "ports/mui/src/components/table-head.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TablePagination",
+      "filePath": "ports/mui/src/components/table-pagination.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TablePaginationActions",
+      "filePath": "ports/mui/src/components/table-pagination-actions.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TableRow",
+      "filePath": "ports/mui/src/components/table-row.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TableSortLabel",
+      "filePath": "ports/mui/src/components/table-sort-label.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Tabs",
+      "filePath": "ports/mui/src/components/tabs.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "TextField",
+      "filePath": "ports/mui/src/components/text-field.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "TextareaAutosize",
+      "filePath": "ports/mui/src/components/textarea-autosize.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ToggleButton",
+      "filePath": "ports/mui/src/components/toggle-button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ToggleButtonGroup",
+      "filePath": "ports/mui/src/components/toggle-button-group.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Toolbar",
+      "filePath": "ports/mui/src/components/toolbar.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Tooltip",
+      "filePath": "ports/mui/src/components/tooltip.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Tooltip 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "Typography",
+      "filePath": "ports/mui/src/components/typography.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Unstable_TrapFocus",
+      "filePath": "ports/mui/src/components/unstable-trap-focus.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Zoom",
+      "filePath": "ports/mui/src/components/zoom.ts",
+      "configSource": "none"
+    }
+  ],
+  "reexports": [
+    {
+      "sourcePath": ".",
+      "filePath": "ports/mui/src/reexports/index.ts"
+    }
+  ],
+  "needsManualReview": [
+    {
+      "sourcePath": ".",
+      "kind": "mixed",
+      "reason": "需要人工确认导出分类或支持策略"
+    },
+    {
+      "sourcePath": "./Accordion",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./AccordionActions",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./AccordionDetails",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./AccordionSummary",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Alert",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./AlertTitle",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./AppBar",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Autocomplete",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Avatar",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./AvatarGroup",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Backdrop",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Badge",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./BottomNavigation",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./BottomNavigationAction",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Box",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Breadcrumbs",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Button",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ButtonBase",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ButtonBase/TouchRipple",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ButtonGroup",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Card",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./CardActionArea",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./CardActions",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./CardContent",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./CardHeader",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./CardMedia",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Checkbox",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Chip",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./CircularProgress",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./className",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ClickAwayListener",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Collapse",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./colors",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Container",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./CssBaseline",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./darkScrollbar",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./DefaultPropsProvider",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Dialog",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./DialogActions",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./DialogContent",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./DialogContentText",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./DialogTitle",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Divider",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Drawer",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Fab",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Fade",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./FilledInput",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./FormControl",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./FormControlLabel",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./FormGroup",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./FormHelperText",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./FormLabel",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./generateUtilityClass",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./generateUtilityClasses",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./GlobalStyles",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Grid",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Grow",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Icon",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./IconButton",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ImageList",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ImageListItem",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ImageListItemBar",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./InitColorSchemeScript",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Input",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./InputAdornment",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./InputBase",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./InputLabel",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./internal",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./LinearProgress",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Link",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./List",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ListItem",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ListItemAvatar",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ListItemButton",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ListItemIcon",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ListItemSecondaryAction",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ListItemText",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ListSubheader",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./locale",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Menu",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./MenuItem",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./MenuList",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./MobileStepper",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Modal",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./NativeSelect",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./NoSsr",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./OutlinedInput",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./OverridableComponent",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Pagination",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./PaginationItem",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Paper",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./PigmentContainer",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./PigmentGrid",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./PigmentStack",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Popover",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Popper",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Portal",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Radio",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./RadioGroup",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Rating",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ScopedCssBaseline",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Select",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Skeleton",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Slide",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Slider",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Snackbar",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./SnackbarContent",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./SpeedDial",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./SpeedDialAction",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./SpeedDialIcon",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Stack",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Step",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./StepButton",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./StepConnector",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./StepContent",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./StepIcon",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./StepLabel",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Stepper",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./styles",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./SvgIcon",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./SwipeableDrawer",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Switch",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Tab",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Table",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TableBody",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TableCell",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TableContainer",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TableFooter",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TableHead",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TablePagination",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TablePaginationActions",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TableRow",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TableSortLabel",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Tabs",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TabScrollButton",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TextareaAutosize",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./TextField",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./themeCssVarsAugmentation",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ToggleButton",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./ToggleButtonGroup",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Toolbar",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Tooltip",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./transitions",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Typography",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Unstable_TrapFocus",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./useAutocomplete",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./useLazyRipple",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./useMediaQuery",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./usePagination",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./useScrollTrigger",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./utils",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./version",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./zero-styled",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./Zoom",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "componentName": "Autocomplete",
+      "kind": "multi-arg-change-event",
+      "reason": "Autocomplete 的 onChange 接收 event、value、reason、details，多参数语义需人工确认。"
+    },
+    {
+      "componentName": "Dialog",
+      "kind": "non-standard-open-event",
+      "reason": "Dialog 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "componentName": "Drawer",
+      "kind": "non-standard-open-event",
+      "reason": "Drawer 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "componentName": "Menu",
+      "kind": "non-standard-open-event",
+      "reason": "Menu 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "componentName": "Modal",
+      "kind": "non-standard-open-event",
+      "reason": "Modal 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "componentName": "Popover",
+      "kind": "non-standard-open-event",
+      "reason": "Popover 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "componentName": "Snackbar",
+      "kind": "non-standard-open-event",
+      "reason": "Snackbar 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "componentName": "SpeedDial",
+      "kind": "non-standard-open-event",
+      "reason": "SpeedDial 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "componentName": "Tooltip",
+      "kind": "non-standard-open-event",
+      "reason": "Tooltip 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    }
+  ]
+}

@@ -862,6 +862,25 @@ test('根据 manifest 与 ComponentSpec 生成 case manifest、review cases、te
       sourcePackage: '@fixture/ui',
       componentSpecs,
     });
+    await mkdir(join(portRoot, 'stories/generated'), { recursive: true });
+    await mkdir(join(portRoot, 'stories/manual'), { recursive: true });
+    await mkdir(join(portRoot, 'stories/enhanced'), { recursive: true });
+    await writeFile(
+      join(portRoot, 'stories/generated/button.stories.ts'),
+      '// old generated component story\n'
+    );
+    await writeFile(
+      join(portRoot, 'stories/generated/upload.review.stories.ts'),
+      '// old generated review story\n'
+    );
+    await writeFile(
+      join(portRoot, 'stories/manual/button.stories.ts'),
+      '// manual story should not be cleaned\n'
+    );
+    await writeFile(
+      join(portRoot, 'stories/enhanced/button.stories.ts'),
+      '// enhanced story should not be cleaned\n'
+    );
     await emitGeneratedArtifacts({
       portRoot,
       packageName: '@vuact/fixture-ui',
@@ -891,12 +910,30 @@ test('根据 manifest 与 ComponentSpec 生成 case manifest、review cases、te
       join(portRoot, 'tests/generated/slot.spec.ts'),
       'utf8'
     );
+    expect(
+      existsSync(join(portRoot, 'stories/generated/button.stories.tsx'))
+    ).toBe(true);
+    expect(
+      existsSync(join(portRoot, 'stories/generated/upload.review.stories.tsx'))
+    ).toBe(true);
+    expect(
+      existsSync(join(portRoot, 'stories/generated/button.stories.ts'))
+    ).toBe(false);
+    expect(
+      existsSync(join(portRoot, 'stories/generated/upload.review.stories.ts'))
+    ).toBe(false);
+    expect(existsSync(join(portRoot, 'stories/manual/button.stories.ts'))).toBe(
+      true
+    );
+    expect(
+      existsSync(join(portRoot, 'stories/enhanced/button.stories.ts'))
+    ).toBe(true);
     const storySource = await readFile(
-      join(portRoot, 'stories/generated/button.stories.ts'),
+      join(portRoot, 'stories/generated/button.stories.tsx'),
       'utf8'
     );
     const manualStorySource = await readFile(
-      join(portRoot, 'stories/generated/upload.review.stories.ts'),
+      join(portRoot, 'stories/generated/upload.review.stories.tsx'),
       'utf8'
     );
     const visualSource = await readFile(
@@ -923,6 +960,9 @@ test('根据 manifest 与 ComponentSpec 生成 case manifest、review cases、te
     expect(storySource).toContain("title: 'Generated/Button'");
     expect(storySource).toContain('export const ModelModelValue');
     expect(storySource).toContain('export const EventOnUpdateModelValue');
+    expect(storySource).toContain(
+      '"onUpdate:modelValue": (..._args: unknown[]) => {'
+    );
     expect(storySource).toContain('export const SlotSuffixIcon');
     expect(manualStorySource).toContain('需要人工审阅');
     expect(visualSource).toContain('generated-button--smoke');
@@ -1001,8 +1041,11 @@ test('生成的 open model story 使用布尔状态并保留 before/after 文案
       reviewCases,
     });
 
+    expect(
+      existsSync(join(portRoot, 'stories/generated/modal.stories.tsx'))
+    ).toBe(true);
     const storySource = await readFile(
-      join(portRoot, 'stories/generated/modal.stories.ts'),
+      join(portRoot, 'stories/generated/modal.stories.tsx'),
       'utf8'
     );
     const visualSource = await readFile(
@@ -1388,7 +1431,7 @@ test('emitComponentScaffold 不覆盖人工区已存在文件', async () => {
 
 // ===== Phase 3: emitComponentE2eScaffold（component Playwright 样板） =====
 
-test('emitComponentE2eScaffold 仅为 overlay 组件生成 e2e 样板', async () => {
+test('emitComponentE2eScaffold 默认为每个组件生成 e2e 样板', async () => {
   const root = await mkdtemp(join(tmpdir(), 'vuact-component-e2e-'));
   try {
     const portRoot = join(root, 'port');
@@ -1414,6 +1457,19 @@ test('emitComponentE2eScaffold 仅为 overlay 组件生成 e2e 样板', async ()
           ],
         },
         {
+          name: 'AlertTitle',
+          configSource: 'inferred',
+          cases: [
+            { kind: 'smoke', id: 'AlertTitle:smoke' },
+            {
+              kind: 'model',
+              id: 'AlertTitle:open',
+              name: 'open',
+              target: 'modelValue',
+            },
+          ],
+        },
+        {
           name: 'Divider',
           configSource: 'none',
           cases: [{ kind: 'smoke', id: 'Divider:smoke' }],
@@ -1427,7 +1483,6 @@ test('emitComponentE2eScaffold 仅为 overlay 组件生成 e2e 样板', async ()
       caseManifest,
     });
 
-    // overlay 组件 Modal 应生成 e2e 样板。
     const modalSpec = await readFile(
       join(portRoot, 'tests/component-e2e/modal.spec.ts'),
       'utf8'
@@ -1439,10 +1494,130 @@ test('emitComponentE2eScaffold 仅为 overlay 组件生成 e2e 样板', async ()
     // Playwright 没有 test.todo，用 test.fixme 标记待补充。
     expect(modalSpec).toMatch(/test\.fixme\(/);
 
-    // 静态组件 Divider 不应生成 e2e 文件。
+    // Storybook 的 title 段不会把 PascalCase 拆成 kebab，e2e 样板必须与
+    // generated stories 使用同一套 story id 规则。
+    const alertTitleSpec = await readFile(
+      join(portRoot, 'tests/component-e2e/alert-title.spec.ts'),
+      'utf8'
+    );
+    expect(alertTitleSpec).toContain(
+      'iframe.html?id=generated-alerttitle--smoke'
+    );
+
+    // 静态组件 Divider 也应生成 e2e 文件，避免全组件验收缺口。
+    const dividerSpec = await readFile(
+      join(portRoot, 'tests/component-e2e/divider.spec.ts'),
+      'utf8'
+    );
+    expect(dividerSpec).toContain('iframe.html?id=generated-divider--smoke');
+    expect(dividerSpec).toContain('sb-show-errordisplay');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('emitComponentE2eScaffold 尊重 skipE2e 并写入覆盖报告', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-component-e2e-skip-'));
+  try {
+    const portRoot = join(root, 'port');
+    await mkdir(portRoot, { recursive: true });
+
+    const caseManifest = {
+      schemaVersion: 1,
+      packageName: '@vuact/fixture-ui',
+      sourcePackage: '@fixture/ui',
+      generatedAt: new Date().toISOString(),
+      components: [
+        {
+          name: 'Button',
+          configSource: 'inferred',
+          cases: [{ kind: 'smoke', id: 'Button:smoke' }],
+        },
+        {
+          name: 'CanvasChart',
+          configSource: 'inferred',
+          cases: [{ kind: 'smoke', id: 'CanvasChart:smoke' }],
+        },
+      ],
+    };
+
+    await emitComponentScaffold({
+      portRoot,
+      packageName: '@vuact/fixture-ui',
+      caseManifest,
+    });
+    await emitComponentE2eScaffold({
+      portRoot,
+      packageName: '@vuact/fixture-ui',
+      caseManifest,
+      componentHints: {
+        CanvasChart: { skipE2e: true },
+      },
+    });
+
     expect(
-      existsSync(join(portRoot, 'tests/component-e2e/divider.spec.ts'))
+      existsSync(join(portRoot, 'tests/component-e2e/button.spec.ts'))
+    ).toBe(true);
+    expect(
+      existsSync(join(portRoot, 'tests/component-e2e/canvas-chart.spec.ts'))
     ).toBe(false);
+
+    const report = JSON.parse(
+      await readFile(
+        join(portRoot, '.vuact-port/test-shell-coverage.json'),
+        'utf8'
+      )
+    );
+    expect(report.component.total).toBe(2);
+    expect(report.componentE2e.total).toBe(2);
+    expect(report.componentE2e.skipped).toEqual(['CanvasChart']);
+    expect(report.componentE2e.missing).toEqual([]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('emitComponentE2eScaffold 报告缺失的 component 壳子且不把组合 e2e 算作单组件覆盖', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-component-e2e-coverage-'));
+  try {
+    const portRoot = join(root, 'port');
+    await mkdir(join(portRoot, 'tests/component-e2e/compositions'), {
+      recursive: true,
+    });
+    await writeFile(
+      join(portRoot, 'tests/component-e2e/compositions/button.spec.ts'),
+      '// 组合用例不应算作单组件覆盖'
+    );
+
+    const caseManifest = {
+      schemaVersion: 1,
+      packageName: '@vuact/fixture-ui',
+      sourcePackage: '@fixture/ui',
+      generatedAt: new Date().toISOString(),
+      components: [
+        {
+          name: 'Button',
+          configSource: 'inferred',
+          cases: [{ kind: 'smoke', id: 'Button:smoke' }],
+        },
+      ],
+    };
+
+    await emitComponentE2eScaffold({
+      portRoot,
+      packageName: '@vuact/fixture-ui',
+      caseManifest,
+    });
+
+    const report = JSON.parse(
+      await readFile(
+        join(portRoot, '.vuact-port/test-shell-coverage.json'),
+        'utf8'
+      )
+    );
+    expect(report.component.missing).toEqual(['Button']);
+    expect(report.componentE2e.covered).toEqual(['Button']);
+    expect(report.componentE2e.missing).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

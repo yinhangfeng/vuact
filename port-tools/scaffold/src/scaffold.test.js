@@ -17,11 +17,31 @@ function runScaffold() {
       portName,
       '--source',
       '@scope/react-ui',
+      '--source-repo',
+      'https://github.com/example/react-ui.git',
       '--skip-install',
     ],
     {
       cwd: rootDir,
       stdio: 'pipe',
+    }
+  );
+}
+
+function runScaffoldWithoutSourceRepo() {
+  return spawnSync(
+    process.execPath,
+    [
+      'port-tools/scaffold/src/index.js',
+      '--port',
+      portName,
+      '--source',
+      '@scope/react-ui',
+      '--skip-install',
+    ],
+    {
+      cwd: rootDir,
+      encoding: 'utf8',
     }
   );
 }
@@ -56,6 +76,7 @@ describe('scaffold-vuact-port', () => {
     expect(packageJson.devDependencies.vitest).toBe('^4.1.6');
     expect(packageJson.devDependencies['@playwright/test']).toBe('^1.60.0');
     expect(packageJson.devDependencies['vite-plugin-dts']).toBe('^5.0.0');
+    expect(packageJson.devDependencies['vite-plugin-commonjs']).toBe('^0.10.0');
     expect(packageJson.devDependencies.tsup).toBeUndefined();
     // Storybook docs addon 会在 preview iframe 中重新引入原始 react-dom，
     // 与 Vuact runtime 冲突，因此 port 模板默认不再依赖 docs addon。
@@ -85,7 +106,7 @@ describe('scaffold-vuact-port', () => {
     for (const path of [
       'tests/generated/smoke.spec.ts',
       'tests/visual/storybook-visual.spec.ts',
-      'stories/generated/overview.stories.ts',
+      'stories/generated/overview.stories.tsx',
       '.storybook/main.ts',
       '.storybook/preview.ts',
       '.vuact-port/case-manifest.json',
@@ -138,6 +159,92 @@ describe('scaffold-vuact-port', () => {
     expect(previewSchedulerIdx).toBeGreaterThanOrEqual(0);
     expect(previewTypeIdx).toBeGreaterThan(previewSchedulerIdx);
 
+    const vitestConfig = readFileSync(
+      join(portDir, 'vitest.config.ts'),
+      'utf8'
+    );
+    // L2 Vitest 也必须接管 React 入口，避免 node_modules 依赖绕过 Vuact runtime。
+    expect(vitestConfig).toContain(
+      "{ find: 'react/jsx-runtime', replacement: 'vuact/jsx-runtime' }"
+    );
+    expect(vitestConfig).toContain(
+      "{ find: 'react/jsx-dev-runtime', replacement: 'vuact/jsx-dev-runtime' }"
+    );
+    expect(vitestConfig).toContain("{ find: /^react$/, replacement: 'vuact' }");
+    expect(vitestConfig).toContain(
+      "{ find: 'react-dom/client', replacement: 'vuact-dom/client' }"
+    );
+    expect(vitestConfig).toContain(
+      "{ find: 'react-dom/server', replacement: 'vuact-dom/server' }"
+    );
+    expect(vitestConfig).toContain(
+      "{ find: 'react-dom/test-utils', replacement: 'vuact-dom/test-utils' }"
+    );
+    expect(vitestConfig).toContain(
+      "{ find: /^react-dom$/, replacement: 'vuact-dom' }"
+    );
+    expect(vitestConfig).toContain(
+      "replacement: '@ant-design/cssinjs-utils/es'"
+    );
+    expect(vitestConfig).toContain("replacement: '@ant-design/cssinjs/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/util/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/motion/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/steps/es'");
+    expect(vitestConfig).toContain(
+      "replacement: '@rc-component/pagination/es'"
+    );
+    expect(vitestConfig).toContain(
+      "replacement: '@rc-component/notification/es'"
+    );
+    expect(vitestConfig).toContain("replacement: '@rc-component/drawer/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/dialog/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/form/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/image/es'");
+    expect(vitestConfig).toContain(
+      "replacement: '@rc-component/mutate-observer/es'"
+    );
+    expect(vitestConfig).toContain("replacement: '@rc-component/portal/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/trigger/es'");
+    expect(vitestConfig).toContain(
+      "replacement: '@rc-component/resize-observer/es'"
+    );
+    expect(vitestConfig).toContain("replacement: '@rc-component/input/es'");
+    expect(vitestConfig).toContain(
+      "replacement: '@rc-component/input-number/es'"
+    );
+    expect(vitestConfig).toContain("replacement: '@rc-component/select/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/mentions/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/checkbox/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/tabs/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/switch/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/slider/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/segmented/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/rate/es'");
+    expect(vitestConfig).toContain(
+      "replacement: '@rc-component/color-picker/es'"
+    );
+    expect(vitestConfig).toContain("replacement: '@rc-component/cascader/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/menu/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/table/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/tree/es'");
+    expect(vitestConfig).toContain(
+      "replacement: '@rc-component/tree-select/es'"
+    );
+    expect(vitestConfig).toContain("replacement: '@rc-component/upload/es'");
+    expect(vitestConfig).toContain("replacement: '@rc-component/qrcode/es'");
+    expect(vitestConfig).toContain(
+      "replacement: '@emotion/hash/dist/hash.esm.js'"
+    );
+    expect(vitestConfig).toContain('plugins: [commonjs()]');
+    expect(vitestConfig).toMatch(/ssr:\s*{[\s\S]*noExternal:\s*\[/);
+    expect(vitestConfig).toContain('/^antd(\\/.*)?$/');
+    expect(vitestConfig).toContain('/^@ant-design\\//');
+    expect(vitestConfig).toContain('/^@rc-component\\//');
+    expect(vitestConfig).toContain('/^rc-/');
+    expect(vitestConfig).toMatch(/optimizeDeps:\s*{[\s\S]*exclude:\s*\[/);
+    expect(vitestConfig).toContain("'react'");
+    expect(vitestConfig).toContain("'react-dom'");
+
     expect(readJson('.vuact-port/case-manifest.json')).toMatchObject({
       packageName: '@vuact/template-test-ui',
       sourcePackage: '@scope/react-ui',
@@ -148,6 +255,10 @@ describe('scaffold-vuact-port', () => {
       portName: 'template-test-ui',
       packageName: '@vuact/template-test-ui',
       sourcePackage: '@scope/react-ui',
+      sourceRepository: 'https://github.com/example/react-ui.git',
+      upstream: {
+        path: '.vuact-port/upstream',
+      },
       paths: {
         hints: 'src/hints.ts',
         exportHints: '.vuact-port/export-hints.ts',
@@ -155,6 +266,14 @@ describe('scaffold-vuact-port', () => {
         manifest: '.vuact-port/export-manifest.json',
       },
     });
+  });
+
+  it('缺少 source repository 时拒绝创建新 port', () => {
+    const result = runScaffoldWithoutSourceRepo();
+
+    expect(result.status).not.toBe(0);
+    expect(`${result.stderr}\n${result.stdout}`).toContain('--source-repo');
+    expect(existsSync(portDir)).toBe(false);
   });
 
   it('重复运行不会覆盖已有文件，但会补齐缺失目录', async () => {
