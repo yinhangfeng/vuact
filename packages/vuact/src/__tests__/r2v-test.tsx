@@ -90,9 +90,7 @@ describe('reactToVue', () => {
   });
 
   it('supports transform for vue prop values', () => {
-    function ReactToggle(props: {
-      open: boolean;
-    }): any {
+    function ReactToggle(props: { open: boolean }): any {
       return <button>{String(props.open)}</button>;
     }
 

@@ -1,0 +1,40 @@
+# <%= packageName %>
+
+React UI 库 `<%= sourcePackage %>` 的 Vuact 适配包。
+
+## 状态
+
+- 当前处于 scaffold 阶段，尚未运行 codegen。
+- 公开导出面、unsupported 项和 known-diff 项会在 codegen 与 L4 校验后补充。
+- 可视化验收入口使用 Storybook，不再使用 playground。
+
+## Storybook
+
+`stories/generated/` 由后续 story generator 生成全组件 stories，`stories/manual/` 用于人工补充复杂组件场景。
+
+```bash
+pnpm storybook
+pnpm storybook:build
+```
+
+## 测试矩阵
+
+- L1：静态契约层，校验 wrapper、re-export 和 package exports 基础结构。
+- L2：jsdom 行为层，使用 Vitest + jsdom + Vue Test Utils。
+- L3：浏览器视觉层，使用 Storybook + Playwright。
+- L4：发布完整性层，校验官方公开导出面、coverage、unsupported 与 known-diff。
+
+```bash
+pnpm test:l1
+pnpm test:l2
+pnpm test:l3
+pnpm test:l4
+```
+
+## unsupported
+
+codegen 后必须列出所有 `unsupported-temporary` 和 `unsupported-by-design` 项及原因。
+
+## known-diff
+
+codegen 与测试生成后必须列出所有 `known-diff-temporary` 和 `known-diff-by-design` 项及用户影响。

@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
+import type { ConfigEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 
@@ -7,8 +8,7 @@ function resolvePath(path: string) {
   return fileURLToPath(new URL(path, import.meta.url));
 }
 
-// https://vitejs.dev/config/
-export default defineConfig((env) => {
+const createConfig = (env: ConfigEnv): any => {
   const base =
     process.env.EXAMPLES_BASE ?? (env.command === 'serve' ? '/' : '/vuact/');
   return {
@@ -83,4 +83,7 @@ export default defineConfig((env) => {
       },
     },
   };
-});
+};
+
+// Vite 8 的类型推断在这里会出现递归过深，保留运行时配置不变即可。
+export default defineConfig(createConfig);

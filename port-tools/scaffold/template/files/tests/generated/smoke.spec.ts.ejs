@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest';
+import * as portExports from '../../src';
+
+describe('<%= packageName %> scaffold smoke', () => {
+  it('可以导入 port 入口', () => {
+    expect(portExports).toBeDefined();
+  });
+});

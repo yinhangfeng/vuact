@@ -1,0 +1,1641 @@
+{
+  "sourcePackage": "antd",
+  "generatedAt": "2026-05-16T09:51:59.559Z",
+  "components": [
+    {
+      "name": "Affix",
+      "filePath": "ports/antd/src/components/affix.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Alert",
+      "filePath": "ports/antd/src/components/alert.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Anchor",
+      "filePath": "ports/antd/src/components/anchor.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "App",
+      "filePath": "ports/antd/src/components/app.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "AutoComplete",
+      "filePath": "ports/antd/src/components/auto-complete.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Avatar",
+      "filePath": "ports/antd/src/components/avatar.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "BackTop",
+      "filePath": "ports/antd/src/components/back-top.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Badge",
+      "filePath": "ports/antd/src/components/badge.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "BorderBeam",
+      "filePath": "ports/antd/src/components/border-beam.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Breadcrumb",
+      "filePath": "ports/antd/src/components/breadcrumb.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Button",
+      "filePath": "ports/antd/src/components/button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Calendar",
+      "filePath": "ports/antd/src/components/calendar.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Card",
+      "filePath": "ports/antd/src/components/card.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Carousel",
+      "filePath": "ports/antd/src/components/carousel.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Cascader",
+      "filePath": "ports/antd/src/components/cascader.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Checkbox",
+      "filePath": "ports/antd/src/components/checkbox.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Col",
+      "filePath": "ports/antd/src/components/col.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Collapse",
+      "filePath": "ports/antd/src/components/collapse.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ColorPicker",
+      "filePath": "ports/antd/src/components/color-picker.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "ConfigProvider",
+      "filePath": "ports/antd/src/components/config-provider.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "DatePicker",
+      "filePath": "ports/antd/src/components/date-picker.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Descriptions",
+      "filePath": "ports/antd/src/components/descriptions.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Divider",
+      "filePath": "ports/antd/src/components/divider.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Drawer",
+      "filePath": "ports/antd/src/components/drawer.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Drawer 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "Dropdown",
+      "filePath": "ports/antd/src/components/dropdown.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Empty",
+      "filePath": "ports/antd/src/components/empty.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Flex",
+      "filePath": "ports/antd/src/components/flex.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "FloatButton",
+      "filePath": "ports/antd/src/components/float-button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Form",
+      "filePath": "ports/antd/src/components/form.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Image",
+      "filePath": "ports/antd/src/components/image.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Input",
+      "filePath": "ports/antd/src/components/input.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "InputNumber",
+      "filePath": "ports/antd/src/components/input-number.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Layout",
+      "filePath": "ports/antd/src/components/layout.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "List",
+      "filePath": "ports/antd/src/components/list.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Masonry",
+      "filePath": "ports/antd/src/components/masonry.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Mentions",
+      "filePath": "ports/antd/src/components/mentions.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Menu",
+      "filePath": "ports/antd/src/components/menu.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Modal",
+      "filePath": "ports/antd/src/components/modal.ts",
+      "configSource": "mixed",
+      "review": [
+        {
+          "kind": "non-standard-open-event",
+          "reason": "Modal 使用 onCancel 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+        }
+      ]
+    },
+    {
+      "name": "Pagination",
+      "filePath": "ports/antd/src/components/pagination.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Popconfirm",
+      "filePath": "ports/antd/src/components/popconfirm.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Popover",
+      "filePath": "ports/antd/src/components/popover.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Progress",
+      "filePath": "ports/antd/src/components/progress.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "QRCode",
+      "filePath": "ports/antd/src/components/qrcode.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Radio",
+      "filePath": "ports/antd/src/components/radio.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Rate",
+      "filePath": "ports/antd/src/components/rate.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Result",
+      "filePath": "ports/antd/src/components/result.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Row",
+      "filePath": "ports/antd/src/components/row.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Segmented",
+      "filePath": "ports/antd/src/components/segmented.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Select",
+      "filePath": "ports/antd/src/components/select.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Skeleton",
+      "filePath": "ports/antd/src/components/skeleton.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Slider",
+      "filePath": "ports/antd/src/components/slider.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Space",
+      "filePath": "ports/antd/src/components/space.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Spin",
+      "filePath": "ports/antd/src/components/spin.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Splitter",
+      "filePath": "ports/antd/src/components/splitter.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Statistic",
+      "filePath": "ports/antd/src/components/statistic.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Steps",
+      "filePath": "ports/antd/src/components/steps.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Switch",
+      "filePath": "ports/antd/src/components/switch.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Table",
+      "filePath": "ports/antd/src/components/table.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Tabs",
+      "filePath": "ports/antd/src/components/tabs.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Tag",
+      "filePath": "ports/antd/src/components/tag.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TimePicker",
+      "filePath": "ports/antd/src/components/time-picker.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Timeline",
+      "filePath": "ports/antd/src/components/timeline.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Tooltip",
+      "filePath": "ports/antd/src/components/tooltip.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Tour",
+      "filePath": "ports/antd/src/components/tour.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Transfer",
+      "filePath": "ports/antd/src/components/transfer.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Tree",
+      "filePath": "ports/antd/src/components/tree.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "TreeSelect",
+      "filePath": "ports/antd/src/components/tree-select.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Typography",
+      "filePath": "ports/antd/src/components/typography.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Upload",
+      "filePath": "ports/antd/src/components/upload.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "Watermark",
+      "filePath": "ports/antd/src/components/watermark.ts",
+      "configSource": "none"
+    }
+  ],
+  "reexports": [
+    {
+      "sourcePath": ".",
+      "filePath": "ports/antd/src/reexports/index.ts"
+    }
+  ],
+  "needsManualReview": [
+    {
+      "sourcePath": ".",
+      "kind": "mixed",
+      "reason": "需要人工确认导出分类或支持策略"
+    },
+    {
+      "sourcePath": "./dist/*",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd-with-locales",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd-with-locales.js",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd-with-locales.min",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd-with-locales.min.js",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd-with-locales.min.js.LICENSE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd.js",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd.min",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd.min.js",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/antd.min.js.LICENSE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./dist/reset",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
+    },
+    {
+      "sourcePath": "./es/_util",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/*",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/affix",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/alert",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/anchor",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/app",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/auto-complete",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/avatar",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/back-top",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/badge",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/border-beam",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/breadcrumb",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/button",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/calendar",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/card",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/carousel",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/cascader",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/checkbox",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/col",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/collapse",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/color-picker",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/config-provider",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/date-picker",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/descriptions",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/divider",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/drawer",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/dropdown",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/empty",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/flex",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/float-button",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/form",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/grid",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/image",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/index",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/input",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/input-number",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/layout",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/list",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/locale",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/masonry",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/mentions",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/menu",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/message",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/modal",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/notification",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/pagination",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/popconfirm",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/popover",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/progress",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/qr-code",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/qrcode",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/radio",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/rate",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/result",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/row",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/segmented",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/select",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/skeleton",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/slider",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/space",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/spin",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/splitter",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/statistic",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/steps",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/style",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/switch",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/table",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/tabs",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/tag",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/theme",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/time-picker",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/timeline",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/tooltip",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/tour",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/transfer",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/tree",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/tree-select",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/typography",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/upload",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/version",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/watermark",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/_util",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/*",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/affix",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/alert",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/anchor",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/app",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/auto-complete",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/avatar",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/back-top",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/badge",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/border-beam",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/breadcrumb",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/button",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/calendar",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/card",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/carousel",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/cascader",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/checkbox",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/col",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/collapse",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/color-picker",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/config-provider",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/date-picker",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/descriptions",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/divider",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/drawer",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/dropdown",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/empty",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/flex",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/float-button",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/form",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/grid",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/image",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/index",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/input",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/input-number",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/layout",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/list",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/locale",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/masonry",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/mentions",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/menu",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/message",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/modal",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/notification",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/pagination",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/popconfirm",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/popover",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/progress",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/qr-code",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/qrcode",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/radio",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/rate",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/result",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/row",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/segmented",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/select",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/skeleton",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/slider",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/space",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/spin",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/splitter",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/statistic",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/steps",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/style",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/switch",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/table",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/tabs",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/tag",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/theme",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/time-picker",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/timeline",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/tooltip",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/tour",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/transfer",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/tree",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/tree-select",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/typography",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/upload",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/version",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/watermark",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./locale/*",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ar_EG",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/az_AZ",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/bg_BG",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/bn_BD",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/by_BY",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ca_ES",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/context",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/cs_CZ",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/da_DK",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/de_DE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/el_GR",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/en_GB",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/en_US",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/es_ES",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/es_US",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/et_EE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/eu_ES",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/fa_IR",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/fi_FI",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/fr_BE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/fr_CA",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/fr_FR",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ga_IE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/gl_ES",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/he_IL",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/hi_IN",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/hr_HR",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/hu_HU",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/hy_AM",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/id_ID",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/index",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/is_IS",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/it_IT",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ja_JP",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ka_GE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/kk_KZ",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/km_KH",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/kmr_IQ",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/kn_IN",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ko_KR",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ku_IQ",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/lt_LT",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/lv_LV",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/mk_MK",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ml_IN",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/mn_MN",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/mr_IN",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ms_MY",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/my_MM",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/nb_NO",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ne_NP",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/nl_BE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/nl_NL",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/pl_PL",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/pt_BR",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/pt_PT",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ro_RO",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ru_RU",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/si_LK",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/sk_SK",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/sl_SI",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/sr_RS",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/sv_SE",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ta_IN",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/th_TH",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/tk_TK",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/tr_TR",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/uk_UA",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/ur_PK",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/useLocale",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/uz_UZ",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/vi_VN",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/zh_CN",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/zh_HK",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/zh_TW",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "componentName": "Drawer",
+      "kind": "non-standard-open-event",
+      "reason": "Drawer 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "componentName": "Modal",
+      "kind": "non-standard-open-event",
+      "reason": "Modal 使用 onCancel 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    }
+  ]
+}

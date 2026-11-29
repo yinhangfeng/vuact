@@ -10,9 +10,7 @@ declare global {
 
     function use<T>(usable: Usable<T>): T;
 
-    function useOptimistic<State>(
-      passthrough: State
-    ): [State, Dispatch<State>];
+    function useOptimistic<State>(passthrough: State): [State, Dispatch<State>];
     function useOptimistic<State, Action>(
       passthrough: State,
       reducer: (state: State, action: Action) => State

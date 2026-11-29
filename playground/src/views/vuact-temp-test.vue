@@ -1042,9 +1042,8 @@ async function testLifeCycle() {
     createLogFun,
     createLifecycleTestClassComponent,
     createLifecycleTestFunctionComponent,
-  } = await import(
-    '../../../packages/vuact-dom/src/__tests__/lifecycle-test-component'
-  );
+  } =
+    await import('../../../packages/vuact-dom/src/__tests__/lifecycle-test-component');
 
   async function testClassComponentClientRender() {
     console.log('testClassComponentClientRender');
@@ -1351,9 +1350,8 @@ async function testLifeCycle() {
 }
 
 async function testErrorBoundary() {
-  const { createLogFun, createLifecycleTestFunctionComponent } = await import(
-    '../../../packages/vuact-dom/src/__tests__/lifecycle-test-component'
-  );
+  const { createLogFun, createLifecycleTestFunctionComponent } =
+    await import('../../../packages/vuact-dom/src/__tests__/lifecycle-test-component');
   const log = createLogFun();
   const TestComponent = createLifecycleTestFunctionComponent({
     React,

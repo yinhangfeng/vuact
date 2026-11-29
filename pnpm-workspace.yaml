@@ -1,5 +1,8 @@
 packages:
   - packages/*
+  - ports/*
+  - port-tools/*
+  - fixtures/*
   - playground
   - examples
 onlyBuiltDependencies:

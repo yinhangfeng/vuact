@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/fixture-react-ui",
+  "sourcePackage": "@vuact-fixture/react-ui",
+  "generatedAt": "2026-05-16T09:48:42.509Z",
+  "components": [
+    {
+      "name": "Button",
+      "configSource": "mixed",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Button:smoke"
+        },
+        {
+          "kind": "model",
+          "id": "Button:modelValue",
+          "name": "modelValue",
+          "target": "value"
+        },
+        {
+          "kind": "event",
+          "id": "Button:onUpdate:modelValue",
+          "name": "onUpdate:modelValue",
+          "target": "onChange"
+        },
+        {
+          "kind": "slot",
+          "id": "Button:slot:suffixIcon",
+          "name": "suffixIcon"
+        }
+      ]
+    },
+    {
+      "name": "DefaultButton",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "DefaultButton:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Upload",
+      "configSource": "manual-review",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Upload:smoke"
+        }
+      ]
+    }
+  ]
+}

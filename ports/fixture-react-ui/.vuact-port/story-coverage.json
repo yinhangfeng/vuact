@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/fixture-react-ui",
+  "components": [
+    {
+      "name": "Button",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "DefaultButton",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Upload",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": true
+    }
+  ]
+}

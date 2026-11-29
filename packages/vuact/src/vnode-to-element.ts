@@ -188,7 +188,10 @@ export interface PropTransformConfig {
   transform?: (vuePropValue: any) => any;
 }
 
-export type VuePropsTransformConfig = Record<string, string | PropTransformConfig>;
+export type VuePropsTransformConfig = Record<
+  string,
+  string | PropTransformConfig
+>;
 
 function applyVuePropsTransform(
   props: Record<string, any>,

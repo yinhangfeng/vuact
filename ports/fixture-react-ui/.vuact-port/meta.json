@@ -1,0 +1,71 @@
+{
+  "sourcePackage": "@vuact-fixture/react-ui",
+  "generatedAt": "2026-05-16T09:48:42.507Z",
+  "components": [
+    {
+      "name": "Button",
+      "filePath": "ports/fixture-react-ui/src/components/button.ts",
+      "configSource": "mixed",
+      "inferred": [
+        {
+          "kind": "controlled-prop",
+          "reason": "value/onChange 推断为 Vue 模型"
+        },
+        {
+          "kind": "slot-prop",
+          "reason": "suffixIcon 是 ReactNode 风格 prop"
+        }
+      ]
+    },
+    {
+      "name": "DefaultButton",
+      "filePath": "ports/fixture-react-ui/src/components/default-button.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Upload",
+      "filePath": "ports/fixture-react-ui/src/components/upload.ts",
+      "configSource": "manual-review",
+      "review": [
+        {
+          "kind": "unsafe-callback",
+          "prop": "onChange",
+          "reason": "onChange 回调签名无法安全推断为简单 v-model"
+        }
+      ]
+    }
+  ],
+  "reexports": [
+    {
+      "sourcePath": ".",
+      "filePath": "ports/fixture-react-ui/src/reexports/index.ts"
+    }
+  ],
+  "needsManualReview": [
+    {
+      "sourcePath": ".",
+      "kind": "mixed",
+      "reason": "需要人工确认导出分类或支持策略"
+    },
+    {
+      "sourcePath": "./icons/close",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./sub",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./unsupported",
+      "kind": "unsupported-temporary",
+      "reason": "server only API 暂不进入浏览器端 port"
+    },
+    {
+      "componentName": "Upload",
+      "kind": "unsafe-callback",
+      "reason": "onChange 回调签名无法安全推断为简单 v-model"
+    }
+  ]
+}

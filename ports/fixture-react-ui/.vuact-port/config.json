@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "portName": "fixture-react-ui",
+  "packageName": "@vuact/fixture-react-ui",
+  "sourcePackage": "@vuact-fixture/react-ui",
+  "paths": {
+    "hints": "src/hints.ts",
+    "exportHints": ".vuact-port/export-hints.ts",
+    "out": "src",
+    "manifest": ".vuact-port/export-manifest.json"
+  }
+}

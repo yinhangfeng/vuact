@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/antd",
+  "sourcePackage": "antd",
+  "cases": [
+    {
+      "id": "Drawer:review:1",
+      "componentName": "Drawer",
+      "kind": "non-standard-open-event",
+      "reason": "Drawer 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "id": "Modal:review:1",
+      "componentName": "Modal",
+      "kind": "non-standard-open-event",
+      "reason": "Modal 使用 onCancel 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    }
+  ]
+}

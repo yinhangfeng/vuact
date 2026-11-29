@@ -9,87 +9,111 @@ export default defineConfig(() => {
     test: {
       projects: [
         {
-          extends: true as const,
           test: {
             name: 'vuact',
+            globals: true,
+            environment: 'jsdom',
+            setupFiles: ['./test/setup-environment.ts', './test/setup.ts'],
+            coverage: {
+              provider: 'istanbul' as const, // or 'v8'
+            },
+            include: [
+              // ...configDefaults.include,
+              'packages/**/__tests__/**/*test?(.internal).?(c|m)[jt]s?(x)',
+              // '**/__tests__/react-18/**/*-test?(.internal).?(c|m)[jt]s?(x)',
+              // '**/__tests__/react-dom-19/**/*-test?(.internal).?(c|m)[jt]s?(x)',
+              // '**/__tests__/react-reconciler-19/**/*-test?(.internal).?(c|m)[jt]s?(x)',
+              // '**/__tests__/react-reconciler-19/ReactUse-test.*',
+            ],
+            exclude: [
+              ...configDefaults.exclude,
+              './scripts/temp',
+              './playground',
+            ],
+            deps: {
+              optimizer: {
+                web: {
+                  enabled: false,
+                },
+              },
+            },
+            testTimeout: 4000,
+          },
+          plugins: [
+            nodePolyfills({
+              include: ['stream', 'util'],
+            }),
+            commonjs(),
+            testAliasPlugin(),
+            // vue(),
+            // XXX 需要 NODE_ENV=production 否则会带上 @babel/plugin-transform-react-jsx-self 导致一些 element 比对的测试用例失败
+            react({
+              jsxImportSource: 'react',
+              jsxRuntime: 'classic',
+            }),
+          ],
+          resolve: {
+            alias: {
+              //   'react/jsx-runtime': resolve(
+              //     __dirname,
+              //     'packages/vuact/src/jsx-runtime'
+              //   ),
+              //   'react/jsx-dev-runtime': resolve(
+              //     __dirname,
+              //     'packages/vuact/src/jsx-dev-runtime'
+              //   ),
+              //   react: resolve(__dirname, 'packages/vuact'),
+              //   'react-dom/test-utils': resolve(
+              //     __dirname,
+              //     'packages/vuact-dom/src/test-utils'
+              //   ),
+              //   'react-dom/client': resolve(__dirname, 'packages/vuact-dom/src/client'),
+              //   'react-dom/server': resolve(__dirname, 'packages/vuact-dom/src/server'),
+              //   'react-dom': resolve(__dirname, 'packages/vuact-dom'),
+              //   'shared/ReactFeatureFlags': resolve(
+              //     __dirname,
+              //     'packages/vuact-shared/src/ReactFeatureFlags'
+              //   ),
+              //   // 'internal-test-utils': resolve(
+              //   //   __dirname,
+              //   //   'test/react-internal-test-utils'
+              //   // ),
+              'react-test-renderer': resolve(
+                __dirname,
+                'packages/vuact-test-renderer'
+              ),
+              'react-noop-renderer': resolve(
+                __dirname,
+                'packages/vuact-noop-renderer'
+              ),
+              'jest-react': resolve(__dirname, 'test/jest-react-mock'),
+              //   'scheduler/unstable_mock': resolve(__dirname, 'test/scheduler-mock'),
+              //   scheduler: resolve(__dirname, 'test/scheduler-mock'),
+            },
           },
         },
-      ],
-      globals: true,
-      environment: 'jsdom',
-      setupFiles: ['./test/setup-environment.ts', './test/setup.ts'],
-      coverage: {
-        provider: 'istanbul' as const, // or 'v8'
-      },
-      include: [
-        // ...configDefaults.include,
-        '**/__tests__/**/*test?(.internal).?(c|m)[jt]s?(x)',
-        // '**/__tests__/react-18/**/*-test?(.internal).?(c|m)[jt]s?(x)',
-        // '**/__tests__/react-dom-19/**/*-test?(.internal).?(c|m)[jt]s?(x)',
-        // '**/__tests__/react-reconciler-19/**/*-test?(.internal).?(c|m)[jt]s?(x)',
-        // '**/__tests__/react-reconciler-19/ReactUse-test.*',
-      ],
-      exclude: [...configDefaults.exclude, './scripts/temp', './playground'],
-      deps: {
-        optimizer: {
-          web: {
-            enabled: false,
+        {
+          test: {
+            name: 'tools',
+            globals: true,
+            environment: 'node',
+            coverage: {
+              provider: 'istanbul' as const, // or 'v8'
+            },
+            include: [
+              'scripts/__tests__/**/*.{test,spec}.?(c|m)[jt]s?(x)',
+              'port-tools/**/*.{test,spec}.?(c|m)[jt]s?(x)',
+            ],
+            exclude: [
+              ...configDefaults.exclude,
+              './scripts/temp',
+              './playground',
+            ],
+            testTimeout: 4000,
           },
         },
-      },
-      testTimeout: 4000,
-    },
-    plugins: [
-      nodePolyfills({
-        include: ['stream', 'util'],
-      }),
-      commonjs(),
-      testAliasPlugin(),
-      // vue(),
-      // XXX 需要 NODE_ENV=production 否则会带上 @babel/plugin-transform-react-jsx-self 导致一些 element 比对的测试用例失败
-      react({
-        jsxImportSource: 'react',
-        jsxRuntime: 'classic',
-      }),
-    ],
-    resolve: {
-      alias: {
-        //   'react/jsx-runtime': resolve(
-        //     __dirname,
-        //     'packages/vuact/src/jsx-runtime'
-        //   ),
-        //   'react/jsx-dev-runtime': resolve(
-        //     __dirname,
-        //     'packages/vuact/src/jsx-dev-runtime'
-        //   ),
-        //   react: resolve(__dirname, 'packages/vuact'),
-        //   'react-dom/test-utils': resolve(
-        //     __dirname,
-        //     'packages/vuact-dom/src/test-utils'
-        //   ),
-        //   'react-dom/client': resolve(__dirname, 'packages/vuact-dom/src/client'),
-        //   'react-dom/server': resolve(__dirname, 'packages/vuact-dom/src/server'),
-        //   'react-dom': resolve(__dirname, 'packages/vuact-dom'),
-        //   'shared/ReactFeatureFlags': resolve(
-        //     __dirname,
-        //     'packages/vuact-shared/src/ReactFeatureFlags'
-        //   ),
-        //   // 'internal-test-utils': resolve(
-        //   //   __dirname,
-        //   //   'test/react-internal-test-utils'
-        //   // ),
-        'react-test-renderer': resolve(
-          __dirname,
-          'packages/vuact-test-renderer'
-        ),
-        'react-noop-renderer': resolve(
-          __dirname,
-          'packages/vuact-noop-renderer'
-        ),
-        'jest-react': resolve(__dirname, 'test/jest-react-mock'),
-        //   'scheduler/unstable_mock': resolve(__dirname, 'test/scheduler-mock'),
-        //   scheduler: resolve(__dirname, 'test/scheduler-mock'),
-      },
+        'ports/*/vitest.config.ts',
+      ],
     },
   };
 });

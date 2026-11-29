@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/fixture-react-ui",
+  "sourcePackage": "@vuact-fixture/react-ui",
+  "cases": [
+    {
+      "id": "Upload:review:1",
+      "componentName": "Upload",
+      "kind": "unsafe-callback",
+      "reason": "onChange 回调签名无法安全推断为简单 v-model"
+    }
+  ]
+}

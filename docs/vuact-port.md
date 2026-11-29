@@ -61,21 +61,25 @@ vuact/
 │   ├── material-ui/            # @vuact/material-ui
 │   ├── arco-design/            # @vuact/arco-design
 │   └── ...
-├── tools/
-│   └── codegen/                # 【新增】d.ts → r2v 调用源码的离线工具
+├── port-tools/                 # ports 的生成与验收工具链
+│   ├── scaffold/               # 初始化 ports/<lib>，内部持有 EJS template
+│   ├── codegen/                # d.ts / exports / hints → wrapper / manifest / tests / stories
+│   ├── test/                   # L1-L4 质量门禁 runner
+│   └── shared/                 # scaffold / codegen / test 的共享工具
 └── skills/
     ├── vuact/                  # 已有：接入 vuact 的 skill
     └── vuact-port/             # 【新增】把 React UI 库转成 @vuact/<lib> 的 skill
         ├── SKILL.md
         ├── prompts/            # AI 审阅规则手册、hints 编写规范
-        └── scripts/            # 固定流程脚本（建包/codegen/测试等）
+        └── scripts/            # 可选 workflow 编排脚本
 ```
 
 要点：
 - 不再新建独立 `vuact-ui` 仓库，UI 适配包统一放在当前 vuact 主仓的 `ports/` 工作区
 - `packages/` 只放 vuact 核心运行时与基础包，`ports/` 只放 `@vuact/<lib>` 生态移植包
-- `tools/codegen` 与 `skills/vuact-port` 都跟随 vuact 主仓发布，不单独发 npm 包
-- scaffold（创建空包模板）作为 `vuact-port` skill 的内置脚本，不单独发包
+- `port-tools/` 是 port 工具链的唯一归属，负责生成和验收 `ports/` 下的适配包
+- `port-tools/scaffold`、`port-tools/codegen`、`port-tools/test` 分别独立，根命令 `pnpm port:*` 保持稳定
+- `skills/vuact-port` 只编排仓库已有命令和 AI 审阅规则，不复制模板、codegen 或测试逻辑
 - 不存在 `@vuact/ui-core` 这一层
 
 ### 2.2 ports 工作区
@@ -90,9 +94,41 @@ ports/
 └── ...
 ```
 
-跨适配包共享的测试 runner、文档站、脚手架仍放在主仓 `tools/`、`docs/`、`skills/` 等顶层目录，不下沉到 `ports/`。
+跨适配包共享的 scaffold、codegen、测试 runner 放在主仓根目录 `port-tools/`；文档和 AI 编排规则仍分别放在 `docs/`、`skills/`。这些工具不下沉到 `ports/`，也不成为任何 `@vuact/<lib>` 的运行时依赖。
 
-### 2.3 单个适配包的目录结构
+### 2.3 port-tools 工具链
+
+`port-tools/` 是所有 port 工具的统一入口，`ports/` 是产物，`port-tools/` 是生成和验收产物的工具。
+
+```
+port-tools/
+├── scaffold/
+│   ├── src/index.js            # pnpm port:scaffold 入口
+│   └── template/               # EJS 模板，只服务 scaffold
+├── codegen/
+│   └── src/index.js            # pnpm port:codegen 入口
+├── test/
+│   └── src/index.js            # pnpm port:test 入口，L1-L4 质量门禁
+└── shared/
+    └── ...                     # 路径、命名、manifest schema 等跨工具共享逻辑
+```
+
+边界：
+
+- `scaffold` 只负责初始化 `ports/<lib>` 项目骨架和模板渲染，不扫描目标库语义。
+- `codegen` 可重复执行，负责扫描目标库、合并 hints、生成 wrapper、re-export、manifest、tests 与 stories。
+- `test` 负责 port 质量门禁 runner；具体组件测试仍生成在 `ports/<lib>/tests/**`。
+- `shared` 只沉淀真实跨工具复用逻辑，不提前抽象私有实现。
+
+根命令保持稳定：
+
+```bash
+pnpm port:scaffold -- --port ant-design --source antd
+pnpm port:codegen -- --port ant-design
+pnpm port:test l1 --port ports/ant-design
+```
+
+### 2.4 单个适配包的目录结构
 
 ```
 ports/<lib>/
@@ -101,18 +137,26 @@ ports/<lib>/
 │   ├── reexports/              # codegen 产物：hooks / 常量 / 类型等非组件直通导出
 │   ├── overrides/              # 手工/AI 覆盖（codegen 不动）
 │   ├── imperative.ts           # 命令式 API re-export（message/Modal.confirm 等）
-│   ├── hints.ts                # 组件桥接 hints：slots / events / v-model / 子组件等
+│   ├── hints.ts                # 组件桥接覆盖输入：只供 codegen 合并，不作为运行时集中配置
 │   └── index.ts                # 总入口（codegen 自动聚合）
 ├── tests/
-│   ├── parity/                 # 行为对照测试（人工编写）
-│   └── visual/                 # 视觉回归 demo（人工编写）
-├── playground/
+│   ├── generated/              # codegen/test generator 产物：全组件 L2 行为测试矩阵
+│   └── visual/                 # L3：Storybook + Playwright 浏览器视觉/交互测试
+├── stories/
+│   ├── generated/              # story generator 产物：全组件 Storybook stories
+│   └── manual/                 # 手工/AI 补充复杂组件 stories
+├── .storybook/                 # Storybook Vue 3 + Vite 配置
 ├── .vuact-port/
 │   ├── export-hints.ts         # 导出面扫描人工修正
+│   ├── case-manifest.json      # 测试矩阵与 Storybook 共用的 case 清单
+│   ├── review-cases.json       # 不安全推断或复杂组件审阅队列
+│   ├── known-diffs.json        # 结构化 known-diff 清单
 │   ├── export-manifest.json    # 官方公开导出面清单（不进 npm 产物）
 │   └── meta.json               # 组件 codegen 旁路元数据（不进 npm 产物）
 ├── package.json
-├── tsup.config.ts
+├── vite.config.ts
+├── vitest.config.ts
+├── playwright.config.ts
 └── README.md
 ```
 
@@ -165,7 +209,7 @@ ports/<lib>/
 | 组件名 | 与目标库**保持同名**，不加前缀 |
 | 子路径 | 与目标库官方公开子路径一致 |
 | 事件 | 默认去 `on` 前缀小写（`onChange` → `change`） |
-| v-model | `value/onChange` 默认；命名 model 显式声明 |
+| v-model | codegen 根据组件 props 自动推断；不安全场景由 `src/hints.ts` 覆盖 |
 | 子组件 | 既单独导出（`FormItem`），也挂在父组件上（`Form.Item`），二者**同一实例** |
 
 ### 3.3 用户使用形态
@@ -227,6 +271,7 @@ export { message, notification, Modal } from 'antd';
 - schema 类型 ≈ `R2VOptions & { 极少数 codegen 元数据 }`
 - 元数据（`source`、`needsManualReview`、`docUrl` 等）**不进 npm 产物**，落到 `.vuact-port/meta.json` 旁路文件供 AI/reviewer 使用
 - 运行时不解析 schema，只执行 r2v
+- `src/hints.ts` 只是 codegen 的手动覆盖输入，不应被生成的组件 wrapper 作为运行时配置表 import
 - `ComponentSpec` 只描述组件桥接，不描述 hooks、常量、类型、命令式 API 等非组件导出
 - 官方公开导出面对齐由独立的 `ExportManifest` 负责，不塞进组件 schema
 
@@ -328,10 +373,10 @@ interface ExportManifest {
 
 适配包的导出分为两类：
 
-- 组件导出：React 组件、子组件，走 `r2v`、`hints.ts`、`overrides/`
+- 组件导出：React 组件、子组件，走 `r2v`；最终 `R2VOptions` 内联到 `src/components/*.ts`
 - 直通导出：hooks、常量、工具函数、类型、命令式 API，走 re-export
 
-`schema` 只服务组件桥接；非组件导出由 `ExportManifest` 和 `src/reexports/` 处理。
+`schema` 只服务组件桥接；非组件导出由 `ExportManifest` 和 `src/reexports/` 处理。`src/hints.ts` 只参与 codegen 合并，不是运行时导出分层的一部分。
 
 ### 4.5 package.json.exports 生成策略
 
@@ -412,9 +457,9 @@ export { Form, FormItem, FormList, FormProvider } from './components/Form';
 │       `onUpdate:modelValue` 到 React props 映射 │
 │     - 命名空间挂载 → subComponents              │
 │        ↓                                        │
-│  ⑥ 合并 hints.ts（人工覆盖优先）                 │
+│  ⑥ 合并 hints.ts（人工覆盖优先，只作为输入）     │
 │        ↓                                        │
-│  ⑦ emit 组件包装 + 直通 re-export + 入口文件    │
+│  ⑦ emit 组件包装（内联最终配置）+ re-export     │
 │        ↓                                        │
 │  ⑧ 生成或更新 package.json.exports              │
 │        ↓                                        │
@@ -428,9 +473,8 @@ export { Form, FormItem, FormList, FormProvider } from './components/Form';
 CLI 形态：
 
 ```bash
-vuact-codegen \
+pnpm port:codegen -- \
   --source antd \
-  --entry node_modules/antd/es/index.d.ts \
   --hints ports/ant-design/src/hints.ts \
   --export-hints ports/ant-design/.vuact-port/export-hints.ts \
   --out ports/ant-design/src
@@ -438,10 +482,17 @@ vuact-codegen \
 
 ### 4.8 hints.ts 编写规范
 
-`src/hints.ts` 是组件 codegen 的**显式覆盖输入**，只描述组件桥接规则，由 AI / 人工维护：
+`src/hints.ts` 是组件 codegen 的**显式覆盖输入**，只描述自动推断无法安全判断或需要人工修正的组件桥接规则，由 AI / 人工维护。
+
+关键约束：
+
+- `src/hints.ts` 不进入最终运行时依赖链。
+- 生成的 `src/components/*.ts` 不应 `import hints from '../hints'`。
+- codegen 必须先推断组件 spec，再合并 `src/hints.ts`，最后把合并后的 `R2VOptions` 直接内联到对应组件文件。
+- `hints.ts` 中未出现的字段保留自动推断结果；出现的字段以 `hints.ts` 为准。
 
 ```ts
-import { defineHints } from '../../../tools/codegen/dsl';
+import { defineHints } from '../../../port-tools/codegen/dsl';
 
 export default defineHints({
   Modal: {
@@ -457,11 +508,65 @@ export default defineHints({
 });
 ```
 
+生成结果示例：
+
+```ts
+// src/components/input.ts
+import { r2v } from 'vuact';
+import { Input as ReactInput } from 'antd';
+
+export const Input = r2v(ReactInput, {
+  vuePropsTransformConfig: {
+    modelValue: 'value',
+    'onUpdate:modelValue': 'onChange',
+  },
+});
+```
+
+无特殊配置的组件应生成最小 wrapper：
+
+```ts
+// src/components/alert.ts
+import { r2v } from 'vuact';
+import { Alert as ReactAlert } from 'antd';
+
+export const Alert = r2v(ReactAlert);
+```
+
 codegen 在合并阶段：**hints 优先级 > 自动推断**，但 hints 里没出现的字段保留自动推断结果。
+
+### 4.9 组件配置自动推断规则
+
+codegen 必须从目标库 `.d.ts` 读取组件 props，并为常见受控组件模式自动生成 `vuePropsTransformConfig`。AI 审阅阶段需要复核这些推断，不应把所有配置都留给人工填写。
+
+首批默认推断规则：
+
+| React props 模式 | Vue 侧配置 | 说明 |
+|---|---|---|
+| `value` + `onChange` | `modelValue` + `onUpdate:modelValue` | Input、Select 等常见值受控组件 |
+| `checked` + `onChange` | `checked` + `onUpdate:checked` | Checkbox、Switch 等布尔受控组件 |
+| `open` + `onOpenChange` | `open` + `onUpdate:open` | Dropdown、Modal、Drawer 等开关状态 |
+| `visible` + `onVisibleChange` | `visible` + `onUpdate:visible` | 兼容旧版或部分生态库命名 |
+| `activeKey` + `onChange` | `activeKey` + `onUpdate:activeKey` | Tabs、Collapse 等 key 状态 |
+| `current` + `onChange` | `current` + `onUpdate:current` | Pagination、Steps 等索引状态 |
+| `fileList` + `onChange` | `fileList` + `onUpdate:fileList` 或 `manual-review` | Upload 等文件列表组件；多参数或复合对象回调不得静默生成简单映射 |
+
+不安全推断规则：
+
+- 如果回调参数不是单一值，必须标记 `needsManualReview`。
+- 如果 `onChange` 事件返回复合对象，例如 antd `Upload` 的 `{ file, fileList, event }`，不能直接推断为简单 `v-model`。
+- 如果组件同时存在多个候选受控 prop，codegen 可以生成多个命名 model，但必须在 `.vuact-port/meta.json` 记录推断来源，供 AI/reviewer 复核。
+
+`meta.json` 应记录每个组件配置来源：
+
+- `inferred`：由 `.d.ts` 自动推断。
+- `manual`：来自 `src/hints.ts` 覆盖。
+- `mixed`：同时来自 `.d.ts` 自动推断和 `src/hints.ts` 覆盖。
+- `manual-review`：存在不安全推断或复杂组件语义，需要 AI/人工确认。
 
 `src/hints.ts` 不允许处理导出路径、`package.json.exports` 或非组件导出分类。
 
-### 4.9 export-hints.ts 编写规范
+### 4.10 export-hints.ts 编写规范
 
 `.vuact-port/export-hints.ts` 是导出扫描的人工修正输入，只描述导出面规则：
 
@@ -472,7 +577,7 @@ codegen 在合并阶段：**hints 优先级 > 自动推断**，但 hints 里没�
 
 它不能静默删除官方公开导出；任何忽略都必须能在 review 中解释。
 
-### 4.10 codegen 产物提交策略
+### 4.11 codegen 产物提交策略
 
 - `src/components/**` 的 codegen 产物**进 git**，可审计、可 PR review
 - `src/reexports/**` 的 codegen 产物**进 git**，用于审计非组件直通导出
@@ -490,43 +595,74 @@ codegen 在合并阶段：**hints 优先级 > 自动推断**，但 hints 里没�
 
 `vuact-port` 是 vuact 主仓 `skills/` 下的一个 skill，安装后让 AI 编辑器可以**用一条命令**端到端完成"加一个新适配包"。
 
-它的默认终点是生成可 review 的本地变更、测试结果、README 与 changeset 草稿；不自动提 MR/PR，不自动发布。
+它的默认终点是生成可 review 的本地变更、L1-L4 测试结果、Storybook 与覆盖率报告；不自动提 MR/PR，不自动发布。
+
+### 5.1.1 scaffold 模板
+
+`port:scaffold` 使用 `port-tools/scaffold/template/` 中的 EJS 模板生成 `ports/<lib>` 项目。模板是 port 项目结构的唯一来源，普通文件直接复制，`.ejs` 文件会渲染 `portName`、`packageName`、`sourcePackage`、`sourcePackageVar` 等变量。
+
+模板按当前官方文档推荐配置生成 Storybook Vue 3 + Vite、Vitest + jsdom + Vue Test Utils、Playwright，并使用实现时可安装的最新工具依赖。新 scaffold 不创建 `playground`，Storybook 是唯一可视化验收入口。
 
 ### 5.2 端到端工作流
+
+`vuact-port` skill 默认直接调用仓库一等命令，不维护私有 workflow 脚本。新 port 的标准入口是：
+
+```bash
+pnpm port:scaffold -- --port ant-design --source antd
+pnpm port:codegen -- --port ant-design
+```
+
+已有 port 可以按层级单独验证：
+
+```bash
+pnpm port:test l1 --port ports/ant-design
+pnpm --dir ports/ant-design test:l2
+pnpm --dir ports/ant-design test:l3
+pnpm port:test l4 --port ports/ant-design
+pnpm -F @vuact/ant-design test
+```
+
+AI 语义审阅不能由脚本替代。codegen 初稿生成后，修复仍应由 AI 审阅后进入 `src/hints.ts`、`src/overrides/**`、`.vuact-port/export-hints.ts`、known-diffs 或 README，再通过二次 codegen 固化。
 
 ```
 用户：把 antd 接入 `ports/` 工作区
 
 │
 ├─ Step 1  脚手架
-│   exec: 在 ports/ant-design/ 下创建空包骨架
-│         （package.json、tsup、tsconfig、目录占位、playground 占位）
+│   exec: pnpm port:scaffold -- --port ant-design --source antd
+│         在 ports/ant-design/ 下创建终态项目骨架
+│         （package.json、Vite、vitest、playwright、Storybook、tests、stories、.vuact-port 元数据）
+│         scaffold 会在模板渲染后执行 pnpm install，同步 lockfile 与本地依赖
 │
-├─ Step 2  装目标库到 monorepo（仅 devDep，给 codegen 解析用）
-│   exec: pnpm -F @vuact/ant-design add -D antd
-│
-├─ Step 3  codegen
-│   exec: vuact-codegen --source antd --entry ... --out ports/ant-design/src
+├─ Step 2  codegen
+│   exec: pnpm port:codegen -- --port ant-design
 │   产出：组件 spec + wrapper、直通 re-export、ExportManifest，标好 needsManualReview
 │
-├─ Step 4  AI 审阅（skill 的核心价值）
-│   AI 读取：codegen 产物 + meta.json + export-manifest.json + hints.ts + 目标库官方文档
+├─ Step 3  AI 审阅（skill 的核心价值）
+│   AI 读取：codegen 产物 + meta.json + export-manifest.json + case-manifest.json
+│          + review-cases.json + known-diffs.json + hints.ts + 目标库官方文档
 │   按规则做：
 │   ① 修正 needsManualReview 的组件
 │   ② 在 overrides/ 写人工版本（如 antd Form 的特殊处理）
 │   ③ 更新 hints.ts 让下次 codegen 一致
 │   ④ 更新 export-hints.ts 让导出面对齐可复现
-│   ⑤ 写 README：兼容版本、未支持组件、已知差异
+│   ⑤ 写 known-diffs 与 README：兼容版本、未支持组件、已知差异
 │
-├─ Step 5  生成 demo
-│   AI 在 playground/ 写几个典型组件的 Vue demo 跑通
+├─ Step 4  二次 codegen
+│   exec: pnpm port:codegen -- --port ant-design
+│   目的：确保 wrappers、re-export、tests/generated、stories/generated 与最终输入一致
 │
-├─ Step 6  跑测试 + 修
-│   exec: pnpm -F @vuact/ant-design test
-│   失败时回 Step 4 循环
+├─ Step 5  生成全组件测试矩阵
+│   AI/codegen 基于 case-manifest 生成 tests/generated/**
+│   所有组件至少有 smoke case；可推断组件补 v-model/event/slot 行为测试
 │
-└─ Step 7  生成 review 材料
-    AI 写 README、changeset 草稿、测试结果摘要；等待人工 review
+├─ Step 6  生成全组件 Storybook
+│   AI/codegen 基于同一份 case-manifest 生成 stories/generated/**
+│   复杂组件进入 stories/manual/** 或 review-cases，并写明原因
+│
+└─ Step 7  跑 L1-L4 + 修
+    exec: pnpm -F @vuact/ant-design test
+    失败时回 Step 3 循环；测试结果、coverage report、review-cases、known-diffs 和 Storybook 即为 review 材料
 ```
 
 ### 5.3 SKILL.md 内容骨架
@@ -535,13 +671,13 @@ codegen 在合并阶段：**hints 优先级 > 自动推断**，但 hints 里没�
 |---|---|
 | **触发条件** | "把 X 包装成 vuact 适配包"、"为 `ports/` 工作区加一个新库 X" |
 | **环境契约** | 当前 cwd 是 vuact 主仓根；适配包位于 `ports/<lib>`；vuact 可通过 workspace 或 npm 使用 |
-| **流程脚本** | Step 1–3、Step 5–7 是固定 shell；Step 4 由 AI 主导 |
+| **执行入口** | 直接使用 `pnpm port:scaffold`、`pnpm port:codegen -- --port <lib>`、`pnpm port:test` 和包级测试命令；Step 3 语义审阅由 AI 完成，Step 4 必须二次 codegen |
 | **AI 审阅规则手册** | 详细 checklist：见 5.4 |
 | **hints.ts / export-hints.ts 编写规范** | 示例 + 注释 |
-| **质量门禁** | L1/L4 测试必须过、playground 必须能渲染、README 必须含三件套 |
+| **质量门禁** | L1-L4 必须过或有合法 known-diff；Storybook 必须能构建；README 必须含三件套 |
 | **失败兜底** | 哪些组件可标记 `unsupported` 跳过，避免钻牛角尖 |
 
-### 5.4 AI 审阅规则手册（Step 4 关键）
+### 5.4 AI 审阅规则手册（Step 3 关键）
 
 - 看到 `meta.needsManualReview` → 打开目标库官方文档对应组件页 → 核对 props/events/slots
 - 看到 prop 名是 `render*` / `*Render` 但类型不是函数 → 可能是 codegen 推断错，重查
@@ -554,13 +690,16 @@ codegen 在合并阶段：**hints 优先级 > 自动推断**，但 hints 里没�
 ### 5.5 vuact-port 与测试的反馈环
 
 ```
-Step 4 AI 写 overrides / 修 spec
+Step 3 AI 写 overrides / 修 spec
    │
    ▼
-Step 6 跑测试
+Step 4 二次 codegen
    │
-   ├─ L1 失败 → 改 spec/overrides → 回 Step 4
-   ├─ L4 失败 → 补漏的官方公开导出或修 export-hints → 回 Step 4
+   ▼
+Step 7 跑测试
+   │
+   ├─ L1 失败 → 改 spec/overrides → 回 Step 3
+   ├─ L4 失败 → 补漏的官方公开导出或修 export-hints → 回 Step 3
    ├─ L2 失败 → 修复或标 known-diff，写进 README
    └─ L3 失败 → 修复或标 known-diff，写进 README
 ```
@@ -575,23 +714,23 @@ Step 6 跑测试
 
 ```
 ┌────────────────────────────────────────┐
-│ L1  包装契约测试（每个组件全自动）     │ ← codegen 元数据驱动
+│ L1  静态契约层                         │ ← Node 静态扫描
 ├────────────────────────────────────────┤
-│ L2  行为对齐测试（典型组件 ×N）        │ ← 半人工
+│ L2  jsdom 行为层（所有组件测试矩阵）    │ ← Vitest + jsdom + Vue Test Utils
 ├────────────────────────────────────────┤
-│ L3  视觉回归（关键 demo 截图比对）     │ ← Playwright
+│ L3  Storybook/浏览器视觉层             │ ← Storybook + Playwright
 ├────────────────────────────────────────┤
-│ L4  覆盖率/完整性扫描                  │ ← 静态脚本
+│ L4  发布完整性层                       │ ← 静态发布门禁
 └────────────────────────────────────────┘
 ```
 
 ### 6.2 L1 包装契约测试
 
-**目标**：验证 wrapper 结构正确——所有 spec 声明的 slot / event / v-model / ref / sub-component 都能工作。不验证视觉/业务。
+**目标**：验证生成物结构正确：wrapper、re-export、package exports、内联 `R2VOptions`、不运行时读取 `src/hints.ts`。不验证视觉/业务。
 
-**工具**：Vitest + `@vue/test-utils`，跑在 jsdom。
+**工具**：`port-tools/test`。MVP 先做静态 wrapper 契约校验，后续可扩展为 Vitest + `@vue/test-utils` 的 jsdom 运行时契约测试。
 
-**生成方式**：`tools/vuact-ui-test/contract-runner` 读 `.vuact-port/meta.json`，按以下矩阵**在内存中**展开测试用例（不落盘成上千个文件）：
+**生成方式**：`pnpm port:test l1 --port ports/<lib>` 读 `.vuact-port/meta.json`，按以下矩阵**在内存中**展开测试用例（不落盘成上千个文件）：
 
 | 维度 | 用例 |
 |---|---|
@@ -607,12 +746,12 @@ Step 6 跑测试
 
 **目标**：Vue 端写法 == React 端写法，行为输出一致。
 
-**工具**：Vitest + jsdom，**同一份测试代码**用 `react-testing-library` 与 `@vue/test-utils` 各跑一遍，对比输出。
+**工具**：Vitest + jsdom + `@vue/test-utils`。
 
-**范围**：人工挑出典型组件（覆盖事件、表单、Portal、Context、render prop 几大类），每个适配包 10–20 个。
+**范围**：所有组件必须进入 `tests/generated` 测试矩阵，至少有 smoke case；可安全推断的组件补 `v-model`、event、slot、子组件挂载测试；无法安全推断的组件进入 `.vuact-port/review-cases.json`。
 
 ```ts
-// tests/parity/select.parity.test.ts
+// tests/generated/select.model.spec.ts
 const cases = [
   { props: { options: [...], defaultValue: 'a' }, action: () => clickOption('b') },
 ];
@@ -632,22 +771,24 @@ L2 失败必须修复或标记 `known-diff`。临时差异阻塞 GA，设计接�
 
 ### 6.4 L3 视觉回归
 
-**目标**：真实浏览器渲染，截图与 React 原版逐像素对比，捕捉 DOM 结构 / 样式 / 动画偏差。
+**目标**：真实浏览器渲染 Storybook stories，捕捉组件展示、交互和视觉偏差。
 
-**工具**：Playwright + `pixelmatch`。
+**工具**：Storybook + Playwright。
 
 ```
+stories/
+├── generated/<comp>.stories.ts # 全组件自动生成 stories
+└── manual/<comp>.stories.ts    # 复杂组件人工/AI 补充 stories
+
 tests/visual/
-├── pages/
-│   ├── react/<comp>.html      # 用 React + 原库的 demo
-│   └── vue/<comp>.vue         # 用 vuact + @vuact/<lib> 的 demo
-└── visual.spec.ts             # 同时打开两边页面、截图、diff
+└── storybook-visual.spec.ts    # 打开 Storybook，执行浏览器交互/视觉检查
 ```
 
 - 控制变量：关动画、固定时间、固定 viewport
 - diff 阈值：1–3% 像素差
-- 第一版只对 1–2 个旗舰组件做 PoC，后续再按包扩展关键 demo
-- 自建 Playwright，不上 SaaS（Chromatic 等）
+- 所有组件必须有 Storybook story，至少一个 smoke story
+- Storybook 是可视化验收入口，不再使用 playground
+- 自建 Playwright；如后续接入 Chromatic 等 SaaS，需要单独设计
 
 L3 失败必须修复或标记 `known-diff`。视觉差异如果来自目标库样式引入姿势，优先补文档；如果来自 vuact 渲染差异，必须进入 issue 跟踪。
 
@@ -656,6 +797,13 @@ L3 失败必须修复或标记 `known-diff`。视觉差异如果来自目标库�
 **目标**：静态检查"有没有漏官方公开导出、漏组件、漏 prop"。
 
 **工具**：纯 Node 脚本，不依赖测试框架。
+
+MVP 命令：
+
+```bash
+pnpm port:test l4 --port ports/<lib>
+pnpm port:test check --port ports/<lib>
+```
 
 | 检查 | 报错条件 |
 |---|---|
@@ -667,7 +815,7 @@ L3 失败必须修复或标记 `known-diff`。视觉差异如果来自目标库�
 | 已知未支持清单 | unsupported 项必须有类型、原因、版本与 README 说明 |
 | 已知差异清单 | known-diff 项必须有类型、影响、原因、版本与 README 说明 |
 
-输出 `coverage-report.md`，供 review 与 CI 阶段查看 diff。
+输出 `.vuact-port/coverage-report.md`，供 review 与 CI 阶段查看 diff。
 
 ### 6.6 unsupported 分级
 
@@ -721,11 +869,11 @@ interface KnownDiff {
 ### 6.8 跨适配包共享的测试基建
 
 ```
-tools/vuact-ui-test/
-├── contract-runner/      # L1：吃 meta.json → 跑契约测试
-├── parity-runner/        # L2：跑 React/Vue 对照
-├── visual-runner/        # L3：Playwright + pixelmatch 封装
-└── coverage-scanner/     # L4：静态扫描
+port-tools/test/
+├── src/index.js          # CLI：l1 / l4 / check
+├── src/l1.js             # L1：吃 meta.json → 跑 wrapper 契约校验
+├── src/l4.js             # L4：静态扫描公开导出、unsupported、known-diff
+└── src/utils.js          # workspace/package/路径辅助函数
 ```
 
 每个适配包的 `package.json`：
@@ -733,7 +881,13 @@ tools/vuact-ui-test/
 ```json
 {
   "scripts": {
-    "test": "vuact-ui-test contract && vuact-ui-test parity && vuact-ui-test visual && vuact-ui-test coverage"
+    "test": "pnpm test:l1 && pnpm test:l2 && pnpm test:l3 && pnpm test:l4",
+    "test:l1": "node ../../port-tools/test/src/index.js l1 --port .",
+    "test:l2": "vitest --run --config vitest.config.ts",
+    "test:l3": "pnpm storybook:build && playwright test --config playwright.config.ts",
+    "test:l4": "node ../../port-tools/test/src/index.js l4 --port .",
+    "storybook": "storybook dev -p 6006",
+    "storybook:build": "storybook build --output-dir storybook-static"
   }
 }
 ```
@@ -761,8 +915,9 @@ target:  目标库最近 3 个 minor 版本
 
 | 必做 | 选做 | 不做 |
 |---|---|---|
-| L1 契约测试 | L2（每包 5–10 核心组件） | 全量视觉回归 |
-| L4 覆盖率扫描 | L3（1–2 个旗舰组件 PoC） | 性能基准 |
+| EJS scaffold 模板 | 组件语义推断生成器 | 性能基准 |
+| L1/L4 基础门禁 | L2 全组件测试矩阵 |  |
+| Storybook 全组件 stories | L3 Playwright 视觉验收 |  |
 | 兼容矩阵 |  |  |
 
 ---
@@ -800,7 +955,7 @@ target:  目标库最近 3 个 minor 版本
 | 项 | 选型 |
 |---|---|
 | 包管理 | pnpm workspace |
-| 构建 | tsup（ESM only，d.ts emit） |
+| 构建 | Vite library build（ESM only，d.ts emit） |
 | 版本/发布 | changesets + npm provenance |
 | Lint/格式 | 复用 vuact 主仓的 eslint + prettier |
 | CI | GitHub Actions |
@@ -816,7 +971,7 @@ target:  目标库最近 3 个 minor 版本
 /components/<comp>       ← 复刻目标库文档结构
   ├─ 概览（Vue 版用法）
   ├─ Props/Events/Slots 表（codegen 旁路产出）
-  ├─ 在线 Playground（@vue/repl）
+  ├─ Storybook 示例链接或嵌入
   └─ 跳转目标库官方文档链接
 /guide/getting-started   ← Vite alias / pnpm overrides 两种接入方式
 /guide/migration         ← 从 ant-design-vue / element-plus 迁移
@@ -883,7 +1038,7 @@ pnpm add antd vuact vuact-dom @vuact/ant-design
 | 维护工作量爆炸 | codegen + skill + AI 自动化；新库走「贡献者主导 + 模板化」 |
 | Form/Table 等复杂组件桥接质量 | 标 experimental，文档明确边界，必要时手工 overrides |
 | SSR / Nuxt 支持 | 第一版明确不支持，写进 troubleshooting |
-| AI 审阅误判 | L1/L4 强制门禁；L2/L3 known-diff 必须文档化并由人工 review |
+| AI 审阅误判 | L1-L4 强制门禁；known-diff 必须文档化并由人工 review |
 
 ---
 
@@ -901,10 +1056,34 @@ pnpm add antd vuact vuact-dom @vuact/ant-design
 10. **流水线元数据**（`source` / `meta`）走旁路文件 `.vuact-port/meta.json`，不进 npm 产物
 11. **子组件**：每个先单独 `r2v` 包装、单独导出，再 `Object.assign` 挂父组件，两条路径同一实例
 12. **forwardRef** 完全交给 vuact 已有能力，**不做白/黑名单**
-13. **`vuact-port` skill 与 codegen 都放 vuact 主仓**，不单独发包
-14. **skill 不自动提 MR/PR**，默认产出可 review 的本地变更、测试结果、README 与 changeset 草稿
+13. **`port-tools/` 放在 vuact 主仓根目录**，`scaffold` / `codegen` / `test` / `shared` 是 port 工具链的唯一归属
+14. **skill 不自动提 MR/PR**，默认产出可 review 的本地变更、L1-L4 测试结果、coverage report 与 Storybook
 15. **unsupported 分两类**：`unsupported-temporary` 阻塞 GA，`unsupported-by-design` 不阻塞但必须文档化
 16. **known-diff 分两类**：`known-diff-temporary` 阻塞 GA，`known-diff-by-design` 不阻塞但必须文档化
-17. **scaffold** 作为 skill 的内置脚本，不发独立 npm 包
-18. **首发只做 antd**，跑通后再横向铺
-19. **测试四层**：L1/L4 强制、L2/L3 渐进推进、视觉回归自建 Playwright
+17. **scaffold** 使用 `port-tools/scaffold/template/` 的 EJS 模板，不发独立 npm 包
+18. **新 port 不生成 playground**，Storybook 是唯一组件可视化验收入口
+19. **首发只做 antd**，跑通后再横向铺
+20. **测试四层**：L1 静态契约、L2 jsdom 行为、L3 Storybook/浏览器视觉、L4 发布完整性
+
+---
+
+## 13. 当前实现状态与后续 antd 边界
+
+当前主线已经不再停留在 MVP，`P0 + P1 + P2` 的最小闭环已在仓内落地：
+
+- `ExportManifest` 已升级到 `schemaVersion: 2`，支持条件导出、公开通配展开、来源追踪、hinted-only entry 与 fallback entry
+- 非组件导出生成已覆盖 `type-only`、`default`、`namespace`、`alias`、`imperative`，并修正了嵌套子路径入口生成
+- `.vuact-port/case-manifest.json`、`.vuact-port/review-cases.json`、`.vuact-port/story-coverage.json` 已纳入 codegen 输出
+- `tests/generated/**` 与 `stories/generated/**` 已由同一份 case manifest 驱动生成，复杂组件进入 review case 与 review story
+- `port-tools/` 已成为 port 工具链统一归属：`scaffold` 持有模板，`codegen` 负责重复生成，`test` 负责质量门禁，`shared` 预留跨工具公共逻辑
+- `port-tools/test` 的 L4 已支持 `beta` / `ga` 模式、coverage report、额外 exports 检测与 README/known-diff/unsupported 完整性校验
+- `ports/fixture-react-ui` 与 `ports/ant-design` 已实跑 codegen、L2、L3 与 L4 基线验证
+
+在这个基线上，`@vuact/ant-design` 后续不再需要补 P1/P2 的基础设施，而是进入 Beta 收敛与 GA 准备阶段。剩余工作应聚焦在以下边界：
+
+- 针对 `Form`、`Table`、`Select`、`DatePicker`、`Upload`、`Modal`、`Message` 等高复杂度组件补充 `src/hints.ts`、`src/overrides/**` 与 review case
+- 明确 antd 样式入口、reset、icon、locale、theme token 与 CSS-in-JS 相关 side effects 策略
+- 把 `unsupported-temporary` 与 `known-diff-temporary` 继续收敛为真实修复项、`by-design` 边界，或明确 GA 阻塞项
+- 提升 generated tests / stories 的语义深度，让 L2/L3 不只验证 smoke，还能覆盖更关键的 model、event、slot 与命令式交互
+- 将 L3 的 `beta` / `ga` 阻塞策略正式纳入统一执行入口，而不只依赖各 port 自己的 `test:l3` 脚本
+- 持续补强 README、coverage report 与 issue/TODO 追踪，保证 Beta 用户可感知边界、GA 发布可审计
