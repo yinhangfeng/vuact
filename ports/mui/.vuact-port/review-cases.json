@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/mui",
+  "sourcePackage": "@mui/material",
+  "cases": [
+    {
+      "id": "Autocomplete:review:1",
+      "componentName": "Autocomplete",
+      "kind": "multi-arg-change-event",
+      "reason": "Autocomplete 的 onChange 接收 event、value、reason、details，多参数语义需人工确认。"
+    },
+    {
+      "id": "Dialog:review:1",
+      "componentName": "Dialog",
+      "kind": "non-standard-open-event",
+      "reason": "Dialog 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "id": "Drawer:review:1",
+      "componentName": "Drawer",
+      "kind": "non-standard-open-event",
+      "reason": "Drawer 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "id": "Menu:review:1",
+      "componentName": "Menu",
+      "kind": "non-standard-open-event",
+      "reason": "Menu 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "id": "Modal:review:1",
+      "componentName": "Modal",
+      "kind": "non-standard-open-event",
+      "reason": "Modal 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "id": "Popover:review:1",
+      "componentName": "Popover",
+      "kind": "non-standard-open-event",
+      "reason": "Popover 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "id": "Snackbar:review:1",
+      "componentName": "Snackbar",
+      "kind": "non-standard-open-event",
+      "reason": "Snackbar 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "id": "SpeedDial:review:1",
+      "componentName": "SpeedDial",
+      "kind": "non-standard-open-event",
+      "reason": "SpeedDial 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    },
+    {
+      "id": "Tooltip:review:1",
+      "componentName": "Tooltip",
+      "kind": "non-standard-open-event",
+      "reason": "Tooltip 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。"
+    }
+  ]
+}

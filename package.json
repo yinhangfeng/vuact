@@ -6,6 +6,7 @@
   "scripts": {
     "build": "pnpm -r build",
     "check": "prettier --check . && pnpm typecheck && pnpm test:non-vuact",
+    "check:all": "prettier --check . && pnpm typecheck && pnpm test",
     "clean": "pnpm -r clean",
     "format": "prettier --write .",
     "lint": "eslint --fix",
@@ -15,8 +16,9 @@
     "port:codegen": "node port-tools/codegen/src/index.js",
     "port:scaffold": "node port-tools/scaffold/src/index.js",
     "port:test": "node port-tools/test/src/index.js",
+    "port:upstream": "node port-tools/upstream/src/index.js",
     "release": "node scripts/release.js",
-    "test": "pnpm test:non-vuact && pnpm test:vuact",
+    "test": "pnpm test:non-vuact && pnpm test:vuact && pnpm test:ports",
     "test:coverage": "vitest --coverage",
     "test:non-vuact": "NODE_ENV=production vitest --run --project=!vuact",
     "test:ports": "pnpm -r --filter './ports/*' --workspace-concurrency=1 test",

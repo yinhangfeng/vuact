@@ -9,6 +9,7 @@ node_modules
 dist
 coverage
 storybook-static
+debug-storybook.log
 playwright-report
 test-results
 
@@ -39,3 +40,4 @@ playground/types/components.d.ts
 playground/src/js-framework-benchmark
 
 /ports/test-lib
+ports/*/.vuact-port/upstream/

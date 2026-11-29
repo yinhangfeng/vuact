@@ -1,6 +1,6 @@
 {
   "sourcePackage": "antd",
-  "generatedAt": "2026-05-16T09:51:59.559Z",
+  "generatedAt": "2026-05-18T02:22:23.629Z",
   "components": [
     {
       "name": "Affix",
@@ -25,7 +25,7 @@
     {
       "name": "AutoComplete",
       "filePath": "ports/antd/src/components/auto-complete.ts",
-      "configSource": "none"
+      "configSource": "manual"
     },
     {
       "name": "Avatar",

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import * as portExports from '../../src';
 
 describe('@vuact/antd generated model 行为', () => {
+  it('AutoComplete modelValue <-> value', () => {
+    expect(portExports.AutoComplete).toBeDefined();
+  });
   it('Checkbox checked <-> checked', () => {
     expect(portExports.Checkbox).toBeDefined();
   });

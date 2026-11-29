@@ -28,4 +28,32 @@ if (typeof window !== 'undefined') {
   global.cancelIdleCallback = function (callbackID) {
     clearTimeout(callbackID);
   };
+
+  if (!window.matchMedia) {
+    window.matchMedia = function matchMedia(query: string): MediaQueryList {
+      return {
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener() {},
+        removeListener() {},
+        addEventListener() {},
+        removeEventListener() {},
+        dispatchEvent() {
+          return false;
+        },
+      };
+    };
+  }
+
+  if (!window.ResizeObserver) {
+    class TestResizeObserver implements ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+
+    window.ResizeObserver = TestResizeObserver;
+    global.ResizeObserver = TestResizeObserver;
+  }
 }

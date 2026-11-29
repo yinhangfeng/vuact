@@ -42,7 +42,8 @@ pnpm test:l4
 
 ## known-diff
 
-- 当前没有 `known-diff-temporary` 或 `known-diff-by-design` 项。
+- L2 Vitest/jsdom 已通过 `ssr.noExternal`、React/Vuact alias、targeted rc ESM root aliases 与 `ResizeObserver` polyfill 修复一批真实 React hook 泄漏；`Empty`、20 个静态展示组件以及 32 条 alias/wrapper/polyfill-unblocked 断言已使用普通断言。当前仍有 39 条 `it.fails`，主要记录 controlled update、overlay portal/timing、DOM/layout API 与更深层 AntD/rc runtime interop，用户仍可通过 Storybook/Playwright L3 验证完整组件行为。
+- Storybook 对 PascalCase display name 会折叠 story id；维护 component-e2e 时需要以 Storybook 实际 id 为准，生成器或 skill 后续应读取 story metadata，避免 PascalCase 组件 URL 推导错误。
 
 ## review-cases
 

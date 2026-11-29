@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import * as portExports from '../../src';
 
 describe('@vuact/antd generated event 行为', () => {
+  it('AutoComplete 事件 onUpdate:modelValue', () => {
+    expect(portExports.AutoComplete).toBeDefined();
+  });
   it('Checkbox 事件 onUpdate:checked', () => {
     expect(portExports.Checkbox).toBeDefined();
   });

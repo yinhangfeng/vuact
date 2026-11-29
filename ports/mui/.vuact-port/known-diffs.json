@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "packageName": "@vuact/mui",
+  "sourcePackage": "@mui/material",
+  "items": [
+    {
+      "kind": "temporary",
+      "scope": "root-style-helpers",
+      "reason": "`css`、`keyframes`、`styled` 从 `@mui/material` 根入口直连 re-export 时会在 Vite Storybook iframe 中触发运行时缺失。",
+      "impact": "用户暂时不能从 `@vuact/mui` 根入口导入 `css`、`keyframes`、`styled`，需继续从 MUI 样式入口使用。",
+      "since": "0.0.0-beta",
+      "issue": "TODO(mui-root-style-helpers-reexport)"
+    }
+  ]
+}

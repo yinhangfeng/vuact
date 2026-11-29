@@ -777,8 +777,8 @@ L2 失败必须修复或标记 `known-diff`。临时差异阻塞 GA，设计接�
 
 ```
 stories/
-├── generated/<comp>.stories.ts # 全组件自动生成 stories
-└── manual/<comp>.stories.ts    # 复杂组件人工/AI 补充 stories
+├── generated/<comp>.stories.tsx # 全组件自动生成 stories
+└── manual/<comp>.stories.tsx    # 复杂组件人工/AI 补充 stories
 
 tests/visual/
 └── storybook-visual.spec.ts    # 打开 Storybook，执行浏览器交互/视觉检查

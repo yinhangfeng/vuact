@@ -8,6 +8,12 @@ const closeToFalse = (update) => () => update?.(false);
 const uploadFileList = (update) => (info) => update?.(info?.fileList ?? []);
 
 export default {
+  AutoComplete: {
+    vuePropsTransformConfig: {
+      modelValue: 'value',
+      'onUpdate:modelValue': 'onChange',
+    },
+  },
   Checkbox: {
     vuePropsTransformConfig: {
       checked: 'checked',
