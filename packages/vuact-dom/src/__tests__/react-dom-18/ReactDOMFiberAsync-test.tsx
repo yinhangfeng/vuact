@@ -93,7 +93,7 @@ describe('ReactDOMFiberAsync', () => {
     expect(ops).toEqual(['A', 'ABC', 'ABCD']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'flushSync flushes updates even if nested inside another flushSync', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('flushSync flushes updates even if nested inside another flushSync', () => {
     const ops = [];
     let instance;
 
@@ -154,7 +154,7 @@ describe('ReactDOMFiberAsync', () => {
   });
 
   describe('concurrent mode', () => {
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not perform deferred updates synchronously', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not perform deferred updates synchronously', () => {
       const inputRef = React.createRef();
       const asyncValueRef = React.createRef();
       const syncValueRef = React.createRef();
@@ -209,7 +209,7 @@ describe('ReactDOMFiberAsync', () => {
       expect(syncValueRef.current.textContent).toBe('hello');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'top-level updates are concurrent', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('top-level updates are concurrent', () => {
       const root = ReactDOMClient.createRoot(container);
       root.render(<div>Hi</div>);
       expect(container.textContent).toEqual('');
@@ -222,7 +222,7 @@ describe('ReactDOMFiberAsync', () => {
       expect(container.textContent).toEqual('Bye');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'deep updates (setState) are concurrent', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('deep updates (setState) are concurrent', () => {
       let instance;
       class Component extends React.Component {
         state = {step: 0};
@@ -244,7 +244,7 @@ describe('ReactDOMFiberAsync', () => {
       expect(container.textContent).toEqual('1');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'flushSync flushes updates before end of the tick', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('flushSync flushes updates before end of the tick', () => {
       const ops = [];
       let instance;
 
@@ -293,7 +293,7 @@ describe('ReactDOMFiberAsync', () => {
     });
 
     // @gate www
-    it.skipIf(__VUACT_SKIP_TEST__, 'flushControlled flushes updates before yielding to browser', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('flushControlled flushes updates before yielding to browser', () => {
       let inst;
       class Counter extends React.Component {
         state = {counter: 0};
@@ -333,7 +333,7 @@ describe('ReactDOMFiberAsync', () => {
     });
 
     // @gate www
-    it.skipIf(__VUACT_SKIP_TEST__, 'flushControlled does not flush until end of outermost batchedUpdates', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('flushControlled does not flush until end of outermost batchedUpdates', () => {
       let inst;
       class Counter extends React.Component {
         state = {counter: 0};
@@ -364,7 +364,7 @@ describe('ReactDOMFiberAsync', () => {
     });
 
     // @gate www
-    it.skipIf(__VUACT_SKIP_TEST__, 'flushControlled returns nothing', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('flushControlled returns nothing', () => {
       // In the future, we may want to return a thenable "work" object.
       let inst;
       class Counter extends React.Component {
@@ -551,7 +551,7 @@ describe('ReactDOMFiberAsync', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'regression test: does not drop passive effects across roots (#17066)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('regression test: does not drop passive effects across roots (#17066)', () => {
     const {useState, useEffect} = React;
 
     function App({label}) {

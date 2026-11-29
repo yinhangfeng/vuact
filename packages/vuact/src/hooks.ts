@@ -18,7 +18,11 @@ import type {
 import type React from 'react';
 import type { VuactContext, VuactInternalFunctionInstance } from './types';
 import { currentRenderingInstance } from './render-context';
-import { cancelEffectCallback, scheduleEffectCallback } from './scheduler';
+import {
+  cancelEffectCallback,
+  flushJobs,
+  scheduleEffectCallback,
+} from './scheduler';
 import { setRef } from './ref';
 import {
   startTransitionWithCallback,
@@ -688,19 +692,21 @@ export const useOptimistic: typeof React.useOptimistic = function useOptimistic<
     pushHook(hook);
 
     function dispatch(action: Action) {
-      if (
-        !addTransitionEndCallback(() => {
-          hook.optimisticActions.length = 0;
-          instance.enqueueForceUpdate();
-        })
-      ) {
+      const isTransitionUpdate = addTransitionEndCallback(() => {
+        hook.optimisticActions.length = 0;
+        instance.enqueueForceUpdate();
+      });
+      if (!isTransitionUpdate) {
         console.error(
           'An optimistic state update occurred outside a transition or action. To fix, move the update to an action, or wrap with startTransition'
         );
-        return;
       }
       hook.optimisticActions.push(action);
       instance.enqueueForceUpdate();
+      flushJobs();
+      if (!isTransitionUpdate) {
+        hook.optimisticActions.length = 0;
+      }
     }
   } else {
     hook.reducer = reducer;
@@ -749,7 +755,11 @@ export const useActionState: typeof React.useActionState =
       };
       pushHook(hook);
 
-      const queue: { payload: Payload; isInTransition: boolean }[] = [];
+      const queue: {
+        action: typeof hook.action;
+        payload: Payload;
+        isInTransition: boolean;
+      }[] = [];
       let isDispatching = false;
       let hasTransitionFinishCallback = false;
 
@@ -757,7 +767,11 @@ export const useActionState: typeof React.useActionState =
         if (currentRenderingInstance) {
           throw new Error('Cannot update form state while rendering.');
         }
-        queue.push({ payload: payload!, isInTransition: _isInTransition });
+        queue.push({
+          action: hook.action,
+          payload: payload!,
+          isInTransition: _isInTransition,
+        });
         if (!isDispatching) {
           isDispatching = true;
           doDispatch();
@@ -790,7 +804,7 @@ export const useActionState: typeof React.useActionState =
       };
 
       const doDispatch = () => {
-        const { payload, isInTransition } = queue.shift()!;
+        const { action, payload, isInTransition } = queue.shift()!;
 
         const runAction = () => {
           const currentState = hook.pendingState
@@ -800,7 +814,7 @@ export const useActionState: typeof React.useActionState =
           let actionSyncCallSuccess = false;
           const actionResult = callWithAsyncErrorHandling(
             () => {
-              const res = hook.action(currentState, payload);
+              const res = action(currentState, payload);
               actionSyncCallSuccess = true;
               return res;
             },
@@ -818,6 +832,9 @@ export const useActionState: typeof React.useActionState =
             return actionResult as any;
           } else {
             if (actionSyncCallSuccess) {
+              if (isInTransition) {
+                flushJobs();
+              }
               hook.pendingState = [actionResult];
               if (!isInTransition) {
                 commit();

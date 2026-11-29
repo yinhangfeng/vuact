@@ -10,12 +10,14 @@ import {
   deferInTransition,
   getTransitionRunningCount,
   isInTransition,
+  resetTransitionsForTests,
   startTransitionWithCallback,
 } from '../transition';
 
 describe('scheduler and transition internals', () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('queues effect callbacks until effect jobs are flushed or cancelled', () => {
@@ -79,5 +81,45 @@ describe('scheduler and transition internals', () => {
     expect(getTransitionRunningCount()).toBe(0);
     expect(events).toEqual(['deferred', 'manual']);
     expect(addTransitionEndCallback(() => events.push('late'))).toBe(false);
+  });
+
+  it('reports transition errors through the current global handler', () => {
+    const reportError = vi.fn();
+    vi.stubGlobal('reportError', reportError);
+
+    startTransitionWithCallback(() => {
+      throw new Error('transition failed');
+    });
+
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'transition failed' })
+    );
+  });
+
+  it('reports rejected async transition errors through the current global handler', async () => {
+    const reportError = vi.fn();
+    vi.stubGlobal('reportError', reportError);
+
+    startTransitionWithCallback((async () => {
+      throw new Error('async transition failed');
+    }) as any);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'async transition failed' })
+    );
+  });
+
+  it('resets unfinished transition state between compatibility tests', () => {
+    const events: string[] = [];
+
+    startTransitionWithCallback((() => new Promise(() => {})) as any);
+    addTransitionEndCallback(() => events.push('stale'));
+    resetTransitionsForTests();
+
+    expect(isInTransition()).toBe(false);
+    expect(getTransitionRunningCount()).toBe(0);
+    expect(events).toEqual([]);
   });
 });

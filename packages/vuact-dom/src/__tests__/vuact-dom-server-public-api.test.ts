@@ -23,6 +23,16 @@ describe('vuact-dom server public api', () => {
     ).resolves.toBe('<section class="hero" style="height:10px;"></section>');
   });
 
+  it('omits the style attribute when every React style value is nullish', async () => {
+    await expect(
+      renderToString(
+        createElement('div', {
+          style: { backgroundColor: null, display: undefined },
+        })
+      )
+    ).resolves.toBe('<div></div>');
+  });
+
   it('keeps unimplemented server streaming APIs as explicit no-ops', () => {
     expect(renderToStaticMarkup()).toBeUndefined();
     expect(renderToNodeStream()).toBeUndefined();

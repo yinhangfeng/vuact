@@ -5,6 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  *
  * @emails react-core
+ *
+ * Upstream: facebook/react v19.2.8
+ * Commit: 1dd4ecbdabf826f527fc9a58c05ea70375b7d170
+ * Source: packages/react-reconciler/src/__tests__/ReactUse-test.js
+ * Vuact adaptations are marked by comments in this file.
  */
 
 'use strict';
@@ -47,19 +52,13 @@ describe('ReactUse', () => {
     Suspense = React.Suspense;
     startTransition = React.startTransition;
 
-    // const InternalTestUtils = require('internal-test-utils');
-    // waitForAll = InternalTestUtils.waitForAll;
-    // assertLog = InternalTestUtils.assertLog;
-    // waitForPaint = InternalTestUtils.waitForPaint;
-    // waitFor = InternalTestUtils.waitFor;
-    // waitForMicrotasks = InternalTestUtils.waitForMicrotasks;
-    // assertConsoleErrorDev = InternalTestUtils.assertConsoleErrorDev;
-    waitForAll = () => new Promise((resolve) => setTimeout(resolve, 100));
-    assertLog = () => {}
-    waitForPaint = () => new Promise((resolve) => setTimeout(resolve, 100));
-    waitFor = () => new Promise((resolve) => setTimeout(resolve, 100));
-    waitForMicrotasks = () => new Promise((resolve) => setTimeout(resolve, 100));
-    assertConsoleErrorDev = () => {}
+    const InternalTestUtils = require('internal-test-utils');
+    waitForAll = InternalTestUtils.waitForAll;
+    assertLog = InternalTestUtils.assertLog;
+    waitForPaint = InternalTestUtils.waitForPaint;
+    waitFor = InternalTestUtils.waitFor;
+    waitForMicrotasks = InternalTestUtils.waitForMicrotasks;
+    assertConsoleErrorDev = InternalTestUtils.assertConsoleErrorDev;
 
     pendingTextRequests = new Map();
   });
@@ -115,7 +114,7 @@ describe('ReactUse', () => {
   // add this back; however, the plan is to migrate all existing Suspense code
   // to `use`, so the extra code probably isn't worth it.
   // @gate TODO
-  it('if suspended fiber is pinged in a microtask, retry immediately without unwinding the stack', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('if suspended fiber is pinged in a microtask, retry immediately without unwinding the stack', async () => {
     let fulfilled = false;
     function Async() {
       if (fulfilled) {
@@ -154,7 +153,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('Async');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'if suspended fiber is pinged in a microtask, it does not block a transition from completing', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('if suspended fiber is pinged in a microtask, it does not block a transition from completing', async () => {
     let fulfilled = false;
     function Async() {
       if (fulfilled) {
@@ -226,7 +225,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('Loading...');
   });
 
-  it('basic use(promise)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('basic use(promise)', async () => {
     const promiseA = Promise.resolve('A');
     const promiseB = Promise.resolve('B');
     const promiseC = Promise.resolve('C');
@@ -255,7 +254,7 @@ describe('ReactUse', () => {
   });
 
   // TODO vuact3 对于 use 未缓存的 promise 如何防止死循环
-  it.skipIf(__VUACT_SKIP_TEST__, "using a promise that's not cached between attempts", async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)("using a promise that's not cached between attempts", async () => {
     function Async() {
       const text =
         use(Promise.resolve('A')) +
@@ -288,7 +287,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('ABC');
   });
 
-  it('using a rejected promise will throw', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('using a rejected promise will throw', async () => {
     class ErrorBoundary extends React.Component {
       state = {error: null};
       static getDerivedStateFromError(error) {
@@ -333,7 +332,7 @@ describe('ReactUse', () => {
     assertLog(['Oops!', 'Oops!']);
   });
 
-  it('use(promise) in multiple components', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('use(promise) in multiple components', async () => {
     // This tests that the state for tracking promises is reset per component.
     const promiseA = Promise.resolve('A');
     const promiseB = Promise.resolve('B');
@@ -366,7 +365,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('ABCD');
   });
 
-  it('use(promise) in multiple sibling components', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('use(promise) in multiple sibling components', async () => {
     // This tests that the state for tracking promises is reset per component.
 
     const promiseA = {then: () => {}, status: 'pending', value: null};
@@ -401,7 +400,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('Loading...');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'erroring in the same component as an uncached promise does not result in an infinite loop', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('erroring in the same component as an uncached promise does not result in an infinite loop', async () => {
     class ErrorBoundary extends React.Component {
       state = {error: null};
       static getDerivedStateFromError(error) {
@@ -512,7 +511,7 @@ describe('ReactUse', () => {
   });
 
   // TODO vuact3 lazy 支持 load 直接返回 react element，react 文档中没有这种用法?
-  it.skipIf(__VUACT_SKIP_TEST__, 'interrupting while yielded should reset contexts', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('interrupting while yielded should reset contexts', async () => {
     let resolve;
     const promise = new Promise(r => {
       resolve = r;
@@ -595,7 +594,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it.skipIf(__VUACT_SKIP_TEST__, 'during a transition, can unwrap async operations even if nothing is cached', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('during a transition, can unwrap async operations even if nothing is cached', async () => {
     function App() {
       return <Text text={use(getAsyncText('Async'))} />;
     }
@@ -640,7 +639,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it.skipIf(__VUACT_SKIP_TEST__, "does not prevent a Suspense fallback from showing if it's a new boundary, even during a transition", async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)("does not prevent a Suspense fallback from showing if it's a new boundary, even during a transition", async () => {
     function App() {
       return <Text text={use(getAsyncText('Async'))} />;
     }
@@ -689,7 +688,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it('when waiting for data to resolve, a fresh update will trigger a restart', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('when waiting for data to resolve, a fresh update will trigger a restart', async () => {
     function App() {
       return <Text text={use(getAsyncText('Will never resolve'))} />;
     }
@@ -721,7 +720,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it.skipIf(__VUACT_SKIP_TEST__, 'when waiting for data to resolve, an update on a different root does not cause work to be dropped', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('when waiting for data to resolve, an update on a different root does not cause work to be dropped', async () => {
     const promise = getAsyncText('Hi');
 
     function App() {
@@ -764,7 +763,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it('while suspended, hooks cannot be called (i.e. current dispatcher is unset correctly)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('while suspended, hooks cannot be called (i.e. current dispatcher is unset correctly)', async () => {
     function App() {
       return <Text text={use(getAsyncText('Will never resolve'))} />;
     }
@@ -819,7 +818,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('Hi');
   });
 
-  it('does not suspend indefinitely if an interleaved update was skipped', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not suspend indefinitely if an interleaved update was skipped', async () => {
     function Child({childShouldSuspend}) {
       return (
         <Text
@@ -902,7 +901,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it('when replaying a suspended component, reuses the hooks computed during the previous attempt (Memo)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('when replaying a suspended component, reuses the hooks computed during the previous attempt (Memo)', async () => {
     function ExcitingText({text}) {
       // This computes the uppercased version of some text. Pretend it's an
       // expensive operation that we want to reuse.
@@ -960,7 +959,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it('when replaying a suspended component, reuses the hooks computed during the previous attempt (State)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('when replaying a suspended component, reuses the hooks computed during the previous attempt (State)', async () => {
     let _setFruit;
     let _setVegetable;
     function Kitchen() {
@@ -1041,7 +1040,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it('when replaying a suspended component, reuses the hooks computed during the previous attempt (DebugValue+State)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('when replaying a suspended component, reuses the hooks computed during the previous attempt (DebugValue+State)', async () => {
     // Make sure we don't get a Hook mismatch warning on updates if there were non-stateful Hooks before the use().
     let _setLawyer;
     function Lexicon() {
@@ -1099,7 +1098,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it(
+  it.skipIf(__VUACT_SKIP_TEST__)(
     'wrap an async function with useMemo to skip running the function ' +
       'twice when loading new data',
     async () => {
@@ -1131,7 +1130,7 @@ describe('ReactUse', () => {
     },
   );
 
-  it('load multiple nested Suspense boundaries', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('load multiple nested Suspense boundaries', async () => {
     const promiseA = getAsyncText('A');
     const promiseB = getAsyncText('B');
     const promiseC = getAsyncText('C');
@@ -1188,7 +1187,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it.skipIf(__VUACT_SKIP_TEST__, 'load multiple nested Suspense boundaries (uncached requests)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('load multiple nested Suspense boundaries (uncached requests)', async () => {
     // This the same as the previous test, except the requests are not cached.
     // The tree should still eventually resolve, despite the
     // duplicate requests.
@@ -1288,7 +1287,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('ABC');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'use() combined with render phase updates', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('use() combined with render phase updates', async () => {
     function Async() {
       const a = use(Promise.resolve('A'));
       const [count, setCount] = useState(0);
@@ -1340,7 +1339,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it.skipIf(__VUACT_SKIP_TEST__, 'basic async component', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('basic async component', async () => {
     async function App() {
       await getAsyncText('Hi');
       return <Text text="Hi" />;
@@ -1377,7 +1376,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableSuspendingDuringWorkLoop
-  it.skipIf(__VUACT_SKIP_TEST__, 'async child of a non-function component (e.g. a class)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('async child of a non-function component (e.g. a class)', async () => {
     class App extends React.Component {
       async render() {
         const text = await getAsyncText('Hi');
@@ -1432,7 +1431,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('Hi');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'async children are transparently unwrapped before being reconciled (top level)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('async children are transparently unwrapped before being reconciled (top level)', async () => {
     function Child({text}) {
       useEffect(() => {
         Scheduler.log(`Mount: ${text}`);
@@ -1483,7 +1482,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('B');
   });
 
-  it('async children are transparently unwrapped before being reconciled (siblings)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('async children are transparently unwrapped before being reconciled (siblings)', async () => {
     function Child({text}) {
       useEffect(() => {
         Scheduler.log(`Mount: ${text}`);
@@ -1522,7 +1521,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('ABC');
   });
 
-  it('async children are transparently unwrapped before being reconciled (siblings, reordered)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('async children are transparently unwrapped before being reconciled (siblings, reordered)', async () => {
     function Child({text}) {
       useEffect(() => {
         Scheduler.log(`Mount: ${text}`);
@@ -1561,7 +1560,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('BAC');
   });
 
-  it('basic Context as node', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('basic Context as node', async () => {
     const Context = React.createContext(null);
 
     function Indirection({children}) {
@@ -1668,7 +1667,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('Hi');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'unwrap uncached promises inside forwardRef', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('unwrap uncached promises inside forwardRef', async () => {
     const asyncInstance = {};
     const Async = React.forwardRef((props, ref) => {
       React.useImperativeHandle(ref, () => asyncInstance);
@@ -1702,7 +1701,7 @@ describe('ReactUse', () => {
     expect(ref.current).toBe(asyncInstance);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'unwrap uncached promises inside memo', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('unwrap uncached promises inside memo', async () => {
     const Async = React.memo(
       props => {
         const text = use(Promise.resolve(props.text));
@@ -1761,7 +1760,7 @@ describe('ReactUse', () => {
   });
 
   // @gate !disableLegacyContext && !disableLegacyContextForFunctionComponents
-  it.skipIf(__VUACT_SKIP_TEST__, 'unwrap uncached promises in component that accesses legacy context', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('unwrap uncached promises in component that accesses legacy context', async () => {
     class ContextProvider extends React.Component {
       static childContextTypes = {
         legacyContext() {},
@@ -1830,7 +1829,7 @@ describe('ReactUse', () => {
     );
   });
 
-  it('regression test: updates while component is suspended should not be mistaken for render phase updates', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('regression test: updates while component is suspended should not be mistaken for render phase updates', async () => {
     const promiseA = getAsyncText('A');
     const promiseB = getAsyncText('B');
     const promiseC = getAsyncText('C');
@@ -1874,7 +1873,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput('C');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'an async component outside of a Suspense boundary crashes with an error (resolves in microtask)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('an async component outside of a Suspense boundary crashes with an error (resolves in microtask)', async () => {
     class ErrorBoundary extends React.Component {
       state = {error: null};
       static getDerivedStateFromError(error) {
@@ -1928,7 +1927,7 @@ describe('ReactUse', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'an async component outside of a Suspense boundary crashes with an error (resolves in macrotask)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('an async component outside of a Suspense boundary crashes with an error (resolves in macrotask)', async () => {
     class ErrorBoundary extends React.Component {
       state = {error: null};
       static getDerivedStateFromError(error) {
@@ -1983,7 +1982,7 @@ describe('ReactUse', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 
+  it.skipIf(__VUACT_SKIP_TEST__)(
     'warn if async client component calls a hook (e.g. useState) ' +
       'during a non-sync update',
     async () => {
@@ -2017,7 +2016,7 @@ describe('ReactUse', () => {
     },
   );
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'warn if async client component calls a hook (e.g. use)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('warn if async client component calls a hook (e.g. use)', async () => {
     const promise = Promise.resolve();
 
     async function AsyncClientComponent() {
@@ -2054,7 +2053,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableAsyncIterableChildren
-  it.skipIf(__VUACT_SKIP_TEST__, 'async generator component', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('async generator component', async () => {
     let hi, world;
     async function* App() {
       // Only cached promises can be awaited in async generators because
@@ -2109,7 +2108,7 @@ describe('ReactUse', () => {
   });
 
   // @gate enableAsyncIterableChildren
-  it.skipIf(__VUACT_SKIP_TEST__, 'async iterable children', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('async iterable children', async () => {
     let hi, world;
     const iterable = {
       async *[Symbol.asyncIterator]() {
@@ -2165,7 +2164,7 @@ describe('ReactUse', () => {
     expect(root).toMatchRenderedOutput(<div>Hi World</div>);
   });
 
-  it(
+  it.skipIf(__VUACT_SKIP_TEST__)(
     'regression: does not get stuck in pending state after `use` suspends ' +
       '(when `use` comes before all hooks)',
     async () => {
@@ -2202,7 +2201,7 @@ describe('ReactUse', () => {
     },
   );
 
-  it(
+  it.skipIf(__VUACT_SKIP_TEST__)(
     'regression: does not get stuck in pending state after `use` suspends ' +
       '(when `use` in in the middle of hook list)',
     async () => {

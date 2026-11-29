@@ -165,7 +165,7 @@ describe('ReactComponentLifeCycle', () => {
 
   // You could assign state here, but not access members of it, unless you
   // had provided a getInitialState method.
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws when accessing state in componentWillMount', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws when accessing state in componentWillMount', () => {
     class StatefulComponent extends React.Component {
       UNSAFE_componentWillMount() {
         void this.state.yada;
@@ -1094,7 +1094,7 @@ describe('ReactComponentLifeCycle', () => {
     ReactDOM.render(<MyComponent />, div);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should invoke both deprecated and new lifecycles if both are present', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should invoke both deprecated and new lifecycles if both are present', () => {
     const log = [];
 
     class MyComponent extends React.Component {
@@ -1423,7 +1423,7 @@ Please update the following components: MyComponent`,
     ReactDOM.render(<MyComponent key="new" x={1} />, container);
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'react-lifecycles-compat', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('react-lifecycles-compat', () => {
     const {polyfill} = require('react-lifecycles-compat');
 
     it('should not warn for components with polyfilled getDerivedStateFromProps', () => {

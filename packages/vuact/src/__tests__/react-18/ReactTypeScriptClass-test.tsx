@@ -669,7 +669,7 @@ describe('ReactTypeScriptClass', function() {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw AND warn when trying to access classic APIs', function() {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw AND warn when trying to access classic APIs', function() {
     const ref = React.createRef();
     test(React.createElement(Inner, {name: 'foo', ref: ref}), 'DIV', 'foo');
     expect(() =>
@@ -690,7 +690,7 @@ describe('ReactTypeScriptClass', function() {
     test(React.createElement(ProvideContext), 'DIV', 'bar-through-context');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'supports string refs', function() {
+  it.skipIf(__VUACT_SKIP_TEST__)('supports string refs', function() {
     const ref = React.createRef();
     expect(() => {
       test(React.createElement(ClassicRefs, {ref: ref}), 'DIV', 'foo');

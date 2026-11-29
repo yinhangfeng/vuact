@@ -38,7 +38,7 @@ describe('vNodeToElement', () => {
     const textVNode = createVNode(Text, null, 'hello');
     const commentVNode = createVNode(Comment, null, 'skip');
     const childVNode = createVNode('span', { id: 'child' });
-    const fragmentVNode = createVNode(VueFragment, null, [
+    const fragmentVNode = createVNode(VueFragment, { key: 'items' }, [
       textVNode,
       childVNode,
     ]);
@@ -48,10 +48,14 @@ describe('vNodeToElement', () => {
     expect(vNodeToElement(textVNode)).toBe('hello');
     expect(vNodeToElement(commentVNode)).toBeNull();
     expect(fragmentElement.type).toBe(ReactFragment);
-    expect(fragmentElement.ref).toHaveLength(2);
-    expect(fragmentElement.ref[0]).toBe('hello');
-    expect(fragmentElement.ref[1].type).toBe('span');
-    expect(fragmentElement.ref[1].props).toMatchObject({ id: 'child' });
+    expect(fragmentElement.key).toBe('items');
+    expect(fragmentElement.ref).toBeNull();
+    expect(fragmentElement.props.children).toHaveLength(2);
+    expect(fragmentElement.props.children[0]).toBe('hello');
+    expect(fragmentElement.props.children[1].type).toBe('span');
+    expect(fragmentElement.props.children[1].props).toMatchObject({
+      id: 'child',
+    });
     expect(fragmentElement._$origin_vue_vnode).toBe(fragmentVNode);
   });
 

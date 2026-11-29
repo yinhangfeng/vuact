@@ -19,6 +19,17 @@ describe('ref internal bridge', () => {
     expect(values).toEqual(['mounted']);
   });
 
+  it('does not notify a stable React ref twice for the same value', () => {
+    const values: any[] = [];
+    const ref: any = (value: any) => values.push(value);
+    const vRef = reactRefToVueRef(ref);
+
+    vRef.value = 'mounted';
+    vRef.value = 'mounted';
+
+    expect(values).toEqual(['mounted']);
+  });
+
   it('queues React ref updates through render context during commit', () => {
     const values: any[] = [];
     const ref: any = (value: any) => values.push(value);

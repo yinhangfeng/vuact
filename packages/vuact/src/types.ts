@@ -11,11 +11,15 @@ import type {
 import type React from 'react';
 import {
   type ComponentInternalInstance,
+  type ComponentOptionsMixin,
   type ComponentOptions,
   type ComponentPublicInstance,
+  type ComputedOptions,
   type DefineComponent,
   type DefineSetupFnComponent,
   type FunctionalComponent,
+  type MethodOptions,
+  type PublicProps,
   type ReactiveEffect,
   type SlotsType,
   type VNode,
@@ -25,6 +29,11 @@ import { type GlobalContext } from './context';
 import type { UpdateQueue } from './updater';
 import type { RenderContext } from './render-context';
 import type { Hook, EffectHook, LayoutEffectHook } from './hooks';
+import type {
+  VueInteropCallbackRule,
+  VueInteropPropRule,
+  VueInteropSlotRule,
+} from './vue-interop';
 
 interface MaybeElementInner {
   /**
@@ -262,12 +271,27 @@ export interface VuactVueComponentTypeInner {
 export type VuactDefineComponent<
   P extends Record<string, any>,
   RawBindings = {},
-> = DefineComponent<P, RawBindings> & {
+  Slots extends Record<string, any> = ExtractSlotsFromProps<P>,
+> = DefineComponent<
+  P,
+  RawBindings,
+  {},
+  ComputedOptions,
+  MethodOptions,
+  ComponentOptionsMixin,
+  ComponentOptionsMixin,
+  {},
+  string,
+  PublicProps,
+  Readonly<P>,
+  {},
+  SlotsType<Slots>
+> & {
   _$props_type?: P;
   _$exposed_type?: RawBindings;
   new (): {
     $props: P;
-    $slots: ExtractSlotsFromProps;
+    $slots: Slots;
   } & RawBindings;
 } & VuactVueComponentTypeInner;
 
@@ -279,16 +303,17 @@ type ModifyOptionalFunctionReturn<T, NewReturn = any> = T extends undefined
   ? undefined
   : ModifyFunctionReturn<T, NewReturn>;
 
-type ExtractSlotsFromProps =
-  // {
-  //   // TODO
-  //   [K in keyof P as K extends `render${string}`
-  //     ? K
-  //     : never]: ModifyOptionalFunctionReturn<P[K], any>;
-  // } &
-  {
-    default?: (...args: any[]) => any;
-  } & SlotsType;
+type EmptySlotScope = Readonly<Record<never, never>>;
+
+type SlotScopeArgs<Scope> = keyof Scope extends never ? [] : [scope: Scope];
+
+type VueSlotFunction<Scope = EmptySlotScope> = (
+  ...args: SlotScopeArgs<Scope>
+) => VNodeChild;
+
+type ExtractSlotsFromProps<P extends Record<string, any>> = {
+  default?: VueSlotFunction;
+};
 
 type ExtractReactComponentProps<C> =
   C extends React.MemoExoticComponent<infer Inner>
@@ -305,7 +330,9 @@ type ExtractReactComponentProps<C> =
               ? Props
               : never;
 
-type NormalizeVueRenderable<T> = T extends (...args: infer Args) => infer Return
+type LegacyNormalizeVueRenderable<T> = T extends (
+  ...args: infer Args
+) => infer Return
   ? BivariantCallback<
       Args,
       Extract<Return, ReactElement | ReactPortal> extends never
@@ -319,10 +346,6 @@ type NormalizeVueRenderable<T> = T extends (...args: infer Args) => infer Return
 type BivariantCallback<Args extends any[], Return> = {
   bivarianceHack(...args: Args): Return;
 }['bivarianceHack'];
-
-type NormalizeVueProps<P extends Record<string, any>> = {
-  [K in keyof P]: NormalizeVueRenderable<P[K]>;
-};
 
 type VuePropsTransformConfigLike = Record<
   string,
@@ -364,7 +387,7 @@ type VuePropsFromTransformConfig<P extends Record<string, any>, Config> = [
           : never]?: K extends `onUpdate:${string}`
           ? VueUpdateHandler
           : TransformTarget<Config[K]> extends keyof P
-            ? NormalizeVueRenderable<P[TransformTarget<Config[K]>]>
+            ? LegacyNormalizeVueRenderable<P[TransformTarget<Config[K]>]>
             : any;
       }
     : {};
@@ -377,7 +400,7 @@ type VuePropsFromSlotConfig<P extends Record<string, any>, Config> = [
     ? {
         [K in keyof Config as K extends keyof P
           ? K
-          : never]?: NormalizeVueRenderable<P[Extract<K, keyof P>]>;
+          : never]?: LegacyNormalizeVueRenderable<P[Extract<K, keyof P>]>;
       }
     : {};
 
@@ -388,6 +411,159 @@ type OptionalVueChildren<P extends Record<string, any>> = Omit<P, 'children'> &
       ? { children?: Children }
       : {});
 
+type VueInteropPropRulesLike = Readonly<Record<string, VueInteropPropRule>>;
+
+type VueInteropSlotRulesLike = Readonly<Record<string, VueInteropSlotRule>>;
+
+type ApplyVueInteropCallbackRule<
+  Value,
+  Rule extends VueInteropCallbackRule,
+> = Value extends (...args: infer Args) => any
+  ? BivariantCallback<
+      ApplyVueInteropCallbackArgs<Args, Rule>,
+      Rule['returns'] extends 'vue-node' ? VNodeChild : ReturnType<Value>
+    >
+  : Value;
+
+type ApplyVueInteropPropRule<Value, Rule> = Rule extends {
+  value: 'vue-node';
+}
+  ? VNodeChild
+  : Rule extends {
+        callback: infer Callback extends VueInteropCallbackRule;
+      }
+    ? ApplyVueInteropCallbackRule<Value, Callback>
+    : Value;
+
+type ApplyVueInteropProps<P extends Record<string, any>, Rules> = [
+  Rules,
+] extends [never]
+  ? P
+  : Rules extends VueInteropPropRulesLike
+    ? Omit<P, Extract<keyof P, keyof Rules>> & {
+        [K in keyof P as K extends keyof Rules
+          ? K
+          : never]: ApplyVueInteropPropRule<
+          P[K],
+          K extends keyof Rules ? Rules[K] : never
+        >;
+      }
+    : P;
+
+type TupleIndex<Tuple extends readonly unknown[]> = Exclude<
+  keyof Tuple,
+  keyof (readonly unknown[])
+>;
+
+type DirectInteropArg<Rule, Index> = Rule extends {
+  args?: infer Args;
+}
+  ? Index extends keyof Args
+    ? Args[Index] extends 'react-node'
+      ? VNodeChild
+      : never
+    : Index extends `${infer NumericIndex extends number}`
+      ? NumericIndex extends keyof Args
+        ? Args[NumericIndex] extends 'react-node'
+          ? VNodeChild
+          : never
+        : never
+      : never
+  : never;
+
+type ApplyVueInteropCallbackArgs<Args extends readonly unknown[], Rule> = {
+  [Index in keyof Args]: [DirectInteropArg<Rule, Index>] extends [never]
+    ? Args[Index]
+    : DirectInteropArg<Rule, Index>;
+};
+
+type ScopeNamesToObject<
+  Names,
+  Args extends readonly unknown[] = readonly unknown[],
+> = [Names] extends [never]
+  ? EmptySlotScope
+  : Names extends readonly string[]
+    ? Readonly<{
+        [Index in TupleIndex<Names> as Names[Index] extends string
+          ? Names[Index]
+          : never]: Index extends keyof Args ? Args[Index] : unknown;
+      }>
+    : EmptySlotScope;
+
+type DefaultSlotTarget<SlotName> = SlotName extends 'default'
+  ? 'children'
+  : SlotName;
+
+type VueInteropSlotTarget<SlotName, Rule> = Rule extends {
+  target?: infer Target;
+}
+  ? Target extends undefined
+    ? DefaultSlotTarget<SlotName>
+    : Target
+  : DefaultSlotTarget<SlotName>;
+
+type VueInteropSlotSourceValue<
+  P extends Record<string, any>,
+  SlotName,
+  Rule,
+  Target = VueInteropSlotTarget<SlotName, Rule>,
+> = Target extends keyof P
+  ? P[Target]
+  : Target extends readonly [infer Key]
+    ? Key extends keyof P
+      ? P[Key]
+      : never
+    : never;
+
+type VueInteropSlotCallbackArgs<
+  P extends Record<string, any>,
+  SlotName,
+  Rule,
+  Value = NonNullable<VueInteropSlotSourceValue<P, SlotName, Rule>>,
+> = Value extends (...args: infer Args) => any
+  ? Rule extends { callback: infer Callback }
+    ? ApplyVueInteropCallbackArgs<Args, Callback>
+    : Args
+  : readonly unknown[];
+
+type VueInteropSlotScope<
+  P extends Record<string, any>,
+  SlotName,
+  Rule,
+> = Rule extends { scope?: infer Scope }
+  ? Scope extends readonly string[]
+    ? ScopeNamesToObject<Scope, VueInteropSlotCallbackArgs<P, SlotName, Rule>>
+    : EmptySlotScope
+  : EmptySlotScope;
+
+type ExtractVueInteropSlots<P extends Record<string, any>, Rules> = [
+  Rules,
+] extends [never]
+  ? {}
+  : Rules extends VueInteropSlotRulesLike
+    ? {
+        [K in keyof Rules as K extends string ? K : never]?: VueSlotFunction<
+          VueInteropSlotScope<P, K, Rules[K]>
+        >;
+      }
+    : {};
+
+type MergeSlots<Left, Right> = Omit<Left, keyof Right> & Right;
+
+type ExtractReactToVueSlots<
+  P extends Record<string, any>,
+  Options,
+  InteropConfig = Options extends { vueInterop?: infer Config }
+    ? Config
+    : never,
+> = MergeSlots<
+  ExtractSlotsFromProps<P>,
+  ExtractVueInteropSlots<
+    P,
+    InteropConfig extends { slots?: infer Slots } ? Slots : never
+  >
+>;
+
 type ApplyReactToVueOptions<
   P extends Record<string, any>,
   Options,
@@ -397,13 +573,20 @@ type ApplyReactToVueOptions<
   SlotConfig = Options extends { slotsTransformConfig?: infer Config }
     ? Config
     : never,
+  InteropConfig = Options extends { vueInterop?: infer Config }
+    ? Config
+    : never,
 > = OptionalVueChildren<
-  Omit<
-    NormalizeVueProps<P>,
-    Extract<TransformTargets<VueConfig>, keyof P> | SlotPropKeys<P, SlotConfig>
-  > &
-    VuePropsFromTransformConfig<P, VueConfig> &
-    VuePropsFromSlotConfig<P, SlotConfig>
+  ApplyVueInteropProps<
+    Omit<
+      P,
+      | Extract<TransformTargets<VueConfig>, keyof P>
+      | SlotPropKeys<P, SlotConfig>
+    > &
+      VuePropsFromTransformConfig<P, VueConfig> &
+      VuePropsFromSlotConfig<P, SlotConfig>,
+    InteropConfig extends { props?: infer Props } ? Props : never
+  >
 >;
 
 export type ToVuactDefineComponent<
@@ -412,7 +595,11 @@ export type ToVuactDefineComponent<
     Omit<ExtractReactComponentProps<C>, 'ref'>,
     {}
   >,
-> = VuactDefineComponent<P, ExtractComponentExposed<C>>;
+> = VuactDefineComponent<
+  P,
+  ExtractComponentExposed<C>,
+  ExtractReactToVueSlots<Omit<ExtractReactComponentProps<C>, 'ref'>, {}>
+>;
 
 type ExtractClassComponentInstance<T> =
   T extends VuactComponentClass<any, any> ? InstanceType<T> : never;
@@ -452,9 +639,10 @@ export type ExtractComponentExposed<T> = (T extends VuactComponentClass<
 export type ToVuactDefineComponentWithOptions<
   C extends VuactReactComponentType,
   Options,
-> = ToVuactDefineComponent<
-  C,
-  ApplyReactToVueOptions<Omit<ExtractReactComponentProps<C>, 'ref'>, Options>
+> = VuactDefineComponent<
+  ApplyReactToVueOptions<Omit<ExtractReactComponentProps<C>, 'ref'>, Options>,
+  ExtractComponentExposed<C>,
+  ExtractReactToVueSlots<Omit<ExtractReactComponentProps<C>, 'ref'>, Options>
 >;
 
 export type VuactVueComponent = (

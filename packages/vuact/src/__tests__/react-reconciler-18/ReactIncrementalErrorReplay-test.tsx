@@ -22,7 +22,7 @@ describe('ReactIncrementalErrorReplay', () => {
     Scheduler = require('scheduler');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should fail gracefully on error in the host environment', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should fail gracefully on error in the host environment', () => {
     ReactNoop.render(<errorInBeginPhase />);
     expect(Scheduler).toFlushAndThrow('Error in host config.');
   });

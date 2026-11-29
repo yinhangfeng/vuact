@@ -739,7 +739,7 @@ describe('symbol checks', () => {
   });
 });
 
-describe.skipIf(__VUACT_SKIP_TEST__, 'string refs', () => {
+describe('string refs', () => {
   beforeEach(() => {
     jest.resetModules();
     React = require('react');

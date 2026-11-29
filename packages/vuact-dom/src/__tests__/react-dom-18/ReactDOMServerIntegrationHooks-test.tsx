@@ -197,7 +197,7 @@ describe.skip('ReactDOMServerHooks', () => {
     );
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'useReducer', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('useReducer', () => {
     itRenders('with initial state', async render => {
       function reducer(state, action) {
         return action === 'increment' ? state + 1 : state;
@@ -529,7 +529,7 @@ describe.skip('ReactDOMServerHooks', () => {
     );
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'useEffect', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('useEffect', () => {
     const yields = [];
     itRenders('should ignore effects on the server', async render => {
       function Counter(props) {
@@ -545,7 +545,7 @@ describe.skip('ReactDOMServerHooks', () => {
       expect(domNode.textContent).toEqual('Count: 0');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'verifies yields in order', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('verifies yields in order', () => {
       expect(yields).toEqual([
         ['Count: 0'], // server render
         ['Count: 0'], // server stream
@@ -556,7 +556,7 @@ describe.skip('ReactDOMServerHooks', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'useCallback', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('useCallback', () => {
     itRenders('should not invoke the passed callbacks', async render => {
       function Counter(props) {
         useCallback(() => {
@@ -864,7 +864,7 @@ describe.skip('ReactDOMServerHooks', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'renders successfully after a component using hooks throws an error', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('renders successfully after a component using hooks throws an error', async () => {
     function ThrowingComponent() {
       const [value, dispatch] = useReducer((state, action) => {
         return state + 1;

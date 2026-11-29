@@ -75,7 +75,7 @@ const expectChildren = function(container, children) {
  * faster to render and update.
  */
 describe('ReactMultiChildText', () => {
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should correctly handle all possible children for render and update', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should correctly handle all possible children for render and update', () => {
     expect(() => {
       // prettier-ignore
       testAllPermutations([
@@ -170,7 +170,7 @@ describe('ReactMultiChildText', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw if rendering both HTML and children', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw if rendering both HTML and children', () => {
     expect(function() {
       ReactTestUtils.renderIntoDocument(
         <div dangerouslySetInnerHTML={{__html: 'abcdef'}}>ghjkl</div>,

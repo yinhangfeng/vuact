@@ -138,7 +138,7 @@ describe('ReactDOMServerIntegrationUserInteraction', () => {
     };
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'user interaction with controlled inputs', function() {
+  describe.skipIf(__VUACT_SKIP_TEST__)('user interaction with controlled inputs', function() {
     itClientRenders('a controlled text input', async render => {
       const setUntrackedValue = Object.getOwnPropertyDescriptor(
         HTMLInputElement.prototype,
@@ -277,10 +277,10 @@ describe('ReactDOMServerIntegrationUserInteraction', () => {
       expect(clientField[valueKey]).toBe(changedValue);
     };
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not blow away user-entered text on successful reconnect to an uncontrolled input', () =>
+    it.skipIf(__VUACT_SKIP_TEST__)('should not blow away user-entered text on successful reconnect to an uncontrolled input', () =>
       testUserInteractionBeforeClientRender(<input defaultValue="Hello" />));
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not blow away user-entered text on successful reconnect to a controlled input', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not blow away user-entered text on successful reconnect to a controlled input', async () => {
       let changeCount = 0;
       await testUserInteractionBeforeClientRender(
         <ControlledInput onChange={() => changeCount++} />,
@@ -291,14 +291,14 @@ describe('ReactDOMServerIntegrationUserInteraction', () => {
       expect(changeCount).toBe(0);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not blow away user-interaction on successful reconnect to an uncontrolled range input', () =>
+    it.skipIf(__VUACT_SKIP_TEST__)('should not blow away user-interaction on successful reconnect to an uncontrolled range input', () =>
       testUserInteractionBeforeClientRender(
         <input type="text" defaultValue="0.5" />,
         '0.5',
         '1',
       ));
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not blow away user-interaction on successful reconnect to a controlled range input', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not blow away user-interaction on successful reconnect to a controlled range input', async () => {
       let changeCount = 0;
       await testUserInteractionBeforeClientRender(
         <ControlledInput
@@ -312,7 +312,7 @@ describe('ReactDOMServerIntegrationUserInteraction', () => {
       expect(changeCount).toBe(0);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not blow away user-entered text on successful reconnect to an uncontrolled checkbox', () =>
+    it.skipIf(__VUACT_SKIP_TEST__)('should not blow away user-entered text on successful reconnect to an uncontrolled checkbox', () =>
       testUserInteractionBeforeClientRender(
         <input type="checkbox" defaultChecked={true} />,
         true,
@@ -320,7 +320,7 @@ describe('ReactDOMServerIntegrationUserInteraction', () => {
         'checked',
       ));
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not blow away user-entered text on successful reconnect to a controlled checkbox', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not blow away user-entered text on successful reconnect to a controlled checkbox', async () => {
       let changeCount = 0;
       await testUserInteractionBeforeClientRender(
         <ControlledCheckbox onChange={() => changeCount++} />,
@@ -346,7 +346,7 @@ describe('ReactDOMServerIntegrationUserInteraction', () => {
       expect(changeCount).toBe(0);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not blow away user-selected value on successful reconnect to an uncontrolled select', () =>
+    it.skipIf(__VUACT_SKIP_TEST__)('should not blow away user-selected value on successful reconnect to an uncontrolled select', () =>
       testUserInteractionBeforeClientRender(
         <select defaultValue="Hello">
           <option key="1" value="Hello">
@@ -358,7 +358,7 @@ describe('ReactDOMServerIntegrationUserInteraction', () => {
         </select>,
       ));
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not blow away user-selected value on successful reconnect to an controlled select', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not blow away user-selected value on successful reconnect to an controlled select', async () => {
       let changeCount = 0;
       await testUserInteractionBeforeClientRender(
         <ControlledSelect onChange={() => changeCount++} />,

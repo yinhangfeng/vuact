@@ -19,7 +19,7 @@ Vuact = Vue + React 是一个在 Vue3 环境下模拟 React 运行时的兼容�
 - 兼容 React18 与之前所有版本（React19 支持开发中）
 - Vue React 组件互相调用，随意嵌套
 - 扩展 Vue React，Vuact 相当于 Vue 和 React 的并集，可在 React 组件中直接使用 Vue 的 reactive 特性
-- 经过测试，通过 React 大部分核心测试用例
+- 已使用部分 React 上游测试用例验证，兼容范围仍在持续扩展
 
 ## Hello World
 React 组件 `Select.tsx`:
@@ -204,14 +204,12 @@ pnpm examples
 ## 兼容性
 - Vuact 目前主要兼容 React 16-18，同时已经实现 React19 的大部分特性
 - Vuact 只发布了 esm 版本而 React 是 cjs 的，可能会碰到 cjs 引用 esm 的问题，请使用现代构建工具
-- Vuact 本质是基于 Vue 的，存在一些局限性无法完全模拟 React
-  - Vue 采用的是递归渲染，无法实现 React 并发渲染特性
-  - Vue 采用的是边递归渲染边修改 DOM，没有 React 的 commit 机制，所以 useInsertionEffect 以及 getSnapshotBeforeUpdate 的调用时机与 React 不同
-- @vue/runtime-dom 无法与 react-dom 对齐的地方
-  - react-dom 的 SyntheticEvent 系统实现了一套与标准 web 不同的事件系统，比如 input 输入时会触发 change 事件
-  - react-dom 对一些原生 dom 做了特殊处理，比如 input form 等
+- Vuact 通过 Vue 递归渲染而不是 React Fiber 工作，因此并发渲染、中断/重放以及精确的 commit/effect 时序无法完全一致，可能影响 `useInsertionEffect`、`getSnapshotBeforeUpdate`、Suspense、transition 和 `flushSync`
+- DOM 事件基于 Vue 和标准浏览器事件语义，并未完整复刻 React SyntheticEvent；事件委托及 `input`/`change` 等合成行为可能存在差异
+- React 针对表单控件、hydration/流式 SSR、legacy context/string ref 及部分开发期警告的测试覆盖仍不完整，相关行为可能存在差异
 - 不支持 React19 RSC
-- 其它未完全对齐 React 的地方请在本项目搜索 `TODO vuact` 结合具体测试用例查看，按重要程度分为 `TODO vuact0` `TODO vuact1` `TODO vuact2` `TODO vuact3`，`TODO vuact0` 的影响最大
+- 自定义 reconciler、persistent renderer、Fiber Profiler 和 DevTools Fiber 集成等 React 内部能力不属于 Vuact 的兼容目标
+- 已验证范围及剩余差异见 [React 18 上游测试兼容性报告](docs/react-18-upstream-test-report.md)。代码级差异可搜索 `TODO vuact0` 至 `TODO vuact3`，其中 `vuact0` 影响最大
 
 ## 高级配置
 

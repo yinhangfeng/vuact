@@ -179,7 +179,7 @@ describe('ReactDOMServerIntegration - Untrusted URLs', () => {
   );
 });
 
-describe.skipIf(__VUACT_SKIP_TEST__, 'ReactDOMServerIntegration - Untrusted URLs - disableJavaScriptURLs', () => {
+describe.skipIf(__VUACT_SKIP_TEST__)('ReactDOMServerIntegration - Untrusted URLs - disableJavaScriptURLs', () => {
   function initModules() {
     jest.resetModuleRegistry();
     const ReactFeatureFlags = require('shared/ReactFeatureFlags');

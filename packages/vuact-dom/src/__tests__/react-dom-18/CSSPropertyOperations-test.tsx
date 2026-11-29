@@ -79,16 +79,15 @@ describe('CSSPropertyOperations', () => {
     expect(/style=".*"/.test(root.innerHTML)).toBe(true);
   });
 
-  // TODO vuact3
-  // it('should not set style attribute when no styles exist', async () => {
-  //   const styles = {
-  //     backgroundColor: null,
-  //     display: null,
-  //   };
-  //   const div = <div style={styles} />;
-  //   const html = await ReactDOMServer.renderToString(div);
-  //   expect(/style=/.test(html)).toBe(false);
-  // });
+  it('should not set style attribute when no styles exist', async () => {
+    const styles = {
+      backgroundColor: null,
+      display: null,
+    };
+    const div = <div style={styles} />;
+    const html = await ReactDOMServer.renderToString(div);
+    expect(/style=/.test(html)).toBe(false);
+  });
 
   it('should warn when using hyphenated style names', () => {
     class Comp extends React.Component {

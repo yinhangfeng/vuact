@@ -104,7 +104,7 @@ it('flushes effects on every call', () => {
 });
 
 // @gate __DEV__
-it.skipIf(__VUACT_SKIP_TEST__, "should keep flushing effects until they're done", () => {
+it.skipIf(__VUACT_SKIP_TEST__)("should keep flushing effects until they're done", () => {
   function App() {
     const [ctr, setCtr] = React.useState(0);
     React.useEffect(() => {
@@ -123,7 +123,7 @@ it.skipIf(__VUACT_SKIP_TEST__, "should keep flushing effects until they're done"
 });
 
 // @gate __DEV__
-it.skipIf(__VUACT_SKIP_TEST2__, 'should flush effects only on exiting the outermost act', () => {
+it.skipIf(__VUACT_SKIP_TEST2__)('should flush effects only on exiting the outermost act', () => {
   function App() {
     React.useEffect(() => {
       yields.push(0);
@@ -144,7 +144,7 @@ it.skipIf(__VUACT_SKIP_TEST2__, 'should flush effects only on exiting the outerm
 });
 
 // @gate __DEV__
-it.skipIf(__VUACT_SKIP_TEST2__, 'can handle cascading promises', async () => {
+it.skipIf(__VUACT_SKIP_TEST2__)('can handle cascading promises', async () => {
   // this component triggers an effect, that waits a tick,
   // then sets state. repeats this 5 times.
   function App() {

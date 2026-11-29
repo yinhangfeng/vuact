@@ -9,6 +9,18 @@ export const act: typeof React.act = function act(callback: any): any {
 
   const result = callback();
 
+  if (result && typeof result.then === 'function') {
+    return {
+      then(resolve: any, reject: any) {
+        result.then((value: any) => {
+          flushAll();
+          flushAll();
+          resolve(value);
+        }, reject);
+      },
+    };
+  }
+
   flushAll();
   flushAll();
 

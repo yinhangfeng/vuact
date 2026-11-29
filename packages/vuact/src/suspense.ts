@@ -1,6 +1,7 @@
 import {
   createVNode,
   defineComponent,
+  getCurrentInstance,
   KeepAlive,
   onErrorCaptured,
   shallowRef,
@@ -40,6 +41,7 @@ const VSuspense = defineComponent({
     },
   },
   setup(props, { slots }) {
+    const suspenseInstance = getCurrentInstance();
     const renderContext = useRenderContext();
     const config = useConfig();
     const suspended = shallowRef(false);
@@ -73,10 +75,24 @@ const VSuspense = defineComponent({
         if (errorInstance._$shouldDestroy) {
           updateInstance = errorInstance.parent;
         }
+        let retryInstance = updateInstance;
+        for (
+          let current = updateInstance;
+          current && current !== suspenseInstance;
+          current = current.parent
+        ) {
+          if (
+            (current as VuactComponentInternalInstance)
+              ._$vuactInternalInstance ||
+            (current as any)._$forceUpdate
+          ) {
+            retryInstance = current;
+          }
+        }
         const internalInstance = (
-          updateInstance as VuactComponentInternalInstance
+          retryInstance as VuactComponentInternalInstance
         )?._$vuactInternalInstance;
-        const forceUpdate = (updateInstance as any)?._$forceUpdate;
+        const forceUpdate = (retryInstance as any)?._$forceUpdate;
         if (internalInstance || forceUpdate || errorInstance._$shouldDestroy) {
           finishCallbacks.push(() => {
             if (errorInstance._$shouldDestroy) {

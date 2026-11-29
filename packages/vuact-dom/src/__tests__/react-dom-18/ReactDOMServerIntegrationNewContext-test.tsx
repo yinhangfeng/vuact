@@ -39,7 +39,7 @@ describe.skip('ReactDOMServerIntegration', () => {
     resetModules();
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'context', function() {
+  describe.skipIf(__VUACT_SKIP_TEST__)('context', function() {
     let Context, PurpleContextProvider, RedContextProvider, Consumer;
     beforeEach(() => {
       Context = React.createContext('none');
@@ -395,7 +395,7 @@ describe.skip('ReactDOMServerIntegration', () => {
       },
     );
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not pollute parallel node streams', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not pollute parallel node streams', () => {
       const LoggedInUser = React.createContext();
 
       const AppWithUser = user => (
@@ -440,7 +440,7 @@ describe.skip('ReactDOMServerIntegration', () => {
       expect(streamBob.read()).toBe('<header>Bob</header><footer>Bob</footer>');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not pollute parallel node streams when many are used', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not pollute parallel node streams when many are used', () => {
       const CurrentIndex = React.createContext();
 
       const NthRender = index => (
@@ -508,7 +508,7 @@ describe.skip('ReactDOMServerIntegration', () => {
       }
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'does not pollute sync renders after an error', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('does not pollute sync renders after an error', async () => {
       const LoggedInUser = React.createContext('default');
       const Crash = () => {
         throw new Error('Boo!');

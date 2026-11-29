@@ -20,7 +20,7 @@ describe.skip('ReactIncrementalUpdatesMinimalism', () => {
     ReactNoop = require('react-noop-renderer');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should render a simple component', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should render a simple component', () => {
     function Child() {
       return <div>Hello World</div>;
     }
@@ -42,7 +42,7 @@ describe.skip('ReactIncrementalUpdatesMinimalism', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should not diff referentially equal host elements', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should not diff referentially equal host elements', () => {
     function Leaf(props) {
       return (
         <span>
@@ -80,7 +80,7 @@ describe.skip('ReactIncrementalUpdatesMinimalism', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'should not diff parents of setState targets', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('should not diff parents of setState targets', () => {
     let childInst;
 
     function Leaf(props) {

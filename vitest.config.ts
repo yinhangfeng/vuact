@@ -4,6 +4,24 @@ import react from '@vitejs/plugin-react';
 import commonjs from 'vite-plugin-commonjs';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
+export const REACT_18_TEST_INCLUDE = [
+  'packages/vuact/src/__tests__/react-18/**/*test?(.internal).?(c|m)[jt]s?(x)',
+  'packages/vuact/src/__tests__/react-reconciler-18/**/*test?(.internal).?(c|m)[jt]s?(x)',
+  'packages/vuact-dom/src/__tests__/react-dom-18/**/*test?(.internal).?(c|m)[jt]s?(x)',
+];
+
+export const VUACT_TEST_EXCLUDE = [
+  ...configDefaults.exclude,
+  './scripts/temp',
+  './playground',
+  'packages/vuact/src/__tests__/react-18/**',
+  'packages/vuact/src/__tests__/react-reconciler-18/**',
+  'packages/vuact-dom/src/__tests__/react-dom-18/**',
+  'packages/vuact/src/__tests__/react-19/**',
+  'packages/vuact/src/__tests__/react-reconciler-19/**',
+  'packages/vuact-dom/src/__tests__/react-dom-19/**',
+];
+
 export default defineConfig(() => {
   return {
     test: {
@@ -25,6 +43,31 @@ export default defineConfig(() => {
               // '**/__tests__/react-reconciler-19/**/*-test?(.internal).?(c|m)[jt]s?(x)',
               // '**/__tests__/react-reconciler-19/ReactUse-test.*',
             ],
+            exclude: VUACT_TEST_EXCLUDE,
+            deps: {
+              optimizer: {
+                web: {
+                  enabled: false,
+                },
+              },
+            },
+            testTimeout: 4000,
+          },
+          plugins: createVuactTestPlugins(),
+          resolve: {
+            alias: createVuactTestAliases(),
+          },
+        },
+        {
+          test: {
+            name: 'react18',
+            globals: true,
+            environment: 'jsdom',
+            setupFiles: ['./test/setup-environment.ts', './test/setup.ts'],
+            coverage: {
+              provider: 'istanbul' as const,
+            },
+            include: REACT_18_TEST_INCLUDE,
             exclude: [
               ...configDefaults.exclude,
               './scripts/temp',
@@ -39,57 +82,43 @@ export default defineConfig(() => {
             },
             testTimeout: 4000,
           },
-          plugins: [
-            nodePolyfills({
-              include: ['stream', 'util'],
-            }),
-            commonjs(),
-            testAliasPlugin(),
-            // vue(),
-            // XXX 需要 NODE_ENV=production 否则会带上 @babel/plugin-transform-react-jsx-self 导致一些 element 比对的测试用例失败
-            react({
-              jsxImportSource: 'react',
-              jsxRuntime: 'classic',
-            }),
-          ],
+          plugins: createVuactTestPlugins(),
           resolve: {
-            alias: {
-              //   'react/jsx-runtime': resolve(
-              //     __dirname,
-              //     'packages/vuact/src/jsx-runtime'
-              //   ),
-              //   'react/jsx-dev-runtime': resolve(
-              //     __dirname,
-              //     'packages/vuact/src/jsx-dev-runtime'
-              //   ),
-              //   react: resolve(__dirname, 'packages/vuact'),
-              //   'react-dom/test-utils': resolve(
-              //     __dirname,
-              //     'packages/vuact-dom/src/test-utils'
-              //   ),
-              //   'react-dom/client': resolve(__dirname, 'packages/vuact-dom/src/client'),
-              //   'react-dom/server': resolve(__dirname, 'packages/vuact-dom/src/server'),
-              //   'react-dom': resolve(__dirname, 'packages/vuact-dom'),
-              //   'shared/ReactFeatureFlags': resolve(
-              //     __dirname,
-              //     'packages/vuact-shared/src/ReactFeatureFlags'
-              //   ),
-              //   // 'internal-test-utils': resolve(
-              //   //   __dirname,
-              //   //   'test/react-internal-test-utils'
-              //   // ),
-              'react-test-renderer': resolve(
-                __dirname,
-                'packages/vuact-test-renderer'
-              ),
-              'react-noop-renderer': resolve(
-                __dirname,
-                'packages/vuact-noop-renderer'
-              ),
-              'jest-react': resolve(__dirname, 'test/jest-react-mock'),
-              //   'scheduler/unstable_mock': resolve(__dirname, 'test/scheduler-mock'),
-              //   scheduler: resolve(__dirname, 'test/scheduler-mock'),
+            alias: createVuactTestAliases(),
+          },
+        },
+        {
+          test: {
+            name: 'react19',
+            globals: true,
+            environment: 'jsdom',
+            setupFiles: ['./test/setup-environment.ts', './test/setup.ts'],
+            coverage: {
+              provider: 'istanbul' as const,
             },
+            include: [
+              'packages/vuact/src/__tests__/react-19/**/*test?(.internal).?(c|m)[jt]s?(x)',
+              'packages/vuact/src/__tests__/react-reconciler-19/**/*test?(.internal).?(c|m)[jt]s?(x)',
+              'packages/vuact-dom/src/__tests__/react-dom-19/**/*test?(.internal).?(c|m)[jt]s?(x)',
+              'test/react-19-test-utils.test.ts',
+            ],
+            exclude: [
+              ...configDefaults.exclude,
+              './scripts/temp',
+              './playground',
+            ],
+            deps: {
+              optimizer: {
+                web: {
+                  enabled: false,
+                },
+              },
+            },
+            testTimeout: 4000,
+          },
+          plugins: createVuactTestPlugins(),
+          resolve: {
+            alias: createVuactTestAliases(),
           },
         },
         {
@@ -117,6 +146,31 @@ export default defineConfig(() => {
     },
   };
 });
+
+function createVuactTestPlugins() {
+  return [
+    nodePolyfills({
+      include: ['stream', 'util'],
+    }),
+    commonjs(),
+    testAliasPlugin(),
+    // XXX 需要 NODE_ENV=production，否则 @babel/plugin-transform-react-jsx-self
+    // 会导致部分 element 比对用例失败。
+    react({
+      jsxImportSource: 'react',
+      jsxRuntime: 'classic',
+    }),
+  ];
+}
+
+function createVuactTestAliases() {
+  return {
+    'react-test-renderer': resolve(__dirname, 'packages/vuact-test-renderer'),
+    'react-noop-renderer': resolve(__dirname, 'packages/vuact-noop-renderer'),
+    'jest-react': resolve(__dirname, 'test/jest-react-mock'),
+    'internal-test-utils': resolve(__dirname, 'test/react-19-test-utils.ts'),
+  };
+}
 
 function testAliasPlugin() {
   const alias: Record<string, string> = {

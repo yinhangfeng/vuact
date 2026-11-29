@@ -204,7 +204,7 @@ describe('ReactDOMRoot', () => {
     expect(container.textContent).toEqual('dc');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws a good message on invalid containers', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws a good message on invalid containers', () => {
     expect(() => {
       ReactDOMClient.createRoot(<div>Hi</div>);
     }).toThrow('createRoot(...): Target container is not a DOM element.');
@@ -262,7 +262,7 @@ describe('ReactDOMRoot', () => {
     expect(Scheduler).toHaveYielded(['callback']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'warns when unmounting with legacy API (no previous content)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('warns when unmounting with legacy API (no previous content)', () => {
     const root = ReactDOMClient.createRoot(container);
     root.render(<div>Hi</div>);
     Scheduler.unstable_flushAll();
@@ -288,7 +288,7 @@ describe('ReactDOMRoot', () => {
     expect(container.textContent).toEqual('');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'warns when unmounting with legacy API (has previous content)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('warns when unmounting with legacy API (has previous content)', () => {
     // Currently createRoot().render() doesn't clear this.
     container.appendChild(document.createElement('div'));
     // The rest is the same as test above.
@@ -375,7 +375,7 @@ describe('ReactDOMRoot', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'opts-in to concurrent default updates', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('opts-in to concurrent default updates', async () => {
     const root = ReactDOMClient.createRoot(container, {
       unstable_concurrentUpdatesByDefault: true,
     });
@@ -421,7 +421,7 @@ describe('ReactDOMRoot', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws if an unmounted root is updated', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if an unmounted root is updated', async () => {
     const root = ReactDOMClient.createRoot(container);
     await act(async () => {
       root.render('Hi');
@@ -466,7 +466,7 @@ describe('ReactDOMRoot', () => {
   });
 
   // @gate disableCommentsAsDOMContainers
-  it.skipIf(__VUACT_SKIP_TEST__, 'errors if container is a comment node', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('errors if container is a comment node', () => {
     // This is an old feature used by www. Disabled in the open source build.
     const div = document.createElement('div');
     div.innerHTML = '<!-- react-mount-point-unstable -->';

@@ -25,7 +25,7 @@ describe.skip('ReactInterleavedUpdates', () => {
     return text;
   }
 
-  test.skipIf(__VUACT_SKIP_TEST2__, 'update during an interleaved event is not processed during the current render', async () => {
+  test.skipIf(__VUACT_SKIP_TEST2__)('update during an interleaved event is not processed during the current render', async () => {
     const updaters = [];
 
     function Child() {
@@ -88,7 +88,7 @@ describe.skip('ReactInterleavedUpdates', () => {
   });
 
   // @gate !enableSyncDefaultUpdates
-  test.skipIf(__VUACT_SKIP_TEST2__, 'low priority update during an interleaved event is not processed during the current render', async () => {
+  test.skipIf(__VUACT_SKIP_TEST2__)('low priority update during an interleaved event is not processed during the current render', async () => {
     // Same as previous test, but the interleaved update is lower priority than
     // the in-progress render.
     const updaters = [];
@@ -142,7 +142,7 @@ describe.skip('ReactInterleavedUpdates', () => {
     expect(root).toMatchRenderedOutput('222');
   });
 
-  test.skipIf(__VUACT_SKIP_TEST2__, 'regression for #24350: does not add to main update queue until interleaved update queue has been cleared', async () => {
+  test.skipIf(__VUACT_SKIP_TEST2__)('regression for #24350: does not add to main update queue until interleaved update queue has been cleared', async () => {
     let setStep;
     function App() {
       const [step, _setState] = useState(0);

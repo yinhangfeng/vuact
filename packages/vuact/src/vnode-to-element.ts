@@ -22,6 +22,11 @@ import type {
 import { setRawRef } from './utils/vue';
 import { ELEMENT_SLOT_PREFIX } from './constants';
 import { Fragment } from './fragment';
+import {
+  applyVueInteropProps,
+  applyVueInteropSlots,
+  type VueInteropConfig,
+} from './vue-interop';
 
 /**
  * vue vnode 转 react element
@@ -99,9 +104,10 @@ function nativeVNodeToElement(vnode: VNode) {
 function fragmentVNodeToElement(vnode: VNode) {
   return createBaseElement(
     Fragment,
-    null,
-    vnode.key,
-    vNodeToElement(vnode.children as any)
+    {
+      children: vNodeToElement(vnode.children as any),
+    },
+    vnode.key
   );
 }
 
@@ -250,15 +256,26 @@ export function componentToElement(
   slots: Record<string, any>,
   ref?: VuactElement['ref'],
   slotsTransformConfig?: Record<string, SlotTransformConfig>,
-  vuePropsTransformConfig?: VuePropsTransformConfig
+  vuePropsTransformConfig?: VuePropsTransformConfig,
+  vueInterop?: VueInteropConfig
 ) {
   const props = vuePropsToReactProps(attrs);
   applyVuePropsTransform(props, attrs, vuePropsTransformConfig);
+  applyVueInteropProps(props, vueInterop);
+  const { props: interopProps, handledSlots } = applyVueInteropSlots(
+    props,
+    slots,
+    vueInterop
+  );
 
   // 处理 slots
   // TODO 延迟计算?
   // TODO 使用 vnode.children 避免 warning?
   for (const key in slots) {
+    if (handledSlots.has(key)) {
+      continue;
+    }
+
     const slot = slots[key];
     if (!slot) {
       continue;
@@ -327,12 +344,12 @@ export function componentToElement(
         prop = slot;
       }
     }
-    props[propName] = prop;
+    interopProps[propName] = prop;
   }
 
   return createBaseElementWithDefaultProps(
     componentType,
-    props,
+    interopProps,
     null,
     ref,
     undefined,

@@ -11,6 +11,7 @@ import type { SchedulerJob } from './scheduler';
 import { propsWithoutRef } from './utils/props-without-ref';
 import { EMPTY_FUNC } from './constants';
 import { useGlobalChildContext } from './context';
+import { isThenable } from './thenable';
 
 function enqueueUpdateState(
   this: VuactInternalClassInstance,
@@ -106,6 +107,9 @@ export function setupClassInternalInstance(
       internalInstance.errorCaptured = function errorCaptured(error: any) {
         if (!internalInstance.element) {
           // 已经 unmouted 的组件不能作为 error boundary
+          return;
+        }
+        if (isThenable(error)) {
           return;
         }
         if (componentType.getDerivedStateFromError) {

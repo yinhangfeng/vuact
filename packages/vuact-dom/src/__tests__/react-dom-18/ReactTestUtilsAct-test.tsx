@@ -127,7 +127,7 @@ function runActTests(label, render, unmount, rerender) {
       document.body.removeChild(container);
     });
 
-    describe.skipIf(__VUACT_SKIP_TEST__, 'sync', () => {
+    describe.skipIf(__VUACT_SKIP_TEST__)('sync', () => {
       // @gate __DEV__
       it('can use act to flush effects', () => {
         function App() {
@@ -300,7 +300,7 @@ function runActTests(label, render, unmount, rerender) {
         );
       });
 
-      describe.skipIf(__VUACT_SKIP_TEST__, 'fake timers', () => {
+      describe.skipIf(__VUACT_SKIP_TEST__)('fake timers', () => {
         beforeEach(() => {
           jest.useFakeTimers();
         });
@@ -410,7 +410,7 @@ function runActTests(label, render, unmount, rerender) {
       });
     });
 
-    describe.skipIf(__VUACT_SKIP_TEST__, 'asynchronous tests', () => {
+    describe.skipIf(__VUACT_SKIP_TEST__)('asynchronous tests', () => {
       // @gate __DEV__
       it('works with timeouts', async () => {
         function App() {
@@ -601,7 +601,7 @@ function runActTests(label, render, unmount, rerender) {
       });
 
       // @gate __DEV__
-      it.skipIf(__VUACT_SKIP_TEST__, 'should propagate errors from effects - sync', () => {
+      it.skipIf(__VUACT_SKIP_TEST__)('should propagate errors from effects - sync', () => {
         function App() {
           React.useEffect(() => {
             throw new Error('oh no');
@@ -696,7 +696,7 @@ function runActTests(label, render, unmount, rerender) {
       });
     });
 
-    describe.skipIf(__VUACT_SKIP_TEST__, 'suspense', () => {
+    describe.skipIf(__VUACT_SKIP_TEST__)('suspense', () => {
       if (__DEV__ && __EXPERIMENTAL__) {
         // todo - remove __DEV__ check once we start using testing builds
 
@@ -781,7 +781,7 @@ function runActTests(label, render, unmount, rerender) {
         });
       }
     });
-    describe.skipIf(__VUACT_SKIP_TEST__, 'throw in prod mode', () => {
+    describe.skipIf(__VUACT_SKIP_TEST__)('throw in prod mode', () => {
       // @gate !__DEV__
       it('warns if you try to use act() in prod mode', () => {
         expect(() => act(() => {})).toThrow(

@@ -135,7 +135,7 @@ describe('ReactCompositeComponent', () => {
       expect(el.textContent).toBe('');
     });
   } else {
-    it.skipIf(__VUACT_SKIP_TEST__, 'should support module pattern components', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should support module pattern components', () => {
       function Child({test}) {
         return {
           render() {
@@ -402,7 +402,7 @@ describe('ReactCompositeComponent', () => {
     expect(cbCalled).toBe(false);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should warn when rendering a class with a render method that does not extend React.Component', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn when rendering a class with a render method that does not extend React.Component', () => {
     const container = document.createElement('div');
     class ClassWithRenderNotExtended {
       render() {
@@ -425,7 +425,7 @@ describe('ReactCompositeComponent', () => {
     }).toThrow(TypeError);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should warn about `setState` in render', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn about `setState` in render', () => {
     const container = document.createElement('div');
 
     let renderedState = -1;
@@ -471,7 +471,7 @@ describe('ReactCompositeComponent', () => {
     ReactDOM.render(<Component prop={123} />, container);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should cleanup even if render() fatals', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should cleanup even if render() fatals', () => {
     class BadComponent extends React.Component {
       render() {
         throw new Error();
@@ -955,7 +955,7 @@ describe('ReactCompositeComponent', () => {
     expect(div.children[0].id).toBe('aliens');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should trigger componentWillReceiveProps for context changes', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should trigger componentWillReceiveProps for context changes', async () => {
     let contextChanges = 0;
     let propChanges = 0;
 
@@ -1435,7 +1435,7 @@ describe('ReactCompositeComponent', () => {
     expect(count).toBe(1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'prepares new child before unmounting old', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('prepares new child before unmounting old', () => {
     const log = [];
 
     class Spy extends React.Component {
@@ -1684,7 +1684,7 @@ describe('ReactCompositeComponent', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should return a meaningful warning when constructor is returned', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should return a meaningful warning when constructor is returned', () => {
     class RenderTextInvalidConstructor extends React.Component {
       constructor(props) {
         super(props);
@@ -1729,7 +1729,7 @@ describe('ReactCompositeComponent', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should return error if render is not defined', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should return error if render is not defined', () => {
     class RenderTestUndefinedRender extends React.Component {}
 
     expect(() => {

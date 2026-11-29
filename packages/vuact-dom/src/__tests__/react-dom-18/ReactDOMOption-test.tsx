@@ -86,7 +86,7 @@ describe('ReactDOMOption', () => {
     ReactTestUtils.renderIntoDocument(el);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should ignore null/undefined/false children without warning', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should ignore null/undefined/false children without warning', () => {
     const stub = (
       <option>
         {1} {false}
@@ -100,7 +100,7 @@ describe('ReactDOMOption', () => {
     expect(node.innerHTML).toBe('1  2');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw on object children', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw on object children', () => {
     expect(() => {
       ReactTestUtils.renderIntoDocument(<option>{{}}</option>);
     }).toThrow('Objects are not valid as a React child');
@@ -212,7 +212,7 @@ describe('ReactDOMOption', () => {
     expect(node.selectedIndex).toEqual(2);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'generates a warning and hydration error when an invalid nested tag is used as a child', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('generates a warning and hydration error when an invalid nested tag is used as a child', async () => {
     const ref = React.createRef();
     const children = (
       <select readOnly={true} value="bar">

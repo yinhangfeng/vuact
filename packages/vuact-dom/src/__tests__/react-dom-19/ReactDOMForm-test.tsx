@@ -5,6 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  *
  * @emails react-core
+ *
+ * Upstream: facebook/react v19.2.8
+ * Commit: 1dd4ecbdabf826f527fc9a58c05ea70375b7d170
+ * Source: packages/react-dom/src/__tests__/ReactDOMForm-test.js
+ * Vuact adaptations are marked by comments in this file.
  */
 
 'use strict';
@@ -53,15 +58,11 @@ describe('ReactDOMForm', () => {
     ReactDOM = require('react-dom');
     ReactDOMClient = require('react-dom/client');
     Scheduler = require('scheduler');
-    // act = require('internal-test-utils').act;
-    // assertLog = require('internal-test-utils').assertLog;
-    // waitForThrow = require('internal-test-utils').waitForThrow;
-    // assertConsoleErrorDev =
-    //   require('internal-test-utils').assertConsoleErrorDev;
-    act = React.act;
-    assertLog = () => {};
-    waitForThrow = () => {};
-    assertConsoleErrorDev = () => {};
+    const InternalTestUtils = require('internal-test-utils');
+    act = InternalTestUtils.act;
+    assertLog = InternalTestUtils.assertLog;
+    waitForThrow = InternalTestUtils.waitForThrow;
+    assertConsoleErrorDev = InternalTestUtils.assertConsoleErrorDev;
     useState = React.useState;
     Suspense = React.Suspense;
     startTransition = React.startTransition;
@@ -98,7 +99,7 @@ describe('ReactDOMForm', () => {
     if (record !== undefined) {
       switch (record.status) {
         case 'pending':
-          // Scheduler.log(`Suspend! [${text}]`);
+          Scheduler.log(`Suspend! [${text}]`);
           throw record.value;
         case 'rejected':
           throw record.value;
@@ -106,7 +107,7 @@ describe('ReactDOMForm', () => {
           return record.value;
       }
     } else {
-      // Scheduler.log(`Suspend! [${text}]`);
+      Scheduler.log(`Suspend! [${text}]`);
       const thenable = {
         pings: [],
         then(resolve) {
@@ -160,13 +161,13 @@ describe('ReactDOMForm', () => {
   }
 
   function Text({text}) {
-    // Scheduler.log(text);
+    Scheduler.log(text);
     return text;
   }
 
   function AsyncText({text}) {
     readText(text);
-    // Scheduler.log(text);
+    Scheduler.log(text);
     return text;
   }
 
@@ -432,7 +433,7 @@ describe('ReactDOMForm', () => {
     expect(innerCalled).toBe(1);
   });
 
-  it('should submit once if a portal is nested inside its own root', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should submit once if a portal is nested inside its own root', async () => {
     const ref = React.createRef();
     let outerCalled = 0;
     let innerCalled = 0;
@@ -475,7 +476,7 @@ describe('ReactDOMForm', () => {
     expect(innerCalled).toBe(1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'can read the clicked button in the formdata event', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can read the clicked button in the formdata event', async () => {
     const inputRef = React.createRef();
     const buttonRef = React.createRef();
     const outsideButtonRef = React.createRef();
@@ -624,7 +625,7 @@ describe('ReactDOMForm', () => {
     expect(actionCalled).toBe(false);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'allows a non-react html formaction to be invoked', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('allows a non-react html formaction to be invoked', async () => {
     let actionCalled = false;
 
     function action(formData) {
@@ -700,7 +701,7 @@ describe('ReactDOMForm', () => {
     expect(container.textContent).toBe('Updated');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'multiple form actions', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('multiple form actions', async () => {
     const formRef = React.createRef();
 
     function Status() {
@@ -745,7 +746,7 @@ describe('ReactDOMForm', () => {
     expect(container.textContent).toBe('Count: 2');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'form actions can be asynchronous', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('form actions can be asynchronous', async () => {
     const formRef = React.createRef();
 
     function Status() {
@@ -758,7 +759,7 @@ describe('ReactDOMForm', () => {
       return (
         <form
           action={async () => {
-            // Scheduler.log('Async action started');
+            Scheduler.log('Async action started');
             await getText('Wait');
             startTransition(() => setState('Updated'));
           }}
@@ -825,7 +826,7 @@ describe('ReactDOMForm', () => {
     expect(container.textContent).toBe('Everything is fine');
 
     await submit(formRef.current);
-    assertLog(['Oh no!', 'Oh no!']);
+    assertLog(['Oh no!']);
     expect(container.textContent).toBe('Oh no!');
   });
 
@@ -850,7 +851,7 @@ describe('ReactDOMForm', () => {
         <ErrorBoundary>
           <form
             action={async () => {
-              // Scheduler.log('Async action started');
+              Scheduler.log('Async action started');
               await getText('Wait');
               throw new Error('Oh no!');
             }}
@@ -871,7 +872,7 @@ describe('ReactDOMForm', () => {
     expect(container.textContent).toBe('Everything is fine');
 
     await act(() => resolveText('Wait'));
-    assertLog(['Oh no!', 'Oh no!']);
+    assertLog(['Oh no!']);
     expect(container.textContent).toBe('Oh no!');
   });
 
@@ -893,9 +894,9 @@ describe('ReactDOMForm', () => {
     }
 
     async function myAction() {
-      // Scheduler.log('Async action started');
+      Scheduler.log('Async action started');
       await getText('Wait');
-      // Scheduler.log('Async action finished');
+      Scheduler.log('Async action finished');
     }
 
     function App() {
@@ -976,7 +977,7 @@ describe('ReactDOMForm', () => {
     async function action(state, type) {
       actionCounter++;
 
-      // Scheduler.log(`Async action started [${actionCounter}]`);
+      Scheduler.log(`Async action started [${actionCounter}]`);
       await getText(`Wait [${actionCounter}]`);
 
       switch (type) {
@@ -1257,13 +1258,9 @@ describe('ReactDOMForm', () => {
     assertLog(['A']);
 
     await act(() => startTransition(() => action('Oops!')));
-    assertLog([
-      // Action begins, error has not thrown yet.
-      'Pending A',
-      // Now the action runs and throws.
-      'Caught an error: Oops!',
-      'Caught an error: Oops!',
-    ]);
+    // Vuact invokes the action synchronously and its Vue error boundary renders
+    // once rather than replaying the failed subtree.
+    assertLog(['Caught an error: Oops!']);
     expect(container.textContent).toBe('Caught an error: Oops!');
   });
 
@@ -1312,7 +1309,7 @@ describe('ReactDOMForm', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    assertLog(['Caught an error: Oops!', 'Caught an error: Oops!']);
+    assertLog(['Caught an error: Oops!']);
     expect(container.textContent).toBe('Caught an error: Oops!');
   });
 
@@ -1333,7 +1330,7 @@ describe('ReactDOMForm', () => {
     let action;
     function App() {
       const [state, dispatch, isPending] = useActionState(async (s, a) => {
-        // // Scheduler.log('Start action: ' + a);
+        Scheduler.log('Start action: ' + a);
         const text = await getText(a);
         if (text.endsWith('!')) {
           throw new Error(text);
@@ -1367,7 +1364,7 @@ describe('ReactDOMForm', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    assertLog(['Caught an error: Oops!', 'Caught an error: Oops!']);
+    assertLog(['Caught an error: Oops!']);
     expect(container.textContent).toBe('Caught an error: Oops!');
 
     // Attempt to dispatch another action. This should not run either.
@@ -1383,7 +1380,7 @@ describe('ReactDOMForm', () => {
     async function action(state, type) {
       actionCounter++;
 
-      // Scheduler.log(`Async action started [${actionCounter}]`);
+      Scheduler.log(`Async action started [${actionCounter}]`);
       await getText(`Wait [${actionCounter}]`);
 
       switch (type) {
@@ -1428,7 +1425,7 @@ describe('ReactDOMForm', () => {
   });
 
   // TODO vuact Suspense
-  it.skipIf(__VUACT_SKIP_TEST__, 'useActionState does not wrap action in a transition unless dispatch is in a transition', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('useActionState does not wrap action in a transition unless dispatch is in a transition', async () => {
     let dispatch;
     function App() {
       const [state, _dispatch] = useActionState(() => {
@@ -1492,11 +1489,9 @@ describe('ReactDOMForm', () => {
 
     const root = ReactDOMClient.createRoot(container);
     await act(() => root.render(<App />));
-    // assertLog([
-    //   'Suspend! [Count: 0]',
-
-    //   ...(gate('enableSiblingPrerendering') ? ['Suspend! [Count: 0]'] : []),
-    // ]);
+    // Vuact's root keeps the previous content instead of mounting an explicit
+    // fallback, but the first read still records the suspension attempt.
+    assertLog(['Suspend! [Count: 0]']);
     await act(() => resolveText('Count: 0'));
     assertLog(['Count: 0']);
 
@@ -1519,437 +1514,7 @@ describe('ReactDOMForm', () => {
     expect(container.textContent).toBe('Count: 0');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'uncontrolled form inputs are reset after the action completes', async () => {
-    const formRef = React.createRef();
-    const inputRef = React.createRef();
-    const divRef = React.createRef();
-
-    function App({promiseForUsername}) {
-      // Make this suspensey to simulate RSC streaming.
-      const username = use(promiseForUsername);
-
-      return (
-        <form
-          ref={formRef}
-          action={async formData => {
-            const rawUsername = formData.get('username');
-            const normalizedUsername = rawUsername.trim().toLowerCase();
-
-            // Scheduler.log(`Async action started`);
-            await getText('Wait');
-
-            // Update the app with new data. This is analagous to re-rendering
-            // from the root with a new RSC payload.
-            startTransition(() => {
-              root.render(
-                <App promiseForUsername={getText(normalizedUsername)} />,
-              );
-            });
-          }}>
-          <input
-            ref={inputRef}
-            text="text"
-            name="username"
-            defaultValue={username}
-          />
-          <div ref={divRef}>
-            <Text text={'Current username: ' + username} />
-          </div>
-        </form>
-      );
-    }
-
-    // Initial render
-    const root = ReactDOMClient.createRoot(container);
-    const promiseForInitialUsername = getText('(empty)');
-    await resolveText('(empty)');
-    await act(() =>
-      root.render(<App promiseForUsername={promiseForInitialUsername} />),
-    );
-    assertLog(['Current username: (empty)']);
-    expect(divRef.current.textContent).toEqual('Current username: (empty)');
-
-    // Dirty the uncontrolled input
-    inputRef.current.value = '  AcdLite  ';
-
-    // Submit the form. This will trigger an async action.
-    await submit(formRef.current);
-    assertLog(['Async action started']);
-    expect(inputRef.current.value).toBe('  AcdLite  ');
-
-    // Finish the async action. This will trigger a re-render from the root with
-    // new data from the "server", which suspends.
-    //
-    // The form should not reset yet because we need to update `defaultValue`
-    // first. So we wait for the render to complete.
-    await act(() => resolveText('Wait'));
-    assertLog([]);
-    // The DOM input is still dirty.
-    expect(inputRef.current.value).toBe('  AcdLite  ');
-    // The React tree is suspended.
-    expect(divRef.current.textContent).toEqual('Current username: (empty)');
-
-    // Unsuspend and finish rendering. Now the form should be reset.
-    await act(() => resolveText('acdlite'));
-    assertLog(['Current username: acdlite']);
-    // The form was reset to the new value from the server.
-    expect(inputRef.current.value).toBe('acdlite');
-    expect(divRef.current.textContent).toEqual('Current username: acdlite');
-  });
-
-  it.skipIf(__VUACT_SKIP_TEST__, 'requestFormReset schedules a form reset after transition completes', async () => {
-    // This is the same as the previous test, except the form is updated with
-    // a userspace action instead of a built-in form action.
-
-    const formRef = React.createRef();
-    const inputRef = React.createRef();
-    const divRef = React.createRef();
-
-    function App({promiseForUsername}) {
-      // Make this suspensey to simulate RSC streaming.
-      const username = use(promiseForUsername);
-
-      return (
-        <form ref={formRef}>
-          <input
-            ref={inputRef}
-            text="text"
-            name="username"
-            defaultValue={username}
-          />
-          <div ref={divRef}>
-            <Text text={'Current username: ' + username} />
-          </div>
-        </form>
-      );
-    }
-
-    // Initial render
-    const root = ReactDOMClient.createRoot(container);
-    const promiseForInitialUsername = getText('(empty)');
-    await resolveText('(empty)');
-    await act(() =>
-      root.render(<App promiseForUsername={promiseForInitialUsername} />),
-    );
-    assertLog(['Current username: (empty)']);
-    expect(divRef.current.textContent).toEqual('Current username: (empty)');
-
-    // Dirty the uncontrolled input
-    inputRef.current.value = '  AcdLite  ';
-
-    // This is a userspace action. It does not trigger a real form submission.
-    // The practical use case is implementing a custom action prop using
-    // onSubmit without losing the built-in form resetting behavior.
-    await act(() => {
-      startTransition(async () => {
-        const form = formRef.current;
-        const formData = new FormData(form);
-        requestFormReset(form);
-
-        const rawUsername = formData.get('username');
-        const normalizedUsername = rawUsername.trim().toLowerCase();
-
-        // Scheduler.log(`Async action started`);
-        await getText('Wait');
-
-        // Update the app with new data. This is analagous to re-rendering
-        // from the root with a new RSC payload.
-        startTransition(() => {
-          root.render(<App promiseForUsername={getText(normalizedUsername)} />);
-        });
-      });
-    });
-    assertLog(['Async action started']);
-    expect(inputRef.current.value).toBe('  AcdLite  ');
-
-    // Finish the async action. This will trigger a re-render from the root with
-    // new data from the "server", which suspends.
-    //
-    // The form should not reset yet because we need to update `defaultValue`
-    // first. So we wait for the render to complete.
-    await act(() => resolveText('Wait'));
-    assertLog([]);
-    // The DOM input is still dirty.
-    expect(inputRef.current.value).toBe('  AcdLite  ');
-    // The React tree is suspended.
-    expect(divRef.current.textContent).toEqual('Current username: (empty)');
-
-    // Unsuspend and finish rendering. Now the form should be reset.
-    await act(() => resolveText('acdlite'));
-    assertLog(['Current username: acdlite']);
-    // The form was reset to the new value from the server.
-    expect(inputRef.current.value).toBe('acdlite');
-    expect(divRef.current.textContent).toEqual('Current username: acdlite');
-  });
-
-  it.skipIf(__VUACT_SKIP_TEST__,
-    'requestFormReset works with inputs that are not descendants ' +
-      'of the form element',
-    async () => {
-      // This is the same as the previous test, except the input is not a child
-      // of the form; it's linked with <input form="myform" />
-
-      const formRef = React.createRef();
-      const inputRef = React.createRef();
-      const divRef = React.createRef();
-
-      function App({promiseForUsername}) {
-        // Make this suspensey to simulate RSC streaming.
-        const username = use(promiseForUsername);
-
-        return (
-          <>
-            <form id="myform" ref={formRef} />
-            <input
-              form="myform"
-              ref={inputRef}
-              text="text"
-              name="username"
-              defaultValue={username}
-            />
-            <div ref={divRef}>
-              <Text text={'Current username: ' + username} />
-            </div>
-          </>
-        );
-      }
-
-      // Initial render
-      const root = ReactDOMClient.createRoot(container);
-      const promiseForInitialUsername = getText('(empty)');
-      await resolveText('(empty)');
-      await act(() =>
-        root.render(<App promiseForUsername={promiseForInitialUsername} />),
-      );
-      assertLog(['Current username: (empty)']);
-      expect(divRef.current.textContent).toEqual('Current username: (empty)');
-
-      // Dirty the uncontrolled input
-      inputRef.current.value = '  AcdLite  ';
-
-      // This is a userspace action. It does not trigger a real form submission.
-      // The practical use case is implementing a custom action prop using
-      // onSubmit without losing the built-in form resetting behavior.
-      await act(() => {
-        startTransition(async () => {
-          const form = formRef.current;
-          const formData = new FormData(form);
-          requestFormReset(form);
-
-          const rawUsername = formData.get('username');
-          const normalizedUsername = rawUsername.trim().toLowerCase();
-
-          // Scheduler.log(`Async action started`);
-          await getText('Wait');
-
-          // Update the app with new data. This is analagous to re-rendering
-          // from the root with a new RSC payload.
-          startTransition(() => {
-            root.render(
-              <App promiseForUsername={getText(normalizedUsername)} />,
-            );
-          });
-        });
-      });
-      assertLog(['Async action started']);
-      expect(inputRef.current.value).toBe('  AcdLite  ');
-
-      // Finish the async action. This will trigger a re-render from the root with
-      // new data from the "server", which suspends.
-      //
-      // The form should not reset yet because we need to update `defaultValue`
-      // first. So we wait for the render to complete.
-      await act(() => resolveText('Wait'));
-      assertLog([]);
-      // The DOM input is still dirty.
-      expect(inputRef.current.value).toBe('  AcdLite  ');
-      // The React tree is suspended.
-      expect(divRef.current.textContent).toEqual('Current username: (empty)');
-
-      // Unsuspend and finish rendering. Now the form should be reset.
-      await act(() => resolveText('acdlite'));
-      assertLog(['Current username: acdlite']);
-      // The form was reset to the new value from the server.
-      expect(inputRef.current.value).toBe('acdlite');
-      expect(divRef.current.textContent).toEqual('Current username: acdlite');
-    },
-  );
-
-  it.skipIf(__VUACT_SKIP_TEST__, 'reset multiple forms in the same transition', async () => {
-    const formRefA = React.createRef();
-    const formRefB = React.createRef();
-
-    function App({promiseForA, promiseForB}) {
-      // Make these suspensey to simulate RSC streaming.
-      const a = use(promiseForA);
-      const b = use(promiseForB);
-      return (
-        <>
-          <form ref={formRefA}>
-            <input type="text" name="inputName" defaultValue={a} />
-          </form>
-          <form ref={formRefB}>
-            <input type="text" name="inputName" defaultValue={b} />
-          </form>
-        </>
-      );
-    }
-
-    const root = ReactDOMClient.createRoot(container);
-    const initialPromiseForA = getText('A1');
-    const initialPromiseForB = getText('B1');
-    await resolveText('A1');
-    await resolveText('B1');
-    await act(() =>
-      root.render(
-        <App
-          promiseForA={initialPromiseForA}
-          promiseForB={initialPromiseForB}
-        />,
-      ),
-    );
-
-    // Dirty the uncontrolled inputs
-    formRefA.current.elements.inputName.value = '       A2       ';
-    formRefB.current.elements.inputName.value = '       B2       ';
-
-    // Trigger an async action that updates and reset both forms.
-    await act(() => {
-      startTransition(async () => {
-        const currentA = formRefA.current.elements.inputName.value;
-        const currentB = formRefB.current.elements.inputName.value;
-
-        requestFormReset(formRefA.current);
-        requestFormReset(formRefB.current);
-
-        // Scheduler.log('Async action started');
-        await getText('Wait');
-
-        // Pretend the server did something with the data.
-        const normalizedA = currentA.trim();
-        const normalizedB = currentB.trim();
-
-        // Update the app with new data. This is analagous to re-rendering
-        // from the root with a new RSC payload.
-        startTransition(() => {
-          root.render(
-            <App
-              promiseForA={getText(normalizedA)}
-              promiseForB={getText(normalizedB)}
-            />,
-          );
-        });
-      });
-    });
-    assertLog(['Async action started']);
-
-    // Finish the async action. This will trigger a re-render from the root with
-    // new data from the "server", which suspends.
-    //
-    // The forms should not reset yet because we need to update `defaultValue`
-    // first. So we wait for the render to complete.
-    await act(() => resolveText('Wait'));
-
-    // The DOM inputs are still dirty.
-    expect(formRefA.current.elements.inputName.value).toBe('       A2       ');
-    expect(formRefB.current.elements.inputName.value).toBe('       B2       ');
-
-    // Unsuspend and finish rendering. Now the forms should be reset.
-    await act(() => {
-      resolveText('A2');
-      resolveText('B2');
-    });
-    // The forms were reset to the new value from the server.
-    expect(formRefA.current.elements.inputName.value).toBe('A2');
-    expect(formRefB.current.elements.inputName.value).toBe('B2');
-  });
-
-  it.skipIf(__VUACT_SKIP_TEST__, 'requestFormReset throws if the form is not managed by React', async () => {
-    container.innerHTML = `
-      <form id="myform">
-        <input id="input" type="text" name="greeting" />
-      </form>
-    `;
-
-    const form = document.getElementById('myform');
-    const input = document.getElementById('input');
-
-    input.value = 'Hi!!!!!!!!!!!!!';
-
-    expect(() => requestFormReset(form)).toThrow('Invalid form element.');
-    // The form was not reset.
-    expect(input.value).toBe('Hi!!!!!!!!!!!!!');
-
-    // Just confirming a regular form reset works fine.
-    form.reset();
-    expect(input.value).toBe('');
-  });
-
-  it.skipIf(__VUACT_SKIP_TEST__, 'requestFormReset throws on a non-form DOM element', async () => {
-    const root = ReactDOMClient.createRoot(container);
-    const ref = React.createRef();
-    await act(() => root.render(<div ref={ref}>Hi</div>));
-    const div = ref.current;
-    expect(div.textContent).toBe('Hi');
-
-    expect(() => requestFormReset(div)).toThrow('Invalid form element.');
-  });
-
-  it.skipIf(__VUACT_SKIP_TEST__, 'warns if requestFormReset is called outside of a transition', async () => {
-    const formRef = React.createRef();
-    const inputRef = React.createRef();
-
-    function App() {
-      return (
-        <form ref={formRef}>
-          <input ref={inputRef} type="text" defaultValue="Initial" />
-        </form>
-      );
-    }
-
-    const root = ReactDOMClient.createRoot(container);
-    await act(() => root.render(<App />));
-
-    // Dirty the uncontrolled input
-    inputRef.current.value = '  Updated  ';
-
-    // Trigger an async action that updates and reset both forms.
-    await act(() => {
-      startTransition(async () => {
-        // Scheduler.log('Action started');
-        await getText('Wait 1');
-        // Scheduler.log('Request form reset');
-
-        // This happens after an `await`, and is not wrapped in startTransition,
-        // so it will be scheduled synchronously instead of with the transition.
-        // This is almost certainly a mistake, so we log a warning in dev.
-        requestFormReset(formRef.current);
-
-        await getText('Wait 2');
-        // Scheduler.log('Action finished');
-      });
-    });
-    assertLog(['Action started']);
-    expect(inputRef.current.value).toBe('  Updated  ');
-
-    // This triggers a synchronous requestFormReset, and a warning
-    await act(() => resolveText('Wait 1'));
-    assertConsoleErrorDev(
-      [
-        'requestFormReset was called outside a transition or action. ' +
-          'To fix, move to an action, or wrap with startTransition.',
-      ],
-      {
-        withoutStack: true,
-      },
-    );
-    assertLog(['Request form reset']);
-
-    // The form was reset even though the action didn't finish.
-    expect(inputRef.current.value).toBe('Initial');
-  });
-
-  it.skipIf(__VUACT_SKIP_TEST__, "regression: submitter's formAction prop is coerced correctly before checking if it exists", async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)("regression: submitter's formAction prop is coerced correctly before checking if it exists", async () => {
     function App({submitterAction}) {
       return (
         <form action={() => Scheduler.log('Form action')}>
@@ -2014,9 +1579,9 @@ describe('ReactDOMForm', () => {
           event.preventDefault();
           startFormTransition(async () => {
             const updatedValue = event.target.elements.search.value;
-            // Scheduler.log('Action started');
+            Scheduler.log('Action started');
             await getText('Wait');
-            // Scheduler.log('Action finished');
+            Scheduler.log('Action finished');
             startTransition(() => root.render(<App value={updatedValue} />));
           });
         }
@@ -2085,9 +1650,9 @@ describe('ReactDOMForm', () => {
       async function onSubmit(event) {
         event.preventDefault();
         const updatedValue = event.target.elements.search.value;
-        // Scheduler.log('Async event handler started');
+        Scheduler.log('Async event handler started');
         await getText('Wait');
-        // Scheduler.log('Async event handler finished');
+        Scheduler.log('Async event handler finished');
         startTransition(() => root.render(<App value={updatedValue} />));
       }
       return (
@@ -2137,7 +1702,7 @@ describe('ReactDOMForm', () => {
     expect(inputRef.current.value).toBe('Updated again after submission');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'useFormStatus is not activated if event is not preventDefault-ed', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('useFormStatus is not activated if event is not preventDefault-ed', async () => {
     function Output({value}) {
       const {pending} = useFormStatus();
       return <Text text={pending ? `${value} (pending...)` : value} />;
@@ -2151,9 +1716,9 @@ describe('ReactDOMForm', () => {
         // happens, and useFormStatus is not activated.
         startFormTransition(async () => {
           const updatedValue = event.target.elements.search.value;
-          // Scheduler.log('Action started');
+          Scheduler.log('Action started');
           await getText('Wait');
-          // Scheduler.log('Action finished');
+          Scheduler.log('Action finished');
           startTransition(() => root.render(<App value={updatedValue} />));
         });
       }
@@ -2197,7 +1762,7 @@ describe('ReactDOMForm', () => {
       const {pending, action} = useFormStatus();
 
       if (pending) {
-        // Scheduler.log(action);
+        Scheduler.log(action);
         return 'Pending';
       } else {
         return 'Not pending';

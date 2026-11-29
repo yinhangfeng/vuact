@@ -540,7 +540,7 @@ describe('ReactES6Class', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw AND warn when trying to access classic APIs', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw AND warn when trying to access classic APIs', () => {
     const ref = React.createRef();
     test(<Inner name="foo" ref={ref} />, 'DIV', 'foo');
     expect(() =>
@@ -576,7 +576,7 @@ describe('ReactES6Class', () => {
     test(<Foo />, 'DIV', 'bar-through-context');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'supports string refs', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('supports string refs', () => {
     class Foo extends React.Component {
       render() {
         return <Inner name="foo" ref="inner" />;

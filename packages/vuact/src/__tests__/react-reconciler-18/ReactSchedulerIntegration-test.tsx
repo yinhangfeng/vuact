@@ -180,7 +180,7 @@ describe.skip('ReactSchedulerIntegration', () => {
   });
 });
 
-describe.skipIf(__VUACT_SKIP_TEST2__, 
+describe.skipIf(__VUACT_SKIP_TEST2__)(
   'regression test: does not infinite loop if `shouldYield` returns ' +
     'true after a partial tree expires',
   () => {

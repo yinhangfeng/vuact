@@ -18,7 +18,7 @@ describe.skip('ReactCompositeComponentNestedState-state', () => {
     ReactDOM = require('react-dom');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should provide up to date values for props', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should provide up to date values for props', async () => {
     class ParentComponent extends React.Component {
       state = {color: 'blue'};
 

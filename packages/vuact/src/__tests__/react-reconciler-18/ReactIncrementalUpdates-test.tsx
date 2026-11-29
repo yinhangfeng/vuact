@@ -42,7 +42,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     ReactNoop.flushSync();
   }
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'applies updates in order of priority', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('applies updates in order of priority', () => {
     let state;
     class Foo extends React.Component {
       state = {};
@@ -70,7 +70,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(state).toEqual({a: 'a', b: 'b', c: 'c'});
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'applies updates with equal priority in insertion order', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('applies updates with equal priority in insertion order', () => {
     let state;
     class Foo extends React.Component {
       state = {};
@@ -91,7 +91,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(state).toEqual({a: 'a', b: 'b', c: 'c'});
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'only drops updates with equal or lesser priority when replaceState is called', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('only drops updates with equal or lesser priority when replaceState is called', () => {
     let instance;
     class Foo extends React.Component {
       state = {};
@@ -134,7 +134,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(instance.state).toEqual({c: 'c', d: 'd'});
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can abort an update, schedule additional updates, and resume', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can abort an update, schedule additional updates, and resume', () => {
     let instance;
     class Foo extends React.Component {
       state = {};
@@ -233,7 +233,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can abort an update, schedule a replaceState, and resume', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can abort an update, schedule a replaceState, and resume', () => {
     let instance;
     class Foo extends React.Component {
       state = {};
@@ -338,7 +338,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'passes accumulation of previous updates to replaceState updater function', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('passes accumulation of previous updates to replaceState updater function', () => {
     let instance;
     class Foo extends React.Component {
       state = {};
@@ -361,7 +361,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(instance.state).toEqual({previousState: {a: 'a', b: 'b'}});
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not call callbacks that are scheduled by another callback until a later commit', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not call callbacks that are scheduled by another callback until a later commit', () => {
     class Foo extends React.Component {
       state = {};
       componentDidMount() {
@@ -390,7 +390,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'gives setState during reconciliation the same priority as whatever level is currently reconciling', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('gives setState during reconciliation the same priority as whatever level is currently reconciling', () => {
     let instance;
 
     class Foo extends React.Component {
@@ -427,7 +427,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'updates triggered from inside a class setState updater', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('updates triggered from inside a class setState updater', () => {
     let instance;
     class Foo extends React.Component {
       state = {};
@@ -499,7 +499,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'getDerivedStateFromProps should update base state of updateQueue (based on product bug)', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('getDerivedStateFromProps should update base state of updateQueue (based on product bug)', () => {
     // Based on real-world bug.
 
     let foo;
@@ -547,7 +547,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(ReactNoop.getChildren()).toEqual([span('derived state')]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'regression: does not expire soon due to layout effects in the last batch', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('regression: does not expire soon due to layout effects in the last batch', () => {
     const {useState, useLayoutEffect} = React;
 
     let setCount;
@@ -591,7 +591,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'regression: does not expire soon due to previous flushSync', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('regression: does not expire soon due to previous flushSync', () => {
     function Text({text}) {
       Scheduler.unstable_yieldValue(text);
       return text;
@@ -615,7 +615,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(Scheduler).toHaveYielded([]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'regression: does not expire soon due to previous expired work', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('regression: does not expire soon due to previous expired work', () => {
     function Text({text}) {
       Scheduler.unstable_yieldValue(text);
       return text;
@@ -645,7 +645,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(Scheduler).toHaveYielded([]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'when rebasing, does not exclude updates that were already committed, regardless of priority', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('when rebasing, does not exclude updates that were already committed, regardless of priority', async () => {
     const {useState, useLayoutEffect} = React;
 
     let pushToLog;
@@ -707,7 +707,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(root).toMatchRenderedOutput('ABCD');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'when rebasing, does not exclude updates that were already committed, regardless of priority (classes)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('when rebasing, does not exclude updates that were already committed, regardless of priority (classes)', async () => {
     let pushToLog;
     class App extends React.Component {
       state = {log: ''};
@@ -767,7 +767,7 @@ describe.skip('ReactIncrementalUpdates', () => {
     expect(root).toMatchRenderedOutput('ABCD');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, "base state of update queue is initialized to its fiber's memoized state", async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)("base state of update queue is initialized to its fiber's memoized state", async () => {
     // This test is very weird because it tests an implementation detail but
     // is tested in terms of public APIs. When it was originally written, the
     // test failed because the update queue was initialized to the state of

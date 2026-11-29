@@ -95,7 +95,7 @@ describe.skip('ReactSuspense', () => {
     }
   }
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'suspends rendering and continues later', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('suspends rendering and continues later', () => {
     function Bar(props) {
       Scheduler.unstable_yieldValue('Bar');
       return props.children;
@@ -158,7 +158,7 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput('AB');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'suspends siblings and later recovers each independently', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('suspends siblings and later recovers each independently', () => {
     // Render two sibling Suspense components
     const root = ReactTestRenderer.create(
       <>
@@ -199,7 +199,7 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput('AB');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'interrupts current render if promise resolves before current render phase', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('interrupts current render if promise resolves before current render phase', () => {
     let didResolve = false;
     const listeners = [];
 
@@ -286,7 +286,7 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput('AsyncAfter SuspenseSibling');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'throttles fallback committing globally', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('throttles fallback committing globally', () => {
     function Foo() {
       Scheduler.unstable_yieldValue('Foo');
       return (
@@ -341,7 +341,7 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput('AB');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not throttle fallback committing for too long', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not throttle fallback committing for too long', () => {
     function Foo() {
       Scheduler.unstable_yieldValue('Foo');
       return (
@@ -398,7 +398,7 @@ describe.skip('ReactSuspense', () => {
   });
 
   // @gate !enableSyncDefaultUpdates
-  it.skipIf(__VUACT_SKIP_TEST2__, 
+  it.skipIf(__VUACT_SKIP_TEST2__)(
     'interrupts current render when something suspends with a ' +
       "delay and we've already skipped over a lower priority update in " +
       'a parent',
@@ -467,7 +467,7 @@ describe.skip('ReactSuspense', () => {
     },
   );
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'mounts a lazy class component in non-concurrent mode', async () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('mounts a lazy class component in non-concurrent mode', async () => {
     class Class extends React.Component {
       componentDidMount() {
         Scheduler.unstable_yieldValue('Did mount: ' + this.props.label);
@@ -501,7 +501,7 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput('Hi');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'updates memoized child of suspense component when context updates (simple memo)', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('updates memoized child of suspense component when context updates (simple memo)', () => {
     const {useContext, createContext, useState, memo} = React;
 
     const ValueContext = createContext(null);
@@ -555,7 +555,7 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput('new value');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'updates memoized child of suspense component when context updates (manual memo)', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('updates memoized child of suspense component when context updates (manual memo)', () => {
     const {useContext, createContext, useState, memo} = React;
 
     const ValueContext = createContext(null);
@@ -614,7 +614,7 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput('new value');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'updates memoized child of suspense component when context updates (function)', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('updates memoized child of suspense component when context updates (function)', () => {
     const {useContext, createContext, useState} = React;
 
     const ValueContext = createContext(null);
@@ -671,7 +671,7 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput('new value');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'updates memoized child of suspense component when context updates (forwardRef)', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('updates memoized child of suspense component when context updates (forwardRef)', () => {
     const {forwardRef, useContext, createContext, useState} = React;
 
     const ValueContext = createContext(null);
@@ -729,7 +729,7 @@ describe.skip('ReactSuspense', () => {
   });
 
   // @gate enableSuspenseLayoutEffectSemantics
-  it.skipIf(__VUACT_SKIP_TEST2__, 're-fires layout effects when re-showing Suspense', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('re-fires layout effects when re-showing Suspense', () => {
     function TextWithLayout(props) {
       Scheduler.unstable_yieldValue(props.text);
       React.useLayoutEffect(() => {
@@ -777,8 +777,8 @@ describe.skip('ReactSuspense', () => {
     expect(root).toMatchRenderedOutput(['Child 1', 'Child 2'].join(''));
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST2__, 'outside concurrent mode', () => {
-    it.skipIf(__VUACT_SKIP_TEST2__, 'a mounted class component can suspend without losing state', () => {
+  describe.skipIf(__VUACT_SKIP_TEST2__)('outside concurrent mode', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('a mounted class component can suspend without losing state', () => {
       class TextWithLifecycle extends React.Component {
         componentDidMount() {
           Scheduler.unstable_yieldValue(`Mount [${this.props.text}]`);
@@ -887,7 +887,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('AB:2C');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'bails out on timed-out primary children even if they receive an update', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('bails out on timed-out primary children even if they receive an update', () => {
       let instance;
       class Stateful extends React.Component {
         state = {step: 1};
@@ -939,7 +939,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('Stateful: 2B');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'when updating a timed-out tree, always retries the suspended component', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('when updating a timed-out tree, always retries the suspended component', () => {
       let instance;
       class Stateful extends React.Component {
         state = {step: 1};
@@ -1006,7 +1006,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('Stateful: 2B');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'suspends in a class that has componentWillUnmount and is then deleted', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('suspends in a class that has componentWillUnmount and is then deleted', () => {
       class AsyncTextWithUnmount extends React.Component {
         componentWillUnmount() {
           Scheduler.unstable_yieldValue('will unmount');
@@ -1045,7 +1045,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('B');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'suspends in a component that also contains useEffect', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('suspends in a component that also contains useEffect', () => {
       const {useLayoutEffect} = React;
 
       function AsyncTextWithEffect(props) {
@@ -1085,7 +1085,7 @@ describe.skip('ReactSuspense', () => {
       expect(Scheduler).toFlushUntilNextPaint(['A', 'Did commit: A']);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'retries when an update is scheduled on a timed out tree', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('retries when an update is scheduled on a timed out tree', () => {
       let instance;
       class Stateful extends React.Component {
         state = {step: 1};
@@ -1134,7 +1134,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('Step: 3');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'does not remount the fallback while suspended children resolve in legacy mode', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('does not remount the fallback while suspended children resolve in legacy mode', () => {
       let mounts = 0;
       class ShouldMountOnce extends React.Component {
         componentDidMount() {
@@ -1193,7 +1193,7 @@ describe.skip('ReactSuspense', () => {
       expect(mounts).toBe(1);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'does not get stuck with fallback in concurrent mode for a large delay', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('does not get stuck with fallback in concurrent mode for a large delay', () => {
       function App(props) {
         return (
           <Suspense fallback={<Text text="Loading..." />}>
@@ -1221,7 +1221,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput(['Child 1', 'Child 2'].join(''));
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'reuses effects, including deletions, from the suspended tree', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('reuses effects, including deletions, from the suspended tree', () => {
       const {useState} = React;
 
       let setTab;
@@ -1277,7 +1277,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('Tab: 2 + sibling');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'does not warn if an mounted component is pinged', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('does not warn if an mounted component is pinged', () => {
       const {useState} = React;
 
       const root = ReactTestRenderer.create(null);
@@ -1323,7 +1323,7 @@ describe.skip('ReactSuspense', () => {
       jest.advanceTimersByTime(1000);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'memoizes promise listeners per thread ID to prevent redundant renders', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('memoizes promise listeners per thread ID to prevent redundant renders', () => {
       function App() {
         return (
           <Suspense fallback={<Text text="Loading..." />}>
@@ -1379,7 +1379,7 @@ describe.skip('ReactSuspense', () => {
       ]);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, '#14162', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('#14162', () => {
       const {lazy} = React;
 
       function Hello() {
@@ -1417,7 +1417,7 @@ describe.skip('ReactSuspense', () => {
       jest.advanceTimersByTime(1000);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'updates memoized child of suspense component when context updates (simple memo)', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('updates memoized child of suspense component when context updates (simple memo)', () => {
       const {useContext, createContext, useState, memo} = React;
 
       const ValueContext = createContext(null);
@@ -1469,7 +1469,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('new value');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'updates memoized child of suspense component when context updates (manual memo)', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('updates memoized child of suspense component when context updates (manual memo)', () => {
       const {useContext, createContext, useState, memo} = React;
 
       const ValueContext = createContext(null);
@@ -1526,7 +1526,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('new value');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'updates memoized child of suspense component when context updates (function)', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('updates memoized child of suspense component when context updates (function)', () => {
       const {useContext, createContext, useState} = React;
 
       const ValueContext = createContext(null);
@@ -1582,7 +1582,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('new value');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'updates memoized child of suspense component when context updates (forwardRef)', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('updates memoized child of suspense component when context updates (forwardRef)', () => {
       const {forwardRef, useContext, createContext, useState} = React;
 
       const ValueContext = createContext(null);
@@ -1634,7 +1634,7 @@ describe.skip('ReactSuspense', () => {
       expect(root).toMatchRenderedOutput('new value');
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'updates context consumer within child of suspended suspense component when context updates', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('updates context consumer within child of suspended suspense component when context updates', () => {
       const {createContext, useState} = React;
 
       const ValueContext = createContext(null);

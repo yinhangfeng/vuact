@@ -26,7 +26,7 @@ describe('ReactComponent', () => {
     ReactTestUtils = require('react-dom/test-utils');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw on invalid render targets', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw on invalid render targets', () => {
     const container = document.createElement('div');
     // jQuery objects are basically arrays; people often pass them in by mistake
     expect(function() {
@@ -38,7 +38,7 @@ describe('ReactComponent', () => {
     }).toThrowError(/Target container is not a DOM element./);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw when supplying a string ref outside of render method', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw when supplying a string ref outside of render method', () => {
     let instance = <div ref="badDiv" />;
     expect(function() {
       instance = ReactTestUtils.renderIntoDocument(instance);
@@ -104,7 +104,7 @@ describe('ReactComponent', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should support string refs on owned components', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support string refs on owned components', () => {
     const innerObj = {};
     const outerObj = {};
 
@@ -306,7 +306,7 @@ describe('ReactComponent', () => {
     expect(mounted).toBe(true);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should call refs at the correct time', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should call refs at the correct time', () => {
     const log = [];
 
     class Inner extends React.Component {
@@ -414,7 +414,7 @@ describe('ReactComponent', () => {
     expect(callback).toHaveBeenCalledTimes(3);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws usefully when rendering badly-typed elements', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws usefully when rendering badly-typed elements', () => {
     const X = undefined;
     expect(() => {
       expect(() => ReactTestUtils.renderIntoDocument(<X />)).toErrorDev(
@@ -442,7 +442,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'includes owner name in the error about badly-typed elements', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('includes owner name in the error about badly-typed elements', () => {
     const X = undefined;
 
     function Indirection(props) {
@@ -477,7 +477,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws if a plain object is used as a child', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if a plain object is used as a child', () => {
     const children = {
       x: <span />,
       y: <span />,
@@ -493,7 +493,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws if a plain object even if it is in an owner', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if a plain object even if it is in an owner', () => {
     class Foo extends React.Component {
       render() {
         const children = {
@@ -514,7 +514,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws if a plain object is used as a child when using SSR', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if a plain object is used as a child when using SSR', async () => {
     const children = {
       x: <span />,
       y: <span />,
@@ -530,7 +530,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws if a plain object even if it is in an owner when using SSR', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if a plain object even if it is in an owner when using SSR', async () => {
     class Foo extends React.Component {
       render() {
         const children = {

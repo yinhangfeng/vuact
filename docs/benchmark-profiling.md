@@ -6,6 +6,42 @@
 
 新增的 Node-only framework benchmark 是另一条独立路径：它不启动浏览器、不依赖 DOM/jsdom/Playwright/Vite dev server，而是让 React 18 通过 `react-reconciler`、Vuact 通过 Vue custom renderer 渲染到同一套 plain JavaScript host tree。它适合回答“框架层 runtime / component boundary / element-to-VNode 转换本身有多少开销”，不用于替代浏览器端 benchmark 数字。
 
+## 官方 JS Framework Benchmark 体积分析
+
+根目录命令会下载并校验固定 commit 的官方 `krausest/js-framework-benchmark`，把当前工作区构建出的 `vuact` 和 `vuact-dom` 注入官方 `keyed/vuact-hooks-use-transition` 用例，并与同一上游版本的 React `keyed/react-hooks-use-transition` 比较：
+
+```bash
+# 默认只跑官方 size benchmark，并生成 bundle composition 报告
+pnpm benchmark:jfb
+
+# 完整运行 CPU、memory、size 和 first-paint
+pnpm benchmark:jfb -- --full
+
+# 缩短完整模式的采样数，仅用于 smoke test
+pnpm benchmark:jfb -- --full --count 1
+
+# 删除缓存并重新获取同一个固定 commit
+pnpm benchmark:jfb -- --refresh
+
+# 自动探测不到浏览器时显式指定
+pnpm benchmark:jfb -- --chrome /path/to/chrome
+```
+
+缓存、临时 package tarball 和日志位于 `scripts/temp/js-framework-benchmark/`，报告位于 `docs/benchmark-results/js-framework-benchmark/latest/`；两者都被 Git 忽略。缓存 checkout 保持只读，每次执行在一次性副本里修改官方 fixture，成功或失败都会清理该副本和 server。
+
+报告包含：
+
+- `latest.json`：环境、版本、官方结果、本地 raw/gzip/Brotli 体积、模块分组与 Vuact/React 比值。
+- `latest.md`：便于评审的摘要和 Top 20 模块。
+- `treemap.html`：无需网络资源的 Vuact/React bundle 构成图。
+- `raw/`：官方 runner 原始 JSON。
+
+官方 `41_size-uncompressed` 和 `42_size-compressed` 是最终页面传输体积口径；模块级 gzip/Brotli 是把 source map 映射后的代码片段分别压缩得到的归因估算，不能相加替代官方总量。`43_first-paint` 仅作为伴随信息，不是体积优化目标。
+
+`--full` 使用上游默认采样次数，但会对两个框架一致关闭 batching。这是因为当前 Chrome 会在批量 trace 中累计多个 `mousedown`，导致上游 runner 报 `at most one mousedown event is expected`；报告会记录该 compatibility patch。
+
+当前固定上游版本定义在 `scripts/js-framework-benchmark/constants.ts`。不要在运行时自动更新到远端 HEAD；升级上游时应修改完整 commit SHA，并重新执行默认模式和 `--full` 验收。
+
 ## 准备 benchmark clone
 
 `playground/src/js-framework-benchmark` 需要是 JS Framework Benchmark 的本地 clone：
@@ -30,8 +66,7 @@ Vuact alias：
 ALIAS_REACT=true pnpm --filter playground playground:dev -- --host 127.0.0.1 --port 8009
 ```
 
-`ALIAS_REACT=true` 会通过 `playground/vite.config.ts` 将 `react`、`react-dom`、`react-dom/client` 等入口 alias 到 Vuact 实现。
-React 与 Vuact dev server 使用独立 Vite cache，避免不同 alias 配置污染依赖预构建结果。
+`ALIAS_REACT=true` 会通过 `playground/vite.config.ts` 将 `react`、`react-dom`、`react-dom/client` 等入口 alias 到 Vuact 实现。React 与 Vuact dev server 使用独立 Vite cache，避免不同 alias 配置污染依赖预构建结果。
 
 Vue JSX 基线：
 
@@ -39,8 +74,7 @@ Vue JSX 基线：
 VUE_JSX_BENCH=true pnpm --filter playground playground:dev -- --host 127.0.0.1 --port 8010
 ```
 
-`vue-jsx` 复用 JS Framework Benchmark 官方 `keyed/vue-jsx` 实现作为 Vue 基线，只借源码、用本仓 Vite（`@vitejs/plugin-vue-jsx`）编译，仅把挂载点从官方的 `#app` 改到本仓 `bench.html` 的 `#main`。
-它需要 `VUE_JSX_BENCH=true` 启动独立 dev server：`@vitejs/plugin-vue-jsx` 会全局接管 `.jsx` 的 JSX 编译，和 React 用例（走 vite 默认 jsx）在同一 config 下冲突，因此用环境变量隔离到单独 server（独立 Vite cache），不与 React baseline / Vuact alias server 混用。
+`vue-jsx` 复用 JS Framework Benchmark 官方 `keyed/vue-jsx` 实现作为 Vue 基线，只借源码、用本仓 Vite（`@vitejs/plugin-vue-jsx`）编译，仅把挂载点从官方的 `#app` 改到本仓 `bench.html` 的 `#main`。它需要 `VUE_JSX_BENCH=true` 启动独立 dev server：`@vitejs/plugin-vue-jsx` 会全局接管 `.jsx` 的 JSX 编译，和 React 用例（走 vite 默认 jsx）在同一 config 下冲突，因此用环境变量隔离到单独 server（独立 Vite cache），不与 React baseline / Vuact alias server 混用。
 
 ## 手动模式
 

@@ -89,7 +89,7 @@ describe.skip('ReactOffscreen', () => {
 
   // Only works in new reconciler
   // @gate variant
-  test.skipIf(__VUACT_SKIP_TEST2__, 'detect updates to a hidden tree during a concurrent event', async () => {
+  test.skipIf(__VUACT_SKIP_TEST2__)('detect updates to a hidden tree during a concurrent event', async () => {
     // This is a pretty complex test case. It relates to how we detect if an
     // update is made to a hidden tree: when scheduling the update, we walk up
     // the fiber return path to see if any of the parents is a hidden Offscreen

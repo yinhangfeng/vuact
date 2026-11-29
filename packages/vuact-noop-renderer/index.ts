@@ -158,6 +158,10 @@ export default {
     },
   },
   _reset: () => {
+    for (const root of Object.values(roots)) {
+      root.unmount();
+    }
+    flushAll();
     roots = {};
     rootContainers = {};
   },

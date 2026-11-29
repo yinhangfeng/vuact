@@ -206,7 +206,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
     return Promise.resolve().then(() => {});
   }
 
-  describe.skipIf(__VUACT_SKIP_TEST2__, 'when a component suspends during initial mount', () => {
+  describe.skipIf(__VUACT_SKIP_TEST2__)('when a component suspends during initial mount', () => {
     // @gate enableCache
     it('should not change behavior in concurrent mode', async () => {
       class ClassText extends React.Component {
@@ -444,7 +444,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
   describe('layout effects within a tree that re-suspends in an update', () => {
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should not be destroyed or recreated in legacy roots', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should not be destroyed or recreated in legacy roots', async () => {
       function App({children = null}) {
         Scheduler.unstable_yieldValue('App render');
         React.useLayoutEffect(() => {
@@ -568,7 +568,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be destroyed and recreated for function components', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be destroyed and recreated for function components', async () => {
       function App({children = null}) {
         Scheduler.unstable_yieldValue('App render');
         React.useLayoutEffect(() => {
@@ -697,7 +697,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be destroyed and recreated for class components', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be destroyed and recreated for class components', async () => {
       class ClassText extends React.Component {
         componentDidMount() {
           const {text} = this.props;
@@ -842,7 +842,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be destroyed and recreated when nested below host components', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be destroyed and recreated when nested below host components', async () => {
       function App({children = null}) {
         Scheduler.unstable_yieldValue('App render');
         React.useLayoutEffect(() => {
@@ -952,7 +952,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be destroyed and recreated even if there is a bailout because of memoization', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be destroyed and recreated even if there is a bailout because of memoization', async () => {
       const MemoizedText = React.memo(Text, () => true);
 
       function App({children = null}) {
@@ -1068,7 +1068,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should respect nested suspense boundaries', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should respect nested suspense boundaries', async () => {
       function App({innerChildren = null, outerChildren = null}) {
         return (
           <Suspense fallback={<Text text="OuterFallback" />}>
@@ -1291,7 +1291,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should show nested host nodes if multiple boundaries resolve at the same time', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should show nested host nodes if multiple boundaries resolve at the same time', async () => {
       function App({innerChildren = null, outerChildren = null}) {
         return (
           <Suspense fallback={<Text text="OuterFallback" />}>
@@ -1401,7 +1401,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be cleaned up inside of a fallback that suspends', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be cleaned up inside of a fallback that suspends', async () => {
       function App({fallbackChildren = null, outerChildren = null}) {
         return (
           <>
@@ -1544,7 +1544,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be cleaned up inside of a fallback that suspends (alternate)', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be cleaned up inside of a fallback that suspends (alternate)', async () => {
       function App({fallbackChildren = null, outerChildren = null}) {
         return (
           <>
@@ -1664,7 +1664,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be cleaned up deeper inside of a subtree that suspends', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be cleaned up deeper inside of a subtree that suspends', async () => {
       function ConditionalSuspense({shouldSuspend}) {
         if (shouldSuspend) {
           readText('Suspend');
@@ -1747,7 +1747,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
     describe('that throw errors', () => {
       // @gate enableSuspenseLayoutEffectSemantics
       // @gate enableCache
-      it.skipIf(__VUACT_SKIP_TEST2__, 'are properly handled for componentDidMount', async () => {
+      it.skipIf(__VUACT_SKIP_TEST2__)('are properly handled for componentDidMount', async () => {
         let componentDidMountShouldThrow = false;
 
         class ThrowsInDidMount extends React.Component {
@@ -1886,7 +1886,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
       // @gate enableSuspenseLayoutEffectSemantics
       // @gate enableCache
-      it.skipIf(__VUACT_SKIP_TEST2__, 'are properly handled for componentWillUnmount', async () => {
+      it.skipIf(__VUACT_SKIP_TEST2__)('are properly handled for componentWillUnmount', async () => {
         class ThrowsInWillUnmount extends React.Component {
           componentDidMount() {
             Scheduler.unstable_yieldValue(
@@ -1999,7 +1999,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
       // @gate enableSuspenseLayoutEffectSemantics
       // @gate enableCache
       // @gate replayFailedUnitOfWorkWithInvokeGuardedCallback
-      it.skipIf(__VUACT_SKIP_TEST2__, 'are properly handled for layout effect creation', async () => {
+      it.skipIf(__VUACT_SKIP_TEST2__)('are properly handled for layout effect creation', async () => {
         let useLayoutEffectShouldThrow = false;
 
         function ThrowsInLayoutEffect() {
@@ -2139,7 +2139,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
       // @gate enableSuspenseLayoutEffectSemantics
       // @gate enableCache
       // @gate replayFailedUnitOfWorkWithInvokeGuardedCallback
-      it.skipIf(__VUACT_SKIP_TEST2__, 'are properly handled for layout effect destruction', async () => {
+      it.skipIf(__VUACT_SKIP_TEST2__)('are properly handled for layout effect destruction', async () => {
         function ThrowsInLayoutEffectDestroy() {
           Scheduler.unstable_yieldValue('ThrowsInLayoutEffectDestroy render');
           React.useLayoutEffect(() => {
@@ -2250,7 +2250,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be only destroy layout effects once if a tree suspends in multiple places', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be only destroy layout effects once if a tree suspends in multiple places', async () => {
       class ClassText extends React.Component {
         componentDidMount() {
           const {text} = this.props;
@@ -2389,7 +2389,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
 
     // @gate enableSuspenseLayoutEffectSemantics
     // @gate enableCache
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should be only destroy layout effects once if a component suspends multiple times', async () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should be only destroy layout effects once if a component suspends multiple times', async () => {
       class ClassText extends React.Component {
         componentDidMount() {
           const {text} = this.props;
@@ -2529,7 +2529,7 @@ describe.skip('ReactSuspenseEffectsSemantics', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST2__, 'refs within a tree that re-suspends in an update', () => {
+  describe.skipIf(__VUACT_SKIP_TEST2__)('refs within a tree that re-suspends in an update', () => {
     function RefCheckerOuter({Component}) {
       const refObject = React.useRef(null);
 

@@ -22,7 +22,7 @@ describe('ReactFiberRefs', () => {
     act = React.act;
   });
 
-  test.skipIf(__VUACT_SKIP_TEST__, 'strings refs can be codemodded to callback refs', async () => {
+  test.skipIf(__VUACT_SKIP_TEST__)('strings refs can be codemodded to callback refs', async () => {
     let app;
     class App extends React.Component {
       render() {

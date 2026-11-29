@@ -9,6 +9,7 @@ import {
 } from 'vue';
 import {
   addTransitionEndCallback,
+  flushJobs,
   getTransitionRunningCount,
   startTransitionWithCallback,
 } from 'vuact';
@@ -16,6 +17,22 @@ import {
   useProvideFormStatus,
   sharedNotPendingObject,
 } from './use-form-status';
+
+type FormAction = string | ((data: FormData) => any) | null;
+
+export function normalizeFormAction(action: unknown): FormAction {
+  if (typeof action === 'function' || typeof action === 'string') {
+    return action as FormAction;
+  }
+  if (
+    action == null ||
+    typeof action === 'boolean' ||
+    typeof action === 'symbol'
+  ) {
+    return null;
+  }
+  return String(action);
+}
 
 export default defineComponent({
   name: 'Form',
@@ -50,10 +67,10 @@ export default defineComponent({
         (attrs.onSubmit as any)(event);
       }
 
-      let { action } = props;
+      let action = normalizeFormAction(props.action);
       const submitter = event.submitter;
       if (submitter && (submitter as any)._$formAction) {
-        action = (submitter as any)._$formAction;
+        action = normalizeFormAction((submitter as any)._$formAction);
       }
       const form = event.target as HTMLFormElement;
 
@@ -82,7 +99,13 @@ export default defineComponent({
         };
 
         startTransitionWithCallback(
-          () => action(formData),
+          () => {
+            try {
+              return action(formData);
+            } finally {
+              flushJobs();
+            }
+          },
           (error) => {
             formStatusContext.value = sharedNotPendingObject;
             if (error !== undefined) {

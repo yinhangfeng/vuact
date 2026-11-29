@@ -80,6 +80,7 @@ const aliases = new Map([
   ['wordSpacing', 'word-spacing'],
   ['writingMode', 'writing-mode'],
   ['xmlnsXlink', 'xmlns:xlink'],
+  ['xlinkHref', 'xlink:href'],
   ['xHeight', 'x-height'],
 ]);
 

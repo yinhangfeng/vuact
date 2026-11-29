@@ -50,7 +50,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.role).toBeUndefined();
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__).skip('should set values as namespace attributes if necessary', () => {
+    it('should set values as namespace attributes if necessary', () => {
       const container = document.createElementNS(
         'http://www.w3.org/2000/svg',
         'svg',
@@ -80,7 +80,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.getAttribute('disabled')).toBe(null);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__)('should convert attribute values to string first', () => {
+    it('should convert attribute values to string first', () => {
       // Browsers default to this behavior, but some test environments do not.
       // This ensures that we have consistent behavior.
       const obj = {
@@ -133,7 +133,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.hasAttribute('data-foo')).toBe(false);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should set className to empty string instead of null', () => {
+    it('should set className to empty string instead of null', () => {
       const container = document.createElement('div');
       ReactDOM.render(<div className="selected" />, container);
       expect(container.firstChild.className).toBe('selected');
@@ -152,7 +152,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.hasAttribute('hidden')).toBe(false);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should always assign the value attribute for non-inputs', function() {
+    it('should always assign the value attribute for non-inputs', function() {
       const container = document.createElement('div');
       ReactDOM.render(<progress />, container);
       spyOnDevAndProd(container.firstChild, 'setAttribute');
@@ -402,7 +402,7 @@ describe('DOMPropertyOperations', () => {
       expect(eventHandler).toHaveBeenCalledTimes(2);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, '<input is=...> should have the same onChange/onInput/onClick behavior as <input>', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('<input is=...> should have the same onChange/onInput/onClick behavior as <input>', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const regularOnInputHandler = jest.fn();
@@ -493,7 +493,7 @@ describe('DOMPropertyOperations', () => {
       expect(customOnClickHandler).toHaveBeenCalledTimes(0);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, '<input type=radio is=...> should have the same onChange/onInput/onClick behavior as <input type=radio>', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('<input type=radio is=...> should have the same onChange/onInput/onClick behavior as <input type=radio>', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const regularOnInputHandler = jest.fn();
@@ -575,7 +575,7 @@ describe('DOMPropertyOperations', () => {
       expect(customOnClickHandler).toHaveBeenCalledTimes(1);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, '<select is=...> should have the same onChange/onInput/onClick behavior as <select>', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('<select is=...> should have the same onChange/onInput/onClick behavior as <select>', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const regularOnInputHandler = jest.fn();
@@ -652,7 +652,7 @@ describe('DOMPropertyOperations', () => {
     });
 
     // @gate enableCustomElementPropertySupport
-    it.skipIf(__VUACT_SKIP_TEST__, 'onChange/onInput/onClick on div with various types of children', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('onChange/onInput/onClick on div with various types of children', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const onChangeHandler = jest.fn();
@@ -731,7 +731,7 @@ describe('DOMPropertyOperations', () => {
       expect(onClickHandler).toBeCalledTimes(1);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'custom element onChange/onInput/onClick with event target input child', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element onChange/onInput/onClick with event target input child', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const onChangeHandler = jest.fn();
@@ -766,7 +766,7 @@ describe('DOMPropertyOperations', () => {
       expect(onClickHandler).toBeCalledTimes(1);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'custom element onChange/onInput/onClick with event target div child', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element onChange/onInput/onClick with event target div child', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const onChangeHandler = jest.fn();
@@ -801,7 +801,7 @@ describe('DOMPropertyOperations', () => {
       expect(onClickHandler).toBeCalledTimes(1);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'div onChange/onInput/onClick with event target div child', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('div onChange/onInput/onClick with event target div child', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const onChangeHandler = jest.fn();
@@ -892,7 +892,7 @@ describe('DOMPropertyOperations', () => {
       expect(oncustomevent).toHaveBeenCalledTimes(0);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'innerHTML should not work on custom elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('innerHTML should not work on custom elements', () => {
       const container = document.createElement('div');
       ReactDOM.render(<my-custom-element innerHTML="foo" />, container);
       const customElement = container.querySelector('my-custom-element');
@@ -907,7 +907,7 @@ describe('DOMPropertyOperations', () => {
     });
 
     // @gate enableCustomElementPropertySupport
-    it.skipIf(__VUACT_SKIP_TEST__, 'innerText should not work on custom elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('innerText should not work on custom elements', () => {
       const container = document.createElement('div');
       ReactDOM.render(<my-custom-element innerText="foo" />, container);
       const customElement = container.querySelector('my-custom-element');
@@ -922,7 +922,7 @@ describe('DOMPropertyOperations', () => {
     });
 
     // @gate enableCustomElementPropertySupport
-    it.skipIf(__VUACT_SKIP_TEST__, 'textContent should not work on custom elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('textContent should not work on custom elements', () => {
       const container = document.createElement('div');
       ReactDOM.render(<my-custom-element textContent="foo" />, container);
       const customElement = container.querySelector('my-custom-element');
@@ -937,7 +937,7 @@ describe('DOMPropertyOperations', () => {
     });
 
     // @gate enableCustomElementPropertySupport
-    it.skipIf(__VUACT_SKIP_TEST__, 'values should not be converted to booleans when assigning into custom elements', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('values should not be converted to booleans when assigning into custom elements', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       ReactDOM.render(<my-custom-element />, container);
@@ -970,7 +970,7 @@ describe('DOMPropertyOperations', () => {
     });
 
     // @gate enableCustomElementPropertySupport
-    it.skipIf(__VUACT_SKIP_TEST__, 'boolean props should not be stringified in attributes', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('boolean props should not be stringified in attributes', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       ReactDOM.render(<my-custom-element foo={true} />, container);
@@ -985,7 +985,7 @@ describe('DOMPropertyOperations', () => {
     });
 
     // @gate enableCustomElementPropertySupport
-    it.skipIf(__VUACT_SKIP_TEST__, 'custom element custom event handlers assign multiple types', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element custom event handlers assign multiple types', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const oncustomevent = jest.fn();
@@ -1034,7 +1034,7 @@ describe('DOMPropertyOperations', () => {
     });
 
     // @gate enableCustomElementPropertySupport
-    it.skipIf(__VUACT_SKIP_TEST__, 'custom element custom event handlers assign multiple types with setter', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element custom event handlers assign multiple types with setter', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const oncustomevent = jest.fn();
@@ -1149,7 +1149,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.getAttribute('title')).toBe(null);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should not remove attributes for special properties', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not remove attributes for special properties', () => {
       const container = document.createElement('div');
       ReactDOM.render(
         <input type="text" value="foo" onChange={function() {}} />,

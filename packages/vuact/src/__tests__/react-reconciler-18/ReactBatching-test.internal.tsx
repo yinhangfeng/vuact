@@ -91,7 +91,7 @@ describe('ReactBlockingMode', () => {
   });
 
   // TODO vuact3 不支持 react-cache
-  it.skipIf(__VUACT_SKIP_TEST__, 'uses proper Suspense semantics, not legacy ones', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('uses proper Suspense semantics, not legacy ones', async () => {
     const root = ReactNoop.createRoot();
     root.render(
       <Suspense fallback={<Text text="Loading..." />}>
@@ -126,7 +126,7 @@ describe('ReactBlockingMode', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'flushSync does not flush batched work', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('flushSync does not flush batched work', () => {
     const {useState, forwardRef, useImperativeHandle} = React;
     const root = ReactNoop.createRoot();
 

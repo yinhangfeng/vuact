@@ -461,7 +461,7 @@ describe.skip('ReactIncrementalTriangle', () => {
     // runs a limited number of tests on every run. If it fails, it will output
     // the case that led to the failure. Add the failing case to the test above
     // to prevent future regressions.
-    it.skipIf(__VUACT_SKIP_TEST2__, 'hard-coded tests', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('hard-coded tests', () => {
       const {simulate} = TriangleSimulator();
       simulate(step(1));
       simulate(toggle(0), step(1), toggle(0));
@@ -474,7 +474,7 @@ describe.skip('ReactIncrementalTriangle', () => {
       simulate(interrupt(), toggle(31), toggle(31), toggle(13), step(1));
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'generative tests', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('generative tests', () => {
       const {simulate} = TriangleSimulator();
 
       const limit = 1000;
@@ -546,7 +546,7 @@ ${formatActions(actions)}
       });
     }
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'hard-coded tests', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('hard-coded tests', () => {
       simulateMultipleRoots(
         ['b', interrupt()],
         ['a', toggle(22)],
@@ -571,7 +571,7 @@ ${formatActions(actions)}
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'generative tests', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('generative tests', () => {
       const limit = 100;
       for (let i = 0; i < limit; i++) {
         const actions = randomActionsPerRoot();

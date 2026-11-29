@@ -59,7 +59,7 @@ describe('ReactEventIndependence', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not when event fired on unmounted tree', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not when event fired on unmounted tree', () => {
     let clicks = 0;
     const container = document.createElement('div');
     document.body.appendChild(container);

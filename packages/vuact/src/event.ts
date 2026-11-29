@@ -7,6 +7,8 @@ export interface SyntheticEvent extends Event {
   nativeEvent: Event;
 }
 
+const syntheticEventCache = new WeakMap<Event, SyntheticEvent>();
+
 export function isOn(key: string) {
   return (
     key.charCodeAt(0) === 111 /* o */ &&
@@ -20,9 +22,17 @@ export function isEventProp(key: string, value: any) {
   return isOn(key) && typeof value === 'function';
 }
 
+const EVENT_PROP_ALIASES: Record<string, string> = {
+  onDoubleClick: 'onDblClick',
+  onDoubleClickCapture: 'onDblClickCapture',
+  onDoubleClickPassive: 'onDblClickPassive',
+  onDoubleClickOnce: 'onDblClickOnce',
+};
+
 export function normalizeEventPropKey(key: string) {
   // vue 需要 event 转成小写，比如 onMouseDown => onMousedown
   // TODO 是否需要判断一下事件，或者判断一下是否为 custom element
+  key = EVENT_PROP_ALIASES[key] || key;
   if (key === 'onClick') {
     return key;
   }
@@ -153,12 +163,44 @@ export function processEventProp(
 }
 
 export function createSyntheticEvent(ev: Event) {
+  const cachedEvent = syntheticEventCache.get(ev);
+  if (cachedEvent) {
+    return cachedEvent;
+  }
+
   const event = ev as SyntheticEvent;
   event.persist = EMPTY_FUNC;
   event.isPropagationStopped = isPropagationStopped;
   event.isDefaultPrevented = isDefaultPrevented;
   event.nativeEvent = ev;
-  return event;
+
+  // DOM Event 的 getter 和方法会校验 receiver。rc-input 等库会通过
+  // Object.create(event) 克隆 SyntheticEvent，因此始终用原生事件读取和调用。
+  const boundMethods = new Map<PropertyKey, Function>();
+  const syntheticEvent = new Proxy(event, {
+    get(target, key) {
+      const value = Reflect.get(target, key, target);
+      if (typeof value !== 'function' || key === 'constructor') {
+        return value;
+      }
+
+      const cachedMethod = boundMethods.get(key);
+      if (cachedMethod) {
+        return cachedMethod;
+      }
+
+      const boundMethod = value.bind(target);
+      boundMethods.set(key, boundMethod);
+      return boundMethod;
+    },
+    set(target, key, value) {
+      return Reflect.set(target, key, value, target);
+    },
+  });
+
+  syntheticEventCache.set(ev, syntheticEvent);
+  syntheticEventCache.set(syntheticEvent, syntheticEvent);
+  return syntheticEvent;
 }
 
 function isPropagationStopped(this: SyntheticEvent) {

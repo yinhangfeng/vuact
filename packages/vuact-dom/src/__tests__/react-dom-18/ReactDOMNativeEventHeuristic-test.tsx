@@ -214,7 +214,7 @@ describe('ReactDOMNativeEventHeuristic-test', () => {
     expect(formSubmitted).toBe(true);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'mouse over should be user-blocking but not discrete', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('mouse over should be user-blocking but not discrete', async () => {
     const root = ReactDOMClient.createRoot(container);
 
     const target = React.createRef(null);
@@ -244,7 +244,7 @@ describe('ReactDOMNativeEventHeuristic-test', () => {
     expect(container.textContent).toEqual('hovered');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'mouse enter should be user-blocking but not discrete', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('mouse enter should be user-blocking but not discrete', async () => {
     const root = ReactDOMClient.createRoot(container);
 
     const target = React.createRef(null);
@@ -276,7 +276,7 @@ describe('ReactDOMNativeEventHeuristic-test', () => {
     expect(container.textContent).toEqual('hovered');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'continuous native events flush as expected', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('continuous native events flush as expected', async () => {
     const root = ReactDOMClient.createRoot(container);
 
     const target = React.createRef(null);
@@ -351,7 +351,7 @@ describe('ReactDOMNativeEventHeuristic-test', () => {
     expect(container.textContent).toEqual('Count: 1');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not flush discrete events at the end of outermost batchedUpdates', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not flush discrete events at the end of outermost batchedUpdates', async () => {
     const root = ReactDOMClient.createRoot(container);
 
     let target;

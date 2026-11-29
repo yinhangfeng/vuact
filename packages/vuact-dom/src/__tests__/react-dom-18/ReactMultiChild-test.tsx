@@ -323,7 +323,7 @@ describe('ReactMultiChild', () => {
     ReactDOM.render(<Foo />, div);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not warn for using generators in legacy iterables', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not warn for using generators in legacy iterables', () => {
     const fooIterable = {
       '@@iterator': function*() {
         yield (<h1 key="1">Hello</h1>);
@@ -343,7 +343,7 @@ describe('ReactMultiChild', () => {
     expect(div.textContent).toBe('HelloWorld');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not warn for using generators in modern iterables', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not warn for using generators in modern iterables', () => {
     const fooIterable = {
       [Symbol.iterator]: function*() {
         yield (<h1 key="1">Hello</h1>);

@@ -53,7 +53,7 @@ describe('ReactIncrementalSideEffects', () => {
     );
   }
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can update child nodes of a host instance', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can update child nodes of a host instance', () => {
     function Bar(props) {
       return <span>{props.text}</span>;
     }
@@ -76,7 +76,7 @@ describe('ReactIncrementalSideEffects', () => {
     expect(ReactNoop.getChildren()).toEqual([div(span(), span())]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can update child nodes of a fragment', function() {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can update child nodes of a fragment', function() {
     function Bar(props) {
       return <span>{props.text}</span>;
     }
@@ -112,7 +112,7 @@ describe('ReactIncrementalSideEffects', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can update child nodes rendering into text nodes', function() {
+  it('can update child nodes rendering into text nodes', function() {
     function Bar(props) {
       return props.text;
     }
@@ -261,7 +261,7 @@ describe('ReactIncrementalSideEffects', () => {
     expect(ReactNoop.getChildren()).toEqual([div('Trail')]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can delete a child when it unmounts inside a portal', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can delete a child when it unmounts inside a portal', () => {
     function Bar(props) {
       return <span prop={props.children} />;
     }
@@ -337,7 +337,7 @@ describe('ReactIncrementalSideEffects', () => {
     expect(ReactNoop.getChildren('portalContainer')).toEqual([]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can delete a child when it unmounts with a portal', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can delete a child when it unmounts with a portal', () => {
     function Bar(props) {
       return <span prop={props.children} />;
     }
@@ -386,7 +386,7 @@ describe('ReactIncrementalSideEffects', () => {
     expect(ReactNoop.getChildren('portalContainer')).toEqual([]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'does not update child nodes if a flush is aborted', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('does not update child nodes if a flush is aborted', () => {
     function Bar(props) {
       Scheduler.unstable_yieldValue('Bar');
       return <span prop={props.text} />;
@@ -427,7 +427,7 @@ describe('ReactIncrementalSideEffects', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'preserves a previously rendered node when deprioritized', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('preserves a previously rendered node when deprioritized', () => {
     function Middle(props) {
       Scheduler.unstable_yieldValue('Middle');
       return <span prop={props.children} />;
@@ -478,7 +478,7 @@ describe('ReactIncrementalSideEffects', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can reuse side-effects after being preempted', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can reuse side-effects after being preempted', () => {
     function Bar(props) {
       Scheduler.unstable_yieldValue('Bar');
       return <span prop={props.children} />;
@@ -558,7 +558,7 @@ describe('ReactIncrementalSideEffects', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can reuse side-effects after being preempted, if shouldComponentUpdate is false', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can reuse side-effects after being preempted, if shouldComponentUpdate is false', () => {
     class Bar extends React.Component {
       shouldComponentUpdate(nextProps) {
         return this.props.children !== nextProps.children;
@@ -641,7 +641,7 @@ describe('ReactIncrementalSideEffects', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'can update a completed tree before it has a chance to commit', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('can update a completed tree before it has a chance to commit', () => {
     function Foo(props) {
       Scheduler.unstable_yieldValue('Foo');
       return <span prop={props.step} />;
@@ -693,7 +693,7 @@ describe('ReactIncrementalSideEffects', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'updates a child even though the old props is empty', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('updates a child even though the old props is empty', () => {
     function Foo(props) {
       return (
         <LegacyHiddenDiv mode="hidden">
@@ -933,7 +933,7 @@ describe('ReactIncrementalSideEffects', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST2__, 'deprioritizes setStates that happens within a deprioritized tree', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('deprioritizes setStates that happens within a deprioritized tree', () => {
     const barInstances = [];
 
     class Bar extends React.Component {
@@ -1028,7 +1028,7 @@ describe('ReactIncrementalSideEffects', () => {
   // moves to "current" without flushing due to having lower priority. Does this
   // even happen? Maybe a child doesn't get processed because it is lower prio?
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'calls callback after update is flushed', () => {
+  it('calls callback after update is flushed', () => {
     let instance;
     class Foo extends React.Component {
       constructor() {
@@ -1082,7 +1082,7 @@ describe('ReactIncrementalSideEffects', () => {
 
   // TODO: Test that callbacks are not lost if an update is preempted.
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'calls componentWillUnmount after a deletion, even if nested', () => {
+  it('calls componentWillUnmount after a deletion, even if nested', () => {
     const ops = [];
 
     class Bar extends React.Component {
@@ -1142,7 +1142,7 @@ describe('ReactIncrementalSideEffects', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'calls componentDidMount/Update after insertion/update', () => {
+  it('calls componentDidMount/Update after insertion/update', () => {
     let ops = [];
 
     class Bar extends React.Component {
@@ -1217,7 +1217,7 @@ describe('ReactIncrementalSideEffects', () => {
     ]);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'invokes ref callbacks after insertion/update/unmount', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('invokes ref callbacks after insertion/update/unmount', () => {
     let classInstance = null;
 
     let ops = [];
@@ -1288,7 +1288,7 @@ describe('ReactIncrementalSideEffects', () => {
   // TODO: Test that mounts, updates, refs, unmounts and deletions happen in the
   // expected way for aborted and resumed render life-cycles.
 
-  it.skipIf(__VUACT_SKIP_TEST2__, 'supports string refs', () => {
+  it.skipIf(__VUACT_SKIP_TEST2__)('supports string refs', () => {
     let fooInstance = null;
 
     class Bar extends React.Component {

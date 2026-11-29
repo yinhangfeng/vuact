@@ -119,7 +119,7 @@ describe('ReactDOMInput', () => {
     ReactDOM.render(<input value="..." onInput={() => {}} />, container);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should properly control a value even if no event listener exists', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should properly control a value even if no event listener exists', () => {
     let node;
 
     expect(() => {
@@ -137,7 +137,7 @@ describe('ReactDOMInput', () => {
     expect(node.value).toBe('lion');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should control a value in reentrant events', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should control a value in reentrant events', () => {
     class ControlledInputs extends React.Component {
       state = {value: 'lion'};
       a = null;
@@ -189,7 +189,7 @@ describe('ReactDOMInput', () => {
     expect(instance.switchedFocus).toBe(true);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should control values in reentrant events with different targets', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should control values in reentrant events with different targets', () => {
     class ControlledInputs extends React.Component {
       state = {value: 'lion'};
       a = null;
@@ -232,7 +232,7 @@ describe('ReactDOMInput', () => {
     expect(instance.b.checked).toBe(true);
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'switching text inputs between numeric and string numbers', () => {
+  describe.skipIf(__VUACT_SKIP_TEST__)('switching text inputs between numeric and string numbers', () => {
     it('does change the number 2 to "2.0" with no change handler', () => {
       const stub = <input type="text" value={2} onChange={jest.fn()} />;
       const node = ReactDOM.render(stub, container);
@@ -293,7 +293,7 @@ describe('ReactDOMInput', () => {
     });
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does change the string ".98" to "0.98" with no change handler', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does change the string ".98" to "0.98" with no change handler', () => {
     class Stub extends React.Component {
       state = {
         value: '.98',
@@ -432,7 +432,7 @@ describe('ReactDOMInput', () => {
     expect(node.value).toBe('false');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should update `defaultValue` for uncontrolled input', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should update `defaultValue` for uncontrolled input', () => {
     const node = ReactDOM.render(
       <input type="text" defaultValue="0" />,
       container,
@@ -452,7 +452,7 @@ describe('ReactDOMInput', () => {
     }
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should update `defaultValue` for uncontrolled date/time input', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should update `defaultValue` for uncontrolled date/time input', () => {
     const node = ReactDOM.render(
       <input type="date" defaultValue="1980-01-01" />,
       container,
@@ -474,7 +474,7 @@ describe('ReactDOMInput', () => {
     ReactDOM.render(<input type="date" />, container);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should take `defaultValue` when changing to uncontrolled input', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should take `defaultValue` when changing to uncontrolled input', () => {
     const node = ReactDOM.render(
       <input type="text" value="0" readOnly={true} />,
       container,
@@ -488,7 +488,7 @@ describe('ReactDOMInput', () => {
     expect(node.value).toBe('0');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should render defaultValue for SSR', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render defaultValue for SSR', async () => {
     const markup = await ReactDOMServer.renderToString(
       <input type="text" defaultValue="1" />,
     );
@@ -547,7 +547,7 @@ describe('ReactDOMInput', () => {
     expect(node.value).toBe('foobar');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw for date inputs if `defaultValue` is an object where valueOf() throws', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw for date inputs if `defaultValue` is an object where valueOf() throws', () => {
     class TemporalLike {
       valueOf() {
         // Throwing here is the behavior of ECMAScript "Temporal" date/time API.
@@ -571,7 +571,7 @@ describe('ReactDOMInput', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw for text inputs if `defaultValue` is an object where valueOf() throws', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw for text inputs if `defaultValue` is an object where valueOf() throws', () => {
     class TemporalLike {
       valueOf() {
         // Throwing here is the behavior of ECMAScript "Temporal" date/time API.
@@ -595,7 +595,7 @@ describe('ReactDOMInput', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw for date inputs if `value` is an object where valueOf() throws', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw for date inputs if `value` is an object where valueOf() throws', () => {
     class TemporalLike {
       valueOf() {
         // Throwing here is the behavior of ECMAScript "Temporal" date/time API.
@@ -619,7 +619,7 @@ describe('ReactDOMInput', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should throw for text inputs if `value` is an object where valueOf() throws', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw for text inputs if `value` is an object where valueOf() throws', () => {
     class TemporalLike {
       valueOf() {
         // Throwing here is the behavior of ECMAScript "Temporal" date/time API.
@@ -754,7 +754,7 @@ describe('ReactDOMInput', () => {
     expect(nodeValueSetter).toHaveBeenCalledTimes(0);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should properly control a value of number `0`', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should properly control a value of number `0`', () => {
     const stub = <input type="text" value={0} onChange={emptyFunction} />;
     const node = ReactDOM.render(stub, container);
 
@@ -763,7 +763,7 @@ describe('ReactDOMInput', () => {
     expect(node.value).toBe('0');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should properly control 0.0 for a text input', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should properly control 0.0 for a text input', () => {
     const stub = <input type="text" value={0} onChange={emptyFunction} />;
     const node = ReactDOM.render(stub, container);
 
@@ -772,7 +772,7 @@ describe('ReactDOMInput', () => {
     expect(node.value).toBe('0');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should properly control 0.0 for a number input', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should properly control 0.0 for a number input', () => {
     const stub = <input type="number" value={0} onChange={emptyFunction} />;
     const node = ReactDOM.render(stub, container);
 
@@ -1072,7 +1072,7 @@ describe('ReactDOMInput', () => {
     expect(node.getAttribute('value')).toBe('');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should control radio buttons', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should control radio buttons', () => {
     class RadioGroup extends React.Component {
       aRef = React.createRef();
       bRef = React.createRef();
@@ -1153,7 +1153,7 @@ describe('ReactDOMInput', () => {
     expect(cNode.checked).toBe(true);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should check the correct radio when the selected name moves', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should check the correct radio when the selected name moves', () => {
     class App extends React.Component {
       state = {
         updated: false,
@@ -1192,7 +1192,7 @@ describe('ReactDOMInput', () => {
     expect(firstRadioNode.checked).toBe(true);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should control radio buttons if the tree updates during render', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should control radio buttons if the tree updates during render', () => {
     const sharedParent = container;
     const container1 = document.createElement('div');
     const container2 = document.createElement('div');
@@ -1287,7 +1287,7 @@ describe('ReactDOMInput', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should have a this value of undefined if bind is not used', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should have a this value of undefined if bind is not used', () => {
     expect.assertions(1);
     const unboundInputOnChange = function() {
       expect(this).toBe(undefined);
@@ -1670,7 +1670,7 @@ describe('ReactDOMInput', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'sets type, step, min, max before value always', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('sets type, step, min, max before value always', () => {
     const log = [];
     const originalCreateElement = document.createElement;
     spyOnDevAndProd(document, 'createElement').and.callFake(function(type) {
@@ -1720,7 +1720,7 @@ describe('ReactDOMInput', () => {
     expect(input.value).toBe('hi');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not raise a validation warning when it switches types', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not raise a validation warning when it switches types', () => {
     class Input extends React.Component {
       state = {type: 'number', value: 1000};
 
@@ -1739,7 +1739,7 @@ describe('ReactDOMInput', () => {
     expect(node.value).toEqual('Test');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'resets value of date/time input to fix bugs in iOS Safari', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('resets value of date/time input to fix bugs in iOS Safari', () => {
     function strify(x) {
       return JSON.stringify(x, null, 2);
     }
@@ -1829,7 +1829,7 @@ describe('ReactDOMInput', () => {
       };
     }
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'always sets the attribute when values change on text inputs', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('always sets the attribute when values change on text inputs', function() {
       const Input = getTestInput();
       const stub = ReactDOM.render(<Input type="text" />, container);
       const node = ReactDOM.findDOMNode(stub);
@@ -1864,7 +1864,7 @@ describe('ReactDOMInput', () => {
       }
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'sets the value attribute on number inputs on blur', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('sets the value attribute on number inputs on blur', () => {
       const Input = getTestInput();
       const stub = ReactDOM.render(
         <Input type="number" value="1" />,
@@ -2033,8 +2033,8 @@ describe('ReactDOMInput', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'When given a Symbol value', function() {
-    it.skipIf(__VUACT_SKIP_TEST__, 'treats initial Symbol value as an empty string', function() {
+  describe.skipIf(__VUACT_SKIP_TEST__)('When given a Symbol value', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats initial Symbol value as an empty string', function() {
       expect(() =>
         ReactDOM.render(
           <input value={Symbol('foobar')} onChange={() => {}} />,
@@ -2051,7 +2051,7 @@ describe('ReactDOMInput', () => {
       }
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'treats updated Symbol value as an empty string', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats updated Symbol value as an empty string', function() {
       ReactDOM.render(<input value="foo" onChange={() => {}} />, container);
       expect(() =>
         ReactDOM.render(
@@ -2069,7 +2069,7 @@ describe('ReactDOMInput', () => {
       }
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'treats initial Symbol defaultValue as an empty string', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats initial Symbol defaultValue as an empty string', function() {
       ReactDOM.render(<input defaultValue={Symbol('foobar')} />, container);
       const node = container.firstChild;
 
@@ -2078,7 +2078,7 @@ describe('ReactDOMInput', () => {
       // TODO: we should warn here.
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'treats updated Symbol defaultValue as an empty string', function() {
+    it.skipIf(__VUACT_SKIP_TEST__)('treats updated Symbol defaultValue as an empty string', function() {
       ReactDOM.render(<input defaultValue="foo" />, container);
       ReactDOM.render(<input defaultValue={Symbol('foobar')} />, container);
       const node = container.firstChild;
@@ -2093,7 +2093,7 @@ describe('ReactDOMInput', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST__, 'When given a function value', function() {
+  describe.skipIf(__VUACT_SKIP_TEST__)('When given a function value', function() {
     it('treats initial function value as an empty string', function() {
       expect(() =>
         ReactDOM.render(

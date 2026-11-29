@@ -71,8 +71,7 @@ describe.skip('useSyncExternalStore', () => {
     };
   }
 
-  test.skipIf(
-    __VUACT_SKIP_TEST__,
+  test.skipIf(__VUACT_SKIP_TEST__)(
     'detects interleaved mutations during a concurrent read before ' +
       'layout effects fire',
     async () => {

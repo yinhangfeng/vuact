@@ -23,7 +23,7 @@ describe.skip('ReactScope', () => {
     Scheduler = require('scheduler');
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST2__, 'ReactDOM', () => {
+  describe.skipIf(__VUACT_SKIP_TEST2__)('ReactDOM', () => {
     let ReactDOM;
     let ReactDOMClient;
     let container;
@@ -335,7 +335,7 @@ describe.skip('ReactScope', () => {
     });
   });
 
-  describe.skipIf(__VUACT_SKIP_TEST2__, 'ReactTestRenderer', () => {
+  describe.skipIf(__VUACT_SKIP_TEST2__)('ReactTestRenderer', () => {
     let ReactTestRenderer;
 
     beforeEach(() => {

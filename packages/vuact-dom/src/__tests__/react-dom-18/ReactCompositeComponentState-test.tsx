@@ -121,7 +121,7 @@ describe('ReactCompositeComponent-state', () => {
     };
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should support setting state', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support setting state', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -218,7 +218,7 @@ describe('ReactCompositeComponent-state', () => {
     expect(stateListener.mock.calls.join('\n')).toEqual(expected.join('\n'));
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should call componentDidUpdate of children first', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should call componentDidUpdate of children first', async () => {
     const container = document.createElement('div');
 
     let ops = [];
@@ -520,7 +520,7 @@ describe('ReactCompositeComponent-state', () => {
     });
   }
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should support setState in componentWillUnmount', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support setState in componentWillUnmount', () => {
     let subscription;
     class A extends React.Component {
       componentWillUnmount() {

@@ -886,7 +886,7 @@ describe('ReactUpdates', () => {
     expect(renderCount).toBe(1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws in setState if the update callback is not a function', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws in setState if the update callback is not a function', () => {
     function Foo() {
       this.a = 1;
       this.b = 2;
@@ -929,7 +929,7 @@ describe('ReactUpdates', () => {
     );
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'throws in forceUpdate if the update callback is not a function', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws in forceUpdate if the update callback is not a function', () => {
     function Foo() {
       this.a = 1;
       this.b = 2;
@@ -1091,7 +1091,7 @@ describe('ReactUpdates', () => {
     expect(container.textContent).toBe('b');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'handles reentrant mounting in synchronous mode', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('handles reentrant mounting in synchronous mode', () => {
     let mounts = 0;
     class Editor extends React.Component {
       render() {
@@ -1141,7 +1141,7 @@ describe('ReactUpdates', () => {
     expect(ops).toEqual(['Hello', '']);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 
+  it.skipIf(__VUACT_SKIP_TEST__)(
     'in legacy mode, updates in componentWillUpdate and componentDidUpdate ' +
       'should both flush in the immediately subsequent commit',
     async () => {
@@ -1186,7 +1186,7 @@ describe('ReactUpdates', () => {
     }
   );
 
-  it.skipIf(__VUACT_SKIP_TEST__, 
+  it.skipIf(__VUACT_SKIP_TEST__)(
     'in legacy mode, updates in componentWillUpdate and componentDidUpdate ' +
       '(on a sibling) should both flush in the immediately subsequent commit',
     async () => {
@@ -1338,7 +1338,7 @@ describe('ReactUpdates', () => {
   });
 
   // @gate www
-  it.skipIf(__VUACT_SKIP_TEST__, 'delays sync updates inside hidden subtrees in Concurrent Mode', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('delays sync updates inside hidden subtrees in Concurrent Mode', () => {
     const container = document.createElement('div');
 
     function Baz() {
@@ -1418,7 +1418,7 @@ describe('ReactUpdates', () => {
     ReactDOM.render(<Foo />, container);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'resets the update counter for unrelated updates', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('resets the update counter for unrelated updates', () => {
     const container = document.createElement('div');
     const ref = React.createRef();
 
@@ -1458,7 +1458,7 @@ describe('ReactUpdates', () => {
     expect(ref.current).toBe(null);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not fall into an infinite update loop', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not fall into an infinite update loop', () => {
     class NonTerminating extends React.Component {
       state = { step: 0 };
       componentDidMount() {
@@ -1483,7 +1483,7 @@ describe('ReactUpdates', () => {
     }).toThrow('Maximum');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not fall into an infinite update loop with useLayoutEffect', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not fall into an infinite update loop with useLayoutEffect', () => {
     function NonTerminating() {
       const [step, setStep] = React.useState(0);
       React.useLayoutEffect(() => {
@@ -1498,7 +1498,7 @@ describe('ReactUpdates', () => {
     }).toThrow('Maximum');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'can recover after falling into an infinite update loop', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can recover after falling into an infinite update loop', () => {
     class NonTerminating extends React.Component {
       state = { step: 0 };
       componentDidMount() {
@@ -1538,7 +1538,7 @@ describe('ReactUpdates', () => {
     expect(container.textContent).toBe('1');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not fall into mutually recursive infinite update loop with same container', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not fall into mutually recursive infinite update loop with same container', () => {
     // Note: this test would fail if there were two or more different roots.
 
     class A extends React.Component {
@@ -1565,7 +1565,7 @@ describe('ReactUpdates', () => {
     }).toThrow('Maximum');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'does not fall into an infinite error loop', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('does not fall into an infinite error loop', () => {
     function BadRender() {
       throw new Error('error');
     }
@@ -1723,7 +1723,7 @@ describe('ReactUpdates', () => {
     });
   }
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'prevents infinite update loop triggered by synchronous updates in useEffect', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('prevents infinite update loop triggered by synchronous updates in useEffect', () => {
     // Ignore flushSync warning
     spyOnDev(console, 'error');
 

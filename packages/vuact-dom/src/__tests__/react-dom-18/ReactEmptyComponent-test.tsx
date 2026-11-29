@@ -80,7 +80,7 @@ describe('ReactEmptyComponent', () => {
       expect(container2.children.length).toBe(0);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should be able to switch between rendering nullish and a normal tag', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should be able to switch between rendering nullish and a normal tag', () => {
       const instance1 = (
         <TogglingComponent
           firstComponent={nullORUndefined}
@@ -110,7 +110,7 @@ describe('ReactEmptyComponent', () => {
       expect(log).toHaveBeenNthCalledWith(4, null);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'should be able to switch in a list of children', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should be able to switch in a list of children', () => {
       const instance1 = (
         <TogglingComponent
           firstComponent={nullORUndefined}
@@ -144,7 +144,7 @@ describe('ReactEmptyComponent', () => {
       );
     });
 
-    it.skipIf(__VUACT_SKIP_TEST2__, 'should distinguish between a script placeholder and an actual script tag', () => {
+    it.skipIf(__VUACT_SKIP_TEST2__)('should distinguish between a script placeholder and an actual script tag', () => {
       const instance1 = (
         <TogglingComponent
           firstComponent={nullORUndefined}
@@ -178,7 +178,7 @@ describe('ReactEmptyComponent', () => {
       expect(log).toHaveBeenNthCalledWith(4, null);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 
+    it.skipIf(__VUACT_SKIP_TEST__)(
       'should have findDOMNode return null when multiple layers of composite ' +
         'components render to the same nullish placeholder',
       () => {
@@ -269,7 +269,7 @@ describe('ReactEmptyComponent', () => {
       expect(assertions).toBe(3);
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'can render nullish at the top level', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('can render nullish at the top level', () => {
       const div = document.createElement('div');
       ReactDOM.render(nullORUndefined, div);
       expect(div.innerHTML).toBe('');
@@ -313,7 +313,7 @@ describe('ReactEmptyComponent', () => {
       }).not.toThrow();
     });
 
-    it.skipIf(__VUACT_SKIP_TEST__, 'preserves the dom node during updates', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('preserves the dom node during updates', () => {
       class Empty extends React.Component {
         render() {
           return nullORUndefined;

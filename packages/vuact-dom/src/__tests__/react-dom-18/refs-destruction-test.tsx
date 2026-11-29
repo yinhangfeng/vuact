@@ -102,7 +102,7 @@ describe('refs-destruction', () => {
     expect(testInstance.theInnerClassComponentRef.current).toBe(null);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__, 'should not error when destroying child with ref asynchronously', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not error when destroying child with ref asynchronously', () => {
     class Modal extends React.Component {
       componentDidMount() {
         this.div = document.createElement('div');

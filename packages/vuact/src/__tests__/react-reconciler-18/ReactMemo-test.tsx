@@ -134,7 +134,7 @@ describe('memo', () => {
         expect(ReactNoop.getChildren()).toEqual([span(1)]);
       });
 
-      it.skipIf(__VUACT_SKIP_TEST__, "does not bail out if there's a context change", async () => {
+      it.skipIf(__VUACT_SKIP_TEST__)("does not bail out if there's a context change", async () => {
         const CountContext = React.createContext(0);
 
         function readContext(Context) {
@@ -589,7 +589,7 @@ describe('memo', () => {
         ]);
       });
 
-      it.skipIf(__VUACT_SKIP_TEST__, 'does not drop lower priority state updates when bailing out at higher pri (simple)', async () => {
+      it.skipIf(__VUACT_SKIP_TEST__)('does not drop lower priority state updates when bailing out at higher pri (simple)', async () => {
         const { useState } = React;
 
         let setCounter;
@@ -622,7 +622,7 @@ describe('memo', () => {
         expect(root).toMatchRenderedOutput('1');
       });
 
-      it.skipIf(__VUACT_SKIP_TEST__, 'does not drop lower priority state updates when bailing out at higher pri (complex)', async () => {
+      it.skipIf(__VUACT_SKIP_TEST__)('does not drop lower priority state updates when bailing out at higher pri (complex)', async () => {
         const { useState } = React;
 
         let setCounter;
