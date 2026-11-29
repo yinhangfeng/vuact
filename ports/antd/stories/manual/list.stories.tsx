@@ -1,13 +1,14 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { vNodeToElement } from 'vuact';
 import { List } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/List',
 };
 
 export default meta;
+
+type Story = StoryObj;
 
 const avatarData = [
   { title: 'Ant Design Title 1' },
@@ -31,115 +32,125 @@ const gridData = [
   { title: 'Title 4' },
 ];
 
-const itemCard = (title) =>
-  createElement(
-    'article',
-    {
-      style: {
+const reactNode = (node: any) => vNodeToElement(node);
+
+const itemCard = (title: string) =>
+  reactNode(
+    <article
+      style={{
         border: '1px solid #f0f0f0',
         borderRadius: 8,
         padding: 16,
-      },
-    },
-    createElement('h3', null, title),
-    createElement('p', null, 'Card content')
+      }}
+    >
+      <h3>{title}</h3>
+      <p>Card content</p>
+    </article>
   );
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'list-manual-story' }, [
-        h('p', { 'data-testid': 'list-story-marker' }, 'List manual coverage'),
-        h(List, {
-          dataSource: ['任务一', '任务二'],
-          renderItem: (item) => createElement('div', null, item),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="list-manual-story">
+        <p data-testid="list-story-marker">List manual coverage</p>
+        <List
+          dataSource={['任务一', '任务二']}
+          renderItem={(item: unknown) => reactNode(<div>{String(item)}</div>)}
+        />
+      </section>
+    ),
   }),
 };
 
-export const AvatarItems = {
+export const AvatarItems: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'list-avatar-story' }, [
-        h(List, {
-          itemLayout: 'horizontal',
-          dataSource: avatarData,
-          renderItem: (item, index) =>
-            createElement(
-              'article',
-              {
-                style: {
+    setup: () => () => (
+      <section data-testid="list-avatar-story">
+        <List
+          itemLayout="horizontal"
+          dataSource={avatarData}
+          renderItem={(item: unknown, index: number) =>
+            reactNode(
+              <article
+                style={{
                   display: 'flex',
                   gap: 12,
                   padding: '12px 0',
                   borderBottom: '1px solid #f0f0f0',
-                },
-              },
-              createElement('img', {
-                alt: `avatar-${index}`,
-                src: `data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="40"%3E%3Ccircle cx="20" cy="20" r="20" fill="%231677ff"/%3E%3Ctext x="14" y="26" fill="white"%3E${index}%3C/text%3E%3C/svg%3E`,
-                style: { width: 40, height: 40, borderRadius: '50%' },
-              }),
-              createElement(
-                'div',
-                null,
-                createElement('a', { href: 'https://ant.design' }, item.title),
-                createElement(
-                  'p',
-                  null,
-                  'Ant Design, a design language for background applications, is refined by Ant UED Team'
-                )
-              )
-            ),
-        }),
-      ]),
+                }}
+              >
+                <img
+                  alt={`avatar-${index}`}
+                  src={`data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="40"%3E%3Ccircle cx="20" cy="20" r="20" fill="%231677ff"/%3E%3Ctext x="14" y="26" fill="white"%3E${index}%3C/text%3E%3C/svg%3E`}
+                  style={{ width: 40, height: 40, borderRadius: '50%' }}
+                />
+                <div>
+                  <a href="https://ant.design">
+                    {(item as (typeof avatarData)[number]).title}
+                  </a>
+                  <p>
+                    Ant Design, a design language for background applications,
+                    is refined by Ant UED Team
+                  </p>
+                </div>
+              </article>
+            )
+          }
+        />
+      </section>
+    ),
   }),
 };
 
-export const SizeVariants = {
+export const SizeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'list-size-story' }, [
-        h('h3', 'Default Size'),
-        h(List, {
-          header: createElement('div', null, 'Header'),
-          footer: createElement('div', null, 'Footer'),
-          bordered: true,
-          dataSource: newsData,
-          renderItem: (item) => createElement('div', null, '[ITEM] ', item),
-        }),
-        h('h3', 'Small Size'),
-        h(List, {
-          size: 'small',
-          header: createElement('div', null, 'Header'),
-          footer: createElement('div', null, 'Footer'),
-          bordered: true,
-          dataSource: newsData.slice(0, 2),
-          renderItem: (item) => createElement('div', null, item),
-        }),
-        h('h3', 'Large Size'),
-        h(List, {
-          size: 'large',
-          header: createElement('div', null, 'Header'),
-          footer: createElement('div', null, 'Footer'),
-          bordered: true,
-          dataSource: newsData.slice(2, 4),
-          renderItem: (item) => createElement('div', null, item),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="list-size-story">
+        <h3>Default Size</h3>
+        <List
+          header="Header"
+          footer="Footer"
+          bordered
+          dataSource={newsData}
+          renderItem={(item: unknown) =>
+            reactNode(<div>[ITEM] {String(item)}</div>)
+          }
+        />
+        <h3>Small Size</h3>
+        <List
+          size="small"
+          header="Header"
+          footer="Footer"
+          bordered
+          dataSource={newsData.slice(0, 2)}
+          renderItem={(item: unknown) => reactNode(<div>{String(item)}</div>)}
+        />
+        <h3>Large Size</h3>
+        <List
+          size="large"
+          header="Header"
+          footer="Footer"
+          bordered
+          dataSource={newsData.slice(2, 4)}
+          renderItem={(item: unknown) => reactNode(<div>{String(item)}</div>)}
+        />
+      </section>
+    ),
   }),
 };
 
-export const GridCards = {
+export const GridCards: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'list-grid-story' }, [
-        h(List, {
-          grid: { gutter: 16, column: 4 },
-          dataSource: gridData,
-          renderItem: (item) => itemCard(item.title),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="list-grid-story">
+        <List
+          grid={{ gutter: 16, column: 4 }}
+          dataSource={gridData}
+          renderItem={(item: unknown) =>
+            itemCard((item as (typeof gridData)[number]).title)
+          }
+        />
+      </section>
+    ),
   }),
 };

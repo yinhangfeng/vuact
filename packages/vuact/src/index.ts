@@ -34,6 +34,8 @@ export * from './use-vue-effect-scope';
 export { domComponentsRegistry } from './dom-components';
 export type {
   ReactComponentRefType,
+  ToVuactDefineComponent,
+  ToVuactDefineComponentWithOptions,
   VuactComponentInternalInstance,
 } from './types';
 

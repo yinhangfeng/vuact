@@ -1,6 +1,15 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { Empty as ReactEmpty } from 'antd';
 
-export const Empty: DefineComponent<any, any> = r2v(ReactEmpty);
+export const Empty = r2v(ReactEmpty, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+    },
+    description: {
+      elementProp: true,
+      transformVNode: true,
+    },
+  },
+});

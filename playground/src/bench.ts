@@ -6,40 +6,59 @@
 import './js-framework-benchmark/css/bootstrap/dist/css/bootstrap.min.css';
 import './js-framework-benchmark/css/main.css';
 import React from 'react';
+import {
+  loadFramework,
+  normalizeFrameworkName,
+} from './bench-harness/frameworks';
+import {
+  createFailedBenchResult,
+  publishBenchResult,
+} from './bench-harness/reporter';
+import { parseBenchConfig, runBenchmark } from './bench-harness/runner';
 
 // 代替 auto import react
-window.React = React;
+window.React = React as any;
 
-const bench =
-  new URL(location.href).searchParams.get('framework') ?? 'keyed/react-hooks';
+const url = new URL(location.href);
+const runtime = url.searchParams.get('runtime') ?? 'unknown';
+const mode = url.searchParams.get('mode') ?? 'manual';
 
-const benchs: Record<string, () => void> = {
-  'keyed/react-hooks': () => {
-    import('./js-framework-benchmark/frameworks/keyed/react-hooks/src/main.jsx');
-  },
-  'keyed/react-classes': () => {
-    import('./js-framework-benchmark/frameworks/keyed/react-classes/src/main.jsx');
-  },
-  'keyed/react-hooks-use-transition': () => {
-    import('./js-framework-benchmark/frameworks/keyed/react-hooks-use-transition/src/main.jsx');
-  },
-  'keyed/react-redux': () => {
-    import('./js-framework-benchmark/frameworks/keyed/react-redux/src/main.jsx');
-  },
-  'keyed/react-redux-hooks': () => {
-    import('./js-framework-benchmark/frameworks/keyed/react-redux-hooks/src/main.jsx');
-  },
-  'keyed/react-redux-hooks-immutable': () => {
-    import('./js-framework-benchmark/frameworks/keyed/react-redux-hooks-immutable/src/main.jsx');
-  },
-  'keyed/react-mobx': () => {
-    import('./js-framework-benchmark/frameworks/keyed/react-mobX/src/Main.jsx');
-  },
-  // 'non-keyed/react-classes': () => {
-  //   import(
-  //     './js-framework-benchmark/frameworks/non-keyed/react-classes/src/main.jsx'
-  //   );
-  // },
-};
+void startBench();
 
-benchs[bench.toLowerCase()]();
+async function startBench() {
+  const framework = url.searchParams.get('framework');
+
+  try {
+    const frameworkName = normalizeFrameworkName(framework);
+
+    await loadFramework(frameworkName);
+
+    if (mode !== 'auto') {
+      return;
+    }
+
+    const result = await runBenchmark({
+      framework: frameworkName,
+      runtime,
+      config: parseBenchConfig(url.searchParams),
+    });
+
+    publishBenchResult(result);
+  } catch (error) {
+    const failure =
+      error instanceof Error
+        ? createFailedBenchResult({
+            framework: framework ?? 'unknown',
+            runtime,
+            message: error.message,
+            stack: error.stack,
+          })
+        : createFailedBenchResult({
+            framework: framework ?? 'unknown',
+            runtime,
+            message: String(error),
+          });
+
+    publishBenchResult(failure);
+  }
+}

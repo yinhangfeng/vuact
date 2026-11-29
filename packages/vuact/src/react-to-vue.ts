@@ -19,11 +19,12 @@ import {
 import { isReactClassComponent } from './utils/react';
 import { isContext, useGlobalContext } from './context';
 import type {
-  VuactComponentClass,
   VuactComponentInternalInstance,
+  VuactComponentTypeInner,
   VuactElement,
-  VuactFunctionComponent,
+  VuactReactComponentType,
   ToVuactDefineComponent,
+  ToVuactDefineComponentWithOptions,
   ThenableErrorExtra,
   VuactInternalClassInstance,
   VuactInternalFunctionInstance,
@@ -57,24 +58,40 @@ export type R2VOptions = ReactToVueOptions;
 /**
  * react 组件转为 vue 组件
  */
-export function reactToVue<
-  C extends VuactFunctionComponent<any> | VuactComponentClass<any>,
->(componentType: C, options?: ReactToVueOptions): ToVuactDefineComponent<C> {
-  if (!options) {
-    if (componentType._$vue_component) {
-      return componentType._$vue_component;
+export function reactToVue<C extends VuactReactComponentType>(
+  componentType: C
+): ToVuactDefineComponent<C>;
+export function reactToVue<C extends VuactReactComponentType, const O>(
+  componentType: C,
+  options: O & ReactToVueOptions
+): ToVuactDefineComponentWithOptions<C, O>;
+export function reactToVue<C extends VuactReactComponentType>(
+  componentType: C,
+  options?: ReactToVueOptions
+): ToVuactDefineComponent<C> {
+  let resolvedOptions = options as ReactToVueOptions | undefined;
+  const componentTypeExtra = componentType as C &
+    VuactComponentTypeInner & {
+      name?: string;
+      displayName?: string;
+      contextType?: any;
+      contextTypes?: Record<string, any> | undefined;
+    };
+  if (!resolvedOptions) {
+    if (componentTypeExtra._$vue_component) {
+      return componentTypeExtra._$vue_component;
     }
-    options = EMPTY_OBJ as ReactToVueOptions;
+    resolvedOptions = EMPTY_OBJ as ReactToVueOptions;
   }
 
   const isClassComponent = isReactClassComponent(componentType);
   const setupInternalInstance = isClassComponent
     ? setupClassInternalInstance
     : setupFunctionInternalInstance;
-  const useConfig = options.useConfig ?? _useConfig;
+  const useConfig = resolvedOptions.useConfig ?? _useConfig;
 
   const component = defineComponent({
-    name: componentType.displayName ?? componentType.name,
+    name: componentTypeExtra.displayName ?? componentTypeExtra.name,
     inheritAttrs: false,
     setup(_, { attrs, slots, expose }) {
       const vInstance = getCurrentInstance() as VuactComponentInternalInstance;
@@ -114,17 +131,17 @@ export function reactToVue<
       vInstance._$vuactInternalInstance = internalInstance;
       let lastRenderError = false;
 
-      if (isContext(componentType.contextType)) {
+      if (isContext(componentTypeExtra.contextType)) {
         internalInstance.contextRef =
           internalInstance.globalContext.providers[
-            componentType.contextType._id
-          ] ?? componentType.contextType._defaultValueProvider;
-      } else if (componentType.contextTypes) {
+            componentTypeExtra.contextType._id
+          ] ?? componentTypeExtra.contextType._defaultValueProvider;
+      } else if (componentTypeExtra.contextTypes) {
         internalInstance.contextRef = computed(() => {
           const context = internalInstance.globalContext.context?.value;
           const componentContext: Record<string, any> = {};
           if (context) {
-            for (const key of Object.keys(componentType.contextTypes)) {
+            for (const key of Object.keys(componentTypeExtra.contextTypes)) {
               componentContext[key] = context[key];
             }
           }
@@ -151,8 +168,8 @@ export function reactToVue<
             vInstance.attrs,
             slots,
             internalInstance.imperativeHandleRef,
-            options.slotsTransformConfig,
-            options.vuePropsTransformConfig
+            resolvedOptions.slotsTransformConfig,
+            resolvedOptions.vuePropsTransformConfig
           );
         }
 
@@ -181,7 +198,7 @@ export function reactToVue<
         // 在 render 内 track 的 reactive 会在更新时跳过 shouldComponentUpdate
         // track context
         // 按 react 规范，provider context 改变需要跳过 scu，所以放在这里 track
-        if (componentType.contextType) {
+        if (componentTypeExtra.contextType) {
           internalInstance.contextRef.value;
         }
         return internalInstance.render();
@@ -421,8 +438,8 @@ export function reactToVue<
     },
   }) as any;
   component._$origin_react_component = componentType;
-  if (options === EMPTY_OBJ) {
-    componentType._$vue_component = component;
+  if (resolvedOptions === EMPTY_OBJ) {
+    componentTypeExtra._$vue_component = component;
   }
   return component;
 }

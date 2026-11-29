@@ -1,34 +1,27 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { vNodeToElement } from 'vuact';
+import { ref } from 'vue';
 import { Button, Timeline } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Timeline',
 };
 
 export default meta;
 
-const clockIcon = createElement(
-  'span',
-  {
-    className: 'anticon anticon-clock-circle',
-    role: 'img',
-    'aria-label': 'clock-circle',
-    style: { fontSize: '16px' },
-  },
-  createElement(
-    'svg',
-    {
-      viewBox: '64 64 896 896',
-      width: '1em',
-      height: '1em',
-      fill: 'currentColor',
-    },
-    createElement('path', {
-      d: 'M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm176.5 585.7l-28.6 39c-3.2 4.4-9.4 5.3-13.7 2.1L482.7 568.2c-2.1-1.5-3.3-4-3.3-6.5V232c0-5.4 4.4-9.7 9.7-9.7H538c5.4 0 9.7 4.3 9.7 9.7v311.7l132.7 96.3c4.4 3.2 5.4 9.4 2.1 13.7z',
-    })
-  )
+type Story = StoryObj;
+
+const clockIcon = vNodeToElement(
+  <span
+    class="anticon anticon-clock-circle"
+    role="img"
+    aria-label="clock-circle"
+    style={{ fontSize: '16px' }}
+  >
+    <svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor">
+      <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm176.5 585.7l-28.6 39c-3.2 4.4-9.4 5.3-13.7 2.1L482.7 568.2c-2.1-1.5-3.3-4-3.3-6.5V232c0-5.4 4.4-9.7 9.7-9.7H538c5.4 0 9.7 4.3 9.7 9.7v311.7l132.7 96.3c4.4 3.2 5.4 9.4 2.1 13.7z" />
+    </svg>
+  </span>
 );
 
 const basicItems = [
@@ -38,12 +31,13 @@ const basicItems = [
   { content: 'Network problems being solved 2015-09-01' },
 ];
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'timeline-basic-story' }, [
-        h(Timeline, { items: basicItems }),
-      ]),
+    setup: () => () => (
+      <section data-testid="timeline-basic-story">
+        <Timeline items={basicItems} />
+      </section>
+    ),
   }),
 };
 
@@ -60,51 +54,48 @@ const alternateItems = [
   { icon: clockIcon, content: 'Technical testing 2015-09-01' },
 ];
 
-export const Alternate = {
+export const Alternate: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'timeline-alternate-story' }, [
-        h(Timeline, { mode: 'alternate', items: alternateItems }),
-      ]),
+    setup: () => () => (
+      <section data-testid="timeline-alternate-story">
+        <Timeline mode="alternate" items={alternateItems} />
+      </section>
+    ),
   }),
 };
 
-export const ToggleReverse = {
+export const ToggleReverse: Story = {
   render: () => ({
     setup: () => {
       const reverse = ref(false);
 
-      return () =>
-        h(
-          'section',
-          {
-            'data-testid': 'timeline-toggle-reverse-story',
-            style: { display: 'flex', flexDirection: 'column', gap: '16px' },
-          },
-          [
-            h(
-              'p',
-              { 'data-testid': 'timeline-reverse-state' },
-              `reverse: ${reverse.value}`
-            ),
-            h(Timeline, {
-              reverse: reverse.value,
-              items: [
-                { content: 'Create a services site 2015-09-01' },
-                { content: 'Solve initial network problems 2015-09-01' },
-                { content: 'Technical testing 2015-09-01' },
-                { loading: true, content: 'Recording...' },
-              ],
-            }),
-            h(Button, {
-              type: 'primary',
-              onClick: () => {
-                reverse.value = !reverse.value;
-              },
-              children: 'Toggle Reverse',
-            }),
-          ]
-        );
+      return () => (
+        <section
+          data-testid="timeline-toggle-reverse-story"
+          style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+        >
+          <p data-testid="timeline-reverse-state">
+            reverse: {String(reverse.value)}
+          </p>
+          <Timeline
+            reverse={reverse.value}
+            items={[
+              { content: 'Create a services site 2015-09-01' },
+              { content: 'Solve initial network problems 2015-09-01' },
+              { content: 'Technical testing 2015-09-01' },
+              { loading: true, content: 'Recording...' },
+            ]}
+          />
+          <Button
+            type="primary"
+            onClick={() => {
+              reverse.value = !reverse.value;
+            }}
+          >
+            Toggle Reverse
+          </Button>
+        </section>
+      );
     },
   }),
 };

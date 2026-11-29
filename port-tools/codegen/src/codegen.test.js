@@ -493,6 +493,17 @@ test('生成 wrapper 时内联最终配置且不运行时读取 hints', async ()
         },
         configSource: 'none',
       },
+      {
+        componentName: 'DefaultButton',
+        exportName: 'default',
+        isDefault: true,
+        source: {
+          packageName: '@fixture/ui',
+          sourcePath: './default-button',
+          exportName: 'default',
+        },
+        configSource: 'none',
+      },
     ];
 
     const emitted = await emitComponentWrappers({
@@ -503,18 +514,60 @@ test('生成 wrapper 时内联最终配置且不运行时读取 hints', async ()
 
     const inputSource = await readFile(emitted[0].filePath, 'utf8');
     const alertSource = await readFile(emitted[1].filePath, 'utf8');
+    const defaultButtonSource = await readFile(emitted[2].filePath, 'utf8');
     expect(inputSource).not.toContain('../hints');
-    expect(inputSource).toContain(
-      "import type { DefineComponent } from 'vue';"
-    );
-    expect(inputSource).toContain(
-      'export const Input: DefineComponent<any, any> = r2v(ReactInput, {'
-    );
+    expect(inputSource).not.toContain('DefineComponent');
+    expect(alertSource).not.toContain('DefineComponent');
+    expect(defaultButtonSource).not.toContain('DefineComponent');
+    expect(inputSource).toContain('export const Input = r2v(ReactInput, {');
     expect(inputSource).toContain("'onUpdate:modelValue': 'onChange'");
     expect(inputSource).toContain("modelValue: 'value'");
-    expect(alertSource).toContain(
-      'export const Alert: DefineComponent<any, any> = r2v(ReactAlert);'
+    expect(alertSource).toContain('export const Alert = r2v(ReactAlert);');
+    expect(defaultButtonSource).toContain(
+      'const DefaultButton = r2v(ReactDefaultButton);'
     );
+    expect(defaultButtonSource).toContain('export default DefaultButton;');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('生成 wrapper 支持 namespace 子组件别名', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-codegen-namespace-'));
+  try {
+    const outDir = join(root, 'src');
+    const emitted = await emitComponentWrappers({
+      outDir,
+      sourcePackage: '@fixture/ui',
+      componentSpecs: [
+        {
+          componentName: 'SplitterPanel',
+          exportName: 'Splitter.Panel',
+          isDefault: false,
+          source: {
+            packageName: '@fixture/ui',
+            sourcePath: '.',
+            exportName: 'Splitter.Panel',
+          },
+          options: {
+            slotsTransformConfig: {
+              default: { transformVNode: true },
+            },
+          },
+          configSource: 'manual',
+        },
+      ],
+    });
+
+    const source = await readFile(emitted[0].filePath, 'utf8');
+    expect(source).toContain(
+      "import { Splitter as ReactSplitter } from '@fixture/ui';"
+    );
+    expect(source).not.toContain('DefineComponent');
+    expect(source).toContain(
+      'export const SplitterPanel = r2v(ReactSplitter.Panel, {'
+    );
+    expect(source).toContain('transformVNode: true');
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -722,6 +775,12 @@ test('re-export 生成支持 type、alias、default、namespace 与 imperative �
               handling: 'reexport',
               as: 'ThemeNamespace',
             },
+            {
+              name: 'TreeSelect.SHOW_PARENT',
+              type: 'value',
+              handling: 'reexport',
+              as: 'TreeSelectSHOW_PARENT',
+            },
             { name: 'message', type: 'value', handling: 'imperative' },
           ],
         },
@@ -756,6 +815,12 @@ test('re-export 生成支持 type、alias、default、namespace 与 imperative �
     );
     expect(reexportSource).toContain(
       "export * as ThemeNamespace from '@fixture/complex-ui';"
+    );
+    expect(reexportSource).toContain(
+      "import { TreeSelect as ReactTreeSelect } from '@fixture/complex-ui';"
+    );
+    expect(reexportSource).toContain(
+      'export const TreeSelectSHOW_PARENT = ReactTreeSelect.SHOW_PARENT;'
     );
     expect(imperativeSource).toContain(
       "export { message } from '@fixture/complex-ui';"
@@ -958,6 +1023,11 @@ test('根据 manifest 与 ComponentSpec 生成 case manifest、review cases、te
     expect(eventSource).toContain('Button 事件 onUpdate:modelValue');
     expect(slotSource).toContain('Button slot suffixIcon');
     expect(storySource).toContain("title: 'Generated/Button'");
+    expect(storySource).not.toContain('import { h');
+    expect(storySource).not.toContain('createElement');
+    expect(storySource).not.toContain("from 'react'");
+    expect(storySource).not.toContain('h(portExports.Button');
+    expect(storySource).toContain('<portExports.Button');
     expect(storySource).toContain('export const ModelModelValue');
     expect(storySource).toContain('export const EventOnUpdateModelValue');
     expect(storySource).toContain(
@@ -1057,7 +1127,13 @@ test('生成的 open model story 使用布尔状态并保留 before/after 文案
     expect(storySource).toContain('export const ModelOpen');
     expect(storySource).toContain('const value = ref(false)');
     expect(storySource).toContain('value.value = true');
-    expect(storySource).toContain('open: value.value');
+    expect(storySource).toContain('"open": value.value');
+    expect(storySource).toContain(
+      '<portExports.Modal {...(componentProps as any)} />'
+    );
+    expect(storySource).not.toContain('import { h');
+    expect(storySource).not.toContain('h(portExports.Modal');
+    expect(storySource).not.toContain('createElement');
     // 展示状态仍要让 L3 能断言 before:open / after:open 文案。
     expect(storySource).toContain("'before:open'");
     expect(storySource).toContain("'after:open'");

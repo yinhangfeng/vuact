@@ -1,26 +1,14 @@
-// @ts-nocheck
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { createElement } from 'react';
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import { Popconfirm } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Popconfirm',
-} satisfies Meta;
+};
 
 export default meta;
 
 type Story = StoryObj;
-
-const button = (label, props = {}) =>
-  createElement(
-    'button',
-    {
-      type: 'button',
-      ...props,
-    },
-    label
-  );
 
 export const Basic: Story = {
   render: () => ({
@@ -28,30 +16,34 @@ export const Basic: Story = {
       const open = ref(false);
       const action = ref('idle');
 
-      return () =>
-        h('section', { 'data-testid': 'popconfirm-basic-story' }, [
-          h('p', { 'data-testid': 'popconfirm-action-state' }, action.value),
-          h(Popconfirm, {
-            title: 'Delete the task',
-            description: 'Are you sure to delete this task?',
-            open: open.value,
-            okText: 'Yes',
-            cancelText: 'No',
-            getPopupContainer: (trigger) => trigger.parentElement,
-            'onUpdate:open': (nextOpen) => {
+      return () => (
+        <section data-testid="popconfirm-basic-story">
+          <p data-testid="popconfirm-action-state">{action.value}</p>
+          <Popconfirm
+            title="Delete the task"
+            description="Are you sure to delete this task?"
+            open={open.value}
+            okText="Yes"
+            cancelText="No"
+            getPopupContainer={(trigger: HTMLElement) =>
+              trigger.parentElement ?? trigger
+            }
+            onUpdate:open={(nextOpen: boolean) => {
               open.value = nextOpen;
-            },
-            onConfirm: () => {
+            }}
+            onConfirm={() => {
               action.value = 'Click on Yes';
               open.value = false;
-            },
-            onCancel: () => {
+            }}
+            onCancel={() => {
               action.value = 'Click on No';
               open.value = false;
-            },
-            children: button('Delete'),
-          }),
-        ]);
+            }}
+          >
+            <button type="button">Delete</button>
+          </Popconfirm>
+        </section>
+      );
     },
   }),
 };
@@ -62,31 +54,33 @@ export const AsyncConfirm: Story = {
       const open = ref(false);
       const confirmLoading = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'popconfirm-async-story' }, [
-          h(
-            'p',
-            { 'data-testid': 'popconfirm-loading-state' },
-            confirmLoading.value ? 'loading' : 'idle'
-          ),
-          h(Popconfirm, {
-            title: 'Title',
-            description: 'Open Popconfirm with async logic',
-            open: open.value,
-            okButtonProps: { loading: confirmLoading.value },
-            getPopupContainer: (trigger) => trigger.parentElement,
-            'onUpdate:open': (nextOpen) => {
+      return () => (
+        <section data-testid="popconfirm-async-story">
+          <p data-testid="popconfirm-loading-state">
+            {confirmLoading.value ? 'loading' : 'idle'}
+          </p>
+          <Popconfirm
+            title="Title"
+            description="Open Popconfirm with async logic"
+            open={open.value}
+            okButtonProps={{ loading: confirmLoading.value }}
+            getPopupContainer={(trigger: HTMLElement) =>
+              trigger.parentElement ?? trigger
+            }
+            onUpdate:open={(nextOpen: boolean) => {
               open.value = nextOpen;
-            },
-            onConfirm: () => {
+            }}
+            onConfirm={() => {
               confirmLoading.value = true;
-            },
-            onCancel: () => {
+            }}
+            onCancel={() => {
               open.value = false;
-            },
-            children: button('Open Popconfirm with async logic'),
-          }),
-        ]);
+            }}
+          >
+            <button type="button">Open Popconfirm with async logic</button>
+          </Popconfirm>
+        </section>
+      );
     },
   }),
 };
@@ -103,22 +97,22 @@ export const ConditionalTrigger: Story = {
         action.value = 'Next step.';
       };
 
-      return () =>
-        h('section', { 'data-testid': 'popconfirm-conditional-story' }, [
-          h(
-            'p',
-            { 'data-testid': 'popconfirm-condition-state' },
-            condition.value ? 'direct' : 'confirm'
-          ),
-          h('p', { 'data-testid': 'popconfirm-action-state' }, action.value),
-          h(Popconfirm, {
-            title: 'Delete the task',
-            description: 'Are you sure to delete this task?',
-            open: open.value,
-            okText: 'Yes',
-            cancelText: 'No',
-            getPopupContainer: (trigger) => trigger.parentElement,
-            'onUpdate:open': (nextOpen) => {
+      return () => (
+        <section data-testid="popconfirm-conditional-story">
+          <p data-testid="popconfirm-condition-state">
+            {condition.value ? 'direct' : 'confirm'}
+          </p>
+          <p data-testid="popconfirm-action-state">{action.value}</p>
+          <Popconfirm
+            title="Delete the task"
+            description="Are you sure to delete this task?"
+            open={open.value}
+            okText="Yes"
+            cancelText="No"
+            getPopupContainer={(trigger: HTMLElement) =>
+              trigger.parentElement ?? trigger
+            }
+            onUpdate:open={(nextOpen: boolean) => {
               if (!nextOpen) {
                 open.value = false;
                 return;
@@ -130,15 +124,17 @@ export const ConditionalTrigger: Story = {
               }
 
               open.value = true;
-            },
-            onConfirm: confirm,
-            onCancel: () => {
+            }}
+            onConfirm={confirm}
+            onCancel={() => {
               open.value = false;
               action.value = 'Click on cancel.';
-            },
-            children: button('Delete a task'),
-          }),
-        ]);
+            }}
+          >
+            <button type="button">Delete a task</button>
+          </Popconfirm>
+        </section>
+      );
     },
   }),
 };

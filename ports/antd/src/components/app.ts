@@ -1,6 +1,11 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { App as ReactApp } from 'antd';
 
-export const App: DefineComponent<any, any> = r2v(ReactApp);
+export const App = r2v(ReactApp, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+    },
+  },
+});

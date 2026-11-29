@@ -11,6 +11,9 @@ function resolvePath(path: string) {
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  cacheDir: aliasReact
+    ? 'node_modules/.vite-vuact'
+    : 'node_modules/.vite-react',
   define: {
     __TEST_SCHEDULER__: true,
     __DEV__: false,

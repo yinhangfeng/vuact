@@ -81,7 +81,7 @@
   - `CI=1 pnpm --dir ports/antd test:l3`：120 / 120 通过（含 Storybook build 与 Playwright 视觉/交互、Vuact runtime 防回归）。
   - `pnpm -F @vuact/antd build`：dist 产物 10.48 kB，dts 生成无诊断。
   - `pnpm port:test l1 --port ports/antd`、`pnpm port:test l4 --port ports/antd`：合约与发布完整性通过。
-  - `pnpm check`：prettier、typecheck、非 vuact 测试全部通过。
+  - `pnpm check`：oxfmt、typecheck、非 vuact 测试全部通过。
 - 遗留风险：
   - antd 仍保留 `Modal`、`Drawer` 两个 `needs-manual-review` 项（非标准 open 回调），后续按需在 hints/overrides 中固化。
   - L3 防回归 spec 当前覆盖第一个 smoke story 的 iframe，未来若添加 SSR / hydration 路径，需要扩展 codegen 生成更多 runtime resource 检查。

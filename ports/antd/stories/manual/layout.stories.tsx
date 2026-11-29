@@ -1,201 +1,140 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import { Button, Layout } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Layout',
 };
 
 export default meta;
 
-const regionStyle = (background, lineHeight = '64px') => ({
-  textAlign: 'center',
-  color: '#fff',
-  minHeight: lineHeight,
-  lineHeight,
-  background,
-});
+type Story = StoryObj;
 
-const layoutBlock = (...children) =>
-  createElement(
-    'section',
-    {
-      style: {
-        borderRadius: 8,
-        overflow: 'hidden',
-        width: 'calc(50% - 8px)',
-        maxWidth: 'calc(50% - 8px)',
-        minWidth: 280,
-      },
-    },
-    ...children
-  );
+const regionStyle = (background: string, lineHeight = '64px') =>
+  ({
+    textAlign: 'center',
+    color: '#fff',
+    minHeight: lineHeight,
+    lineHeight,
+    background,
+  }) as const;
 
-export const Basic = {
+const layoutBlockStyle = {
+  borderRadius: 8,
+  overflow: 'hidden',
+  width: 'calc(50% - 8px)',
+  maxWidth: 'calc(50% - 8px)',
+  minWidth: 280,
+};
+
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'layout-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'layout-story-marker' },
-          'Layout manual coverage'
-        ),
-        h(Layout, { children: '布局内容区域' }),
-      ]),
+    setup: () => () => (
+      <section data-testid="layout-manual-story">
+        <p data-testid="layout-story-marker">Layout manual coverage</p>
+        <Layout>布局内容区域</Layout>
+      </section>
+    ),
   }),
 };
 
-export const RegionGrid = {
+export const RegionGrid: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'layout-region-grid-story' }, [
-        h(Layout, {
-          children: createElement(
-            'div',
-            {
-              style: {
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '16px',
-              },
-            },
-            layoutBlock(
-              createElement(
-                'header',
-                { style: regionStyle('#4096ff') },
-                'Header'
-              ),
-              createElement(
-                'main',
-                { style: regionStyle('#0958d9', '120px') },
-                'Content'
-              ),
-              createElement(
-                'footer',
-                { style: regionStyle('#4096ff') },
-                'Footer'
-              )
-            ),
-            layoutBlock(
-              createElement(
-                'header',
-                { style: regionStyle('#4096ff') },
-                'Header'
-              ),
-              createElement(
-                'div',
-                { style: { display: 'flex' } },
-                createElement(
-                  'aside',
-                  {
-                    style: {
-                      ...regionStyle('#1677ff', '120px'),
-                      width: '25%',
-                    },
-                  },
-                  'Sider'
-                ),
-                createElement(
-                  'main',
-                  {
-                    style: {
-                      ...regionStyle('#0958d9', '120px'),
-                      flex: 1,
-                    },
-                  },
-                  'Content'
-                )
-              ),
-              createElement(
-                'footer',
-                { style: regionStyle('#4096ff') },
-                'Footer'
-              )
-            )
-          ),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="layout-region-grid-story">
+        <Layout>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
+            <section style={layoutBlockStyle}>
+              <header style={regionStyle('#4096ff')}>Header</header>
+              <main style={regionStyle('#0958d9', '120px')}>Content</main>
+              <footer style={regionStyle('#4096ff')}>Footer</footer>
+            </section>
+            <section style={layoutBlockStyle}>
+              <header style={regionStyle('#4096ff')}>Header</header>
+              <div style={{ display: 'flex' }}>
+                <aside
+                  style={{
+                    ...regionStyle('#1677ff', '120px'),
+                    width: '25%',
+                  }}
+                >
+                  Sider
+                </aside>
+                <main
+                  style={{
+                    ...regionStyle('#0958d9', '120px'),
+                    flex: 1,
+                  }}
+                >
+                  Content
+                </main>
+              </div>
+              <footer style={regionStyle('#4096ff')}>Footer</footer>
+            </section>
+          </div>
+        </Layout>
+      </section>
+    ),
   }),
 };
 
-export const CollapsibleShell = {
+export const CollapsibleShell: Story = {
   render: () => ({
     setup: () => {
       const collapsed = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'layout-collapsible-story' }, [
-          h(
-            'p',
-            { 'data-testid': 'layout-collapsed-state' },
-            collapsed.value ? 'collapsed' : 'expanded'
-          ),
-          h(Layout, {
-            children: createElement(
-              'div',
-              {
-                style: {
-                  display: 'flex',
-                  minHeight: 280,
-                  borderRadius: 8,
-                  overflow: 'hidden',
-                },
-              },
-              createElement(
-                'aside',
-                {
-                  style: {
-                    width: collapsed.value ? 80 : 180,
-                    transition: 'width 0.2s',
-                    color: '#fff',
-                    background: '#001529',
-                    padding: 16,
-                  },
-                },
-                createElement(
-                  'div',
-                  null,
-                  collapsed.value ? 'Nav' : 'nav 1 / nav 2 / nav 3'
-                )
-              ),
-              createElement(
-                'main',
-                { style: { flex: 1, background: '#f5f5f5' } },
-                createElement(
-                  'header',
-                  {
-                    style: {
-                      height: 64,
-                      padding: 12,
-                      background: '#fff',
-                    },
-                  },
-                  createElement('span', null, 'Toggle sider')
-                ),
-                createElement(
-                  'section',
-                  {
-                    style: {
-                      margin: 16,
-                      padding: 24,
-                      minHeight: 160,
-                      background: '#fff',
-                    },
-                  },
-                  'Content'
-                )
-              )
-            ),
-          }),
-          h(Button, {
-            style: { marginTop: '12px' },
-            onClick: () => {
+      return () => (
+        <section data-testid="layout-collapsible-story">
+          <p data-testid="layout-collapsed-state">
+            {collapsed.value ? 'collapsed' : 'expanded'}
+          </p>
+          <Layout>
+            <div
+              style={{
+                display: 'flex',
+                minHeight: 280,
+                borderRadius: 8,
+                overflow: 'hidden',
+              }}
+            >
+              <aside
+                style={{
+                  width: collapsed.value ? 80 : 180,
+                  transition: 'width 0.2s',
+                  color: '#fff',
+                  background: '#001529',
+                  padding: 16,
+                }}
+              >
+                <div>{collapsed.value ? 'Nav' : 'nav 1 / nav 2 / nav 3'}</div>
+              </aside>
+              <main style={{ flex: 1, background: '#f5f5f5' }}>
+                <header style={{ height: 64, padding: 12, background: '#fff' }}>
+                  <span>Toggle sider</span>
+                </header>
+                <section
+                  style={{
+                    margin: 16,
+                    padding: 24,
+                    minHeight: 160,
+                    background: '#fff',
+                  }}
+                >
+                  Content
+                </section>
+              </main>
+            </div>
+          </Layout>
+          <Button
+            style={{ marginTop: '12px' }}
+            onClick={() => {
               collapsed.value = !collapsed.value;
-            },
-            children: 'Toggle sider',
-          }),
-        ]);
+            }}
+          >
+            Toggle sider
+          </Button>
+        </section>
+      );
     },
   }),
 };

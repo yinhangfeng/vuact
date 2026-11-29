@@ -1,11 +1,10 @@
-// @ts-nocheck
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import { Pagination } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Pagination',
-} satisfies Meta;
+};
 
 export default meta;
 
@@ -16,51 +15,50 @@ export const Basic: Story = {
     setup: () => {
       const current = ref(1);
 
-      return () =>
-        h('section', { 'data-testid': 'pagination-basic-story' }, [
-          h(
-            'p',
-            { 'data-testid': 'pagination-current-state' },
-            `Current: ${current.value}`
-          ),
-          h(Pagination, {
-            current: current.value,
-            total: 50,
-            onChange: (page) => {
+      return () => (
+        <section data-testid="pagination-basic-story">
+          <p data-testid="pagination-current-state">Current: {current.value}</p>
+          <Pagination
+            current={current.value}
+            total={50}
+            onChange={(page: number) => {
               current.value = page;
-            },
-          }),
-        ]);
+            }}
+          />
+        </section>
+      );
     },
   }),
 };
 
 export const AlignVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'pagination-align-story' }, [
-        h('p', null, 'start'),
-        h(Pagination, { align: 'start', defaultCurrent: 1, total: 50 }),
-        h('br'),
-        h('p', null, 'center'),
-        h(Pagination, { align: 'center', defaultCurrent: 1, total: 50 }),
-        h('br'),
-        h('p', null, 'end'),
-        h(Pagination, { align: 'end', defaultCurrent: 1, total: 50 }),
-      ]),
+    setup: () => () => (
+      <section data-testid="pagination-align-story">
+        <p>start</p>
+        <Pagination align="start" defaultCurrent={1} total={50} />
+        <br />
+        <p>center</p>
+        <Pagination align="center" defaultCurrent={1} total={50} />
+        <br />
+        <p>end</p>
+        <Pagination align="end" defaultCurrent={1} total={50} />
+      </section>
+    ),
   }),
 };
 
 export const ChangerAndJumper: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'pagination-total-story' }, [
-        h(Pagination, {
-          total: 85,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          showTotal: (total) => `Total ${total} items`,
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="pagination-total-story">
+        <Pagination
+          total={85}
+          showSizeChanger
+          showQuickJumper
+          showTotal={(total: number) => `Total ${total} items`}
+        />
+      </section>
+    ),
   }),
 };

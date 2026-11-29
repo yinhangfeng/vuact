@@ -1,4 +1,3 @@
-import { h } from 'vue';
 import * as portExports from '../../src';
 
 export default {
@@ -9,7 +8,25 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.BackTop);
+      return () => <portExports.BackTop {...({} as any)} />;
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.BackTop {...({} as any)}>{slots}</portExports.BackTop>
+        </section>
+      );
     },
   }),
 };

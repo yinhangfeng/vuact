@@ -1,4 +1,4 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import * as portExports from '../../src';
 
 export default {
@@ -9,7 +9,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Upload);
+      return () => <portExports.Upload {...({} as any)} />;
     },
   }),
 };
@@ -18,23 +18,26 @@ export const ModelFileList = {
   render: () => ({
     setup() {
       const value = ref('before:fileList');
-      return () =>
-        h('section', { 'data-testid': 'model-filelist' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-filelist',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          fileList: value.value,
+        };
+        return (
+          <section data-testid="model-filelist">
+            <button
+              data-testid="trigger-model-filelist"
+              type="button"
+              onClick={() => {
                 value.value = 'after:fileList';
-              },
-            },
-            'update fileList'
-          ),
-          h('output', { 'data-testid': 'state-model-filelist' }, value.value),
-          h(portExports.Upload, {
-            fileList: value.value,
-          }),
-        ]);
+              }}
+            >
+              update fileList
+            </button>
+            <output data-testid="state-model-filelist">{value.value}</output>
+            <portExports.Upload {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -48,25 +51,63 @@ export const EventOnUpdateFileList = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-filelist' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-filelist',
-              onClick: () => {
-                props['onUpdate:fileList']('playwright');
-              },
-            },
-            'trigger onUpdate:fileList'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-filelist' },
-            String(count.value)
-          ),
-          h(portExports.Upload, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-filelist">
+          <button
+            data-testid="trigger-event-onupdate-filelist"
+            type="button"
+            onClick={() => {
+              props['onUpdate:fileList']('playwright');
+            }}
+          >
+            trigger onUpdate:fileList
+          </button>
+          <output data-testid="state-event-onupdate-filelist">
+            {String(count.value)}
+          </output>
+          <portExports.Upload {...(props as any)} />
+        </section>
+      );
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.Upload {...({} as any)}>{slots}</portExports.Upload>
+        </section>
+      );
+    },
+  }),
+};
+
+export const NamespaceUploadDragger = {
+  render: () => ({
+    setup() {
+      const namespaceValue = 'Upload.Dragger'
+        .split('.')
+        .reduce(
+          (current, key) => current?.[key],
+          portExports as Record<string, any>
+        );
+      const directValue = (portExports as Record<string, any>)['UploadDragger'];
+      return () => (
+        <section data-testid="namespace-upload-dragger">
+          <output data-testid="state-namespace-upload-dragger">
+            {String(namespaceValue === directValue)}
+          </output>
+          <portExports.Upload {...({} as any)} />
+        </section>
+      );
     },
   }),
 };

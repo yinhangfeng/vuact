@@ -11,7 +11,7 @@ describe('Masonry', () => {
   it.fails('使用上游 demo/docs 语义挂载并渲染核心内容', async () => {
     const wrapper = mount(Masonry, {
       props: {
-        items: [{ key: 'a', children: '瀑布流卡片' }],
+        items: [{ key: 'a', data: 'a', children: '瀑布流卡片' }],
       },
     });
 

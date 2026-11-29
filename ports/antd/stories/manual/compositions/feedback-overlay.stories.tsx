@@ -1,8 +1,7 @@
-// @ts-nocheck
 // 反馈与浮层组合：Modal + Drawer + Popover + Popconfirm + Tooltip + Alert + Result
 // 覆盖 task 3.4 — 顶部 Alert 状态 + 多种浮层触发。
-import { createElement } from 'react';
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import {
   Alert,
   Button,
@@ -14,97 +13,96 @@ import {
   Tooltip,
 } from '../../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Compositions/FeedbackOverlay',
 };
 
 export default meta;
 
-export const Basic = {
+type Story = StoryObj;
+
+export const Basic: Story = {
   render: () => ({
     setup: () => {
       const modalOpen = ref(false);
       const drawerOpen = ref(false);
       const confirmed = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'feedback-overlay-composition' }, [
-          h(Alert, {
-            type: 'info',
-            message: '有 1 条新通知',
-            showIcon: true,
-            style: { marginBottom: 16 },
-          }),
-          h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap' } }, [
-            h(Tooltip, {
-              title: '点击打开 Modal',
-              children: h(Button, {
-                type: 'primary',
-                onClick: () => {
+      return () => (
+        <section data-testid="feedback-overlay-composition">
+          <Alert
+            type="info"
+            message="有 1 条新通知"
+            showIcon
+            style={{ marginBottom: 16 }}
+          />
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <Tooltip title="点击打开 Modal">
+              <Button
+                type="primary"
+                onClick={() => {
                   modalOpen.value = true;
-                },
-                children: 'Open Modal',
-              }),
-            }),
-            h(Button, {
-              onClick: () => {
+                }}
+              >
+                Open Modal
+              </Button>
+            </Tooltip>
+            <Button
+              onClick={() => {
                 drawerOpen.value = true;
-              },
-              children: 'Open Drawer',
-            }),
-            h(Popover, {
-              content: createElement('div', null, 'Popover 内容区'),
-              title: 'Popover Title',
-              trigger: 'click',
-              children: h(Button, { children: 'Show Popover' }),
-            }),
-            h(Popconfirm, {
-              title: '确认执行此操作?',
-              okText: 'Yes',
-              cancelText: 'No',
-              onConfirm: () => {
+              }}
+            >
+              Open Drawer
+            </Button>
+            <Popover
+              content="Popover 内容区"
+              title="Popover Title"
+              trigger="click"
+            >
+              <Button>Show Popover</Button>
+            </Popover>
+            <Popconfirm
+              title="确认执行此操作?"
+              okText="Yes"
+              cancelText="No"
+              onConfirm={() => {
                 confirmed.value = true;
-              },
-              children: h(Button, {
-                danger: true,
-                children: 'Delete',
-              }),
-            }),
-          ]),
-          h(
-            'p',
-            { 'data-testid': 'feedback-overlay-state' },
-            `confirmed: ${confirmed.value}`
-          ),
-          h(Modal, {
-            open: modalOpen.value,
-            title: 'Modal Title',
-            onOk: () => {
+              }}
+            >
+              <Button danger>Delete</Button>
+            </Popconfirm>
+          </div>
+          <p data-testid="feedback-overlay-state">
+            confirmed: {String(confirmed.value)}
+          </p>
+          <Modal
+            open={modalOpen.value}
+            title="Modal Title"
+            onOk={() => {
               modalOpen.value = false;
-            },
-            onCancel: () => {
+            }}
+            onUpdate:open={() => {
               modalOpen.value = false;
-            },
-            children: h(Result, {
-              status: 'success',
-              title: '操作已完成',
-              subTitle: '该订单已成功提交。',
-            }),
-          }),
-          h(Drawer, {
-            open: drawerOpen.value,
-            title: 'Drawer Title',
-            onClose: () => {
+            }}
+          >
+            <Result
+              status="success"
+              title="操作已完成"
+              subTitle="该订单已成功提交。"
+            />
+          </Modal>
+          <Drawer
+            open={drawerOpen.value}
+            title="Drawer Title"
+            onUpdate:open={() => {
               drawerOpen.value = false;
-            },
-            getContainer: false,
-            children: h(Alert, {
-              type: 'warning',
-              message: 'Drawer 内 Alert',
-              showIcon: true,
-            }),
-          }),
-        ]);
+            }}
+            getContainer={false}
+          >
+            <Alert type="warning" message="Drawer 内 Alert" showIcon />
+          </Drawer>
+        </section>
+      );
     },
   }),
 };

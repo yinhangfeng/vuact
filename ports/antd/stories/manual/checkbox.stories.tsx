@@ -1,88 +1,82 @@
-// @ts-nocheck
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import { Checkbox } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Checkbox',
 };
 
 export default meta;
 
+type Story = StoryObj;
+
 const plainOptions = ['Apple', 'Pear', 'Orange'];
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'checkbox-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'checkbox-story-marker' },
-          'Checkbox manual coverage'
-        ),
-        h(Checkbox, { checked: true, children: '同意协议' }),
-      ]),
+    setup: () => () => (
+      <section data-testid="checkbox-manual-story">
+        <p data-testid="checkbox-story-marker">Checkbox manual coverage</p>
+        <Checkbox checked>同意协议</Checkbox>
+      </section>
+    ),
   }),
 };
 
-export const ControlledBasic = {
+export const ControlledBasic: Story = {
   render: () => ({
     setup: () => {
       const checked = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'checkbox-controlled-story' }, [
-          h(Checkbox, {
-            checked: checked.value,
-            'onUpdate:checked': (value) => {
+      return () => (
+        <section data-testid="checkbox-controlled-story">
+          <Checkbox
+            checked={checked.value}
+            onUpdate:checked={(value: boolean) => {
               checked.value = value;
-            },
-            children: 'Checkbox',
-          }),
-          h(
-            'p',
-            { 'data-testid': 'checkbox-controlled-state' },
-            checked.value ? 'checked' : 'unchecked'
-          ),
-        ]);
+            }}
+          >
+            Checkbox
+          </Checkbox>
+          <p data-testid="checkbox-controlled-state">
+            {checked.value ? 'checked' : 'unchecked'}
+          </p>
+        </section>
+      );
     },
   }),
 };
 
-export const DisabledStates = {
+export const DisabledStates: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'checkbox-disabled-story' }, [
-        h(Checkbox, {
-          checked: false,
-          disabled: true,
-          children: 'disabled unchecked',
-        }),
-        h('br'),
-        h(Checkbox, {
-          indeterminate: true,
-          disabled: true,
-          children: 'disabled indeterminate',
-        }),
-        h('br'),
-        h(Checkbox, {
-          checked: true,
-          disabled: true,
-          children: 'disabled checked',
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="checkbox-disabled-story">
+        <Checkbox checked={false} disabled>
+          disabled unchecked
+        </Checkbox>
+        <br />
+        <Checkbox indeterminate disabled>
+          disabled indeterminate
+        </Checkbox>
+        <br />
+        <Checkbox checked disabled>
+          disabled checked
+        </Checkbox>
+      </section>
+    ),
   }),
 };
 
-export const CheckAllFruits = {
+export const CheckAllFruits: Story = {
   render: () => ({
     setup: () => {
       const checkedList = ref(['Apple', 'Orange']);
 
-      const setAll = (checked) => {
+      const setAll = (checked: boolean) => {
         checkedList.value = checked ? [...plainOptions] : [];
       };
 
-      const toggleFruit = (fruit, checked) => {
+      const toggleFruit = (fruit: string, checked: boolean) => {
         checkedList.value = checked
           ? Array.from(new Set([...checkedList.value, fruit]))
           : checkedList.value.filter((item) => item !== fruit);
@@ -92,32 +86,34 @@ export const CheckAllFruits = {
         const checkAll = checkedList.value.length === plainOptions.length;
         const indeterminate = checkedList.value.length > 0 && !checkAll;
 
-        return h('section', { 'data-testid': 'checkbox-check-all-story' }, [
-          h(Checkbox, {
-            checked: checkAll,
-            indeterminate,
-            'onUpdate:checked': setAll,
-            children: 'Check all',
-          }),
-          h('hr'),
-          h(
-            'div',
-            { style: { display: 'flex', gap: '12px' } },
-            plainOptions.map((fruit) =>
-              h(Checkbox, {
-                key: fruit,
-                checked: checkedList.value.includes(fruit),
-                'onUpdate:checked': (checked) => toggleFruit(fruit, checked),
-                children: fruit,
-              })
-            )
-          ),
-          h(
-            'p',
-            { 'data-testid': 'checkbox-selected-list' },
-            checkedList.value.join(', ')
-          ),
-        ]);
+        return (
+          <section data-testid="checkbox-check-all-story">
+            <Checkbox
+              checked={checkAll}
+              indeterminate={indeterminate}
+              onUpdate:checked={setAll}
+            >
+              Check all
+            </Checkbox>
+            <hr />
+            <div style={{ display: 'flex', gap: '12px' }}>
+              {plainOptions.map((fruit) => (
+                <Checkbox
+                  key={fruit}
+                  checked={checkedList.value.includes(fruit)}
+                  onUpdate:checked={(checked: boolean) =>
+                    toggleFruit(fruit, checked)
+                  }
+                >
+                  {fruit}
+                </Checkbox>
+              ))}
+            </div>
+            <p data-testid="checkbox-selected-list">
+              {checkedList.value.join(', ')}
+            </p>
+          </section>
+        );
       };
     },
   }),

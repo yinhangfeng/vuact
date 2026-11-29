@@ -1,11 +1,10 @@
-// @ts-nocheck
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 import { Radio } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Radio',
-} satisfies Meta;
+};
 
 export default meta;
 
@@ -18,21 +17,21 @@ export const Basic: Story = {
     setup: () => {
       const checked = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'radio-basic-story' }, [
-          h(
-            'p',
-            { 'data-testid': 'radio-checked-state' },
-            checked.value ? 'checked' : 'unchecked'
-          ),
-          h(Radio, {
-            checked: checked.value,
-            'onUpdate:checked': (nextChecked) => {
+      return () => (
+        <section data-testid="radio-basic-story">
+          <p data-testid="radio-checked-state">
+            {checked.value ? 'checked' : 'unchecked'}
+          </p>
+          <Radio
+            checked={checked.value}
+            onUpdate:checked={(nextChecked: boolean) => {
               checked.value = nextChecked;
-            },
-            children: 'Radio',
-          }),
-        ]);
+            }}
+          >
+            Radio
+          </Radio>
+        </section>
+      );
     },
   }),
 };
@@ -42,36 +41,35 @@ export const SizeVariants: Story = {
     setup: () => {
       const selected = ref('Hangzhou');
 
-      const group = (sizeLabel) =>
-        h(
-          'div',
-          { style: { display: 'flex', gap: '12px', alignItems: 'center' } },
-          [
-            h('strong', null, sizeLabel),
-            ...cities.map((city) =>
-              h(Radio, {
-                key: `${sizeLabel}-${city}`,
-                checked: selected.value === city,
-                'onUpdate:checked': (nextChecked) => {
-                  if (nextChecked) {
-                    selected.value = city;
-                  }
-                },
-                children: city,
-              })
-            ),
-          ]
-        );
+      const group = (sizeLabel: string) => (
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <strong>{sizeLabel}</strong>
+          {cities.map((city) => (
+            <Radio
+              key={`${sizeLabel}-${city}`}
+              checked={selected.value === city}
+              onUpdate:checked={(nextChecked: boolean) => {
+                if (nextChecked) {
+                  selected.value = city;
+                }
+              }}
+            >
+              {city}
+            </Radio>
+          ))}
+        </div>
+      );
 
-      return () =>
-        h(
-          'section',
-          {
-            'data-testid': 'radio-size-story',
-            style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-          },
-          [group('large'), group('default'), group('small')]
-        );
+      return () => (
+        <section
+          data-testid="radio-size-story"
+          style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+        >
+          {group('large')}
+          {group('default')}
+          {group('small')}
+        </section>
+      );
     },
   }),
 };
@@ -81,32 +79,27 @@ export const DisabledToggle: Story = {
     setup: () => {
       const disabled = ref(true);
 
-      return () =>
-        h('section', { 'data-testid': 'radio-disabled-story' }, [
-          h('div', { style: { display: 'flex', gap: '12px' } }, [
-            h(Radio, {
-              checked: false,
-              disabled: disabled.value,
-              children: 'Disabled unchecked',
-            }),
-            h(Radio, {
-              checked: true,
-              disabled: disabled.value,
-              children: 'Disabled checked',
-            }),
-          ]),
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: () => {
-                disabled.value = !disabled.value;
-              },
-              style: { marginTop: '16px' },
-            },
-            'Toggle disabled'
-          ),
-        ]);
+      return () => (
+        <section data-testid="radio-disabled-story">
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <Radio checked={false} disabled={disabled.value}>
+              Disabled unchecked
+            </Radio>
+            <Radio checked disabled={disabled.value}>
+              Disabled checked
+            </Radio>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              disabled.value = !disabled.value;
+            }}
+            style={{ marginTop: '16px' }}
+          >
+            Toggle disabled
+          </button>
+        </section>
+      );
     },
   }),
 };

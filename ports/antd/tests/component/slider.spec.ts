@@ -22,7 +22,7 @@ describe('Slider', () => {
     const onUpdate = vi.fn();
     const wrapper = mount(Slider, {
       props: {
-        modelValue: 'initial',
+        modelValue: 30,
         'onUpdate:modelValue': onUpdate,
       },
     });

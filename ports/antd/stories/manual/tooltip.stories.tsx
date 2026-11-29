@@ -1,95 +1,71 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h, ref } from 'vue';
-import { Button, Tooltip } from '../../src';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
+import { Tooltip } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Tooltip',
 };
 
 export default meta;
 
-// Tooltip 默认通过 portal 挂到 document.body，story 里用 React/native span/button
-// 作为 trigger child，避免 Vue VNode 进入 React children 路径。
+type Story = StoryObj;
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'tooltip-basic-story' }, [
-        h(Tooltip, {
-          title: 'prompt text',
-          children: createElement(
-            'span',
-            null,
-            'Tooltip will show on mouse enter.'
-          ),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="tooltip-basic-story">
+        <Tooltip title="prompt text">
+          <span>Tooltip will show on mouse enter.</span>
+        </Tooltip>
+      </section>
+    ),
   }),
 };
 
-export const ArrowControls = {
+export const ArrowControls: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'tooltip-arrow-controls-story',
-          style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-        },
-        [
-          h(Tooltip, {
-            placement: 'topLeft',
-            title: 'Edge tooltip',
-            open: true,
-            children: createElement('button', { type: 'button' }, 'Align edge'),
-          }),
-          h(Tooltip, {
-            placement: 'topLeft',
-            title: 'Center tooltip',
-            arrow: { pointAtCenter: true },
-            open: true,
-            children: createElement(
-              'button',
-              { type: 'button' },
-              'Arrow points to center'
-            ),
-          }),
-        ]
-      ),
+    setup: () => () => (
+      <section
+        data-testid="tooltip-arrow-controls-story"
+        style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+      >
+        <Tooltip placement="topLeft" title="Edge tooltip" open>
+          <button type="button">Align edge</button>
+        </Tooltip>
+        <Tooltip
+          placement="topLeft"
+          title="Center tooltip"
+          arrow={{ pointAtCenter: true }}
+          open
+        >
+          <button type="button">Arrow points to center</button>
+        </Tooltip>
+      </section>
+    ),
   }),
 };
 
-export const ToggleDisabled = {
+export const ToggleDisabled: Story = {
   render: () => ({
     setup: () => {
       const disabled = ref(true);
-      return () =>
-        h(
-          'section',
-          {
-            'data-testid': 'tooltip-toggle-disabled-story',
-            style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-          },
-          [
-            h(Tooltip, {
-              title: disabled.value ? null : 'prompt text',
-              children: createElement(
-                'button',
-                {
-                  type: 'button',
-                  onClick: () => {
-                    disabled.value = !disabled.value;
-                  },
-                },
-                disabled.value ? 'Enable' : 'Disable'
-              ),
-            }),
-          ]
-        );
+      return () => (
+        <section
+          data-testid="tooltip-toggle-disabled-story"
+          style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+        >
+          <Tooltip title={disabled.value ? null : 'prompt text'}>
+            <button
+              type="button"
+              onClick={() => {
+                disabled.value = !disabled.value;
+              }}
+            >
+              {disabled.value ? 'Enable' : 'Disable'}
+            </button>
+          </Tooltip>
+        </section>
+      );
     },
   }),
 };
-
-// 保留 Button import 以避免 hints 告警；Tooltip story 实际使用原生 button。
-void Button;

@@ -83,6 +83,9 @@ port 测试目录的所有权与写入策略如下，AI 审阅必须按此判断
 - 所有组件都必须有 story，至少一个 smoke story。
 - 可自动推断语义的组件必须有交互 story，例如 `v-model`、checked、open、slot、event。
 - 复杂组件可以生成 manual story 占位，但 story 中必须标明 `needsManualReview` 原因。
+- `.stories.tsx` 必须是真 Vue TSX/JSX 写法：使用 port 后的 Vue 组件、Vue props / slots / reactivity 和 JSX children，例如 `<Badge count={1}><Avatar>AB</Avatar></Badge>`；不要只是把 `.ts` 文件改名为 `.tsx` 但继续输出 `h(Component, ...)`。
+- stories 必须消费 `@vuact/<lib>` / `ports/<lib>/src` 暴露的 port 组件。人工 stories 中禁止 `import { createElement } from 'react'` 或直接 `from '<source-package>'` 导入原始 React 组件；发现这类绕过 port 的写法时应打回，要求补 wrapper / namespace 导出 / codegen 能力或记录 known diff。
+- 对 `Form.Item`、`Typography.Title`、`Upload.Dragger`、`Splitter.Panel`、`TreeSelect.SHOW_PARENT` 等 namespace 或 static API，不要在 story 中通过原始 source package 临时取值；应回到 export hints、codegen 或 port API 设计中解决，确保 Storybook 验收的是 Vuact port 能力。
 - stories 与测试矩阵应共用同一份 case manifest，避免测试覆盖和可视化覆盖不一致。
 - Storybook 必须能 build；浏览器交互或视觉差异必须进入 known-diff，不能只写在备注里。
 - `.storybook/main.ts` 必须保留 React→Vuact alias 与 `optimizeDeps.exclude`；`.storybook/preview.ts` 必须保持顶部按顺序初始化 vuact runtime；不允许默认启用 `@storybook/addon-docs`。这些规则违反时优先回模板或 codegen 修复，不在 port 中手工维护补丁。

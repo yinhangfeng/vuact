@@ -61,10 +61,10 @@ pnpm typecheck        # tsc -b --noEmit，全仓库类型检查
 pnpm test             # 运行所有测试：test:non-vuact、test:vuact、test:ports
 pnpm test:ports       # 完整运行当前所有 port 的 L1-L4，包含 Storybook/Playwright
 pnpm test:coverage    # vitest --coverage
-pnpm check            # 必跑：prettier --check + typecheck + test:non-vuact
-pnpm check:all        # 完整门禁：prettier --check + typecheck + 所有测试
-pnpm format           # prettier --write，统一代码风格
-pnpm lint             # eslint --fix
+pnpm check            # 必跑：oxfmt --check + typecheck + test:non-vuact
+pnpm check:all        # 完整门禁：oxfmt --check + typecheck + 所有测试
+pnpm format           # oxfmt --write，统一代码风格
+pnpm lint             # oxlint --fix
 pnpm clean            # 清理所有包的构建产物
 ```
 
@@ -97,8 +97,8 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 
 脚本含义：
 
-- `pnpm check`：执行 `prettier --check .`、`pnpm typecheck` 和 `pnpm test:non-vuact`，是所有变更的最低验收门槛。
-- `pnpm check:all`：执行 `prettier --check .`、`pnpm typecheck` 和 `pnpm test`，是包含完整测试的全量门禁。
+- `pnpm check`：执行 `oxfmt --check .`、`pnpm typecheck` 和 `pnpm test:non-vuact`，是所有变更的最低验收门槛。
+- `pnpm check:all`：执行 `oxfmt --check .`、`pnpm typecheck` 和 `pnpm test`，是包含完整测试的全量门禁。
 - `pnpm test`：依次执行 `test:non-vuact`、`test:vuact` 和 `test:ports`，覆盖所有 Vitest 项目与所有 port L1-L4。
 - `pnpm test:ports`：通过 `ports/*` workspace 自动发现并串行运行当前所有 port 的包级 `test` 脚本，覆盖 L1-L4；该命令会运行 Storybook build / Playwright，可能产生 `dist`、`storybook-static`、`playwright-report`、`test-results` 等已被 `.gitignore` 忽略的运行产物，提交前需确认未被纳入版本控制。
 - `pnpm test:non-vuact`：生产环境运行除 `vuact` 项目外的 Vitest 项目。
@@ -116,7 +116,7 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 
 验证选择（按改动范围选择最小可行验证）：
 
-- 文档或注释改动：仍需运行 `pnpm check`（Prettier 也会检查 Markdown 格式）。
+- 文档或注释改动：仍需运行 `pnpm check`（oxfmt 也会检查 Markdown 格式）。
 - 核心 runtime 改动：优先运行相关 Vitest 用例，再运行 `pnpm test:vuact` 和 `pnpm check`。
 - `port-tools/` 改动：运行相关工具测试、至少一个 fixture port 的 L1-L4，并运行 `pnpm check`。
 - `ports/<lib>` 改动：运行该 port 的 L1-L4、构建检查和 `pnpm check`。
@@ -130,7 +130,7 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 
 ## 代码风格
 
-- 默认使用 TypeScript、ESM、Prettier 和 ESLint，pre-commit 钩子由 `simple-git-hooks` + `lint-staged` 自动跑 `eslint --fix` 和 `prettier --write`。
+- 默认使用 TypeScript、ESM、oxfmt 和 Oxlint，pre-commit 钩子由 `simple-git-hooks` + `lint-staged` 自动跑 `oxlint --fix` 和 `oxfmt --write`。
 - 所有包保持 ESM-only；新增文件优先使用 `.ts`、`.tsx`、`.vue` 或 ESM `.js`。
 - 运行时包和 port 包应保持 Vite 构建自包含，避免新增不必要的构建编排层；ports 不应从 `packages/build-tools` 引入 `defineLibConfig`。
 - 优先使用已有 Injection / Context 风格和约定优于配置的写法。
@@ -150,5 +150,6 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 - `README.md` 和 `README.zh-CN.md` 面向用户，不应塞入过多 agent 操作细节。
 - `AGENTS.md` 面向自动化协作者，应保留可执行命令、边界、验证策略和常见风险。
 - `docs/` 用于记录复杂变更计划、port 生成审计、迁移说明和验证结果。
+- `docs/benchmark-profiling.md` 用于说明 playground benchmark / profiling 的运行方式、React baseline 与 Vuact alias 对比、Node runner、trace 和结果字段；涉及性能对比或诊断时优先查阅。
 - 复杂 port 文档应至少包含目标库、生成步骤、hints 调整、人工审阅点、L1-L4 结果和遗留风险。
-- 文档变更同样需要 `pnpm check`，因为 Prettier 会检查 Markdown 格式。
+- 文档变更同样需要 `pnpm check`，因为 oxfmt 会检查 Markdown 格式。

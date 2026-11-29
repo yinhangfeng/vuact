@@ -1,13 +1,14 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import { Button, Steps } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Steps',
 };
 
 export default meta;
+
+type Story = StoryObj;
 
 const baseItems = [
   { title: 'Finished', subTitle: undefined },
@@ -15,27 +16,19 @@ const baseItems = [
   { title: 'Waiting', subTitle: undefined },
 ];
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'steps-basic-story',
-          style: { display: 'flex', flexDirection: 'column', gap: '16px' },
-        },
-        [
-          h(Steps, { current: 1, items: baseItems }),
-          h(Steps, { current: 1, items: baseItems, variant: 'outlined' }),
-          h(Steps, { current: 1, items: baseItems, size: 'small' }),
-          h(Steps, {
-            current: 1,
-            items: baseItems,
-            size: 'small',
-            variant: 'outlined',
-          }),
-        ]
-      ),
+    setup: () => () => (
+      <section
+        data-testid="steps-basic-story"
+        style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      >
+        <Steps current={1} items={baseItems} />
+        <Steps current={1} items={baseItems} variant="outlined" />
+        <Steps current={1} items={baseItems} size="small" />
+        <Steps current={1} items={baseItems} size="small" variant="outlined" />
+      </section>
+    ),
   }),
 };
 
@@ -45,7 +38,7 @@ const stepNextSteps = [
   { key: 'last', title: 'Last', content: 'Last-content' },
 ];
 
-export const StepNext = {
+export const StepNext: Story = {
   render: () => ({
     setup: () => {
       const current = ref(0);
@@ -60,59 +53,43 @@ export const StepNext = {
         }
       };
 
-      return () =>
-        h(
-          'section',
-          {
-            'data-testid': 'steps-step-next-story',
-            style: { display: 'flex', flexDirection: 'column', gap: '16px' },
-          },
-          [
-            h(
-              'p',
-              { 'data-testid': 'steps-current' },
-              `current: ${current.value}`
-            ),
-            h(Steps, {
-              current: current.value,
-              items: stepNextSteps.map((item) => ({
-                key: item.key,
-                title: item.title,
-              })),
-            }),
-            h(
-              'div',
-              {
-                style: {
-                  border: '1px dashed #d9d9d9',
-                  borderRadius: 8,
-                  padding: 16,
-                  textAlign: 'center',
-                  color: '#999',
-                },
-              },
-              stepNextSteps[current.value].content
-            ),
-            h('div', { style: { display: 'flex', gap: '8px' } }, [
-              current.value > 0 &&
-                h(Button, {
-                  onClick: prev,
-                  children: 'Previous',
-                }),
-              current.value < stepNextSteps.length - 1 &&
-                h(Button, {
-                  type: 'primary',
-                  onClick: next,
-                  children: 'Next',
-                }),
-              current.value === stepNextSteps.length - 1 &&
-                h(Button, {
-                  type: 'primary',
-                  children: 'Done',
-                }),
-            ]),
-          ]
-        );
+      return () => (
+        <section
+          data-testid="steps-step-next-story"
+          style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+        >
+          <p data-testid="steps-current">current: {current.value}</p>
+          <Steps
+            current={current.value}
+            items={stepNextSteps.map((item) => ({
+              key: item.key,
+              title: item.title,
+            }))}
+          />
+          <div
+            style={{
+              border: '1px dashed #d9d9d9',
+              borderRadius: 8,
+              color: '#999',
+              padding: 16,
+              textAlign: 'center',
+            }}
+          >
+            {stepNextSteps[current.value].content}
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            {current.value > 0 && <Button onClick={prev}>Previous</Button>}
+            {current.value < stepNextSteps.length - 1 && (
+              <Button type="primary" onClick={next}>
+                Next
+              </Button>
+            )}
+            {current.value === stepNextSteps.length - 1 && (
+              <Button type="primary">Done</Button>
+            )}
+          </div>
+        </section>
+      );
     },
   }),
 };
@@ -123,35 +100,28 @@ const errorItems = [
   { title: 'Waiting' },
 ];
 
-export const ErrorAndVertical = {
+export const ErrorAndVertical: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'steps-error-vertical-story',
-          style: { display: 'flex', flexDirection: 'column', gap: '24px' },
-        },
-        [
-          h(Steps, { current: 1, status: 'error', items: errorItems }),
-          h('div', { style: { display: 'flex', gap: '24px' } }, [
-            h('div', { style: { flex: 1 } }, [
-              h(Steps, {
-                orientation: 'vertical',
-                current: 1,
-                items: errorItems,
-              }),
-            ]),
-            h('div', { style: { flex: 1 } }, [
-              h(Steps, {
-                orientation: 'vertical',
-                current: 1,
-                items: errorItems,
-                size: 'small',
-              }),
-            ]),
-          ]),
-        ]
-      ),
+    setup: () => () => (
+      <section
+        data-testid="steps-error-vertical-story"
+        style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
+      >
+        <Steps current={1} status="error" items={errorItems} />
+        <div style={{ display: 'flex', gap: '24px' }}>
+          <div style={{ flex: 1 }}>
+            <Steps orientation="vertical" current={1} items={errorItems} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <Steps
+              orientation="vertical"
+              current={1}
+              items={errorItems}
+              size="small"
+            />
+          </div>
+        </div>
+      </section>
+    ),
   }),
 };

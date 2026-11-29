@@ -164,6 +164,9 @@ describe('@vuact/antd generated smoke', () => {
   it('Splitter 可以从 port 入口导入', () => {
     expect(portExports.Splitter).toBeDefined();
   });
+  it('SplitterPanel 可以从 port 入口导入', () => {
+    expect(portExports.SplitterPanel).toBeDefined();
+  });
   it('Statistic 可以从 port 入口导入', () => {
     expect(portExports.Statistic).toBeDefined();
   });
@@ -206,8 +209,23 @@ describe('@vuact/antd generated smoke', () => {
   it('Typography 可以从 port 入口导入', () => {
     expect(portExports.Typography).toBeDefined();
   });
+  it('TypographyTitle 可以从 port 入口导入', () => {
+    expect(portExports.TypographyTitle).toBeDefined();
+  });
+  it('TypographyParagraph 可以从 port 入口导入', () => {
+    expect(portExports.TypographyParagraph).toBeDefined();
+  });
+  it('TypographyText 可以从 port 入口导入', () => {
+    expect(portExports.TypographyText).toBeDefined();
+  });
+  it('TypographyLink 可以从 port 入口导入', () => {
+    expect(portExports.TypographyLink).toBeDefined();
+  });
   it('Upload 可以从 port 入口导入', () => {
     expect(portExports.Upload).toBeDefined();
+  });
+  it('UploadDragger 可以从 port 入口导入', () => {
+    expect(portExports.UploadDragger).toBeDefined();
   });
   it('Watermark 可以从 port 入口导入', () => {
     expect(portExports.Watermark).toBeDefined();

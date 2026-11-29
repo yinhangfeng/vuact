@@ -1,12 +1,13 @@
-// @ts-nocheck
-import { h } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { Cascader } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Cascader',
 };
 
 export default meta;
+
+type Story = StoryObj;
 
 const options = [
   {
@@ -33,72 +34,68 @@ const options = [
   },
 ];
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'cascader-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'cascader-story-marker' },
-          'Cascader manual coverage'
-        ),
-        h(Cascader, { options, placeholder: '选择地区' }),
-      ]),
+    setup: () => () => (
+      <section data-testid="cascader-manual-story">
+        <p data-testid="cascader-story-marker">Cascader manual coverage</p>
+        <Cascader options={options} placeholder="选择地区" />
+      </section>
+    ),
   }),
 };
 
-export const OptionsTree = {
+export const OptionsTree: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'cascader-options-story' }, [
-        h(Cascader, { options, placeholder: 'Please select' }),
-        h(
-          'p',
-          { 'data-testid': 'cascader-options-summary' },
-          'Zhejiang / Hangzhou / West Lake'
-        ),
-      ]),
+    setup: () => () => (
+      <section data-testid="cascader-options-story">
+        <Cascader options={options} placeholder="Please select" />
+        <p data-testid="cascader-options-summary">
+          Zhejiang / Hangzhou / West Lake
+        </p>
+      </section>
+    ),
   }),
 };
 
-export const SizeVariants = {
+export const SizeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'cascader-size-story' }, [
-        h('p', 'large'),
-        h(Cascader, { size: 'large', options }),
-        h('br'),
-        h('p', 'middle'),
-        h(Cascader, { options }),
-        h('br'),
-        h('p', 'small'),
-        h(Cascader, { size: 'small', options }),
-      ]),
+    setup: () => () => (
+      <section data-testid="cascader-size-story">
+        <p>large</p>
+        <Cascader size="large" options={options} />
+        <br />
+        <p>middle</p>
+        <Cascader options={options} />
+        <br />
+        <p>small</p>
+        <Cascader size="small" options={options} />
+      </section>
+    ),
   }),
 };
 
-export const DefaultValue = {
+export const DefaultValue: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'cascader-default-story' }, [
-        h(Cascader, {
-          defaultValue: ['zhejiang', 'hangzhou', 'xihu'],
-          options,
-        }),
-        h('p', 'Zhejiang / Hangzhou / West Lake'),
-      ]),
+    setup: () => () => (
+      <section data-testid="cascader-default-story">
+        <Cascader
+          defaultValue={['zhejiang', 'hangzhou', 'xihu']}
+          options={options}
+        />
+        <p>Zhejiang / Hangzhou / West Lake</p>
+      </section>
+    ),
   }),
 };
 
-export const ChangeOnSelect = {
+export const ChangeOnSelect: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'cascader-change-story' }, [
-        h('p', 'changeOnSelect enabled'),
-        h(Cascader, {
-          options,
-          changeOnSelect: true,
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="cascader-change-story">
+        <p>changeOnSelect enabled</p>
+        <Cascader options={options} changeOnSelect />
+      </section>
+    ),
   }),
 };

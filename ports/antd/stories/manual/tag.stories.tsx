@@ -1,30 +1,25 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { vNodeToElement } from 'vuact';
 import { Tag } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Tag',
 };
 
 export default meta;
 
+type Story = StoryObj;
+
 // 内联 SVG 表达图标，避免 port 引入未声明的 @ant-design/icons 依赖。
-const inlineIcon = (className, path) =>
-  createElement(
-    'span',
-    { className: `anticon ${className}`, role: 'img', 'aria-label': className },
-    createElement(
-      'svg',
-      {
-        viewBox: '64 64 896 896',
-        width: '1em',
-        height: '1em',
-        fill: 'currentColor',
-      },
-      createElement('path', { d: path })
-    )
-  );
+const inlineIcon = (className: string, path: string) => (
+  <span class={`anticon ${className}`} role="img" aria-label={className}>
+    <svg viewBox="64 64 896 896" width="1em" height="1em" fill="currentColor">
+      <path d={path} />
+    </svg>
+  </span>
+);
+
+const nestedReactNode = (node: any) => vNodeToElement(node);
 
 const closeCirclePath =
   'M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm165.4 618.2l-66-.3L512 563.4l-99.3 118.4-66.1.3c-4.4 0-8-3.5-8-8 0-1.9.7-3.7 1.9-5.2l130.1-155L340.5 359a8.32 8.32 0 01-1.9-5.2c0-4.4 3.6-8 8-8l66.1.3L512 464.6l99.3-118.4 66-.3c4.4 0 8 3.5 8 8 0 1.9-.7 3.7-1.9 5.2L553.5 514l130 155c1.2 1.5 1.9 3.3 1.9 5.2 0 4.4-3.6 8-8 8z';
@@ -41,55 +36,60 @@ const syncPath =
 const clockPath =
   'M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm176.5 585.7l-28.6 39c-3.2 4.4-9.4 5.3-13.7 2.1L482.7 568.2c-2.1-1.5-3.3-4-3.3-6.5V232c0-5.4 4.4-9.7 9.7-9.7H538c5.4 0 9.7 4.3 9.7 9.7v311.7l132.7 96.3c4.4 3.2 5.4 9.4 2.1 13.7z';
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'tag-basic-story',
-          style: {
-            display: 'flex',
-            gap: '8px',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-          },
-        },
-        [
-          h(Tag, { children: 'Tag 1' }),
-          h(Tag, {
-            children: createElement(
-              'a',
-              {
-                href: 'https://example.com',
-                target: '_blank',
-                rel: 'noopener noreferrer',
-              },
-              'Link'
+    setup: () => () => (
+      <section
+        data-testid="tag-basic-story"
+        style={{
+          alignItems: 'center',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '8px',
+        }}
+      >
+        <Tag>Tag 1</Tag>
+        <Tag>
+          <a
+            href="https://example.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Link
+          </a>
+        </Tag>
+        <Tag
+          closeIcon
+          onClose={(event) => {
+            event.preventDefault();
+          }}
+        >
+          Prevent Default
+        </Tag>
+        <Tag>
+          {{
+            closeIcon: () =>
+              inlineIcon('anticon-close-circle', closeCirclePath),
+            default: () => 'Tag 2',
+          }}
+        </Tag>
+        <Tag
+          closable={{
+            // `closable.closeIcon` 是对象深层字段，r2v slot 无法直接识别，保留局部桥接。
+            closeIcon: nestedReactNode(
+              inlineIcon('anticon-delete', closeCirclePath)
             ),
-          }),
-          h(Tag, {
-            closeIcon: true,
-            onClose: (e) => e.preventDefault(),
-            children: 'Prevent Default',
-          }),
-          h(Tag, {
-            closeIcon: inlineIcon('anticon-close-circle', closeCirclePath),
-            children: 'Tag 2',
-          }),
-          h(Tag, {
-            closable: {
-              closeIcon: inlineIcon('anticon-delete', closeCirclePath),
-              'aria-label': 'Close Button',
-            },
-            children: 'Tag 3',
-          }),
-        ]
-      ),
+            'aria-label': 'Close Button',
+          }}
+        >
+          Tag 3
+        </Tag>
+      </section>
+    ),
   }),
 };
 
-const variants = ['filled', 'solid', 'outlined'];
+const variants = ['filled', 'solid', 'outlined'] as const;
 const presets = [
   'magenta',
   'red',
@@ -105,114 +105,112 @@ const presets = [
 ];
 const customs = ['#f50', '#2db7f5', '#87d068', '#108ee9'];
 
-export const Colorful = {
+export const Colorful: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'tag-colorful-story',
-          style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-        },
-        [
-          ...variants.flatMap((variant) => [
-            h('h4', { style: { margin: 0 } }, `Presets (${variant})`),
-            h(
-              'div',
-              {
-                style: {
-                  display: 'flex',
-                  gap: '8px',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                },
-              },
-              presets.map((color) =>
-                h(Tag, {
-                  key: `${variant}-${color}`,
-                  color,
-                  variant,
-                  children: color,
-                })
-              )
-            ),
-          ]),
-          ...variants.flatMap((variant) => [
-            h('h4', { style: { margin: 0 } }, `Custom (${variant})`),
-            h(
-              'div',
-              {
-                style: {
-                  display: 'flex',
-                  gap: '8px',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                },
-              },
-              customs.map((color) =>
-                h(Tag, {
-                  key: `${variant}-${color}`,
-                  color,
-                  variant,
-                  children: color,
-                })
-              )
-            ),
-          ]),
-        ]
-      ),
+    setup: () => () => (
+      <section
+        data-testid="tag-colorful-story"
+        style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+      >
+        {variants.flatMap((variant) => [
+          <h4 style={{ margin: 0 }}>Presets ({variant})</h4>,
+          <div
+            style={{
+              alignItems: 'center',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px',
+            }}
+          >
+            {presets.map((color) => (
+              <Tag key={`${variant}-${color}`} color={color} variant={variant}>
+                {color}
+              </Tag>
+            ))}
+          </div>,
+        ])}
+        {variants.flatMap((variant) => [
+          <h4 style={{ margin: 0 }}>Custom ({variant})</h4>,
+          <div
+            style={{
+              alignItems: 'center',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px',
+            }}
+          >
+            {customs.map((color) => (
+              <Tag key={`${variant}-${color}`} color={color} variant={variant}>
+                {color}
+              </Tag>
+            ))}
+          </div>,
+        ])}
+      </section>
+    ),
   }),
 };
 
 const statusItems = [
   {
     status: 'success',
-    icon: inlineIcon('anticon-check-circle', checkCirclePath),
+    iconClassName: 'anticon-check-circle',
+    iconPath: checkCirclePath,
   },
-  { status: 'processing', icon: inlineIcon('anticon-sync', syncPath) },
+  {
+    status: 'processing',
+    iconClassName: 'anticon-sync',
+    iconPath: syncPath,
+  },
   {
     status: 'warning',
-    icon: inlineIcon('anticon-exclamation-circle', exclamationCirclePath),
+    iconClassName: 'anticon-exclamation-circle',
+    iconPath: exclamationCirclePath,
   },
   {
     status: 'error',
-    icon: inlineIcon('anticon-close-circle', closeCirclePath),
+    iconClassName: 'anticon-close-circle',
+    iconPath: closeCirclePath,
   },
-  { status: 'default', icon: inlineIcon('anticon-clock-circle', clockPath) },
+  {
+    status: 'default',
+    iconClassName: 'anticon-clock-circle',
+    iconPath: clockPath,
+  },
 ];
 
-export const Status = {
+export const Status: Story = {
   render: () => ({
-    setup: () => () =>
-      h(
-        'section',
-        {
-          'data-testid': 'tag-status-story',
-          style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-        },
-        variants.flatMap((variant) => [
-          h('h4', { style: { margin: 0 } }, `Status (${variant})`),
-          h(
-            'div',
-            {
-              style: {
-                display: 'flex',
-                gap: '8px',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-              },
-            },
-            statusItems.map(({ status, icon }) =>
-              h(Tag, {
-                key: `${variant}-${status}`,
-                color: status,
-                icon,
-                variant,
-                children: status,
-              })
-            )
-          ),
-        ])
-      ),
+    setup: () => () => (
+      <section
+        data-testid="tag-status-story"
+        style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+      >
+        {variants.flatMap((variant) => [
+          <h4 style={{ margin: 0 }}>Status ({variant})</h4>,
+          <div
+            style={{
+              alignItems: 'center',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px',
+            }}
+          >
+            {statusItems.map(({ status, iconClassName, iconPath }) => (
+              <Tag
+                key={`${variant}-${status}`}
+                color={status}
+                variant={variant}
+              >
+                {{
+                  icon: () => inlineIcon(iconClassName, iconPath),
+                  default: () => status,
+                }}
+              </Tag>
+            ))}
+          </div>,
+        ])}
+      </section>
+    ),
   }),
 };

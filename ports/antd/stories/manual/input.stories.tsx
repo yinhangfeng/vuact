@@ -1,89 +1,71 @@
-// @ts-nocheck
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import { Input } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Input',
 };
 
 export default meta;
 
-export const Basic = {
+type Story = StoryObj;
+
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'input-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'input-story-marker' },
-          'Input manual coverage'
-        ),
-        h(Input, { modelValue: '输入内容', placeholder: '请输入' }),
-      ]),
+    setup: () => () => (
+      <section data-testid="input-manual-story">
+        <p data-testid="input-story-marker">Input manual coverage</p>
+        <Input modelValue="输入内容" placeholder="请输入" />
+      </section>
+    ),
   }),
 };
 
-export const SizeVariants = {
+export const SizeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'input-size-story' }, [
-        h(
-          'div',
-          { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
-          [
-            h(Input, { size: 'large', placeholder: 'large size' }),
-            h(Input, { placeholder: 'default size' }),
-            h(Input, { size: 'small', placeholder: 'small size' }),
-          ]
-        ),
-      ]),
+    setup: () => () => (
+      <section data-testid="input-size-story">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <Input size="large" placeholder="large size" />
+          <Input placeholder="default size" />
+          <Input size="small" placeholder="small size" />
+        </div>
+      </section>
+    ),
   }),
 };
 
-export const ControlledValue = {
+export const ControlledValue: Story = {
   render: () => ({
     setup: () => {
       const value = ref('Hello world!');
 
-      return () =>
-        h('section', { 'data-testid': 'input-controlled-story' }, [
-          h('p', { 'data-testid': 'input-controlled-state' }, value.value),
-          h(Input, {
-            modelValue: value.value,
-            placeholder: 'input placeholder',
-            'onUpdate:modelValue': (nextValue) => {
+      return () => (
+        <section data-testid="input-controlled-story">
+          <p data-testid="input-controlled-state">{value.value}</p>
+          <Input
+            modelValue={value.value}
+            placeholder="input placeholder"
+            onUpdate:modelValue={(nextValue: string) => {
               value.value = nextValue;
-            },
-          }),
-        ]);
+            }}
+          />
+        </section>
+      );
     },
   }),
 };
 
-export const AddonVariants = {
+export const AddonVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'input-addon-story' }, [
-        h(
-          'div',
-          { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
-          [
-            h(Input, {
-              addonBefore: 'http://',
-              addonAfter: '.com',
-              modelValue: 'mysite',
-            }),
-            h(Input, {
-              addonBefore: 'https://',
-              addonAfter: '.org',
-              modelValue: 'mysite',
-            }),
-            h(Input, {
-              addonBefore: 'http://',
-              suffix: '.com',
-              modelValue: 'mysite',
-            }),
-          ]
-        ),
-      ]),
+    setup: () => () => (
+      <section data-testid="input-addon-story">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <Input addonBefore="http://" addonAfter=".com" modelValue="mysite" />
+          <Input addonBefore="https://" addonAfter=".org" modelValue="mysite" />
+          <Input addonBefore="http://" suffix=".com" modelValue="mysite" />
+        </div>
+      </section>
+    ),
   }),
 };

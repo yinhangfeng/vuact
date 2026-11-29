@@ -1,17 +1,17 @@
-// @ts-nocheck
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { h, ref } from 'vue';
+import type { MenuProps } from 'antd';
+import { ref } from 'vue';
 import { Menu } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Menu',
-} satisfies Meta;
+};
 
 export default meta;
 
 type Story = StoryObj;
 
-const horizontalItems = [
+const horizontalItems: MenuProps['items'] = [
   {
     label: 'Navigation One',
     key: 'mail',
@@ -49,7 +49,7 @@ const horizontalItems = [
   },
 ];
 
-const inlineItems = [
+const inlineItems: MenuProps['items'] = [
   {
     key: 'sub1',
     label: 'Navigation One',
@@ -105,7 +105,7 @@ const inlineItems = [
   },
 ];
 
-const collapsedItems = [
+const collapsedItems: MenuProps['items'] = [
   { key: '1', label: 'Option 1' },
   { key: '2', label: 'Option 2' },
   { key: '3', label: 'Option 3' },
@@ -142,108 +142,90 @@ export const Basic: Story = {
     setup: () => {
       const current = ref('mail');
 
-      return () =>
-        h('section', { 'data-testid': 'menu-basic-story' }, [
-          h(
-            'p',
-            { 'data-testid': 'menu-selected-state' },
-            `Selected: ${current.value}`
-          ),
-          h(Menu, {
-            mode: 'horizontal',
-            selectedKeys: [current.value],
-            items: horizontalItems,
-            onClick: (event) => {
+      return () => (
+        <section data-testid="menu-basic-story">
+          <p data-testid="menu-selected-state">Selected: {current.value}</p>
+          <Menu
+            mode="horizontal"
+            selectedKeys={[current.value]}
+            items={horizontalItems}
+            onClick={(event: { key: string }) => {
               current.value = event.key;
-            },
-          }),
-        ]);
+            }}
+          />
+        </section>
+      );
     },
   }),
 };
 
 export const InlineGroups: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'menu-inline-story' }, [
-        h(Menu, {
-          style: { width: '256px' },
-          defaultSelectedKeys: ['1'],
-          defaultOpenKeys: ['sub1', 'sub4'],
-          mode: 'inline',
-          items: inlineItems,
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="menu-inline-story">
+        <Menu
+          style={{ width: '256px' }}
+          defaultSelectedKeys={['1']}
+          defaultOpenKeys={['sub1', 'sub4']}
+          mode="inline"
+          items={inlineItems}
+        />
+      </section>
+    ),
   }),
 };
 
 export const ModeThemeCollapsed: Story = {
   render: () => ({
     setup: () => {
-      const mode = ref('inline');
-      const theme = ref('light');
+      const mode = ref<'inline' | 'vertical'>('inline');
+      const theme = ref<'light' | 'dark'>('light');
       const collapsed = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'menu-mode-theme-story' }, [
-          h(
-            'div',
-            { style: { display: 'flex', gap: '8px', marginBottom: '12px' } },
-            [
-              h(
-                'button',
-                {
-                  type: 'button',
-                  onClick: () => {
-                    mode.value =
-                      mode.value === 'inline' ? 'vertical' : 'inline';
-                  },
-                },
-                'Change Mode'
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  onClick: () => {
-                    theme.value = theme.value === 'light' ? 'dark' : 'light';
-                  },
-                },
-                'Change Theme'
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  onClick: () => {
-                    collapsed.value = !collapsed.value;
-                  },
-                },
-                'Toggle Collapsed'
-              ),
-            ]
-          ),
-          h('p', { 'data-testid': 'menu-mode-state' }, `Mode: ${mode.value}`),
-          h(
-            'p',
-            { 'data-testid': 'menu-theme-state' },
-            `Theme: ${theme.value}`
-          ),
-          h(
-            'p',
-            { 'data-testid': 'menu-collapsed-state' },
-            collapsed.value ? 'collapsed' : 'expanded'
-          ),
-          h(Menu, {
-            style: { width: '256px' },
-            defaultSelectedKeys: ['1'],
-            defaultOpenKeys: ['sub1'],
-            mode: mode.value,
-            theme: theme.value,
-            inlineCollapsed: collapsed.value,
-            items: collapsedItems,
-          }),
-        ]);
+      return () => (
+        <section data-testid="menu-mode-theme-story">
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+            <button
+              type="button"
+              onClick={() => {
+                mode.value = mode.value === 'inline' ? 'vertical' : 'inline';
+              }}
+            >
+              Change Mode
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                theme.value = theme.value === 'light' ? 'dark' : 'light';
+              }}
+            >
+              Change Theme
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                collapsed.value = !collapsed.value;
+              }}
+            >
+              Toggle Collapsed
+            </button>
+          </div>
+          <p data-testid="menu-mode-state">Mode: {mode.value}</p>
+          <p data-testid="menu-theme-state">Theme: {theme.value}</p>
+          <p data-testid="menu-collapsed-state">
+            {collapsed.value ? 'collapsed' : 'expanded'}
+          </p>
+          <Menu
+            style={{ width: '256px' }}
+            defaultSelectedKeys={['1']}
+            defaultOpenKeys={['sub1']}
+            mode={mode.value}
+            theme={theme.value}
+            inlineCollapsed={collapsed.value}
+            items={collapsedItems}
+          />
+        </section>
+      );
     },
   }),
 };

@@ -1,13 +1,16 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h, ref, computed } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { vNodeToElement } from 'vuact';
+import { computed, ref } from 'vue';
 import { Tree } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Tree',
 };
 
 export default meta;
+
+type Story = StoryObj;
+type Key = string | number;
 
 const treeData = [
   {
@@ -28,10 +31,8 @@ const treeData = [
         key: '0-0-1',
         children: [
           {
-            title: createElement(
-              'span',
-              { style: { color: '#1677ff' } },
-              'sss'
+            title: vNodeToElement(
+              <span style={{ color: '#1677ff' }}>sss</span>
             ),
             key: '0-0-1-0',
           },
@@ -41,18 +42,19 @@ const treeData = [
   },
 ];
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'tree-basic-story' }, [
-        h(Tree, {
-          checkable: true,
-          defaultExpandedKeys: ['0-0-0', '0-0-1'],
-          defaultSelectedKeys: ['0-0-1'],
-          defaultCheckedKeys: ['0-0-0', '0-0-1'],
-          treeData,
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="tree-basic-story">
+        <Tree
+          checkable
+          defaultExpandedKeys={['0-0-0', '0-0-1']}
+          defaultSelectedKeys={['0-0-1']}
+          defaultCheckedKeys={['0-0-0', '0-0-1']}
+          treeData={treeData}
+        />
+      </section>
+    ),
   }),
 };
 
@@ -94,12 +96,12 @@ const controlledData = [
   { title: '0-2', key: '0-2' },
 ];
 
-export const Controlled = {
+export const Controlled: Story = {
   render: () => ({
     setup: () => {
       const expandedKeys = ref(['0-0-0', '0-0-1']);
       const checkedKeys = ref(['0-0-0']);
-      const selectedKeys = ref([]);
+      const selectedKeys = ref<string[]>([]);
       const autoExpandParent = ref(true);
 
       const summary = computed(
@@ -107,35 +109,34 @@ export const Controlled = {
           `expandedKeys: ${expandedKeys.value.join(',')} | checkedKeys: ${checkedKeys.value.join(',')} | selectedKeys: ${selectedKeys.value.join(',')}`
       );
 
-      return () =>
-        h(
-          'section',
-          {
-            'data-testid': 'tree-controlled-story',
-            style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-          },
-          [
-            h('p', { 'data-testid': 'tree-controlled-state' }, summary.value),
-            h(Tree, {
-              checkable: true,
-              treeData: controlledData,
-              expandedKeys: expandedKeys.value,
-              autoExpandParent: autoExpandParent.value,
-              checkedKeys: checkedKeys.value,
-              selectedKeys: selectedKeys.value,
-              onExpand: (next) => {
-                expandedKeys.value = next;
-                autoExpandParent.value = false;
-              },
-              onCheck: (next) => {
-                checkedKeys.value = Array.isArray(next) ? next : next.checked;
-              },
-              onSelect: (next) => {
-                selectedKeys.value = next;
-              },
-            }),
-          ]
-        );
+      return () => (
+        <section
+          data-testid="tree-controlled-story"
+          style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+        >
+          <p data-testid="tree-controlled-state">{summary.value}</p>
+          <Tree
+            checkable
+            treeData={controlledData}
+            expandedKeys={expandedKeys.value}
+            autoExpandParent={autoExpandParent.value}
+            checkedKeys={checkedKeys.value}
+            selectedKeys={selectedKeys.value}
+            onExpand={(next: Key[]) => {
+              expandedKeys.value = next.map(String);
+              autoExpandParent.value = false;
+            }}
+            onCheck={(next: Key[] | { checked: Key[]; halfChecked: Key[] }) => {
+              checkedKeys.value = (
+                Array.isArray(next) ? next : next.checked
+              ).map(String);
+            }}
+            onSelect={(next: Key[]) => {
+              selectedKeys.value = next.map(String);
+            }}
+          />
+        </section>
+      );
     },
   }),
 };

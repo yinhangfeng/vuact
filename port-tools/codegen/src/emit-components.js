@@ -24,6 +24,17 @@ function toImportSource(sourcePackage, sourcePath) {
   return `${sourcePackage}/${sourcePath.replace(/^\.\//, '')}`;
 }
 
+function getNamespaceExportParts(exportName) {
+  if (!exportName.includes('.')) {
+    return null;
+  }
+  const [root, ...properties] = exportName.split('.');
+  if (!root || !properties.length) {
+    return null;
+  }
+  return { root, accessPath: properties.join('.') };
+}
+
 function getR2VExports(entry) {
   return (entry.exports ?? []).filter((item) => item.handling === 'r2v');
 }
@@ -88,14 +99,19 @@ function createNamedWrapperSource({ spec }) {
   const optionsSource = hasOptions(spec.options)
     ? `, ${serializeValue(spec.options, 0)}`
     : '';
-  const header = `// 该文件由 vuact codegen 生成。\nimport type { DefineComponent } from 'vue';\n`;
-  const vueComponentType = 'DefineComponent<any, any>';
+  const header = `// 该文件由 vuact codegen 生成。\n`;
 
   if (exportName === 'default') {
-    return `${header}import { r2v } from 'vuact';\nimport ${localName} from '${importSource}';\n\nconst ${componentName}: ${vueComponentType} = r2v(${localName}${optionsSource});\n\nexport default ${componentName};\n`;
+    return `${header}import { r2v } from 'vuact';\nimport ${localName} from '${importSource}';\n\nconst ${componentName} = r2v(${localName}${optionsSource});\n\nexport default ${componentName};\n`;
   }
 
-  return `${header}import { r2v } from 'vuact';\nimport { ${exportName} as ${localName} } from '${importSource}';\n\nexport const ${componentName}: ${vueComponentType} = r2v(${localName}${optionsSource});\n`;
+  const namespaceParts = getNamespaceExportParts(exportName);
+  if (namespaceParts) {
+    const rootLocalName = `React${toIdentifier(namespaceParts.root)}`;
+    return `${header}import { r2v } from 'vuact';\nimport { ${namespaceParts.root} as ${rootLocalName} } from '${importSource}';\n\nexport const ${componentName} = r2v(${rootLocalName}.${namespaceParts.accessPath}${optionsSource});\n`;
+  }
+
+  return `${header}import { r2v } from 'vuact';\nimport { ${exportName} as ${localName} } from '${importSource}';\n\nexport const ${componentName} = r2v(${localName}${optionsSource});\n`;
 }
 
 export async function emitComponentWrappers({

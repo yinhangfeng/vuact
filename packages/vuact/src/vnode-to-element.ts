@@ -29,7 +29,7 @@ import { Fragment } from './fragment';
  * TODO 可以简单处理转成一个 mock element，之后再转回来，但这样会失去 react 组件对传入的 element 进行处理的能力
  * TODO 可配置简单转换或完全转换
  */
-export function vNodeToElement(vnode: VNodeChild): any {
+export function vNodeToElement(vnode: any): any {
   if (typeof vnode === 'object' && vnode) {
     let element: VuactElement | MaybeElementArray;
     if (Array.isArray(vnode)) {
@@ -72,7 +72,7 @@ function nativeVNodeToElement(vnode: VNode) {
   // TODO props 转换可以 lazy
   const props: Record<string, any> = {};
   for (const key in vnode.props) {
-    const prop = props[key];
+    const prop = vnode.props[key];
     if (key === 'class') {
       props.className = prop;
     } else if (key === 'style') {
@@ -107,6 +107,7 @@ function fragmentVNodeToElement(vnode: VNode) {
 
 function reactComponentVNodeToElement(vnode: VNode) {
   const props = vuePropsToReactProps(vnode.props);
+  applyVNodeChildren(props, vnode.children);
 
   return createBaseElement(
     (vnode.type as VuactVueComponentTypeInner)._$origin_react_component,
@@ -118,6 +119,7 @@ function reactComponentVNodeToElement(vnode: VNode) {
 
 function vueComponentVNodeToElement(vnode: VNode) {
   const props = vuePropsToReactProps(vnode.props);
+  applyVNodeChildren(props, vnode.children);
 
   return createBaseElement(
     vueToReact(vnode.type as any),
@@ -125,6 +127,25 @@ function vueComponentVNodeToElement(vnode: VNode) {
     vnode.key,
     vueRefToReactRef(vnode.ref)
   );
+}
+
+function applyVNodeChildren(
+  props: Record<string, any>,
+  children: VNode['children']
+) {
+  if (props.children !== undefined || children == null) {
+    return;
+  }
+
+  if (typeof children === 'object' && !Array.isArray(children)) {
+    const defaultSlot = (children as Record<string, any>).default;
+    if (typeof defaultSlot === 'function') {
+      props.children = vNodeToElement(defaultSlot());
+    }
+    return;
+  }
+
+  props.children = vNodeToElement(children as VNodeChild);
 }
 
 function vueRefToReactRef(ref: any) {
@@ -181,6 +202,11 @@ export interface SlotTransformConfig {
    * 当 react 组件内部需要对 element 进行处理时需要开启，比如 react 组件内部使用 React.Children 或 React.cloneElement 等
    */
   transformVNode?: boolean;
+  /**
+   * 单子节点 slot 需要作为 React.Children.only 可接受的 ReactElement 时开启。
+   * Vue slot 默认返回数组，Dropdown 这类组件要求 children 是单个元素。
+   */
+  unwrapSingle?: boolean;
 }
 
 export interface PropTransformConfig {
@@ -240,6 +266,7 @@ export function componentToElement(
 
     let elementProp: boolean | undefined;
     let transformVNode: boolean | undefined;
+    let slotTransformConfig: SlotTransformConfig | undefined;
     let propName = key;
     if (key.startsWith(ELEMENT_SLOT_PREFIX)) {
       propName = key.slice(ELEMENT_SLOT_PREFIX.length);
@@ -247,7 +274,7 @@ export function componentToElement(
     }
 
     if (slotsTransformConfig) {
-      const slotTransformConfig = slotsTransformConfig[propName];
+      slotTransformConfig = slotsTransformConfig[propName];
       if (slotTransformConfig) {
         if (elementProp === undefined) {
           elementProp = slotTransformConfig.elementProp;
@@ -264,15 +291,38 @@ export function componentToElement(
     }
 
     let prop: any;
+    const slotResult = () => {
+      const value = slot();
+      if (
+        transformVNode &&
+        slotTransformConfig?.unwrapSingle &&
+        Array.isArray(value) &&
+        value.length === 1
+      ) {
+        return value[0];
+      }
+      return value;
+    };
+
     if (elementProp) {
       if (transformVNode) {
-        prop = vNodeToElement(slot());
+        prop = vNodeToElement(slotResult());
       } else {
         prop = slot();
       }
     } else {
       if (transformVNode) {
-        prop = (...args: any[]) => vNodeToElement(slots[key]?.(...args));
+        prop = (...args: any[]) => {
+          const value = slots[key]?.(...args);
+          if (
+            slotTransformConfig?.unwrapSingle &&
+            Array.isArray(value) &&
+            value.length === 1
+          ) {
+            return vNodeToElement(value[0]);
+          }
+          return vNodeToElement(value);
+        };
       } else {
         prop = slot;
       }

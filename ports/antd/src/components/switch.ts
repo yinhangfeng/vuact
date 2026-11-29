@@ -1,9 +1,18 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { Switch as ReactSwitch } from 'antd';
 
-export const Switch: DefineComponent<any, any> = r2v(ReactSwitch, {
+export const Switch = r2v(ReactSwitch, {
+  slotsTransformConfig: {
+    checkedChildren: {
+      elementProp: true,
+      transformVNode: true,
+    },
+    unCheckedChildren: {
+      elementProp: true,
+      transformVNode: true,
+    },
+  },
   vuePropsTransformConfig: {
     checked: 'checked',
     'onUpdate:checked': 'onChange',

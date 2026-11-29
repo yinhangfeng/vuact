@@ -1,120 +1,117 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { FloatButton } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/FloatButton',
 };
 
 export default meta;
 
-const iconNode = (label) =>
-  createElement(
-    'span',
-    {
-      style: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '20px',
-        height: '20px',
-        fontSize: '12px',
-      },
-    },
-    label
-  );
+type Story = StoryObj;
 
-export const Basic = {
+const iconNode = (label: string) => (
+  <span
+    style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '20px',
+      height: '20px',
+      fontSize: '12px',
+    }}
+  >
+    {label}
+  </span>
+);
+
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'float-button-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'float-button-story-marker' },
-          'FloatButton manual coverage'
-        ),
-        h(FloatButton, { tooltip: '快速操作' }),
-      ]),
+    setup: () => () => (
+      <section data-testid="float-button-manual-story">
+        <p data-testid="float-button-story-marker">
+          FloatButton manual coverage
+        </p>
+        <FloatButton tooltip="快速操作" />
+      </section>
+    ),
   }),
 };
 
-export const TypeVariants = {
+export const TypeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'float-button-type-story' }, [
-        h('p', 'primary'),
-        h('p', 'default'),
-        h(FloatButton, {
-          type: 'primary',
-          style: { insetInlineEnd: 24 },
-          icon: iconNode('?'),
-        }),
-        h(FloatButton, {
-          type: 'default',
-          style: { insetInlineEnd: 94 },
-          icon: iconNode('?'),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="float-button-type-story">
+        <p>primary</p>
+        <p>default</p>
+        <FloatButton
+          type="primary"
+          style={{ insetInlineEnd: 24 }}
+          v-slots={{ icon: () => iconNode('?') }}
+        />
+        <FloatButton
+          type="default"
+          style={{ insetInlineEnd: 94 }}
+          v-slots={{ icon: () => iconNode('?') }}
+        />
+      </section>
+    ),
   }),
 };
 
-export const ShapeVariants = {
+export const ShapeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'float-button-shape-story' }, [
-        h('p', 'circle'),
-        h('p', 'square'),
-        h(FloatButton, {
-          shape: 'circle',
-          type: 'primary',
-          style: { insetInlineEnd: 94 },
-          icon: iconNode('CS'),
-        }),
-        h(FloatButton, {
-          shape: 'square',
-          type: 'primary',
-          style: { insetInlineEnd: 24 },
-          icon: iconNode('CS'),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="float-button-shape-story">
+        <p>circle</p>
+        <p>square</p>
+        <FloatButton
+          shape="circle"
+          type="primary"
+          style={{ insetInlineEnd: 94 }}
+          v-slots={{ icon: () => iconNode('CS') }}
+        />
+        <FloatButton
+          shape="square"
+          type="primary"
+          style={{ insetInlineEnd: 24 }}
+          v-slots={{ icon: () => iconNode('CS') }}
+        />
+      </section>
+    ),
   }),
 };
 
-export const TooltipVariants = {
+export const TooltipVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'float-button-tooltip-story' }, [
-        h('p', 'Documents'),
-        h(FloatButton, {
-          style: { insetBlockEnd: 108 },
-          tooltip: {
+    setup: () => () => (
+      <section data-testid="float-button-tooltip-story">
+        <p>Documents</p>
+        <FloatButton
+          style={{ insetBlockEnd: 108 }}
+          tooltip={{
             title: 'Since 5.25.0+',
             color: 'blue',
             placement: 'top',
-          },
-        }),
-        h(FloatButton, {
-          tooltip: createElement('div', null, 'Documents'),
-        }),
-      ]),
+          }}
+        />
+        <FloatButton tooltip="Documents" />
+      </section>
+    ),
   }),
 };
 
-export const BadgeVariants = {
+export const BadgeVariants: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'float-button-badge-story' }, [
-        h('p', 'dot'),
-        h('p', '5'),
-        h(FloatButton, {
-          shape: 'square',
-          badge: { dot: true },
-        }),
-        h(FloatButton, {
-          style: { insetInlineEnd: 94 },
-          badge: { count: 5, color: 'blue' },
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="float-button-badge-story">
+        <p>dot</p>
+        <p>5</p>
+        <FloatButton shape="square" badge={{ dot: true }} />
+        <FloatButton
+          style={{ insetInlineEnd: 94 }}
+          badge={{ count: 5, color: 'blue' }}
+        />
+      </section>
+    ),
   }),
 };

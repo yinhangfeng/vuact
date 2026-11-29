@@ -1,13 +1,14 @@
-// @ts-nocheck
-import { createElement } from 'react';
-import { h, ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { ref } from 'vue';
 import { Dropdown } from '../../src';
 
-const meta = {
+const meta: Meta = {
   title: 'Manual/Dropdown',
 };
 
 export default meta;
+
+type Story = StoryObj;
 
 const menuItems = [
   { key: '1', label: '1st menu item' },
@@ -16,131 +17,126 @@ const menuItems = [
   { key: '4', label: 'a danger item', danger: true },
 ];
 
-const dropdownButton = (label) =>
-  createElement(
-    'button',
-    {
-      type: 'button',
-    },
-    label
-  );
+const triggerButton = (label: string, onClick?: () => void) => (
+  <button type="button" onClick={onClick}>
+    {label}
+  </button>
+);
 
-export const Basic = {
+export const Basic: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'dropdown-manual-story' }, [
-        h(
-          'p',
-          { 'data-testid': 'dropdown-story-marker' },
-          'Dropdown manual coverage'
-        ),
-        h(Dropdown, {
-          menu: {
+    setup: () => () => (
+      <section data-testid="dropdown-manual-story">
+        <p data-testid="dropdown-story-marker">Dropdown manual coverage</p>
+        <Dropdown
+          menu={{
             items: [
               { key: 'edit', label: '编辑' },
               { key: 'delete', label: '删除' },
             ],
-          },
-          open: true,
-          children: dropdownButton('更多操作'),
-        }),
-      ]),
+          }}
+          open
+          v-slots={{
+            default: () => triggerButton('更多操作'),
+          }}
+        />
+      </section>
+    ),
   }),
 };
 
-export const MenuItems = {
+export const MenuItems: Story = {
   render: () => ({
-    setup: () => () =>
-      h('section', { 'data-testid': 'dropdown-menu-story' }, [
-        h(Dropdown, {
-          open: true,
-          menu: { items: menuItems },
-          children: dropdownButton('Hover me'),
-        }),
-      ]),
+    setup: () => () => (
+      <section data-testid="dropdown-menu-story">
+        <Dropdown
+          open
+          menu={{ items: menuItems }}
+          v-slots={{
+            default: () => triggerButton('Hover me'),
+          }}
+        />
+      </section>
+    ),
   }),
 };
 
-export const ArrowPlacements = {
+export const ArrowPlacements: Story = {
   render: () => ({
     setup: () => {
       const openPlacement = ref('bottom');
 
-      return () =>
-        h('section', { 'data-testid': 'dropdown-arrow-story' }, [
-          h(
-            'div',
-            {
-              style: {
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '12px',
-                alignItems: 'center',
-              },
-            },
-            [
-              'bottomLeft',
-              'bottom',
-              'bottomRight',
-              'topLeft',
-              'top',
-              'topRight',
-            ].map((placement) =>
-              h(Dropdown, {
-                key: placement,
-                open: openPlacement.value === placement,
-                arrow: true,
-                placement,
-                menu: { items: menuItems.slice(0, 3) },
-                children: createElement(
-                  'button',
-                  {
-                    type: 'button',
-                    onClick: () => {
+      return () => (
+        <section data-testid="dropdown-arrow-story">
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '12px',
+              alignItems: 'center',
+            }}
+          >
+            {(
+              [
+                'bottomLeft',
+                'bottom',
+                'bottomRight',
+                'topLeft',
+                'top',
+                'topRight',
+              ] as const
+            ).map((placement) => (
+              <Dropdown
+                key={placement}
+                open={openPlacement.value === placement}
+                arrow
+                placement={placement}
+                menu={{ items: menuItems.slice(0, 3) }}
+                v-slots={{
+                  default: () =>
+                    triggerButton(placement, () => {
                       openPlacement.value = placement;
-                    },
-                  },
-                  placement
-                ),
-              })
-            )
-          ),
-        ]);
+                    }),
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      );
     },
   }),
 };
 
-export const ControlledOpen = {
+export const ControlledOpen: Story = {
   render: () => ({
     setup: () => {
       const open = ref(false);
 
-      return () =>
-        h('section', { 'data-testid': 'dropdown-controlled-story' }, [
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: () => {
-                open.value = !open.value;
-              },
-            },
-            'Toggle Dropdown'
-          ),
-          h(
-            'p',
-            { 'data-testid': 'dropdown-open-state' },
-            open.value ? 'open' : 'closed'
-          ),
-          h(Dropdown, {
-            open: open.value,
-            'onUpdate:open': (value) => {
+      return () => (
+        <section data-testid="dropdown-controlled-story">
+          <button
+            type="button"
+            onClick={() => {
+              open.value = !open.value;
+            }}
+          >
+            Toggle Dropdown
+          </button>
+          <p data-testid="dropdown-open-state">
+            {open.value ? 'open' : 'closed'}
+          </p>
+          <Dropdown
+            open={open.value}
+            onUpdate:open={(value: boolean) => {
               open.value = value;
-            },
-            menu: { items: menuItems },
-            children: dropdownButton('Controlled Trigger'),
-          }),
-        ]);
+            }}
+            menu={{ items: menuItems }}
+            v-slots={{
+              default: () => triggerButton('Controlled Trigger'),
+            }}
+          />
+        </section>
+      );
     },
   }),
 };

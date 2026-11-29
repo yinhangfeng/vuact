@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@vuact/antd",
   "component": {
-    "total": 70,
+    "total": 76,
     "covered": [
       "Affix",
       "Alert",
@@ -58,6 +58,7 @@
       "Space",
       "Spin",
       "Splitter",
+      "SplitterPanel",
       "Statistic",
       "Steps",
       "Switch",
@@ -72,13 +73,18 @@
       "Tree",
       "TreeSelect",
       "Typography",
+      "TypographyTitle",
+      "TypographyParagraph",
+      "TypographyText",
+      "TypographyLink",
       "Upload",
+      "UploadDragger",
       "Watermark"
     ],
     "missing": []
   },
   "componentE2e": {
-    "total": 70,
+    "total": 76,
     "covered": [
       "Affix",
       "Alert",
@@ -134,6 +140,7 @@
       "Space",
       "Spin",
       "Splitter",
+      "SplitterPanel",
       "Statistic",
       "Steps",
       "Switch",
@@ -148,7 +155,12 @@
       "Tree",
       "TreeSelect",
       "Typography",
+      "TypographyTitle",
+      "TypographyParagraph",
+      "TypographyText",
+      "TypographyLink",
       "Upload",
+      "UploadDragger",
       "Watermark"
     ],
     "skipped": [],
