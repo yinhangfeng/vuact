@@ -1,7 +1,8 @@
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
-import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve, join } from 'node:path';
+import { collectPublicExportEntries } from '../../shared/src/public-exports.js';
 
 const require = createRequire(import.meta.url);
 const ASSET_RE = /\.(css|less|scss|sass|styl|svg|png|jpg|jpeg|gif|webp)$/;
@@ -43,41 +44,6 @@ export async function resolvePackageJson(sourcePackage, cwd = process.cwd()) {
   };
 }
 
-async function listFiles(rootDir) {
-  if (!rootDir || !existsSync(rootDir)) {
-    return [];
-  }
-  const entries = await readdir(rootDir, { withFileTypes: true });
-  const files = await Promise.all(
-    entries.map(async (entry) => {
-      const filePath = join(rootDir, entry.name);
-      if (entry.isDirectory()) {
-        return listFiles(filePath);
-      }
-      return filePath;
-    })
-  );
-  return files.flat();
-}
-
-async function listPatternMatches(baseDir, prefix, suffix, packageRoot) {
-  if (!existsSync(baseDir)) {
-    return [];
-  }
-  if (!suffix) {
-    const entries = await readdir(baseDir, { withFileTypes: true });
-    return entries.map(
-      (entry) =>
-        `./${join(prefix.replace(/^\.\//, ''), entry.name).replace(/\\/g, '/')}`
-    );
-  }
-  const files = await listFiles(baseDir);
-  return files.map(
-    (filePath) =>
-      `./${filePath.slice(packageRoot.length + 1).replace(/\\/g, '/')}`
-  );
-}
-
 function isUnsupportedKind(kind) {
   return (
     kind === 'unsupported' ||
@@ -111,151 +77,6 @@ function toTargetPath(sourcePath) {
   return sourcePath;
 }
 
-function getConditionKeys(value) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return [];
-  }
-  return Object.keys(value).sort();
-}
-
-function collectLeafTargets(value) {
-  if (typeof value === 'string') {
-    return [value];
-  }
-  if (Array.isArray(value)) {
-    return value.flatMap((item) => collectLeafTargets(item));
-  }
-  if (value && typeof value === 'object') {
-    return Object.values(value).flatMap((item) => collectLeafTargets(item));
-  }
-  return [];
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-async function expandPatternEntry({ sourcePath, exportValue, packageRoot }) {
-  const targets = collectLeafTargets(exportValue).filter((item) =>
-    item.includes('*')
-  );
-  if (!targets.length || !packageRoot) {
-    return [
-      {
-        sourcePath,
-        source: [
-          {
-            kind: 'package-exports',
-            conditions: getConditionKeys(exportValue),
-            viaPattern: sourcePath,
-          },
-        ],
-      },
-    ];
-  }
-
-  const expanded = new Map();
-  for (const target of targets) {
-    const [prefix, suffix] = target.split('*');
-    const baseDir = resolve(packageRoot, prefix.replace(/^\.\//, ''));
-    const files = await listPatternMatches(
-      baseDir,
-      prefix,
-      suffix,
-      packageRoot
-    );
-    const matcher = new RegExp(
-      `^${escapeRegExp(prefix)}([^/]+?)${escapeRegExp(suffix)}$`
-    );
-    for (const filePath of files) {
-      const match = filePath.match(matcher);
-      if (!match) {
-        continue;
-      }
-      const resolvedSourcePath = sourcePath.replace(
-        '*',
-        match[1].replace(/\.(d\.)?[cm]?tsx?$/i, '').replace(/\.[^.]+$/g, '')
-      );
-      if (!expanded.has(resolvedSourcePath)) {
-        expanded.set(resolvedSourcePath, {
-          sourcePath: resolvedSourcePath,
-          source: [
-            {
-              kind: 'package-exports',
-              conditions: getConditionKeys(exportValue),
-              viaPattern: sourcePath,
-            },
-          ],
-        });
-      }
-    }
-  }
-
-  return expanded.size
-    ? [...expanded.values()].sort((a, b) =>
-        a.sourcePath.localeCompare(b.sourcePath)
-      )
-    : [
-        {
-          sourcePath,
-          source: [
-            {
-              kind: 'package-exports',
-              conditions: getConditionKeys(exportValue),
-              viaPattern: sourcePath,
-              unresolvedPattern: true,
-            },
-          ],
-        },
-      ];
-}
-
-async function collectExportEntries({ packageJson, packageRoot }) {
-  const exportsField = packageJson.exports;
-  if (
-    !exportsField ||
-    typeof exportsField === 'string' ||
-    Array.isArray(exportsField)
-  ) {
-    return [
-      {
-        sourcePath: '.',
-        source: [
-          {
-            kind: 'fallback-entry',
-            fields: ['types', 'module', 'main', 'files'].filter(
-              (field) => packageJson[field]
-            ),
-          },
-        ],
-      },
-    ];
-  }
-
-  const entries = [];
-  for (const [sourcePath, exportValue] of Object.entries(exportsField)) {
-    if (sourcePath === './package.json') {
-      continue;
-    }
-    if (sourcePath.includes('*')) {
-      entries.push(
-        ...(await expandPatternEntry({ sourcePath, exportValue, packageRoot }))
-      );
-      continue;
-    }
-    entries.push({
-      sourcePath,
-      source: [
-        {
-          kind: 'package-exports',
-          conditions: getConditionKeys(exportValue),
-        },
-      ],
-    });
-  }
-  return entries.sort((a, b) => a.sourcePath.localeCompare(b.sourcePath));
-}
-
 export async function createExportManifest({
   sourcePackage,
   packageRoot,
@@ -263,7 +84,7 @@ export async function createExportManifest({
   exportHints,
 }) {
   const hintEntries = exportHints.entries ?? {};
-  const sourceEntries = await collectExportEntries({
+  const sourceEntries = await collectPublicExportEntries({
     packageJson,
     packageRoot,
   });

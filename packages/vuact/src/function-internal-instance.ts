@@ -27,13 +27,20 @@ function beforeUpdate(
   this.element = element;
   this.oldElement = oldElement;
   const props = element.props;
+  const contextStartedAt = __DEV__ ? performance.now() : 0;
   const componentContext = this.contextRef.value;
 
-  if (!oldElement) {
-    this.props = props;
-    this.context = componentContext;
-  } else if (
-    this.shouldComponentUpdate &&
+  if (__DEV__) {
+    (globalThis as any).__VUACT_BENCH_RECORD__?.(
+      'functionBeforeUpdate.contextRef',
+      performance.now() - contextStartedAt
+    );
+  }
+
+  const memoCompareStartedAt = __DEV__ ? performance.now() : 0;
+  const shouldSkipRender =
+    !!oldElement &&
+    !!this.shouldComponentUpdate &&
     (element !== oldElement || !this.force) &&
     // renderEffect.dirty 为 true 代表 render 函数内有 reactive 触发了重新渲染，不需要走 shouldComponentUpdate
     !this.renderEffect.dirty &&
@@ -42,18 +49,43 @@ function beforeUpdate(
       props,
       oldElement.ref,
       element.ref
-    ) === false
-  ) {
+    ) === false;
+
+  if (__DEV__) {
+    (globalThis as any).__VUACT_BENCH_RECORD__?.(
+      'functionBeforeUpdate.memoCompare',
+      performance.now() - memoCompareStartedAt
+    );
+  }
+
+  const applyPropsStartedAt = __DEV__ ? performance.now() : 0;
+  if (!oldElement) {
+    this.props = props;
+    this.context = componentContext;
+  } else if (shouldSkipRender) {
     /**
      * function component 有 shouldComponentUpdate 的情况其实是 memo 组件，shouldComponentUpdate 只有在外部更新时才需要调用
      * 且只会影响是否更新 props，具体是否跳过渲染需要由 dirty 决定
      */
     this.renderSkipped = !this.dirty;
+    if (__DEV__ && this.renderSkipped) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.(
+        'functionBeforeUpdate.renderSkipped'
+      );
+    }
   } else {
     this.props = props;
     this.context = componentContext;
   }
 
+  if (__DEV__) {
+    (globalThis as any).__VUACT_BENCH_RECORD__?.(
+      'functionBeforeUpdate.applyProps',
+      performance.now() - applyPropsStartedAt
+    );
+  }
+
+  const pendingEffectsStartedAt = __DEV__ ? performance.now() : 0;
   if (this.pendingEffects?.length) {
     const pendingEffects = this.pendingEffects;
     // pendingEffects 不为空说明新一轮的 render 早于 flushEffectQueue 调用
@@ -67,6 +99,13 @@ function beforeUpdate(
     } finally {
       pendingEffects.length = 0;
     }
+  }
+
+  if (__DEV__) {
+    (globalThis as any).__VUACT_BENCH_RECORD__?.(
+      'functionBeforeUpdate.pendingEffects',
+      performance.now() - pendingEffectsStartedAt
+    );
   }
 }
 

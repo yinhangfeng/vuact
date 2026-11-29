@@ -39,6 +39,10 @@ export function elementToVNode(
   renderContext?: RenderContext,
   config?: VuactConfig
 ): any {
+  if (__DEV__) {
+    (globalThis as any).__VUACT_BENCH_RECORD__?.('elementToVNode.total');
+  }
+
   if (typeof element === 'object' && element) {
     if (isVNode(element)) {
       // 允许包含 VNode，比如 vue 调 react 组件时直接传入了 vnode 没有经过 vNodeToElement 转换
@@ -51,11 +55,17 @@ export function elementToVNode(
     }
 
     if (Array.isArray(element)) {
+      if (__DEV__) {
+        (globalThis as any).__VUACT_BENCH_RECORD__?.('elementToVNode.array');
+      }
       return element.map((ele) => elementToVNode(ele, renderContext, config));
     }
 
     const iteratorFn = getIteratorFn(element);
     if (iteratorFn) {
+      if (__DEV__) {
+        (globalThis as any).__VUACT_BENCH_RECORD__?.('elementToVNode.iterator');
+      }
       const iterator = iteratorFn.call(element);
       let step;
       const result: any[] = [];
@@ -76,6 +86,9 @@ export function elementToVNode(
     const type = element.type;
 
     if (typeof type === 'string') {
+      if (__DEV__) {
+        (globalThis as any).__VUACT_BENCH_RECORD__?.('elementToVNode.native');
+      }
       const domComponent = domComponentsRegistry[type];
       if (domComponent) {
         return vueComponentElementToVNode(
@@ -117,6 +130,11 @@ export function elementToVNode(
 
     // react component
     // TODO 可能为 vue component 没有 to-react 处理，需要在 createElement 中报错
+    if (__DEV__) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.(
+        'elementToVNode.reactComponent'
+      );
+    }
     return reactComponentElementToVNode(element);
   }
 
@@ -346,6 +364,22 @@ function vueComponentElementToVNode(
 }
 
 function reactComponentElementToVNode(element: any) {
+  const cachedComponent = (element.type as VuactComponentTypeInner)._$vue_component;
+  if (__DEV__) {
+    (globalThis as any).__VUACT_BENCH_RECORD__?.(
+      'reactComponentElementToVNode.calls'
+    );
+    if (element.key != null) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.(
+        'reactComponentElementToVNode.withKey'
+      );
+    }
+    (globalThis as any).__VUACT_BENCH_RECORD__?.(
+      cachedComponent
+        ? 'reactComponentElementToVNode.cacheHit'
+        : 'reactComponentElementToVNode.cacheMiss'
+    );
+  }
   return createVNode(
     reactToVue(element.type),
     element.key != null

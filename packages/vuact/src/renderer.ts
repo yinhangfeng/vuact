@@ -55,11 +55,26 @@ export function setupRenderer() {
     parentComponent
   ) => {
     if (el._$vuact) {
+      if (__DEV__) {
+        (globalThis as any).__VUACT_BENCH_RECORD__?.(
+          'renderer.patchProp.calls'
+        );
+      }
       switch (key) {
         case 'className':
+          if (__DEV__) {
+            (globalThis as any).__VUACT_BENCH_RECORD__?.(
+              'renderer.patchProp.className'
+            );
+          }
           key = 'class';
           break;
         case 'style':
+          if (__DEV__) {
+            (globalThis as any).__VUACT_BENCH_RECORD__?.(
+              'renderer.patchProp.style'
+            );
+          }
           // `@vue/runtime-com` 中只有 style 需要 prevValue，且只需要 prevValue 的 keys 所以 prevValue 不需要处理
           nextValue = reactStyleToVueStyle(nextValue);
           break;
@@ -75,8 +90,18 @@ export function setupRenderer() {
           break;
         default:
           if (isOn(key)) {
+            if (__DEV__) {
+              (globalThis as any).__VUACT_BENCH_RECORD__?.(
+                'renderer.patchProp.event'
+              );
+            }
             key = normalizeEventPropKey(key);
           } else {
+            if (__DEV__) {
+              (globalThis as any).__VUACT_BENCH_RECORD__?.(
+                'renderer.patchProp.alias'
+              );
+            }
             key = getAttributeAlias(key);
           }
       }

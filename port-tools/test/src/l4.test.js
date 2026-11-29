@@ -10,6 +10,7 @@ async function writeL4PortFixture({
   manifestEntries,
   readme,
   knownDiffs = [],
+  sourcePackage = '@vuact-fixture/react-ui',
 }) {
   await mkdir(join(root, 'src'), { recursive: true });
   await mkdir(join(root, '.vuact-port'), { recursive: true });
@@ -24,7 +25,7 @@ async function writeL4PortFixture({
   await writeFile(
     join(root, '.vuact-port/export-manifest.json'),
     JSON.stringify({
-      sourcePackage: '@vuact-fixture/react-ui',
+      sourcePackage,
       sourceVersion: '0.0.0',
       entries: manifestEntries,
     })
@@ -51,6 +52,154 @@ async function writeL4PortFixture({
     await writeFile(filePath, 'export {};\n');
   }
 }
+
+test('L4 允许无 exports 源包通过传统发布布局解释 manifest 入口', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-l4-source-layout-'));
+  try {
+    const sourceRoot = join(root, 'node_modules/@fixture/layout-ui');
+    await mkdir(join(sourceRoot, 'es/button'), { recursive: true });
+    await mkdir(join(sourceRoot, 'lib/button'), { recursive: true });
+    await mkdir(join(sourceRoot, 'locale'), { recursive: true });
+    await mkdir(join(sourceRoot, 'dist'), { recursive: true });
+    await writeFile(
+      join(sourceRoot, 'package.json'),
+      JSON.stringify({
+        name: '@fixture/layout-ui',
+        version: '1.0.0',
+        main: 'lib/index.js',
+        module: 'es/index.js',
+        typings: 'es/index.d.ts',
+        files: ['es', 'lib', 'locale', 'dist'],
+      })
+    );
+    await writeFile(join(sourceRoot, 'es/index.js'), 'export {};\n');
+    await writeFile(join(sourceRoot, 'es/index.d.ts'), 'export {};\n');
+    await writeFile(join(sourceRoot, 'es/button/index.js'), 'export {};\n');
+    await writeFile(join(sourceRoot, 'lib/index.js'), 'module.exports = {};\n');
+    await writeFile(
+      join(sourceRoot, 'lib/button/index.js'),
+      'module.exports = {};\n'
+    );
+    await writeFile(
+      join(sourceRoot, 'locale/zh_CN.js'),
+      'export default {};\n'
+    );
+    await writeFile(join(sourceRoot, 'dist/reset.css'), 'body {}\n');
+
+    await writeL4PortFixture({
+      root,
+      sourcePackage: '@fixture/layout-ui',
+      packageExports: {
+        '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+      },
+      manifestEntries: [
+        {
+          sourcePath: '.',
+          targetPath: '.',
+          kind: 'mixed',
+          exports: [],
+          source: [{ kind: 'fallback-entry' }],
+        },
+        {
+          sourcePath: './es/button',
+          targetPath: './es/button',
+          kind: 'unsupported-temporary',
+          reason: 'deep import 暂不支持',
+          source: [{ kind: 'source-layout', viaPattern: './es/*' }],
+          unsupported: {
+            kind: 'temporary',
+            reason: 'deep import 暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(source-layout)',
+          },
+        },
+        {
+          sourcePath: './lib/button',
+          targetPath: './lib/button',
+          kind: 'unsupported-temporary',
+          reason: 'deep import 暂不支持',
+          source: [{ kind: 'source-layout', viaPattern: './lib/*' }],
+          unsupported: {
+            kind: 'temporary',
+            reason: 'deep import 暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(source-layout)',
+          },
+        },
+        {
+          sourcePath: './locale/zh_CN',
+          targetPath: './locale/zh_CN',
+          kind: 'unsupported-temporary',
+          reason: 'locale 入口暂不支持',
+          source: [{ kind: 'source-layout', viaPattern: './locale/*' }],
+          unsupported: {
+            kind: 'temporary',
+            reason: 'locale 入口暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(source-layout)',
+          },
+        },
+        {
+          sourcePath: './dist/reset.css',
+          targetPath: './dist/reset.css',
+          kind: 'asset',
+          reason: '样式入口',
+          source: [{ kind: 'source-layout', viaPattern: './dist/*' }],
+        },
+      ],
+      readme:
+        '# test\n\n./es/*\n./lib/*\n./locale/*\n./dist/*\ndeep import 暂不支持\nlocale 入口暂不支持\n',
+    });
+
+    await expect(
+      runL4({ portRoot: root, mode: 'beta' })
+    ).resolves.toMatchObject({
+      passed: true,
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('L4 对仅有 manual-hint 的额外 manifest 入口提示缺少可信来源', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-l4-manual-hint-only-'));
+  try {
+    await writeL4PortFixture({
+      root,
+      packageExports: {
+        '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+      },
+      manifestEntries: [
+        {
+          sourcePath: '.',
+          targetPath: '.',
+          kind: 'mixed',
+          exports: [],
+        },
+        {
+          sourcePath: './manual-only',
+          targetPath: './manual-only',
+          kind: 'unsupported-temporary',
+          reason: '人工补充入口',
+          source: [{ kind: 'manual-hint' }],
+          unsupported: {
+            kind: 'temporary',
+            reason: '人工补充入口',
+            since: '0.0.0',
+            issue: 'TODO(manual-only)',
+          },
+        },
+      ],
+      readme: '# test\n\n./manual-only\n人工补充入口\n',
+    });
+
+    await expect(runL4({ portRoot: root, mode: 'beta' })).rejects.toThrow(
+      /缺少可信来源/
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 test('L4 在 beta 模式允许 temporary 项但仍输出覆盖率报告', async () => {
   const root = await mkdtemp(join(tmpdir(), 'vuact-l4-beta-'));

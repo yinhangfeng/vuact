@@ -2,6 +2,7 @@
   "extends": ["./tsconfig.dom-base.json", "./tsconfig.node-base.json"],
   "include": [
     "./test/**/*",
+    "./scripts/__tests__/**/*",
     "./packages/**/__tests__/**/*",
     "./types/vuact-compat/index.d.ts"
   ],

@@ -1,9 +1,15 @@
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import vueJsx from '@vitejs/plugin-vue-jsx';
 import commonjs from 'vite-plugin-commonjs';
 
 const aliasReact = process.env.ALIAS_REACT === 'true';
+const benchProfile = process.env.VUACT_BENCH_PROFILE === 'true';
+// Vue JSX 基线对照单独占一个 dev server。vueJsx 插件会全局接管 .jsx 的 esbuild
+// jsx 处理，和 React 用例（由 vite-plugin-commonjs 默认 jsx 编译）在同一 config 下冲突，
+// 因此用环境变量隔离：只有 VUE_JSX_BENCH=true 的 server 才加载 vueJsx 并跑 vue-jsx。
+const vueJsxBench = process.env.VUE_JSX_BENCH === 'true';
 
 function resolvePath(path: string) {
   return fileURLToPath(new URL(path, import.meta.url));
@@ -13,13 +19,28 @@ function resolvePath(path: string) {
 export default defineConfig({
   cacheDir: aliasReact
     ? 'node_modules/.vite-vuact'
-    : 'node_modules/.vite-react',
+    : vueJsxBench
+      ? 'node_modules/.vite-vue-jsx'
+      : 'node_modules/.vite-react',
   define: {
     __TEST_SCHEDULER__: true,
-    __DEV__: false,
+    // 默认保持 production-like benchmark；只有显式启用 profiling 时才让 __DEV__ 分支参与构建。
+    __DEV__: benchProfile,
     __VUACT_SKIP_TEST__: true,
   },
-  plugins: [commonjs() as any, vue()],
+  plugins: [
+    commonjs() as any,
+    vue(),
+    // 仅 VUE_JSX_BENCH=true 的 server 启用 vueJsx 编译官方 keyed/vue-jsx 用例作为 Vue 基线对照。
+    ...(vueJsxBench
+      ? [
+          vueJsx({
+            include:
+              /js-framework-benchmark\/frameworks\/keyed\/vue-jsx\/.+\.jsx$/,
+          }),
+        ]
+      : []),
+  ],
   resolve: {
     alias: {
       '@': resolvePath('./src'),

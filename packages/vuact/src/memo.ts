@@ -35,14 +35,30 @@ export const memo: typeof React.memo = function memo(
     prevRef: any,
     nextRef: any
   ) {
+    if (__DEV__) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.('memo.compare.calls');
+    }
     if (prevRef !== nextRef) {
+      if (__DEV__) {
+        (globalThis as any).__VUACT_BENCH_RECORD__?.('memo.compare.refChanged');
+      }
       return true;
     }
-    if (compare) {
-      return !compare(prevProps, nextProps);
+
+    const propsEqual = compare
+      ? compare(prevProps, nextProps)
+      : shallowEqual(prevProps, nextProps);
+    if (propsEqual) {
+      if (__DEV__) {
+        (globalThis as any).__VUACT_BENCH_RECORD__?.('memo.compare.skipped');
+      }
+      return false;
     }
 
-    return !shallowEqual(prevProps, nextProps);
+    if (__DEV__) {
+      (globalThis as any).__VUACT_BENCH_RECORD__?.('memo.compare.propsChanged');
+    }
+    return true;
   };
 
   Memoed.$$typeof = REACT_MEMO_TYPE;

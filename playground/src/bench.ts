@@ -37,10 +37,15 @@ async function startBench() {
       return;
     }
 
+    const config = parseBenchConfig(url.searchParams);
+    if (__DEV__ && runtime === 'vuact' && config.profile) {
+      installVuactBenchmarkProfiling();
+    }
+
     const result = await runBenchmark({
       framework: frameworkName,
       runtime,
-      config: parseBenchConfig(url.searchParams),
+      config,
     });
 
     publishBenchResult(result);
@@ -62,3 +67,43 @@ async function startBench() {
     publishBenchResult(failure);
   }
 }
+
+function installVuactBenchmarkProfiling() {
+  const marks = createEmptyMarks();
+  window.__VUACT_BENCH_MARKS__ = marks;
+  (globalThis as any).__VUACT_BENCH_RECORD__ = (name: string, amount = 1) => {
+    marks[name] = ((marks[name] as number | undefined) ?? 0) + amount;
+  };
+}
+
+function createEmptyMarks(): Record<string, unknown> {
+  const marks: Record<string, unknown> = {};
+  for (const name of defaultProfilingCounters) {
+    marks[name] = 0;
+  }
+  return marks;
+}
+
+const defaultProfilingCounters = [
+  'elementToVNode.total',
+  'elementToVNode.native',
+  'elementToVNode.reactComponent',
+  'elementToVNode.array',
+  'elementToVNode.iterator',
+  'memo.compare.calls',
+  'memo.compare.skipped',
+  'memo.compare.refChanged',
+  'memo.compare.propsChanged',
+  'reactToVue.beforeUpdate',
+  'reactToVue.renderSkipped',
+  'style.toVue.calls',
+  'style.toVue.reused',
+  'style.toVue.created',
+  'renderer.patchProp.calls',
+  'renderer.patchProp.className',
+  'renderer.patchProp.style',
+  'renderer.patchProp.event',
+  'renderer.patchProp.alias',
+  'event.proxy.created',
+  'event.proxy.reused',
+] as const;

@@ -8,8 +8,6 @@ Vuact 是面向 Vue 3 的 React 运行时兼容层，用 Vue 运行时模拟 Rea
 
 技术栈与运行约束：
 
-- Node.js 版本固定为 `.node-version` 中的 `22.14.0`。
-- 包管理器固定为 `pnpm@10.10.0`。
 - 仓库是 ESM-only 的 TypeScript / Vue / React monorepo。
 - Vue 版本通过根 `pnpm.overrides` 固定到 `3.5.x`，其中 `@vue/runtime-dom` 指向 `@vuact/runtime-dom`。
 - React / React DOM 通过 overrides 固定到 React 18 系列，测试中会按场景 alias 到 Vuact 实现。

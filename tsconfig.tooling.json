@@ -3,6 +3,7 @@
   "include": [
     "**/vite.config.*",
     "**/vitest.config.*",
+    "scripts/node-framework-benchmark/**/*.ts",
     "packages/build-tools/src/**/*",
     "port-tools/shared/src/**/*",
     "port-tools/scaffold/template/files/**/*.ts"
