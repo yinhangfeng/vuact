@@ -21,6 +21,13 @@ interface Snapshot {
   key: string;
   href?: string;
   precedence?: string;
+  hasItemProp: boolean;
+  hasOnLoad: boolean;
+  hasOnError: boolean;
+  hasDisabled: boolean;
+  hasPrecedence: boolean;
+  hasValidRel: boolean;
+  hasValidHref: boolean;
 }
 
 interface NormalEntry {
@@ -145,34 +152,42 @@ function classifySnapshot(
   slots: any
 ): Snapshot {
   const normalized = normalizeProps(rawAttrs);
-  const precedence =
-    normalized.precedence != null ? String(normalized.precedence) : undefined;
-  const href = normalized.href != null ? String(normalized.href) : undefined;
+  const hasPrecedence = typeof rawAttrs.precedence === 'string';
+  const precedence = hasPrecedence ? rawAttrs.precedence : undefined;
+  const hasValidHref =
+    typeof rawAttrs.href === 'string' && rawAttrs.href !== '';
+  const href = typeof rawAttrs.href === 'string' ? rawAttrs.href : undefined;
+  const hasValidRel = typeof rawAttrs.rel === 'string' && rawAttrs.rel !== '';
   const rel =
-    typeof normalized.rel === 'string'
-      ? normalized.rel.toLowerCase()
-      : undefined;
+    typeof rawAttrs.rel === 'string' ? rawAttrs.rel.toLowerCase() : undefined;
+  const hasItemProp = rawAttrs.itemProp != null;
+  const hasOnLoad = Boolean(rawAttrs.onLoad);
+  const hasOnError = Boolean(rawAttrs.onError);
+  const hasDisabled = rawAttrs.disabled != null;
 
   let inline = true;
   let resource = false;
   if (tag === 'title' || tag === 'meta') {
-    inline = rawAttrs.itemProp != null;
+    inline = hasItemProp;
   } else if (tag === 'link') {
-    const hasItemProp = rawAttrs.itemProp != null;
     if (hasItemProp) {
       inline = true;
-    } else if (rel === 'stylesheet' && precedence != null) {
-      inline = false;
-      resource = true;
-    } else if (rel === 'stylesheet') {
+    } else if (!hasValidRel || !hasValidHref || hasOnLoad || hasOnError) {
       inline = true;
+    } else if (rel === 'stylesheet') {
+      if (hasPrecedence && !hasDisabled) {
+        inline = false;
+        resource = true;
+      } else {
+        inline = true;
+      }
     } else {
       inline = false;
     }
   } else if (tag === 'style') {
-    if (rawAttrs.itemProp != null) {
+    if (hasItemProp) {
       inline = true;
-    } else if (href != null && precedence != null) {
+    } else if (hasValidHref && hasPrecedence) {
       inline = false;
       resource = true;
     } else {
@@ -217,7 +232,136 @@ function classifySnapshot(
     key,
     href,
     precedence,
+    hasItemProp,
+    hasOnLoad,
+    hasOnError,
+    hasDisabled,
+    hasPrecedence,
+    hasValidRel,
+    hasValidHref,
   };
+}
+
+function validateLinkPropsForStyleResource(snap: Snapshot) {
+  if (!__DEV__ || snap.hasItemProp) {
+    return;
+  }
+  if (
+    snap.tag !== 'link' ||
+    snap.attrs.rel?.toLowerCase?.() !== 'stylesheet' ||
+    !snap.hasPrecedence ||
+    (!snap.hasOnLoad && !snap.hasOnError)
+  ) {
+    return;
+  }
+  const includedProps: string[] = [];
+  if (snap.hasOnLoad) includedProps.push('`onLoad`');
+  if (snap.hasOnError) includedProps.push('`onError`');
+  if (snap.hasDisabled) includedProps.push('`disabled`');
+  const joinProps = (list: string[]) =>
+    list.length === 0
+      ? ''
+      : list.length === 1
+        ? list[0]
+        : list.length === 2
+          ? `${list[0]} and ${list[1]}`
+          : `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`;
+  const includedPropsPhrase = joinProps(includedProps);
+  const includedPropsWithCount =
+    includedPropsPhrase + (includedProps.length === 1 ? ' prop' : ' props');
+  const withArticlePhrase =
+    includedProps.length === 1
+      ? `an ${includedPropsWithCount}`
+      : `the ${includedPropsWithCount}`;
+  console.error(
+    `React encountered a <link rel="stylesheet" href="${snap.href}" ... /> with a \`precedence\` prop that` +
+      ` also included ${withArticlePhrase}. The presence of loading and error handlers indicates an intent to manage` +
+      ' the stylesheet loading state from your from your Component code and React will not hoist or' +
+      ' deduplicate this stylesheet. If your intent was to have React hoist and deduplciate this stylesheet' +
+      ` using the \`precedence\` prop remove the ${includedPropsWithCount}, otherwise remove the \`precedence\` prop.`
+  );
+}
+
+function getInlineMetadataElement(
+  instance: ComponentInternalInstance
+): Element | null {
+  const el: any = (instance as any).subTree?.el;
+  return el && el.nodeType === 1 ? (el as Element) : null;
+}
+
+function isOutsideMainDocument(element: Element): boolean {
+  const parent = element.parentElement;
+  if (!parent) {
+    return true;
+  }
+  const doc = element.ownerDocument;
+  if (parent === doc?.documentElement) {
+    return true;
+  }
+  if ((parent as any).__vuactDocumentContainer) {
+    return true;
+  }
+  return false;
+}
+
+function warnInlineMetadataOutsideDocument(
+  instance: ComponentInternalInstance,
+  snap: Snapshot
+) {
+  if (!__DEV__) {
+    return;
+  }
+  const element = getInlineMetadataElement(instance);
+  if (!element || !isOutsideMainDocument(element)) {
+    return;
+  }
+  if (snap.hasItemProp) {
+    console.error(
+      `Cannot render a <${snap.tag}> outside the main document if it has an \`itemProp\` prop. ` +
+        '`itemProp` suggests the tag belongs to an `itemScope` which can appear anywhere in the DOM. ' +
+        `If you were intending for React to hoist this <${snap.tag}> remove the \`itemProp\` prop. ` +
+        'Otherwise, try moving this tag into the <head> or <body> of the Document.'
+    );
+    return;
+  }
+  if (snap.tag === 'style') {
+    if (!snap.resource) {
+      console.error(
+        'Cannot render a <style> outside the main document without knowing its precedence ' +
+          'and a unique href key. React can hoist and deduplicate <style> tags if you provide a ' +
+          '`precedence` prop along with an `href` prop that does not conflict with the `href` ' +
+          'values used in any other hoisted <style> or <link rel="stylesheet" ...> tags.  ' +
+          'Note that hoisting <style> tags is considered an advanced feature that most will not use directly. ' +
+          'Consider moving the <style> tag to the <head> or consider adding a `precedence="default"` ' +
+          'and `href="some unique resource identifier"`.'
+      );
+    }
+    return;
+  }
+  if (snap.tag !== 'link') {
+    return;
+  }
+  if (!snap.hasValidRel || !snap.hasValidHref) {
+    console.error(
+      'Cannot render a <link> outside the main document without a `rel` and `href` prop.' +
+        ' Try adding a `rel` and/or `href` prop to this <link> or moving the link into the <head> tag'
+    );
+    return;
+  }
+  if (snap.hasOnLoad || snap.hasOnError) {
+    console.error(
+      'Cannot render a <link> with onLoad or onError listeners outside the main document.' +
+        ' Try removing onLoad={...} and onError={...} or moving it into the root <head> tag or' +
+        ' somewhere in the <body>.'
+    );
+    return;
+  }
+  if (snap.attrs.rel?.toLowerCase?.() === 'stylesheet' && !snap.hasPrecedence) {
+    console.error(
+      'Cannot render a <link rel="stylesheet" /> outside the main document without knowing its precedence.' +
+        ' Consider adding precedence="default" or moving it into the root <head> tag.'
+    );
+  }
 }
 
 function applyProps(
@@ -683,8 +827,15 @@ function createMetadataComponent(tag: MetadataTag) {
         }
         committed = latest;
         if (latest.inline || !hoistEnabled) {
+          if (latest.inline && hoistEnabled && __DEV__) {
+            validateLinkPropsForStyleResource(latest);
+            warnInlineMetadataOutsideDocument(instance, latest);
+          }
           cleanup();
           return;
+        }
+        if (!latest.inline && __DEV__) {
+          validateLinkPropsForStyleResource(latest);
         }
         if (!document || !document.head) {
           return;

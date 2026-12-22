@@ -216,6 +216,64 @@ describe('client hydration diagnostics', () => {
     container.remove();
   });
 
+  it('aligns extra and missing children without cascading index mismatches', async () => {
+    const insertedErrors: string[] = [];
+    const spy = vi.spyOn(console, 'error').mockImplementation((...args) => {
+      insertedErrors.push(args.map(String).join(' '));
+    });
+    const insertedContainer = document.createElement('div');
+    insertedContainer.innerHTML = '<div class="parent"><span>keep</span></div>';
+    document.body.appendChild(insertedContainer);
+    hydrate(
+      insertedContainer,
+      React.createElement(
+        'div',
+        { className: 'parent' },
+        React.createElement('p', null, 'new'),
+        React.createElement('span', null, 'keep')
+      )
+    );
+    await act(async () => {});
+    const insertedMessage = insertedErrors.join('\n');
+    expect(insertedMessage).toContain(
+      'Expected server HTML to contain a matching <p> in <div>.'
+    );
+    expect(insertedMessage).not.toContain('Text content did not match.');
+    expect(insertedMessage).not.toContain(
+      'Did not expect server HTML to contain a <span> in <div>.'
+    );
+    spy.mockRestore();
+    insertedContainer.remove();
+
+    const removedErrors: string[] = [];
+    spy.mockRestore();
+    vi.spyOn(console, 'error').mockImplementation((...args) => {
+      removedErrors.push(args.map(String).join(' '));
+    });
+    const removedContainer = document.createElement('div');
+    removedContainer.innerHTML =
+      '<div class="parent"><p>old</p><span>keep</span></div>';
+    document.body.appendChild(removedContainer);
+    hydrate(
+      removedContainer,
+      React.createElement(
+        'div',
+        { className: 'parent' },
+        React.createElement('span', null, 'keep')
+      )
+    );
+    await act(async () => {});
+    const removedMessage = removedErrors.join('\n');
+    expect(removedMessage).toContain(
+      'Did not expect server HTML to contain a <p> in <div>.'
+    );
+    expect(removedMessage).not.toContain(
+      'Expected server HTML to contain a matching <span> in <div>.'
+    );
+    expect(removedMessage).not.toContain('Text content did not match.');
+    removedContainer.remove();
+  });
+
   it('reports extra server nodes inside document roots', async () => {
     const errors: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((...args) => {

@@ -439,6 +439,106 @@ function compareAttributes(
   }
 }
 
+function childMatchKey(node: SnapshotNode): string {
+  return node.kind === 'text' ? `t:${node.text}` : `e:${node.tag}`;
+}
+
+interface ChildAlignOp {
+  server: SnapshotNode | null;
+  client: SnapshotNode | null;
+}
+
+function alignChildren(
+  serverChildren: SnapshotNode[],
+  clientChildren: SnapshotNode[]
+): ChildAlignOp[] {
+  const m = serverChildren.length;
+  const n = clientChildren.length;
+  if (m === 0 || n === 0) {
+    return [
+      ...serverChildren.map((child) => ({ server: child, client: null })),
+      ...clientChildren.map((child) => ({ server: null, client: child })),
+    ];
+  }
+  const sKeys = serverChildren.map(childMatchKey);
+  const cKeys = clientChildren.map(childMatchKey);
+  const dp: number[][] = Array.from({ length: m + 1 }, () =>
+    new Array<number>(n + 1).fill(0)
+  );
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      if (sKeys[i] === cKeys[j]) {
+        dp[i][j] = dp[i + 1][j + 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+  }
+  const ops: ChildAlignOp[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < m && j < n) {
+    if (sKeys[i] === cKeys[j]) {
+      ops.push({ server: serverChildren[i], client: clientChildren[j] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      ops.push({ server: serverChildren[i], client: null });
+      i++;
+    } else {
+      ops.push({ server: null, client: clientChildren[j] });
+      j++;
+    }
+  }
+  while (i < m) {
+    ops.push({ server: serverChildren[i++], client: null });
+  }
+  while (j < n) {
+    ops.push({ server: null, client: clientChildren[j++] });
+  }
+  // Collapse unmatched text pairs into a direct text comparison so a changed
+  // string still reports a text mismatch rather than delete+insert noise.
+  const collapsed: ChildAlignOp[] = [];
+  for (let index = 0; index < ops.length; index++) {
+    const current = ops[index];
+    const next = ops[index + 1];
+    if (
+      current.server?.kind === 'text' &&
+      current.client === null &&
+      next &&
+      next.server === null &&
+      next.client?.kind === 'text'
+    ) {
+      collapsed.push({ server: current.server, client: next.client });
+      index++;
+    } else if (
+      current.client?.kind === 'text' &&
+      current.server === null &&
+      next &&
+      next.client === null &&
+      next.server?.kind === 'text'
+    ) {
+      collapsed.push({ server: next.server, client: current.client });
+      index++;
+    } else {
+      collapsed.push(current);
+    }
+  }
+  return collapsed;
+}
+
+function compareChildLists(
+  serverChildren: SnapshotNode[],
+  clientChildren: SnapshotNode[],
+  parentTag: string,
+  state: CompareState,
+  depth: number
+) {
+  for (const op of alignChildren(serverChildren, clientChildren)) {
+    compareNodes(op.server, op.client, parentTag, state, depth);
+  }
+}
+
 function compareNodes(
   server: SnapshotNode | null,
   client: SnapshotNode | null,
@@ -595,16 +695,13 @@ function compareNodes(
   pushTreeLine(state, depth, openLine);
   compareAttributes(server, client, state, depth);
   if (client.html === undefined) {
-    const max = Math.max(server.children.length, client.children.length);
-    for (let index = 0; index < max; index++) {
-      compareNodes(
-        server.children[index] ?? null,
-        client.children[index] ?? null,
-        client.tag,
-        state,
-        depth + 1
-      );
-    }
+    compareChildLists(
+      server.children,
+      client.children,
+      client.tag,
+      state,
+      depth + 1
+    );
   }
   if (state.treeLines.length === openIndex + 1 && openLine.endsWith('>')) {
     // Self-closing display for elements without children/diffs.
@@ -676,16 +773,13 @@ export function reportHydrationMismatches(
           `<${serverSnapshot.tag}${elementAttrsText(serverSnapshot)}>`
         );
       }
-      const max = Math.max(serverChildren.length, clientVNodeSnapshots.length);
-      for (let index = 0; index < max; index++) {
-        compareNodes(
-          serverChildren[index] ?? null,
-          clientVNodeSnapshots[index] ?? null,
-          parentTag,
-          state,
-          serverSnapshot.kind === 'element' ? 1 : 0
-        );
-      }
+      compareChildLists(
+        serverChildren,
+        clientVNodeSnapshots,
+        parentTag,
+        state,
+        serverSnapshot.kind === 'element' ? 1 : 0
+      );
     }
   } else {
     if (!clientSnapshot) {
@@ -706,16 +800,7 @@ export function reportHydrationMismatches(
         serverSnapshot.kind === 'element' ? serverSnapshot.children : [];
       const clientChildren =
         clientSnapshot.kind === 'element' ? clientSnapshot.children : [];
-      const max = Math.max(serverChildren.length, clientChildren.length);
-      for (let index = 0; index < max; index++) {
-        compareNodes(
-          serverChildren[index] ?? null,
-          clientChildren[index] ?? null,
-          parentTag,
-          state,
-          1
-        );
-      }
+      compareChildLists(serverChildren, clientChildren, parentTag, state, 1);
     }
   }
   if (state.mismatch) {
