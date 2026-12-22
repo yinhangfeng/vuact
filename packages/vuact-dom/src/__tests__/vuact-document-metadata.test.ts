@@ -326,4 +326,211 @@ describe('React 19 document metadata hoisting', () => {
       document.head.querySelector('script[src="/doc-root.js"]')
     ).toBeNull();
   });
+  it('keeps metadata and scripts inline in svg, hoisting in foreignObject', async () => {
+    const { container } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement(
+          'svg',
+          null,
+          React.createElement(
+            'path',
+            null,
+            React.createElement('title', null, 'svg title'),
+            React.createElement('meta', {
+              name: 'svg-meta',
+              content: '1',
+            }),
+            React.createElement('link', {
+              rel: 'stylesheet',
+              href: '/svg.css',
+              precedence: 'default',
+            }),
+            React.createElement('script', {
+              async: true,
+              src: '/svg.js',
+            })
+          ),
+          React.createElement(
+            'foreignObject',
+            null,
+            React.createElement('title', null, 'html title'),
+            React.createElement('meta', {
+              name: 'html-meta',
+              content: '2',
+            }),
+            React.createElement('link', {
+              rel: 'stylesheet',
+              href: '/html.css',
+              precedence: 'default',
+            }),
+            React.createElement('script', {
+              async: true,
+              src: '/html.js',
+            })
+          )
+        )
+      )
+    );
+
+    expect(headElements('title')).toHaveLength(1);
+    expect(headElements('title')[0].textContent).toBe('html title');
+    expect(headElements('meta')).toHaveLength(1);
+    expect(headElements('meta')[0].getAttribute('name')).toBe('html-meta');
+    expect(headElements('link')).toHaveLength(1);
+    expect(headElements('link')[0].getAttribute('href')).toBe('/html.css');
+    expect(headElements('link')[0].getAttribute('data-precedence')).toBe(
+      'default'
+    );
+    expect(headElements('script')).toHaveLength(1);
+    expect(headElements('script')[0].getAttribute('src')).toBe('/html.js');
+    expect(headElements('script')[0].hasAttribute('async')).toBe(true);
+
+    const svg = container.querySelector('svg')!;
+    const path = svg.querySelector('path')!;
+    expect(path.querySelector('title')?.textContent).toBe('svg title');
+    expect(path.querySelector('meta')?.getAttribute('name')).toBe('svg-meta');
+    expect(path.querySelector('link')?.getAttribute('href')).toBe('/svg.css');
+    expect(path.querySelector('link')?.hasAttribute('data-precedence')).toBe(
+      false
+    );
+    expect(path.querySelector('link')?.getAttribute('precedence')).toBe(
+      'default'
+    );
+    expect(path.querySelector('script')?.getAttribute('src')).toBe('/svg.js');
+    expect(path.querySelector('script')?.hasAttribute('async')).toBe(true);
+
+    const foreignObject = [...svg.children].find(
+      (child) => child.tagName.toLowerCase() === 'foreignobject'
+    )!;
+    expect(foreignObject).toBeDefined();
+    expect(foreignObject.querySelector('title, meta, link, script')).toBeNull();
+  });
+  it('tracks svg namespace context across component boundaries', async () => {
+    function SvgContent() {
+      return React.createElement(
+        'g',
+        null,
+        React.createElement('title', null, 'component svg title'),
+        React.createElement('script', {
+          async: true,
+          src: '/component-svg.js',
+        })
+      );
+    }
+    function HtmlContent() {
+      return React.createElement(
+        'div',
+        null,
+        React.createElement('title', null, 'component html title'),
+        React.createElement('script', {
+          async: true,
+          src: '/component-html.js',
+        })
+      );
+    }
+    const { container } = await mount(
+      React.createElement(
+        'svg',
+        null,
+        React.createElement('path', null, React.createElement(SvgContent)),
+        React.createElement(
+          'foreignObject',
+          null,
+          React.createElement(HtmlContent)
+        )
+      )
+    );
+
+    expect(headElements('title')).toHaveLength(1);
+    expect(headElements('title')[0].textContent).toBe('component html title');
+    expect(headElements('script')).toHaveLength(1);
+    expect(headElements('script')[0].getAttribute('src')).toBe(
+      '/component-html.js'
+    );
+    const svg = container.querySelector('svg')!;
+    const path = svg.querySelector('path')!;
+    expect(path.querySelector('title')?.textContent).toBe(
+      'component svg title'
+    );
+    expect(path.querySelector('script')?.getAttribute('src')).toBe(
+      '/component-svg.js'
+    );
+  });
+  it('suppresses hoistable instances inside hidden Activity and reveals them', async () => {
+    const Activity = React.Activity as any;
+    function NestedMeta() {
+      return React.createElement(
+        'div',
+        null,
+        React.createElement('title', null, 'Nested Title'),
+        React.createElement('meta', { name: 'nested', content: 'yes' })
+      );
+    }
+    const { render } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement(
+          Activity,
+          { mode: 'visible' },
+          React.createElement('title', null, 'Visible Title')
+        ),
+        React.createElement(
+          Activity,
+          { mode: 'hidden' },
+          React.createElement('title', null, 'Hidden Title'),
+          React.createElement('meta', { name: 'hidden', content: 'yes' }),
+          React.createElement(NestedMeta)
+        )
+      )
+    );
+
+    expect(headElements('title')).toHaveLength(1);
+    expect(headElements('title')[0].textContent).toBe('Visible Title');
+    expect(headElements('meta')).toHaveLength(0);
+
+    await render(
+      React.createElement(
+        'div',
+        null,
+        React.createElement(
+          Activity,
+          { mode: 'hidden' },
+          React.createElement('title', null, 'Visible Title')
+        ),
+        React.createElement(
+          Activity,
+          { mode: 'visible' },
+          React.createElement('title', null, 'Hidden Title'),
+          React.createElement('meta', { name: 'hidden', content: 'yes' }),
+          React.createElement(NestedMeta)
+        )
+      )
+    );
+
+    expect(headElements('title')).toHaveLength(2);
+    expect(
+      headElements('title')
+        .map((el) => el.textContent)
+        .sort()
+    ).toEqual(['Hidden Title', 'Nested Title']);
+    expect(headElements('meta')).toHaveLength(2);
+
+    await render(
+      React.createElement(
+        'div',
+        null,
+        React.createElement(
+          Activity,
+          { mode: 'hidden' },
+          React.createElement('title', null, 'Hidden Title'),
+          React.createElement('meta', { name: 'hidden', content: 'yes' })
+        )
+      )
+    );
+    expect(headElements('title')).toHaveLength(0);
+    expect(headElements('meta')).toHaveLength(0);
+  });
 });
