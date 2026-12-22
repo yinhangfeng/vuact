@@ -212,6 +212,19 @@ export const REACT_19_SUITES = Object.freeze([
   },
   {
     packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzViewTransition-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzViewTransition-test.tsx',
+    capabilities: [
+      'renderToPipeableStream',
+      'ViewTransition SSR annotations',
+      'Suspense enter/exit view transitions',
+      'parent enter/exit relay',
+      'streaming reveal view transition styles',
+    ],
+  },
+  {
+    packageName: 'react-dom',
     sourceFile: 'ReactDOMFizzServerNode-test.js',
     destination:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx',
@@ -385,6 +398,14 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzSuppressHydrationWarning-test.tsx',
     capability:
       'renderToPipeableStream, suppressHydrationWarning, selective hydration recovery',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMFizzViewTransition-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzViewTransition-test.tsx',
+    capability:
+      'renderToPipeableStream, ViewTransition SSR annotations, Suspense enter/exit view transitions, parent enter/exit relay, streaming reveal view transition styles',
   },
 ]);
 
@@ -609,10 +630,9 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
       'Client hydration diagnostics compare server snapshots against the rendered client tree for text, attribute/prop, missing-node and extra-node mismatches, emit React-style Warning messages and forward recoverable errors to onRecoverableError (covered by vuact-hydration-diagnostics.test.ts). Full ReactDOMHydrationDiff snapshot parity, Suspense/selective hydration recovery, and Fizz server diff stacks remain out of scope.',
   },
   {
-    capability:
-      'RSC, ViewTransition server/Fizz semantics, and Fizz streaming resume',
+    capability: 'RSC, gesture ViewTransition, and Fizz streaming resume',
     upstream: 'multiple React 19.3.1 suites',
     reason:
-      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, ViewTransition client callbacks/classes/startViewTransition integration, and Node static Fizz prerender/abort semantics are implemented with documented exceptions. ViewTransition SSR/Fizz/gesture semantics, RSC/Flight, and Fizz streaming retry scripts, resume/postponed state and incremental segment replay semantics remain out of scope.',
+      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, ViewTransition client callbacks/classes/startViewTransition integration, ViewTransition SSR/Fizz annotations and streaming reveal styles, and Node static Fizz prerender/abort semantics are implemented with documented exceptions. Gesture ViewTransition, RSC/Flight, Fizz streaming retry scripts, SuspenseList ordering, resume/postponed state and incremental segment replay semantics remain out of scope.',
   },
 ]);

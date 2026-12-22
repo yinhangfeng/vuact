@@ -3,6 +3,7 @@ import {
   createVNode,
   defineComponent,
   getCurrentInstance,
+  inject,
   KeepAlive,
   onErrorCaptured,
   onMounted,
@@ -20,6 +21,15 @@ import { isThenable } from './thenable';
 import { useConfig } from './config';
 import { useRenderContext } from './render-context';
 import { elementToVNode } from './element-to-vnode';
+import {
+  SSRViewTransitionContextKey,
+  createEmptySSRVTState,
+  getClearedHostSSRVTState,
+  getSuspenseContentSSRState,
+  getSuspenseFallbackSSRState,
+  getVNodeSSRVTState,
+  withActiveSSRVTState,
+} from './ssr-view-transition';
 import type {
   ThenableErrorExtra,
   VuactComponentInternalInstance,
@@ -83,6 +93,15 @@ const VSuspense = defineComponent({
     const suspenseInstance = getCurrentInstance();
     const renderContext = useRenderContext();
     const config = useConfig();
+    const injectedVTState = inject(SSRViewTransitionContextKey, undefined);
+    const parentVTState =
+      getVNodeSSRVTState(suspenseInstance?.vnode) ??
+      injectedVTState ??
+      createEmptySSRVTState();
+    const fallbackVTState = getSuspenseFallbackSSRState(parentVTState);
+    const contentVTState = getSuspenseContentSSRState(parentVTState);
+    const renderContentSlot = () =>
+      withActiveSSRVTState(contentVTState, () => slots.default?.());
     const ssrSuspenseState = (config as any)?.__vuactSSRSuspenseState as
       | {
           counter: number;
@@ -92,6 +111,7 @@ const VSuspense = defineComponent({
           tempSuspended?: Set<number>;
           errored?: Set<number>;
           wasPending?: Set<number>;
+          streaming?: boolean;
           pendingEntries?: Array<{
             thenable: PromiseLike<unknown>;
             boundaryId: number;
@@ -383,7 +403,25 @@ const VSuspense = defineComponent({
               ssrSuspenseState.suspended.has(id) ||
               ssrSuspenseState.tempSuspended?.has(id))
           ) {
-            return elementToVNode(props.fallback, renderContext, config);
+            const fallbackVNode = elementToVNode(
+              props.fallback,
+              renderContext,
+              config,
+              fallbackVTState
+            );
+            if (
+              id >= 0 &&
+              ssrSuspenseState.streaming &&
+              ssrSuspenseState.tempSuspended?.has(id)
+            ) {
+              return [
+                createCommentVNode('$?B:' + id),
+                createVNode('template', { id: 'B:' + id }),
+                fallbackVNode,
+                createCommentVNode('/$'),
+              ];
+            }
+            return fallbackVNode;
           }
           let children: any;
           const shouldPrewarm =
@@ -396,13 +434,14 @@ const VSuspense = defineComponent({
             const fallbackVNode = elementToVNode(
               props.fallback,
               renderContext,
-              config
+              config,
+              fallbackVTState
             );
             ssrSuspenseState.prewarmFallback!(fallbackVNode, suspenseInstance);
             if (ssrSuspenseState.prewarmTraversal) {
               return null;
             }
-            const res = slots.default?.();
+            const res = renderContentSlot();
             children = Array.isArray(res) && res.length === 1 ? res[0] : res;
             if (children != null && ssrSuspenseState.prewarmNested) {
               const previousTraversal = ssrSuspenseState.prewarmTraversal;
@@ -416,10 +455,17 @@ const VSuspense = defineComponent({
               }
             }
           } else {
-            const res = slots.default?.();
+            const res = renderContentSlot();
             children = Array.isArray(res) && res.length === 1 ? res[0] : res;
           }
           if (id >= 0 && ssrSuspenseState.wasPending?.has(id)) {
+            if (ssrSuspenseState.streaming) {
+              return [
+                createCommentVNode('$B:' + id),
+                children,
+                createCommentVNode('/$B:' + id),
+              ];
+            }
             return [
               createCommentVNode('$'),
               children,
@@ -433,7 +479,12 @@ const VSuspense = defineComponent({
           ssrBoundaryId >= 0 &&
           ssrSuspenseState.suspended.has(ssrBoundaryId)
         ) {
-          return elementToVNode(props.fallback, renderContext, config);
+          return elementToVNode(
+            props.fallback,
+            renderContext,
+            config,
+            fallbackVTState
+          );
         }
         // Keep the same client subtree shape (KeepAlive + fallback slot
         // placeholder) so Vue hydration can reuse server markup. Wrapping with
@@ -480,7 +531,12 @@ const VSuspense = defineComponent({
                   )
           ),
           suspended.value
-            ? elementToVNode(props.fallback, renderContext, config)
+            ? elementToVNode(
+                props.fallback,
+                renderContext,
+                config,
+                fallbackVTState
+              )
             : undefined,
         ];
       }

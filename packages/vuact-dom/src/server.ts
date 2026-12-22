@@ -5,6 +5,8 @@ import type { ServerOptions } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import {
   appendBootstrapScripts,
+  buildStreamingUpdateHTML,
+  splitStreamingBoundaryHTML,
   createServerStreamSession,
   renderServerAsync,
   renderServerSync,
@@ -138,6 +140,7 @@ export function renderToPipeableStream(
   let destination: NodeJS.WritableStream | null = null;
   let shellHTML: string | null = null;
   let finalHTML: string | null = null;
+  let finalUpdateHTML = '';
   let wroteAnything = false;
   let shellWritten = false;
   let finalWritten = false;
@@ -186,16 +189,15 @@ export function renderToPipeableStream(
       destination.write(shellHTML);
     }
     if (finalHTML !== null && !finalWritten) {
-      const finalOutput = appendBootstrapScripts(finalHTML, options);
-      if (wroteAnything && finalOutput === shellHTML) {
-        finalWritten = true;
-        finished = true;
-        destination.end();
-        return;
-      }
       finalWritten = true;
       finished = true;
-      destination.write(finalOutput);
+      if (wroteAnything) {
+        if (finalUpdateHTML) {
+          destination.write(appendBootstrapScripts(finalUpdateHTML, options));
+        }
+      } else {
+        destination.write(appendBootstrapScripts(finalHTML, options));
+      }
       destination.end();
     }
   };
@@ -231,7 +233,9 @@ export function renderToPipeableStream(
   );
   session.final.then(
     (html) => {
-      finalHTML = html;
+      const { cleanHTML, updates } = splitStreamingBoundaryHTML(html);
+      finalHTML = cleanHTML;
+      finalUpdateHTML = buildStreamingUpdateHTML(updates);
       notifyAllReady();
       scheduleWrite();
     },

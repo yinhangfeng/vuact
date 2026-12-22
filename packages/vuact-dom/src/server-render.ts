@@ -164,6 +164,7 @@ export interface SSRSuspenseState {
   tempSuspended?: Set<number>;
   errored?: Set<number>;
   wasPending?: Set<number>;
+  streaming?: boolean;
   pendingEntries?: SSRPendingEntry[];
   prewarmFallbacks?: boolean;
   prewarmedBoundaries?: Set<number>;
@@ -333,7 +334,11 @@ export function finalizeServerHTML(
         // Static markup has no hydration step; drop Vue anchors to match
         // React's renderToStaticMarkup output.
       } else {
-        if (comment === '<!--/$-->' && isStreamingOutput && lastWasText) {
+        if (
+          (comment === '<!--/$-->' || /^<!--\/\$B:\d+-->$/.test(comment)) &&
+          isStreamingOutput &&
+          lastWasText
+        ) {
           out += '<!-- -->';
         }
         // Preserve Vue fragment/comment anchors so client hydration can reuse
@@ -405,6 +410,7 @@ function createServerRoot(
       transformVNodeProps: true,
       // Legacy renderToString/static markup keep metadata inline.
       asyncMode: false,
+      __vuactVTId: 0,
       ...(ssrSuspenseState
         ? { __vuactSSRSuspenseState: ssrSuspenseState }
         : null),
@@ -858,6 +864,86 @@ export interface ServerStreamOptions {
   ) => string | void;
 }
 
+export interface StreamBoundaryUpdate {
+  id: number;
+  html: string;
+}
+
+const STREAM_REVEAL_RUNTIME =
+  '$RC=function(b,s){' +
+  'var t=document.getElementById(b),c=document.getElementById(s);' +
+  'if(!t||!c)return;' +
+  'var p=t.nextSibling,d=0;' +
+  'while(p){' +
+  'if(p.nodeType===8){' +
+  "if(p.data==='/$'){if(d===0)break;d--}" +
+  "else if(p.data.indexOf('$?B:')===0)d++" +
+  '}p=p.nextSibling}' +
+  'if(!p)return;' +
+  'var parent=p.parentNode,n=t.nextSibling,falls=[];' +
+  'while(n&&n!==p){falls.push(n);n=n.nextSibling}' +
+  'var swap=function(){' +
+  'var x=t.nextSibling;' +
+  'while(x&&x!==p){var nx=x.nextSibling;parent.removeChild(x);x=nx}' +
+  'while(c.firstChild)parent.insertBefore(c.firstChild,p);' +
+  'parent.removeChild(p);parent.removeChild(t);' +
+  'if(c.parentNode)c.parentNode.removeChild(c);' +
+  "var st=t.previousSibling;if(st&&st.nodeType===8)st.data='$'" +
+  '};' +
+  'var uid=0;' +
+  'var apply=function(root,mode){' +
+  'if(!root)return;' +
+  'var els=[];if(root.nodeType===1)els.push(root);' +
+  "if(root.querySelectorAll){var q=root.querySelectorAll('*');for(var i=0;i<q.length;i++)els.push(q[i])}" +
+  'for(var j=0;j<els.length;j++){' +
+  'var el=els[j],cls=null;' +
+  "if(mode==='exit'){cls=el.getAttribute('vt-exit')||el.getAttribute('vt-parent-exit')}" +
+  "else{cls=el.getAttribute('vt-enter')||el.getAttribute('vt-parent-enter')}" +
+  "if(cls&&cls!=='none'&&el.style){" +
+  "var nm=el.getAttribute('vt-name')||('_R_vt_'+(++uid)+'_');" +
+  'el.style.viewTransitionName=nm;el.style.viewTransitionClass=cls' +
+  '}' +
+  '}' +
+  '};' +
+  "if(typeof document.startViewTransition==='function'){" +
+  "for(var k=0;k<falls.length;k++)apply(falls[k],'exit');" +
+  "apply(c,'enter');" +
+  'try{document.startViewTransition(function(){swap()})}catch(e){swap()}' +
+  '}else{swap()}' +
+  '};';
+
+export function splitStreamingBoundaryHTML(html: string): {
+  cleanHTML: string;
+  updates: StreamBoundaryUpdate[];
+} {
+  const updates: StreamBoundaryUpdate[] = [];
+  const regex = /<!--\$B:(\d+)-->([\s\S]*?)<!--\/\$B:\1-->/g;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(html)) !== null) {
+    updates.push({ id: Number(match[1]), html: match[2] });
+  }
+  if (updates.length === 0) {
+    return { cleanHTML: html, updates };
+  }
+  const cleanHTML = html.replace(regex, '<!--$-->$2<!--/$-->');
+  return { cleanHTML, updates };
+}
+
+export function buildStreamingUpdateHTML(
+  updates: StreamBoundaryUpdate[]
+): string {
+  if (updates.length === 0) {
+    return '';
+  }
+  let out = `<script>${STREAM_REVEAL_RUNTIME}</script>`;
+  for (const update of updates) {
+    out +=
+      `<div hidden id="S:${update.id}">${update.html}</div>` +
+      `<script>$RC("B:${update.id}","S:${update.id}")</script>`;
+  }
+  return out;
+}
+
 export interface ServerStreamSession {
   shell: Promise<string>;
   final: Promise<string>;
@@ -889,6 +975,7 @@ export function createServerStreamSession(
   state.tempSuspended = new Set();
   state.errored = new Set();
   state.wasPending = new Set();
+  state.streaming = true;
   state.pendingEntries = [];
   state.onError = options.onError;
 
