@@ -12,6 +12,7 @@ export { vNodeToElement } from './vnode-to-element';
 export { isVuactComponentInstance } from './utils/vuact';
 export { useRenderContext, provideRendereContext } from './render-context';
 export { nextTick };
+export { withCapturedOwnerStack } from './capture-owner-stack';
 export { VuactSuspense } from './suspense';
 export { VuactViewTransition } from './view-transition';
 export {

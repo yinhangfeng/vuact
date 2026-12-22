@@ -29,6 +29,7 @@ import {
   clearDocumentSingletonInitialContent,
   resetDocumentSingletonState,
 } from './components/document-singletons';
+import { warnHoistableNativeElement } from './components/document-metadata';
 
 let globalIdPrefix = 0;
 
@@ -181,6 +182,7 @@ export function _render(
     {
       asyncMode: false,
       createFragmentInstance: createDOMFragmentInstance,
+      validateHostElement: warnHoistableNativeElement,
       ...options?.config,
       ...(isDocumentRootContainer && ownerDocument
         ? {

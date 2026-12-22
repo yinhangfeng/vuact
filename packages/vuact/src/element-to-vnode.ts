@@ -268,6 +268,28 @@ function nativeElementToVNode(
     element._$vnode_props = vnodeProps;
   }
 
+  if (
+    __DEV__ &&
+    config?.validateHostElement &&
+    (element.type === 'script' ||
+      element.type === 'noscript' ||
+      element.type === 'template')
+  ) {
+    const validateHostElement = config.validateHostElement;
+    const validateVNode = (vnode: any) => {
+      const el = vnode?.el;
+      if (el && el.nodeType === 1) {
+        validateHostElement(element.type as string, props, el);
+      }
+    };
+    const baseVNodeProps = vnodeProps;
+    vnodeProps = Object.create(Object.getPrototypeOf(baseVNodeProps));
+    Object.assign(vnodeProps, baseVNodeProps, {
+      onVnodeMounted: validateVNode,
+      onVnodeUpdated: validateVNode,
+    });
+  }
+
   if ('children' in props) {
     children = elementToVNode(props.children, renderContext, config);
     if (isVNode(children)) {
