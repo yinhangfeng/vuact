@@ -13,6 +13,7 @@ import {
   REACT_ACTIVITY_TYPE,
   REACT_LEGACY_HIDDEN_TYPE,
   REACT_PORTAL_TYPE,
+  REACT_SUSPENSE_LIST_TYPE,
   REACT_VIEW_TRANSITION_TYPE,
   getIteratorFn,
 } from './symbols';
@@ -22,6 +23,7 @@ import type { RenderContext } from './render-context';
 import { Fragment, VuactFragment } from './fragment';
 import { VuactActivity, VuactLegacyHidden } from './activity';
 import { VuactViewTransition } from './view-transition';
+import { VuactSuspenseList } from './suspense';
 import {
   applyViewTransitionAttrs,
   attachVNodeSSRVTState,
@@ -201,6 +203,16 @@ export function elementToVNode(
       return vueComponentElementToVNode(
         element,
         VuactViewTransition,
+        renderContext,
+        config,
+        activeVTState
+      );
+    }
+
+    if (type === REACT_SUSPENSE_LIST_TYPE) {
+      return vueComponentElementToVNode(
+        element,
+        VuactSuspenseList,
         renderContext,
         config,
         activeVTState

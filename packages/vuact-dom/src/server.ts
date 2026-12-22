@@ -5,8 +5,6 @@ import type { ServerOptions } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import {
   appendBootstrapScripts,
-  buildStreamingUpdateHTML,
-  splitStreamingBoundaryHTML,
   createServerStreamSession,
   renderServerAsync,
   renderServerSync,
@@ -132,20 +130,25 @@ export function renderToPipeableStream(
   element: ReactNode,
   options: RenderToPipeableStreamOptions = {}
 ): PipeableStream {
+  const pendingUpdates: string[] = [];
   const session = createServerStreamSession(element, {
     identifierPrefix: options.identifierPrefix,
     onError: options.onError,
+    onUpdate(updateHTML) {
+      pendingUpdates.push(updateHTML);
+      scheduleWrite();
+    },
   });
 
   let destination: NodeJS.WritableStream | null = null;
   let shellHTML: string | null = null;
   let finalHTML: string | null = null;
-  let finalUpdateHTML = '';
   let wroteAnything = false;
   let shellWritten = false;
   let finalWritten = false;
   let finished = false;
   let shellFailed = false;
+  let earlyAbortPending: unknown = null;
   let destinationEnded = false;
   let shellReadyNotified = false;
   let allReadyNotified = false;
@@ -188,12 +191,19 @@ export function renderToPipeableStream(
       wroteAnything = true;
       destination.write(shellHTML);
     }
+    if (shellWritten && pendingUpdates.length > 0) {
+      const updates = pendingUpdates.splice(0, pendingUpdates.length);
+      for (const update of updates) {
+        destination.write(update);
+      }
+    }
     if (finalHTML !== null && !finalWritten) {
       finalWritten = true;
       finished = true;
       if (wroteAnything) {
-        if (finalUpdateHTML) {
-          destination.write(appendBootstrapScripts(finalUpdateHTML, options));
+        const bootstrap = appendBootstrapScripts('', options);
+        if (bootstrap) {
+          destination.write(bootstrap);
         }
       } else {
         destination.write(appendBootstrapScripts(finalHTML, options));
@@ -212,6 +222,26 @@ export function renderToPipeableStream(
 
   session.shell.then(
     (html) => {
+      if (earlyAbortPending !== null) {
+        const abortReason = earlyAbortPending;
+        earlyAbortPending = null;
+        shellFailed = true;
+        finished = true;
+        const normalized =
+          abortReason instanceof Error
+            ? abortReason
+            : new Error(String(abortReason));
+        if (typeof options.onError === 'function') {
+          options.onError(normalized, errorInfo);
+        }
+        if (typeof options.onShellError === 'function') {
+          options.onShellError(normalized);
+        }
+        if (destination) {
+          (destination as any).destroy(normalized);
+        }
+        return;
+      }
       shellHTML = html;
       notifyShellReady();
       scheduleWrite();
@@ -233,9 +263,7 @@ export function renderToPipeableStream(
   );
   session.final.then(
     (html) => {
-      const { cleanHTML, updates } = splitStreamingBoundaryHTML(html);
-      finalHTML = cleanHTML;
-      finalUpdateHTML = buildStreamingUpdateHTML(updates);
+      finalHTML = html;
       notifyAllReady();
       scheduleWrite();
     },
@@ -275,13 +303,16 @@ export function renderToPipeableStream(
       return dest;
     },
     abort(reason?: unknown) {
-      if (finished || shellFailed) {
+      if (finished || shellFailed || earlyAbortPending !== null) {
         return;
       }
       const abortReason =
         reason === undefined
           ? new Error('The render was aborted by the server without a reason.')
           : reason;
+      if (!shellReadyNotified) {
+        earlyAbortPending = abortReason;
+      }
       session.abort(abortReason);
     },
   };
