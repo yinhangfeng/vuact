@@ -169,6 +169,12 @@ export function createSyntheticEvent(ev: Event) {
   }
 
   const event = ev as SyntheticEvent;
+  // Vue's patchEvent stamps `_vts` with Date.now() on the first listener and
+  // skips any handler whose `attached` timestamp is within the same millisecond.
+  // React dispatches to every current listener, so mark the event as already
+  // handled with a time far in the future to avoid dropping bubble listeners
+  // attached in the same millisecond.
+  (event as any)._vts = Number.POSITIVE_INFINITY;
   event.persist = EMPTY_FUNC;
   event.isPropagationStopped = isPropagationStopped;
   event.isDefaultPrevented = isDefaultPrevented;

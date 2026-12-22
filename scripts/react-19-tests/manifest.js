@@ -149,18 +149,6 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
   },
   {
     local:
-      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMForm-test.tsx',
-    caseNames: [
-      'multiple form actions',
-      'form actions can be asynchronous',
-      'useActionState does not wrap action in a transition unless dispatch is in a transition',
-      'should submit once if a portal is nested inside its own root',
-    ],
-    reason:
-      'Remaining cases depend on React Suspense transition retention (keeping previous content during a transition while fallback scheduling is observed) or portal-mounted nested form event propagation semantics that differ in the Vue-based harness.',
-  },
-  {
-    local:
       'packages/vuact/src/__tests__/react-reconciler-19/ReactAsyncActions-test.tsx',
     caseNames: ['reconciles against new items when optimisticKey is used'],
     reason:

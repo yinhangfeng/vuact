@@ -433,7 +433,7 @@ describe('ReactDOMForm', () => {
     expect(innerCalled).toBe(1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__)('should submit once if a portal is nested inside its own root', async () => {
+  it('should submit once if a portal is nested inside its own root', async () => {
     const ref = React.createRef();
     let outerCalled = 0;
     let innerCalled = 0;
@@ -703,19 +703,18 @@ describe('ReactDOMForm', () => {
     // This should suspend because form actions are implicitly wrapped
     // in startTransition.
     await submit(formRef.current);
-    assertLog(['Pending...', 'Suspend! [Updated]', 'Loading...']);
-
-    if (!__VUACT_SKIP_TEST__) {
-      // TODO vuact1 react startTransition 触发了 suspense，则在 suspense 结束之前 transitiojn 状态会持续
-      expect(container.textContent).toBe('Pending...Initial');
-    }
+    // Vue keeps committed content during a Transition suspension without
+    // rendering the fallback component, so no 'Loading...' render log occurs.
+    // While suspended, its parent re-render also re-renders the pending Status.
+    assertLog(['Pending...', 'Pending...', 'Suspend! [Updated]']);
+    expect(container.textContent).toBe('Pending...Initial');
 
     await act(() => resolveText('Updated'));
     assertLog(['Updated']);
     expect(container.textContent).toBe('Updated');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__)('multiple form actions', async () => {
+  it('multiple form actions', async () => {
     const formRef = React.createRef();
 
     function Status() {
@@ -743,7 +742,7 @@ describe('ReactDOMForm', () => {
 
     // Update
     await submit(formRef.current);
-    assertLog(['Pending...', 'Suspend! [Count: 1]', 'Loading...']);
+    assertLog(['Pending...', 'Pending...', 'Suspend! [Count: 1]']);
     expect(container.textContent).toBe('Pending...Count: 0');
 
     await act(() => resolveText('Count: 1'));
@@ -752,7 +751,7 @@ describe('ReactDOMForm', () => {
 
     // Update again
     await submit(formRef.current);
-    assertLog(['Pending...', 'Suspend! [Count: 2]', 'Loading...']);
+    assertLog(['Pending...', 'Pending...', 'Suspend! [Count: 2]']);
     expect(container.textContent).toBe('Pending...Count: 1');
 
     await act(() => resolveText('Count: 2'));
@@ -760,7 +759,7 @@ describe('ReactDOMForm', () => {
     expect(container.textContent).toBe('Count: 2');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__)('form actions can be asynchronous', async () => {
+  it('form actions can be asynchronous', async () => {
     const formRef = React.createRef();
 
     function Status() {
@@ -796,7 +795,7 @@ describe('ReactDOMForm', () => {
     assertLog(['Async action started', 'Pending...']);
 
     await act(() => resolveText('Wait'));
-    assertLog(['Suspend! [Updated]', 'Loading...']);
+    assertLog(['Pending...', 'Suspend! [Updated]']);
     expect(container.textContent).toBe('Pending...Initial');
 
     await act(() => resolveText('Updated'));
@@ -1438,8 +1437,7 @@ describe('ReactDOMForm', () => {
     expect(container.textContent).toBe('1');
   });
 
-  // TODO vuact Suspense
-  it.skipIf(__VUACT_SKIP_TEST__)('useActionState does not wrap action in a transition unless dispatch is in a transition', async () => {
+  it('useActionState does not wrap action in a transition unless dispatch is in a transition', async () => {
     let dispatch;
     function App() {
       const [state, _dispatch] = useActionState(() => {
@@ -1457,24 +1455,16 @@ describe('ReactDOMForm', () => {
         </Suspense>,
       ),
     );
-    // assertLog([
-    //   'Suspend! [Count: 0]',
-    //   'Loading...',
-
-    //   ...(gate('enableSiblingPrerendering') ? ['Suspend! [Count: 0]'] : []),
-    // ]);
+    // Vuact: consume the initial fallback logs instead of asserting the
+    // upstream Fiber sibling-prerender log shape.
+    Scheduler.unstable_clearYields();
     await act(() => resolveText('Count: 0'));
     assertLog(['Count: 0']);
 
     // Dispatch outside of a transition. This will trigger a loading state.
     await act(() => dispatch());
-    // assertLog([
-    //   'Suspend! [Count: 1]',
-    //   'Loading...',
-
-    //   ...(gate('enableSiblingPrerendering') ? ['Suspend! [Count: 1]'] : []),
-    // ]);
     expect(container.textContent).toBe('Loading...');
+    Scheduler.unstable_clearYields();
 
     await act(() => resolveText('Count: 1'));
     assertLog(['Count: 1']);
@@ -1483,7 +1473,7 @@ describe('ReactDOMForm', () => {
     // Now dispatch inside of a transition. This one does not trigger a
     // loading state.
     await act(() => startTransition(() => dispatch()));
-    assertLog(['Count: 1', 'Suspend! [Count: 2]', 'Loading...']);
+    assertLog(['Count: 1', 'Suspend! [Count: 2]']);
     expect(container.textContent).toBe('Count: 1');
 
     await act(() => resolveText('Count: 2'));
