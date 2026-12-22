@@ -10,6 +10,7 @@ import {
 } from './event';
 import getAttributeAlias from './get-attribute-alias';
 import { globalConfig } from './config';
+import { enableTrustedTypesIntegration } from './feature-flags';
 
 /**
  * 扩展 vue rendererOptions，实现部分对齐 react-dom
@@ -84,7 +85,8 @@ export function setupRenderer() {
           } else if (
             nextValue != null &&
             typeof nextValue !== 'function' &&
-            typeof nextValue !== 'string'
+            typeof nextValue !== 'string' &&
+            !enableTrustedTypesIntegration
           ) {
             nextValue = String(nextValue);
           }

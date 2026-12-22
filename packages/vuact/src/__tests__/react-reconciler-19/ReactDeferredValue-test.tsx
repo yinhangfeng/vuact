@@ -4,8 +4,8 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  *
- * Upstream: facebook/react v19.2.8
- * Commit: 1dd4ecbdabf826f527fc9a58c05ea70375b7d170
+ * Upstream: facebook/react v19.3.1
+ * Commit: 61aa00df822d0eb76d0362eb8b6fdd3527693efe
  * Source: packages/react-reconciler/src/__tests__/ReactDeferredValue-test.js
  * Vuact adaptations are marked with `Vuact adaptation:` comments.
  */

@@ -4,8 +4,8 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  *
- * Upstream: facebook/react v19.2.8
- * Commit: 1dd4ecbdabf826f527fc9a58c05ea70375b7d170
+ * Upstream: facebook/react v19.3.1
+ * Commit: 61aa00df822d0eb76d0362eb8b6fdd3527693efe
  * Source: packages/react-dom/src/__tests__/refs-test.js
  * Vuact adaptations are marked with `Vuact adaptation:` comments.
  */
@@ -95,7 +95,7 @@ describe('callback ref cleanup', () => {
       root.render(<div id="test-div" ref={_onRefChangeWithCleanup} />);
     });
 
-    expect(setup).toBeCalledWith('test-div');
+    expect(setup).toHaveBeenCalledWith('test-div');
     expect(setup).toHaveBeenCalledTimes(1);
     expect(cleanUp).toHaveBeenCalledTimes(0);
 
@@ -106,14 +106,14 @@ describe('callback ref cleanup', () => {
     expect(setup).toHaveBeenCalledTimes(1);
     expect(nullHandler).toHaveBeenCalledTimes(0);
     expect(cleanUp).toHaveBeenCalledTimes(1);
-    expect(setup2).toBeCalledWith('test-div2');
+    expect(setup2).toHaveBeenCalledWith('test-div2');
     expect(setup2).toHaveBeenCalledTimes(1);
 
     await act(() => {
       root.render(<div id="test-div3" ref={_onRefChangeWithCleanup} />);
     });
 
-    expect(setup2).toBeCalledWith('test-div2');
+    expect(setup2).toHaveBeenCalledWith('test-div2');
     expect(setup2).toHaveBeenCalledTimes(1);
     expect(nullHandler).toHaveBeenCalledTimes(1);
     expect(setup).toHaveBeenCalledTimes(2);

@@ -209,7 +209,7 @@ pnpm examples
 - React 针对表单控件、hydration/流式 SSR、legacy context/string ref 及部分开发期警告的测试覆盖仍不完整，相关行为可能存在差异
 - 不支持 React19 RSC
 - 自定义 reconciler、persistent renderer、Fiber Profiler 和 DevTools Fiber 集成等 React 内部能力不属于 Vuact 的兼容目标
-- 已验证范围及剩余差异见 [React 18 上游测试兼容性报告](docs/react-18-upstream-test-report.md)。代码级差异可搜索 `TODO vuact0` 至 `TODO vuact3`，其中 `vuact0` 影响最大
+- 已验证范围及剩余差异见 [React 18 上游测试兼容性报告](docs/react-18-upstream-test-report.md) 与 [React 19 上游测试兼容性报告](docs/react-19-upstream-test-report.md)（跟踪 React 19.3.1）。代码级差异可搜索 `TODO vuact0` 至 `TODO vuact3`，其中 `vuact0` 影响最大
 
 ## 高级配置
 

@@ -36,6 +36,7 @@ export const REACT_MEMO_CACHE_SENTINEL = Symbol.for(
 );
 
 export const REACT_POSTPONE_TYPE = Symbol.for('react.postpone');
+export const REACT_RECOVERABLE_TYPE = Symbol.for('react.recoverable');
 
 const MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
 const FAUX_ITERATOR_SYMBOL = '@@iterator';

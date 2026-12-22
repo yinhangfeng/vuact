@@ -1,7 +1,7 @@
 export const REACT_19_BASELINE = Object.freeze({
   repository: 'https://github.com/facebook/react.git',
-  tag: 'v19.2.8',
-  commit: '1dd4ecbdabf826f527fc9a58c05ea70375b7d170',
+  tag: 'v19.3.1',
+  commit: '61aa00df822d0eb76d0362eb8b6fdd3527693efe',
 });
 
 export const REACT_19_SUITES = Object.freeze([
@@ -44,6 +44,13 @@ export const REACT_19_SUITES = Object.freeze([
     destination: 'packages/vuact-dom/src/__tests__/react-dom-19/refs-test.tsx',
     capabilities: ['callback ref cleanup'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMBrowser-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMBrowser-test.tsx',
+    capabilities: ['browser()'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -76,6 +83,12 @@ export const REACT_19_CASES = Object.freeze([
     upstream: 'packages/react-dom/src/__tests__/refs-test.js',
     local: 'packages/vuact-dom/src/__tests__/react-dom-19/refs-test.tsx',
     capability: 'callback ref cleanup',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMBrowser-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMBrowser-test.tsx',
+    capability: 'browser()',
   },
 ]);
 
@@ -123,6 +136,22 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
     ],
     reason:
       'The imported case requires browser or React internal form scheduling behavior that the local harness cannot drive reliably.',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactAsyncActions-test.tsx',
+    caseNames: ['reconciles against new items when optimisticKey is used'],
+    reason:
+      'Upstream test is gated behind enableOptimisticKey, which remains experimental and is disabled in stable React 19.3.1.',
+  },
+  {
+    local: 'packages/vuact/src/__tests__/react-reconciler-19/ReactUse-test.tsx',
+    caseNames: [
+      'throws a descriptive error when a rejected promise without a reason property is passed to use()',
+      'throws a descriptive error when a rejected promise without a reason property is used as a child',
+    ],
+    reason:
+      'These cases assert root onUncaughtError, componentStack, and captureOwnerStack output; the local noop harness does not implement those diagnostics yet. The runtime error message itself is covered by the local unit tests.',
   },
 ]);
 
@@ -192,7 +221,7 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
     capability: 'automatic uncontrolled form reset',
     upstream: 'packages/react-dom/src/__tests__/ReactDOMForm-test.js',
     reason:
-      'Automatic reset uses the same unimplemented form reset infrastructure.',
+      'Automatic reset and onReset after automatic reset use the same unimplemented form reset infrastructure.',
   },
   {
     capability: 'resource hints',
@@ -217,8 +246,9 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
     reason: 'Vuact currently exposes Context.Provider as a separate value.',
   },
   {
-    capability: 'RSC, Activity, View Transition, and static Fizz streaming',
-    upstream: 'multiple React 19.2.8 suites',
+    capability:
+      'RSC, Activity, Fragment refs, View Transition, and static Fizz streaming',
+    upstream: 'multiple React 19.3.1 suites',
     reason: 'Vuact has no corresponding public runtime semantics.',
   },
 ]);

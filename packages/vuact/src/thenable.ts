@@ -16,7 +16,15 @@ export function resolveThenable<T>(thenable: Thenable<T>): T {
       return thenable.value!;
     }
     case 'rejected': {
-      throw thenable.reason;
+      const rejectedError = thenable.reason;
+      if (rejectedError === undefined && !('reason' in thenable)) {
+        throw new Error(
+          'A rejected Promise was passed to React without a `reason` property. ' +
+            'React threw a generic error from where the Promise was used to assist in identifying the problematic Promise. ' +
+            "Make sure that instrumented Promises correctly set the `reason` property when setting `status` to `'rejected'`."
+        );
+      }
+      throw rejectedError;
     }
     default: {
       if (typeof thenable.status === 'string') {
@@ -50,7 +58,15 @@ export function resolveThenable<T>(thenable: Thenable<T>): T {
           return thenable.value!;
         }
         case 'rejected': {
-          throw thenable.reason;
+          const rejectedError = thenable.reason;
+          if (rejectedError === undefined && !('reason' in thenable)) {
+            throw new Error(
+              'A rejected Promise was passed to React without a `reason` property. ' +
+                'React threw a generic error from where the Promise was used to assist in identifying the problematic Promise. ' +
+                "Make sure that instrumented Promises correctly set the `reason` property when setting `status` to `'rejected'`."
+            );
+          }
+          throw rejectedError;
         }
       }
     }

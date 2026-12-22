@@ -1,5 +1,5 @@
 import type ReactDOM from 'react-dom';
-import { flushAll, flushJobs } from 'vuact';
+import { flushAll, flushJobs, REACT_RECOVERABLE_TYPE } from 'vuact';
 import version from 'vuact-shared/src/ReactVersion';
 import type { PreloadOptions } from 'react-dom';
 import { createRoot, hydrateRoot } from './root';
@@ -57,6 +57,13 @@ const preinitModule: typeof ReactDOM.preinitModule = function preinitModule() {
   // TODO
 };
 
+const browser = function browser(reason?: unknown) {
+  return {
+    $$typeof: REACT_RECOVERABLE_TYPE,
+    _reason: reason,
+  };
+};
+
 const requestFormReset: typeof ReactDOM.requestFormReset =
   function requestFormReset() {
     // TODO
@@ -68,6 +75,7 @@ function unstable_createEventHandle() {
 
 export {
   Internals as __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED,
+  browser,
   createPortal,
   createRoot,
   hydrateRoot,

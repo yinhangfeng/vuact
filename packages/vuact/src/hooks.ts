@@ -1,3 +1,4 @@
+import { REACT_RECOVERABLE_TYPE } from './symbols';
 import {
   useId as vUseId,
   callWithErrorHandling,
@@ -488,6 +489,14 @@ export const useContext: typeof React.useContext = function useContext<T>(
 export const use: typeof React.use = function use<T>(usable: Usable<T>) {
   if (isThenable(usable)) {
     return resolveThenable(usable);
+  } else if (
+    typeof usable === 'object' &&
+    usable !== null &&
+    (usable as any).$$typeof === REACT_RECOVERABLE_TYPE
+  ) {
+    // ReactDOM.browser() returns a recoverable value. On the client the
+    // browser renderer is the final renderer, so continue rendering.
+    return undefined as T;
   } else if (isContext(usable)) {
     return readContext(usable as any);
   }
@@ -765,7 +774,7 @@ export const useActionState: typeof React.useActionState =
 
       function dispatch(payload?: Payload) {
         if (currentRenderingInstance) {
-          throw new Error('Cannot update form state while rendering.');
+          throw new Error('Cannot update action state while rendering.');
         }
         queue.push({
           action: hook.action,

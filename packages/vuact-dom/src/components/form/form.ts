@@ -7,6 +7,7 @@ import {
   callWithErrorHandling,
   ErrorCodes,
 } from 'vue';
+import { enableTrustedTypesIntegration } from 'vuact-shared/src/ReactFeatureFlags';
 import {
   addTransitionEndCallback,
   flushJobs,
@@ -31,7 +32,7 @@ export function normalizeFormAction(action: unknown): FormAction {
   ) {
     return null;
   }
-  return String(action);
+  return (enableTrustedTypesIntegration ? action : String(action)) as any;
 }
 
 export default defineComponent({

@@ -88,7 +88,7 @@ describe('vuact-dom event and attribute compatibility', () => {
     expect(button.hasAttribute('formaction')).toBe(false);
   });
 
-  it('normalizes boolean formAction values to null and stringifies objects', async () => {
+  it('normalizes boolean formAction values to null and preserves objects for trusted types', async () => {
     const container = document.createElement('div');
     const root = createRoot(container);
     const action = { toString: () => 'stringified action' };
@@ -100,7 +100,7 @@ describe('vuact-dom event and attribute compatibility', () => {
 
     root.render(createElement('button', { formAction: action }));
     await nextTick();
-    expect(button._$formAction).toBe('stringified action');
+    expect(button._$formAction).toBe(action);
   });
 
   it('normalizes form action values before exposing form status', () => {
@@ -109,9 +109,8 @@ describe('vuact-dom event and attribute compatibility', () => {
     expect(normalizeFormAction(Symbol('action'))).toBeNull();
     expect(normalizeFormAction(true)).toBeNull();
     expect(normalizeFormAction(action)).toBe(action);
-    expect(normalizeFormAction({ toString: () => 'stringified action' })).toBe(
-      'stringified action'
-    );
+    const objectAction = { toString: () => 'stringified action' };
+    expect(normalizeFormAction(objectAction)).toBe(objectAction);
   });
 
   it('commits pending form status before invoking a synchronous action', async () => {
