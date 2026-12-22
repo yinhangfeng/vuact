@@ -34,6 +34,18 @@ export interface VuactConfig {
    * 创建 FragmentInstance 的渲染器实现
    */
   createFragmentInstance?: (host: any) => any;
+  /**
+   * 当前根容器为 Document 时启用 html/head/body HostSingleton 语义
+   */
+  documentRoot?: boolean;
+  /**
+   * Document 根对应的宿主文档
+   */
+  documentContainer?: Document;
+  /**
+   * 供 Suspense 在提交前检查宿主资源是否仍在加载（如客户端 stylesheet resource）
+   */
+  checkSuspenseResource?: (vnode: any) => PromiseLike<void> | null;
 }
 
 export const globalConfig: VuactConfig = {

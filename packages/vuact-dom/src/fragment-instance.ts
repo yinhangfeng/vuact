@@ -86,6 +86,20 @@ function unobservePendingChildren(
   pendingIntersectionUnobserves = remaining;
 }
 
+export function getDocumentSingletonElement(vnode: any): Element | null {
+  const tag = vnode?.type?.__vuactDocumentTag;
+  if (tag !== 'html' && tag !== 'head' && tag !== 'body') {
+    return null;
+  }
+  const doc = vnode.props?.__vuactDocumentContainer as Document | undefined;
+  if (!doc) {
+    return null;
+  }
+  if (tag === 'html') return doc.documentElement;
+  if (tag === 'head') return doc.head || doc.documentElement;
+  return doc.body || doc.documentElement;
+}
+
 function isActivityVNode(vnode: any): boolean {
   return !!(vnode?.type && (vnode.type as any).__vuactActivity);
 }
@@ -145,6 +159,12 @@ function collectBoundaryNodes(
     if (vnode.el && vnode.el.nodeType === 1) {
       result.push(vnode.el);
     }
+    return;
+  }
+
+  const documentSingleton = getDocumentSingletonElement(vnode);
+  if (documentSingleton) {
+    result.push(documentSingleton);
     return;
   }
 
@@ -225,6 +245,17 @@ function collectDeepElements(
       for (const child of children) {
         collectDeepElements(child, result, hiddenByParent);
       }
+    }
+    return;
+  }
+
+  const documentSingleton = getDocumentSingletonElement(vnode);
+  if (documentSingleton) {
+    result.push(documentSingleton);
+    for (const descendant of Array.from(
+      documentSingleton.querySelectorAll('*')
+    )) {
+      result.push(descendant);
     }
     return;
   }
@@ -465,14 +496,26 @@ class DOMFragmentInstance {
     }
     const anchors = this._getAnchors();
     if (anchors?.start.parentNode) {
-      return anchors.start.parentNode;
+      const parent = anchors.start.parentNode;
+      if ((parent as any).__vuactDocumentContainer) {
+        return (parent as any).__vuactDocumentContainer;
+      }
+      return parent;
     }
     const nodes = this._getBoundaryNodes();
     const first = nodes[0];
     if (first?.parentNode) {
-      return first.parentNode;
+      const parent = first.parentNode;
+      if ((parent as any).__vuactDocumentContainer) {
+        return (parent as any).__vuactDocumentContainer;
+      }
+      return parent;
     }
-    return findAnchorParentNode(this._host.getSubTree());
+    const parent = findAnchorParentNode(this._host.getSubTree());
+    if (parent && (parent as any).__vuactDocumentContainer) {
+      return (parent as any).__vuactDocumentContainer;
+    }
+    return parent;
   }
 
   _addHandleToNode(node: Node) {

@@ -41,6 +41,13 @@ export const REACT_19_SUITES = Object.freeze([
     capabilities: ['useMemoCache', 'react/compiler-runtime'],
   },
   {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactOwnerStacks-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactOwnerStacks-test.tsx',
+    capabilities: ['captureOwnerStack', 'owner stacks (dev client)'],
+  },
+  {
     packageName: 'react-dom',
     sourceFile: 'ReactDOMForm-test.js',
     destination:
@@ -86,6 +93,27 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMViewTransition-test.tsx',
     capabilities: ['ViewTransition'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMSingletonComponents-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSingletonComponents-test.tsx',
+    capabilities: ['HostSingleton', 'Document root', 'html/head/body'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFragmentRefsDocument-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFragmentRefsDocument-test.tsx',
+    capabilities: ['Fragment refs', 'Document host singletons'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMHostComponentTransitions-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMHostComponentTransitions-test.tsx',
+    capabilities: ['HostSingleton', 'resource transitions'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -121,6 +149,13 @@ export const REACT_19_CASES = Object.freeze([
     capability: 'useMemoCache, react/compiler-runtime',
   },
   {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactOwnerStacks-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactOwnerStacks-test.tsx',
+    capability: 'captureOwnerStack, owner stacks (dev client)',
+  },
+  {
     upstream: 'packages/react-dom/src/__tests__/ReactDOMForm-test.js',
     local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMForm-test.tsx',
@@ -154,6 +189,27 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMViewTransition-test.tsx',
     capability: 'ViewTransition',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMSingletonComponents-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSingletonComponents-test.tsx',
+    capability: 'HostSingleton, Document root, html/head/body',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMFragmentRefsDocument-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFragmentRefsDocument-test.tsx',
+    capability: 'Fragment refs, Document host singletons',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMHostComponentTransitions-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMHostComponentTransitions-test.tsx',
+    capability: 'HostSingleton, resource transitions',
   },
 ]);
 
@@ -215,6 +271,22 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
     caseNames: ['handles ViewTransition wrapping Suspense inside SuspenseList'],
     reason:
       'Upstream case is gated behind enableSuspenseList, which is disabled in stable React 19.3.1.',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSingletonComponents-test.tsx',
+    caseNames: [
+      'does not release or reacquire singletons when double invoking effects during hydration',
+    ],
+    reason:
+      'Upstream case is gated behind __DEV__; the production test harness does not double-invoke effects.',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactOwnerStacks-test.tsx',
+    caseNames: ['Fizz: resets the owner stack limit periodically'],
+    reason:
+      'The local noop renderer does not ship a Fizz server entry, so server task owner stack capture cannot be exercised here.',
   },
 ]);
 
@@ -301,6 +373,22 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
   },
   {
     local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSingletonComponents-test.tsx',
+    caseNames: [
+      'renders into html, head, and body persistently so the node identities never change and extraneous styles are retained',
+    ],
+    reason:
+      'Vuact 的 root 水合采用客户端重渲染回退，不复刻 Fiber 的 DOM 节点保留/复用和 hydration mismatch diff；HostSingleton 客户端挂载、属性/事件/内容清理及 Document FragmentRefs 行为均已覆盖。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactOwnerStacks-test.tsx',
+    caseNames: ['Fiber: resets the owner stack limit periodically'],
+    reason:
+      'Vue 在 Suspense ping 后重跑整个子树，会重新渲染已完成的 sibling OwnerStackOne；Fiber 仅继续未完成工作，不复刻其 owner stack limit 时序。',
+  },
+  {
+    local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMForm-test.tsx',
     caseNames: [
       'sync errors in form actions can be captured by an error boundary',
@@ -319,14 +407,13 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
     capability: 'document metadata/resources SSR/Float semantics',
     upstream: 'packages/react-dom/src/__tests__/ReactDOMFloat-test.js',
     reason:
-      'Client-side resource hints (including imageSrcSet/dedupe parity and stylesheet/script/modulepreload short-circuiting) and document metadata hoisting (title, meta, link, style resources, stylesheet precedence/retention) are implemented for common client paths. Fizz/SSR hoisting, hydration preload/mismatch matching, stylesheet load-blocking Suspense integration, shadowRoot/svg/noscript hoist exceptions, and full upstream warning parity remain out of scope.',
+      'Client-side resource hints (including imageSrcSet/dedupe parity and stylesheet/script/modulepreload short-circuiting), document metadata hoisting, client duplicate/adoption reuse, stylesheet load-blocking Suspense (initial load, error recovery, Transition retention), and link transition error diagnostics are implemented for common client paths. Fizz/SSR hoisting, hydration preload/mismatch matching, shadowRoot/svg/noscript hoist exceptions, and full upstream warning parity remain out of scope.',
   },
   {
-    capability: 'captureOwnerStack Fizz server stacks and cross-task reset',
-    upstream:
-      'packages/react-reconciler/src/__tests__/ReactOwnerStacks-test.js',
+    capability: 'hydration mismatch diff diagnostics',
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMHydrationDiff-test.js',
     reason:
-      'Client development owner chains via element._owner are implemented. Fizz server task stacks, cross-task owner-stack limit reset, and upstream production bundle shape remain out of scope.',
+      'Client hydration diagnostics compare server snapshots against the rendered client tree for text, attribute/prop, missing-node and extra-node mismatches, emit React-style Warning messages and forward recoverable errors to onRecoverableError (covered by vuact-hydration-diagnostics.test.ts). Full ReactDOMHydrationDiff snapshot parity, Suspense/selective hydration recovery, and Fizz server diff stacks remain out of scope.',
   },
   {
     capability:
