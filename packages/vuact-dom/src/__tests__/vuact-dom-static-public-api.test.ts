@@ -81,12 +81,17 @@ describe('vuact-dom static and browser server public api', () => {
     expect(String(onError.mock.calls[0][0])).toContain('prerender boom');
   });
 
-  it('rejects aborted prerenders before rendering', async () => {
+  it('resolves an empty prelude for already aborted prerenders', async () => {
     const controller = new AbortController();
     controller.abort(new Error('stop'));
-    await expect(
-      prerender(createElement('div'), { signal: controller.signal })
-    ).rejects.toThrow('stop');
+    const onError = vi.fn();
+    const result = await prerender(createElement('div'), {
+      signal: controller.signal,
+      onError,
+    });
+    await expect(readReadableStream(result.prelude)).resolves.toBe('');
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(String(onError.mock.calls[0][0])).toContain('stop');
   });
 
   it('supports the browser static entry', async () => {

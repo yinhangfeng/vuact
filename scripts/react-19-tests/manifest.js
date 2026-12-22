@@ -128,6 +128,18 @@ export const REACT_19_SUITES = Object.freeze([
       'contextType',
     ],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzStaticNode-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStaticNode-test.tsx',
+    capabilities: [
+      'prerender',
+      'prerenderToNodeStream',
+      'static Suspense',
+      'prerender abort',
+    ],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -231,6 +243,13 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRendering-test.tsx',
     capability:
       'renderToString, renderToStaticMarkup, Suspense fallback, React.lazy, contextType',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMFizzStaticNode-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStaticNode-test.tsx',
+    capability:
+      'prerender, prerenderToNodeStream, static Suspense, prerender abort',
   },
 ]);
 
@@ -438,9 +457,9 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
   },
   {
     capability:
-      'RSC, ViewTransition server/Fizz semantics, and static Fizz streaming',
+      'RSC, ViewTransition server/Fizz semantics, and browser Fizz streaming',
     upstream: 'multiple React 19.3.1 suites',
     reason:
-      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, and ViewTransition client callbacks/classes/startViewTransition integration are implemented with documented exceptions. ViewTransition SSR/Fizz/gesture semantics, RSC/Flight, and static Fizz streaming runtime semantics remain out of scope.',
+      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, ViewTransition client callbacks/classes/startViewTransition integration, and Node static Fizz prerender/abort semantics are implemented with documented exceptions. ViewTransition SSR/Fizz/gesture semantics, RSC/Flight, and browser Fizz streaming runtime semantics remain out of scope.',
   },
 ]);

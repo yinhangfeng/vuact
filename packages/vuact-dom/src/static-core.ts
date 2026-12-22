@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   appendBootstrapScripts,
-  renderServerAsync,
+  renderServerStaticPrerender,
   type BootstrapStreamOptions,
 } from './server-render';
 
@@ -24,18 +24,15 @@ export async function renderStaticHTML(
   element: ReactNode,
   options: StaticRenderOptions = {}
 ) {
-  if (options.signal?.aborted) {
-    throw (
-      options.signal.reason ??
-      new DOMException('The render was aborted.', 'AbortError')
-    );
-  }
   try {
-    const html = await renderServerAsync(
+    const html = await renderServerStaticPrerender(
       element,
       { identifierPrefix: options.identifierPrefix },
-      true
+      { signal: options.signal, onError: options.onError }
     );
+    if (html === '') {
+      return '';
+    }
     return appendBootstrapScripts(html, options);
   } catch (error) {
     if (typeof options.onError === 'function') {

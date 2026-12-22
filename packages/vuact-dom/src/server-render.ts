@@ -148,10 +148,38 @@ export function appendBootstrapScripts(
   return withPreloads + markup;
 }
 
-interface SSRSuspenseState {
+export interface SSRPendingEntry {
+  thenable: PromiseLike<unknown>;
+  boundaryId: number;
+  settled: boolean;
+  rejected: boolean;
+  reason?: unknown;
+}
+
+export interface SSRSuspenseState {
   counter: number;
   suspended: Set<number>;
   changed: boolean;
+  staticPrerender?: boolean;
+  tempSuspended?: Set<number>;
+  errored?: Set<number>;
+  wasPending?: Set<number>;
+  pendingEntries?: SSRPendingEntry[];
+  onError?: (
+    error: unknown,
+    errorInfo: { componentStack?: string }
+  ) => string | void;
+  abortHandled?: boolean;
+  signal?: AbortSignal;
+  abortedBeforeSuspend?: boolean;
+}
+
+function isThenableValue(value: unknown): value is PromiseLike<unknown> {
+  return (
+    value != null &&
+    (typeof value === 'object' || typeof value === 'function') &&
+    typeof (value as any).then === 'function'
+  );
 }
 
 function createSSRSuspenseState(): SSRSuspenseState {
@@ -333,6 +361,22 @@ function createServerRoot(
   const errors: unknown[] = [];
   const app = createApp({ render: () => root });
   app.config.errorHandler = (error) => {
+    if (
+      ssrSuspenseState?.staticPrerender &&
+      isThenableValue(error) &&
+      ssrSuspenseState.pendingEntries
+    ) {
+      if (ssrSuspenseState.signal?.aborted) {
+        ssrSuspenseState.abortedBeforeSuspend = true;
+      }
+      ssrSuspenseState.pendingEntries.push({
+        thenable: error,
+        boundaryId: -1,
+        settled: false,
+        rejected: false,
+      });
+      return;
+    }
     errors.push(error);
   };
   const vnode = createVNode(app._component, app._props);
@@ -430,4 +474,229 @@ export async function renderServerAsync(
     }
   }
   return finalizeServerHTML(html, staticMarkup);
+}
+
+export interface StaticPrerenderOptions {
+  signal?: AbortSignal;
+  onError?: (
+    error: unknown,
+    errorInfo: { componentStack?: string }
+  ) => string | void;
+}
+
+function getAbortReason(signal?: AbortSignal): unknown {
+  if (signal && signal.reason !== undefined) {
+    return signal.reason;
+  }
+  return new DOMException('The render was aborted.', 'AbortError');
+}
+
+function reportStaticPrerenderError(state: SSRSuspenseState, error: unknown) {
+  if (typeof state.onError === 'function') {
+    state.onError(error, { componentStack: '' });
+  }
+}
+
+function waitForPendingAndAbort(
+  entries: SSRPendingEntry[],
+  signal?: AbortSignal
+): Promise<'settled' | 'aborted'> {
+  return new Promise((resolve) => {
+    let done = false;
+    const cleanup = () => {
+      if (signal) {
+        signal.removeEventListener('abort', onAbort);
+      }
+    };
+    const finish = (result: 'settled' | 'aborted') => {
+      if (done) {
+        return;
+      }
+      done = true;
+      cleanup();
+      resolve(result);
+    };
+    const checkSettled = () => {
+      if (entries.every((entry) => entry.settled)) {
+        finish('settled');
+      }
+    };
+    for (const entry of entries) {
+      if (entry.thenable && typeof entry.thenable.then === 'function') {
+        Promise.resolve(entry.thenable).then(
+          () => {
+            entry.settled = true;
+            entry.rejected = false;
+            checkSettled();
+          },
+          (reason) => {
+            entry.settled = true;
+            entry.rejected = true;
+            entry.reason = reason;
+            checkSettled();
+          }
+        );
+      } else {
+        entry.settled = true;
+      }
+    }
+    const onAbort = () => {
+      finish('aborted');
+    };
+    if (signal) {
+      if (signal.aborted) {
+        finish('aborted');
+        return;
+      }
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+    checkSettled();
+  });
+}
+
+export async function renderServerStaticPrerender(
+  element: ReactNode,
+  options?: ServerOptions,
+  staticOptions?: StaticPrerenderOptions
+): Promise<string> {
+  const signal = staticOptions?.signal;
+  const state = createSSRSuspenseState();
+  state.staticPrerender = true;
+  state.tempSuspended = new Set();
+  state.errored = new Set();
+  state.wasPending = new Set();
+  state.pendingEntries = [];
+  state.onError = staticOptions?.onError;
+  state.signal = signal;
+
+  if (signal?.aborted) {
+    const reason = getAbortReason(signal);
+    reportStaticPrerenderError(state, reason);
+    return '';
+  }
+
+  let html = '';
+  for (let pass = 0; pass < MAX_SSR_SUSPENSE_PASSES; pass++) {
+    state.counter = 0;
+    state.changed = false;
+    state.pendingEntries = [];
+    const { app, errors } = createServerRoot(element, options, state);
+    html = await vRenderToString(app as any);
+    if (errors.length > 0) {
+      throw errors[0];
+    }
+    const pending = state.pendingEntries;
+    if (signal?.aborted && !state.abortHandled) {
+      if (pending.length === 0 || state.abortedBeforeSuspend) {
+        const reason = getAbortReason(signal);
+        reportStaticPrerenderError(state, reason);
+        return '';
+      }
+    }
+    if (pending.length === 0) {
+      if (state.changed) {
+        continue;
+      }
+      break;
+    }
+
+    const pendingBoundaryIds: number[] = [];
+    for (const entry of pending) {
+      if (
+        entry.boundaryId >= 0 &&
+        !pendingBoundaryIds.includes(entry.boundaryId)
+      ) {
+        pendingBoundaryIds.push(entry.boundaryId);
+      }
+    }
+
+    // Render the fallback shell once to surface errors thrown from fallback
+    // before waiting on the suspended content.
+    if (pendingBoundaryIds.length > 0) {
+      for (const id of pendingBoundaryIds) {
+        state.tempSuspended!.add(id);
+      }
+      state.counter = 0;
+      state.changed = false;
+      state.pendingEntries = [];
+      const probe = createServerRoot(element, options, state);
+      await vRenderToString(probe.app as any);
+      if (probe.errors.length > 0) {
+        throw probe.errors[0];
+      }
+    }
+
+    const waitResult = await waitForPendingAndAbort(pending, signal);
+    if (waitResult === 'aborted') {
+      state.abortHandled = true;
+      const abortReason = getAbortReason(signal);
+      // Let other abort listeners reject their pending work before we decide
+      // which reason to report for each boundary.
+      await Promise.resolve();
+      await Promise.resolve();
+
+      const rootEntries = pending.filter((entry) => entry.boundaryId < 0);
+      if (rootEntries.length > 0) {
+        reportStaticPrerenderError(state, abortReason);
+        return '';
+      }
+
+      const entriesByBoundary = new Map<number, SSRPendingEntry[]>();
+      for (const entry of pending) {
+        if (entry.boundaryId < 0) {
+          continue;
+        }
+        const list = entriesByBoundary.get(entry.boundaryId) || [];
+        list.push(entry);
+        entriesByBoundary.set(entry.boundaryId, list);
+      }
+      for (const [id, entries] of entriesByBoundary) {
+        const rejectedEntry = entries.find((entry) => entry.rejected);
+        reportStaticPrerenderError(
+          state,
+          rejectedEntry ? rejectedEntry.reason : abortReason
+        );
+        state.suspended.add(id);
+        state.tempSuspended!.delete(id);
+        state.errored!.delete(id);
+      }
+
+      state.counter = 0;
+      state.changed = false;
+      state.pendingEntries = [];
+      const fallbackPass = createServerRoot(element, options, state);
+      html = await vRenderToString(fallbackPass.app as any);
+      if (fallbackPass.errors.length > 0) {
+        throw fallbackPass.errors[0];
+      }
+      return finalizeServerHTML(html, true);
+    }
+
+    for (const id of pendingBoundaryIds) {
+      state.tempSuspended!.delete(id);
+    }
+
+    let needsRerender = false;
+    const reportedErrorBoundaries = new Set<number>();
+    for (const entry of pending) {
+      if (!entry.rejected) {
+        needsRerender = true;
+        continue;
+      }
+      if (entry.boundaryId < 0) {
+        throw entry.reason;
+      }
+      const id = entry.boundaryId;
+      if (!state.errored!.has(id) && !reportedErrorBoundaries.has(id)) {
+        reportedErrorBoundaries.add(id);
+        state.errored!.add(id);
+        reportStaticPrerenderError(state, entry.reason);
+      }
+      needsRerender = true;
+    }
+    if (needsRerender) {
+      continue;
+    }
+  }
+  return finalizeServerHTML(html, true);
 }
