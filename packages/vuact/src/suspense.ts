@@ -1,10 +1,12 @@
 import {
   createCommentVNode,
+  createStaticVNode,
   createVNode,
   defineComponent,
   getCurrentInstance,
   inject,
   KeepAlive,
+  provide,
   onErrorCaptured,
   onMounted,
   onUpdated,
@@ -40,6 +42,26 @@ import {
   markTransitionSuspensePending,
   markTransitionSuspenseResolved,
 } from './transition';
+
+export const SSR_SUSPENSE_LIST_CONTEXT = Symbol('vuactSsrSuspenseList');
+
+interface SSRSuspenseListItem {
+  kind: 'boundary' | 'list';
+  id?: number;
+  list?: SSRSuspenseListInfo;
+}
+
+interface SSRSuspenseListInfo {
+  id: number;
+  revealOrder: string;
+  tail: string;
+  parent?: SSRSuspenseListInfo;
+  items: SSRSuspenseListItem[];
+}
+
+function unwrapSuspenseChildren(res: any): any {
+  return Array.isArray(res) && res.length === 1 ? res[0] : res;
+}
 
 function vnodeHasRenderableContent(node: any): boolean {
   if (node == null || typeof node === 'boolean') {
@@ -111,7 +133,15 @@ const VSuspense = defineComponent({
           tempSuspended?: Set<number>;
           errored?: Set<number>;
           wasPending?: Set<number>;
+          handledErrors?: Set<unknown>;
           streaming?: boolean;
+          streamPhase?: 'discover' | 'shell' | 'final';
+          boundaryCache?: Map<number, any>;
+          boundaryListParents?: Map<number, SSRSuspenseListInfo>;
+          suspenseLists?: Map<number, SSRSuspenseListInfo>;
+          rootSuspenseLists?: SSRSuspenseListInfo[];
+          suspenseListCounter?: number;
+          revealedBoundaries?: Set<number>;
           pendingEntries?: Array<{
             thenable: PromiseLike<unknown>;
             boundaryId: number;
@@ -132,10 +162,27 @@ const VSuspense = defineComponent({
           ) => string | void;
           signal?: AbortSignal;
           abortedBeforeSuspend?: boolean;
+          togetherFallbackQueue?: { id: number; fallback: any }[];
+          togetherFallbackQueued?: Set<number>;
         }
       | undefined;
     const ssrBoundaryId =
       config?.isSSR && ssrSuspenseState ? ssrSuspenseState.counter++ : -1;
+    const ssrListContext =
+      config?.isSSR && ssrSuspenseState?.streaming
+        ? (inject(SSR_SUSPENSE_LIST_CONTEXT, undefined) as
+            | SSRSuspenseListInfo
+            | undefined)
+        : undefined;
+    if (
+      config?.isSSR &&
+      ssrSuspenseState?.streaming &&
+      ssrBoundaryId >= 0 &&
+      ssrListContext
+    ) {
+      ssrListContext.items.push({ kind: 'boundary', id: ssrBoundaryId });
+      ssrSuspenseState.boundaryListParents?.set(ssrBoundaryId, ssrListContext);
+    }
     const suspended = shallowRef(false);
     const thenableSet = new Set<any>();
     let finishCallbacks: (() => void)[] = [];
@@ -249,6 +296,7 @@ const VSuspense = defineComponent({
               ssrSuspenseState.abortedBeforeSuspend = true;
             }
             ssrSuspenseState.wasPending?.add(ssrBoundaryId);
+            ssrSuspenseState.changed = true;
             ssrSuspenseState.pendingEntries.push({
               thenable: error,
               boundaryId: ssrBoundaryId,
@@ -268,6 +316,7 @@ const VSuspense = defineComponent({
             return;
           }
           ssrSuspenseState.errored?.add(ssrBoundaryId);
+          ssrSuspenseState.handledErrors?.add(error);
           ssrSuspenseState.changed = true;
           if (typeof ssrSuspenseState.onError === 'function') {
             ssrSuspenseState.onError(error, { componentStack: '' });
@@ -397,6 +446,133 @@ const VSuspense = defineComponent({
       if (config?.isSSR) {
         if (ssrSuspenseState?.staticPrerender) {
           const id = ssrBoundaryId;
+          if (
+            id >= 0 &&
+            ssrSuspenseState.streaming &&
+            ssrSuspenseState.boundaryCache
+          ) {
+            const cache = ssrSuspenseState.boundaryCache;
+            const entry = cache.get(id);
+            const phase = ssrSuspenseState.streamPhase;
+            const renderCachedFallback = () => {
+              if (entry?.fallbackHtml !== undefined) {
+                return createStaticVNode(entry.fallbackHtml, 1);
+              }
+              return [
+                createCommentVNode('$F:' + id),
+                elementToVNode(
+                  props.fallback,
+                  renderContext,
+                  config,
+                  fallbackVTState
+                ),
+                createCommentVNode('/$F:' + id),
+              ];
+            };
+            if (!entry && phase !== 'discover') {
+              const res = renderContentSlot();
+              return unwrapSuspenseChildren(res);
+            }
+            if (phase === 'discover') {
+              if (entry?.status === 'resolved' && entry.html !== undefined) {
+                return createStaticVNode(entry.html, 1);
+              }
+              if (entry?.status === 'errored') {
+                return null;
+              }
+              if (entry?.status === 'pending' && !entry.retry) {
+                return null;
+              }
+              if (ssrListContext) {
+                let cursor: SSRSuspenseListInfo | undefined = ssrListContext;
+                let hasTogetherAncestor = false;
+                while (cursor) {
+                  if (cursor.revealOrder === 'together') {
+                    hasTogetherAncestor = true;
+                    break;
+                  }
+                  cursor = cursor.parent;
+                }
+                if (
+                  hasTogetherAncestor &&
+                  ssrSuspenseState.boundaryCache?.get(id)?.fallbackHtml ===
+                    undefined &&
+                  !ssrSuspenseState.togetherFallbackQueued?.has(id)
+                ) {
+                  if (!ssrSuspenseState.togetherFallbackQueued) {
+                    ssrSuspenseState.togetherFallbackQueued = new Set();
+                  }
+                  if (!ssrSuspenseState.togetherFallbackQueue) {
+                    ssrSuspenseState.togetherFallbackQueue = [];
+                  }
+                  ssrSuspenseState.togetherFallbackQueued.add(id);
+                  ssrSuspenseState.togetherFallbackQueue.push({
+                    id,
+                    fallback: elementToVNode(
+                      props.fallback,
+                      renderContext,
+                      config,
+                      fallbackVTState
+                    ),
+                  });
+                }
+              }
+              const res = renderContentSlot();
+              const children = unwrapSuspenseChildren(res);
+              return [
+                createCommentVNode('$I:' + id),
+                children,
+                createCommentVNode('/$I:' + id),
+              ];
+            }
+            const revealed = ssrSuspenseState.revealedBoundaries?.has(id);
+            if (
+              entry?.status === 'resolved' &&
+              entry.html !== undefined &&
+              revealed
+            ) {
+              const content = createStaticVNode(entry.html, 1);
+              let contentNode: any = content;
+              if (ssrSuspenseState.wasPending?.has(id) || ssrListContext) {
+                contentNode = [
+                  createCommentVNode('$'),
+                  content,
+                  createCommentVNode('/$'),
+                ];
+              }
+              if (
+                phase === 'shell' &&
+                ssrListContext?.revealOrder === 'together' &&
+                entry.fallbackHtml === undefined
+              ) {
+                return [
+                  contentNode,
+                  createCommentVNode('$L:' + id),
+                  elementToVNode(
+                    props.fallback,
+                    renderContext,
+                    config,
+                    fallbackVTState
+                  ),
+                  createCommentVNode('/$L:' + id),
+                ];
+              }
+              return contentNode;
+            }
+            const fallback = renderCachedFallback();
+            if (
+              phase === 'shell' &&
+              (entry?.status === 'pending' || entry?.status === 'resolved')
+            ) {
+              return [
+                createCommentVNode('$?B:' + id),
+                createVNode('template', { id: 'B:' + id }),
+                fallback,
+                createCommentVNode('/$'),
+              ];
+            }
+            return fallback;
+          }
           if (
             id >= 0 &&
             (ssrSuspenseState.errored?.has(id) ||
@@ -595,12 +771,130 @@ const KeepAliveRoot = defineComponent({
   },
 });
 
-// TODO
-const SuspenseList = Fragment; //as typeof React.SuspenseList;
+const SuspenseListFallbackLogger = defineComponent({
+  name: 'SuspenseListFallbackLogger',
+  setup() {
+    const config = useConfig();
+    const state = (config as any)?.__vuactSSRSuspenseState as any;
+    return () => {
+      const queue = state?.togetherFallbackQueue as
+        | { id: number; fallback: any }[]
+        | undefined;
+      if (!queue || queue.length === 0) {
+        return null;
+      }
+      const entries = queue.splice(0, queue.length);
+      const nodes: any[] = [];
+      for (const entry of entries) {
+        nodes.push(
+          createCommentVNode('$F:' + entry.id),
+          entry.fallback,
+          createCommentVNode('/$F:' + entry.id)
+        );
+      }
+      return nodes;
+    };
+  },
+});
+
+const VSuspenseList = defineComponent({
+  name: 'SuspenseList',
+  props: {
+    revealOrder: {
+      type: String,
+      default: 'forwards',
+    },
+    tail: {
+      type: String,
+      default: 'hidden',
+    },
+  },
+  setup(props, { slots }) {
+    const config = useConfig();
+    const state = (config as any)?.__vuactSSRSuspenseState as any;
+    let listInfo: SSRSuspenseListInfo | undefined;
+    if (config?.isSSR && state?.streaming) {
+      const parent = inject(SSR_SUSPENSE_LIST_CONTEXT, undefined) as
+        | SSRSuspenseListInfo
+        | undefined;
+      const id = state.suspenseListCounter ?? 0;
+      state.suspenseListCounter = id + 1;
+      listInfo = {
+        id,
+        revealOrder: props.revealOrder || 'forwards',
+        tail: props.tail || 'hidden',
+        parent,
+        items: [],
+      };
+      if (!state.suspenseLists) {
+        state.suspenseLists = new Map();
+      }
+      state.suspenseLists.set(id, listInfo);
+      if (parent) {
+        parent.items.push({ kind: 'list', list: listInfo });
+      } else {
+        if (!state.rootSuspenseLists) {
+          state.rootSuspenseLists = [];
+        }
+        state.rootSuspenseLists.push(listInfo);
+      }
+      provide(SSR_SUSPENSE_LIST_CONTEXT, listInfo);
+    }
+    return () => {
+      const result = slots.default?.();
+      let children = unwrapSuspenseChildren(result);
+      const isBackwards = listInfo?.revealOrder === 'backwards';
+      const isLegacy = listInfo?.revealOrder === 'unstable_legacy-backwards';
+      const ssrState = (config as any)?.__vuactSSRSuspenseState;
+      if (
+        config?.isSSR &&
+        listInfo &&
+        ssrState?.streaming &&
+        isLegacy &&
+        Array.isArray(children)
+      ) {
+        children = [...children].reverse();
+      }
+      if (
+        config?.isSSR &&
+        listInfo &&
+        ssrState?.streaming &&
+        ssrState?.streamPhase !== 'discover' &&
+        (isBackwards || isLegacy) &&
+        Array.isArray(children)
+      ) {
+        const listId = listInfo.id;
+        return children.flatMap((child, index) => [
+          createCommentVNode(`$SL:${listId}:${index}`),
+          child,
+          createCommentVNode(`/$SL:${listId}:${index}`),
+        ]);
+      }
+      if (
+        config?.isSSR &&
+        listInfo &&
+        ssrState?.streaming &&
+        ssrState?.streamPhase === 'discover' &&
+        !listInfo.parent
+      ) {
+        const logger = createVNode(SuspenseListFallbackLogger);
+        return Array.isArray(children)
+          ? [...children, logger]
+          : children == null
+            ? logger
+            : [children, logger];
+      }
+      return children;
+    };
+  },
+});
+
+const VuactSuspenseList = VSuspenseList;
+const SuspenseList = vueToReact(VSuspenseList) as any;
 
 /**
  * 可以 vue 中使用的 React Suspense
  */
 const VuactSuspense = VSuspense;
 
-export { VuactSuspense, Suspense, SuspenseList };
+export { VuactSuspense, VuactSuspenseList, Suspense, SuspenseList };

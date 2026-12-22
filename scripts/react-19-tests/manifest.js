@@ -225,6 +225,19 @@ export const REACT_19_SUITES = Object.freeze([
   },
   {
     packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzSuspenseList-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzSuspenseList-test.tsx',
+    capabilities: [
+      'unstable_SuspenseList',
+      'renderToPipeableStream',
+      'forwards/backwards/together/independent reveal order',
+      'nested SuspenseList',
+      'streaming boundary reveal and abort/error',
+    ],
+  },
+  {
+    packageName: 'react-dom',
     sourceFile: 'ReactDOMFizzServerEdge-test.js',
     destination:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerEdge-test.tsx',
@@ -411,6 +424,14 @@ export const REACT_19_CASES = Object.freeze([
       'renderToPipeableStream, suppressHydrationWarning, selective hydration recovery',
   },
   {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMFizzSuspenseList-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzSuspenseList-test.tsx',
+    capability:
+      'unstable_SuspenseList SSR reveal ordering (forwards/backwards/legacy-backwards/together/independent), nested lists, streaming abut/error, fallback logging',
+  },
+  {
     upstream: 'packages/react-dom/src/__tests__/ReactDOMFizzServerEdge-test.js',
     local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerEdge-test.tsx',
@@ -518,7 +539,7 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
       'can resume an optimistic keyed slot',
     ],
     reason:
-      'Static Fizz resume/postponed state serialization, preamble streaming, SuspenseList and optimistic key resume semantics are not implemented yet; the prerender, abort, onHeaders, lifetime and error paths are covered.',
+      'Static Fizz resume/postponed state serialization, preamble streaming, resume of a partially prerendered SuspenseList and optimistic key resume semantics are not implemented yet; the prerender, abort, onHeaders, lifetime and error paths plus SuspenseList SSR reveal ordering are covered.',
   },
 ]);
 
@@ -651,6 +672,6 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
     capability: 'RSC, gesture ViewTransition, and Fizz streaming resume',
     upstream: 'multiple React 19.3.1 suites',
     reason:
-      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, ViewTransition client callbacks/classes/startViewTransition integration, ViewTransition SSR/Fizz annotations and streaming reveal styles, and Node static Fizz prerender/abort semantics are implemented with documented exceptions. Gesture ViewTransition, RSC/Flight, Fizz streaming retry scripts, SuspenseList ordering, resume/postponed state and incremental segment replay semantics remain out of scope.',
+      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, ViewTransition client callbacks/classes/startViewTransition integration, ViewTransition SSR/Fizz annotations and streaming reveal styles, and Node static Fizz prerender/abort semantics are implemented with documented exceptions. Gesture ViewTransition, RSC/Flight, Fizz streaming retry scripts, resume/postponed state and incremental segment replay semantics remain out of scope.',
   },
 ]);

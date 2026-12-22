@@ -156,6 +156,14 @@ export interface SSRPendingEntry {
   reason?: unknown;
 }
 
+export interface SSRBoundaryCacheEntry {
+  status: 'pending' | 'resolved' | 'errored';
+  pending?: SSRPendingEntry[];
+  retry?: boolean;
+  html?: string;
+  fallbackHtml?: string;
+}
+
 export interface SSRSuspenseState {
   counter: number;
   suspended: Set<number>;
@@ -164,7 +172,17 @@ export interface SSRSuspenseState {
   tempSuspended?: Set<number>;
   errored?: Set<number>;
   wasPending?: Set<number>;
+  handledErrors?: Set<unknown>;
+  togetherFallbackQueue?: { id: number; fallback: any }[];
+  togetherFallbackQueued?: Set<number>;
   streaming?: boolean;
+  streamPhase?: 'discover' | 'shell' | 'final';
+  boundaryCache?: Map<number, SSRBoundaryCacheEntry>;
+  boundaryListParents?: Map<number, any>;
+  suspenseLists?: Map<number, any>;
+  rootSuspenseLists?: any[];
+  suspenseListCounter?: number;
+  revealedBoundaries?: Set<number>;
   pendingEntries?: SSRPendingEntry[];
   prewarmFallbacks?: boolean;
   prewarmedBoundaries?: Set<number>;
@@ -195,6 +213,7 @@ function createSSRSuspenseState(): SSRSuspenseState {
     counter: 0,
     suspended: new Set(),
     changed: false,
+    handledErrors: new Set(),
   };
 }
 
@@ -324,6 +343,8 @@ export function finalizeServerHTML(
           out += '<!-- -->';
         }
         lastWasText = false;
+      } else if (/^<!--\/?\$[IF]:\d+-->$/.test(comment)) {
+        // Internal boundary cache markers used by the streaming renderer.
       } else if (
         (stripTextSeparators || stripVueMarkers) &&
         (comment === '<!---->' ||
@@ -420,6 +441,9 @@ function createServerRoot(
   const errors: unknown[] = [];
   const app = createApp({ render: () => root });
   app.config.errorHandler = (error) => {
+    if (ssrSuspenseState?.handledErrors?.has(error)) {
+      return;
+    }
     if (
       ssrSuspenseState?.staticPrerender &&
       isThenableValue(error) &&
@@ -466,6 +490,17 @@ function unrollSync(item: any, out: string[]) {
   if (item instanceof Uint8Array) {
     out.push(new TextDecoder().decode(item));
   }
+}
+
+function hasThenableChunk(item: unknown): boolean {
+  if (Array.isArray(item)) {
+    return item.some(hasThenableChunk);
+  }
+  return (
+    !!item &&
+    (typeof item === 'object' || typeof item === 'function') &&
+    typeof (item as any).then === 'function'
+  );
 }
 
 function renderServerSyncPass(
@@ -858,6 +893,7 @@ export async function renderServerStaticPrerender(
 export interface ServerStreamOptions {
   identifierPrefix?: string;
   signal?: AbortSignal;
+  onUpdate?: (updateHTML: string) => void;
   onError?: (
     error: unknown,
     errorInfo: { componentStack?: string }
@@ -944,6 +980,220 @@ export function buildStreamingUpdateHTML(
   return out;
 }
 
+type SuspenseListMarkerToken =
+  | { type: 'text'; value: string }
+  | { type: 'open'; id: number; index: number }
+  | { type: 'close'; id: number; index: number };
+
+type SuspenseListMarkerNode =
+  | { type: 'text'; value: string }
+  | {
+      type: 'item';
+      id: number;
+      index: number;
+      children: SuspenseListMarkerNode[];
+    };
+
+function tokenizeSuspenseListMarkers(html: string): SuspenseListMarkerToken[] {
+  const tokens: SuspenseListMarkerToken[] = [];
+  const regex = /<!--(\/)?\$SL:(\d+):(\d+)-->/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(html)) !== null) {
+    if (match.index > lastIndex) {
+      tokens.push({ type: 'text', value: html.slice(lastIndex, match.index) });
+    }
+    tokens.push(
+      match[1]
+        ? { type: 'close', id: Number(match[2]), index: Number(match[3]) }
+        : { type: 'open', id: Number(match[2]), index: Number(match[3]) }
+    );
+    lastIndex = regex.lastIndex;
+  }
+  if (lastIndex < html.length) {
+    tokens.push({ type: 'text', value: html.slice(lastIndex) });
+  }
+  return tokens;
+}
+
+function reorderSuspenseListMarkerNodes(
+  nodes: SuspenseListMarkerNode[]
+): SuspenseListMarkerNode[] {
+  const result: SuspenseListMarkerNode[] = [];
+  let index = 0;
+  while (index < nodes.length) {
+    const node = nodes[index];
+    if (node.type !== 'item') {
+      result.push(node);
+      index++;
+      continue;
+    }
+    const listId = node.id;
+    const group: Extract<SuspenseListMarkerNode, { type: 'item' }>[] = [];
+    while (
+      index < nodes.length &&
+      nodes[index].type === 'item' &&
+      (nodes[index] as any).id === listId
+    ) {
+      group.push(nodes[index] as any);
+      index++;
+    }
+    group.sort((a, b) => b.index - a.index);
+    result.push(...group);
+  }
+  return result;
+}
+
+function parseSuspenseListMarkerNodes(
+  tokens: SuspenseListMarkerToken[],
+  cursor: { index: number },
+  stop?: { id: number; index: number }
+): SuspenseListMarkerNode[] {
+  const nodes: SuspenseListMarkerNode[] = [];
+  while (cursor.index < tokens.length) {
+    const token = tokens[cursor.index++];
+    if (token.type === 'text') {
+      nodes.push(token);
+    } else if (token.type === 'close') {
+      if (stop && token.id === stop.id && token.index === stop.index) {
+        return nodes;
+      }
+    } else {
+      const children = parseSuspenseListMarkerNodes(tokens, cursor, {
+        id: token.id,
+        index: token.index,
+      });
+      nodes.push({
+        type: 'item',
+        id: token.id,
+        index: token.index,
+        children: reorderSuspenseListMarkerNodes(children),
+      });
+    }
+  }
+  return nodes;
+}
+
+function serializeSuspenseListMarkerNodes(
+  nodes: SuspenseListMarkerNode[]
+): string {
+  let result = '';
+  for (const node of nodes) {
+    if (node.type === 'text') {
+      result += node.value;
+    } else {
+      result += serializeSuspenseListMarkerNodes(node.children);
+    }
+  }
+  return result;
+}
+
+function reorderSuspenseListMarkers(html: string): string {
+  if (!html.includes('<!--$SL:')) {
+    return html;
+  }
+  const tokens = tokenizeSuspenseListMarkers(html);
+  const nodes = parseSuspenseListMarkerNodes(tokens, { index: 0 });
+  return serializeSuspenseListMarkerNodes(
+    reorderSuspenseListMarkerNodes(nodes)
+  );
+}
+
+function stripSuspenseListLoggingMarkers(html: string): string {
+  if (!html.includes('<!--$L:')) {
+    return html;
+  }
+  return html.replace(/<!--\$L:\d+-->[\s\S]*?<!--\/\$L:\d+-->/g, '');
+}
+
+function stripInternalStreamingMarkers(html: string): string {
+  return html.replace(/<!--\/?\$[IF]:\d+-->/g, '');
+}
+
+function normalizeCapturedFragment(html: string): string {
+  return finalizeServerHTML(
+    stripInternalStreamingMarkers(html),
+    false,
+    true,
+    true
+  );
+}
+
+function computeRevealedBoundaries(state: any): Set<number> {
+  const revealed = new Set<number>();
+  const cache: Map<number, SSRBoundaryCacheEntry> =
+    state.boundaryCache || new Map();
+  const listByBoundary: Map<number, any> =
+    state.boundaryListParents || new Map();
+  const isSettled = (id: number) => {
+    const entry = cache.get(id);
+    return !!entry && entry.status !== 'pending';
+  };
+  const isResolved = (id: number) => cache.get(id)?.status === 'resolved';
+  const listAllSettled = (list: any): boolean =>
+    list.items.every((item: any) =>
+      item.kind === 'boundary' ? isSettled(item.id) : listAllSettled(item.list)
+    );
+  const addBoundary = (id: number) => {
+    if (isResolved(id)) {
+      revealed.add(id);
+    }
+  };
+  const includeItem = (item: any) => {
+    if (item.kind === 'boundary') {
+      addBoundary(item.id);
+    } else {
+      collectList(item.list);
+    }
+  };
+  const collectList = (list: any) => {
+    const order = list.revealOrder || 'forwards';
+    if (order === 'independent') {
+      for (const item of list.items) {
+        includeItem(item);
+      }
+      return;
+    }
+    if (order === 'together') {
+      if (!listAllSettled(list)) {
+        return;
+      }
+      for (const item of list.items) {
+        includeItem(item);
+      }
+      return;
+    }
+    const itemSettled = (item: any) =>
+      item.kind === 'boundary' ? isSettled(item.id) : listAllSettled(item.list);
+    if (order === 'forwards') {
+      for (const item of list.items) {
+        if (!itemSettled(item)) {
+          break;
+        }
+        includeItem(item);
+      }
+    } else {
+      for (let i = 0; i < list.items.length; i++) {
+        const item = list.items[i];
+        if (!itemSettled(item)) {
+          break;
+        }
+        includeItem(item);
+      }
+    }
+  };
+
+  for (const id of cache.keys()) {
+    if (!listByBoundary.has(id) && isResolved(id)) {
+      revealed.add(id);
+    }
+  }
+  for (const list of state.rootSuspenseLists || []) {
+    collectList(list);
+  }
+  return revealed;
+}
+
 export interface ServerStreamSession {
   shell: Promise<string>;
   final: Promise<string>;
@@ -977,6 +1227,11 @@ export function createServerStreamSession(
   state.wasPending = new Set();
   state.streaming = true;
   state.pendingEntries = [];
+  state.boundaryCache = new Map();
+  state.boundaryListParents = new Map();
+  state.suspenseLists = new Map();
+  state.rootSuspenseLists = [];
+  state.revealedBoundaries = new Set();
   state.onError = options.onError;
 
   const abortListeners = new Set<() => void>();
@@ -1027,6 +1282,10 @@ export function createServerStreamSession(
   let canceled = false;
   let shellHTML = '';
   let fatalReported = false;
+  let settlementVersion = 0;
+  const settlementListeners = new Set<() => void>();
+  const emittedBoundaries = new Set<number>();
+  let latestRootEntries: SSRPendingEntry[] = [];
 
   const notifyError = (error: unknown) => {
     if (typeof options.onError === 'function') {
@@ -1059,7 +1318,6 @@ export function createServerStreamSession(
     cancelSignal.abort(cancelError);
     resolveFinalOnce(shellHTML);
   };
-
   const cancelSilently = () => {
     if (canceled || finalResolved) {
       return;
@@ -1070,7 +1328,6 @@ export function createServerStreamSession(
     );
     resolveFinalOnce(shellHTML);
   };
-
   const abort = (reason?: unknown) => {
     if (canceled || finalResolved || cancelSignal.aborted) {
       return;
@@ -1079,46 +1336,465 @@ export function createServerStreamSession(
   };
 
   const finalizeStreamHTML = (html: string) =>
-    finalizeServerHTML(html, false, true, true);
+    finalizeServerHTML(
+      stripSuspenseListLoggingMarkers(html),
+      false,
+      true,
+      true
+    );
 
-  const runPass = async () => {
+  const notifySettlement = () => {
+    settlementVersion++;
+    for (const listener of Array.from(settlementListeners)) {
+      listener();
+    }
+  };
+
+  const watchPendingEntry = (entry: SSRPendingEntry) => {
+    if ((entry as any).__vuactWatched) {
+      return;
+    }
+    (entry as any).__vuactWatched = true;
+    const onFulfilled = () => {
+      if (entry.settled) {
+        return;
+      }
+      entry.settled = true;
+      entry.rejected = false;
+      const cacheEntry =
+        entry.boundaryId >= 0
+          ? state.boundaryCache!.get(entry.boundaryId)
+          : undefined;
+      if (
+        cacheEntry?.status === 'pending' &&
+        cacheEntry.pending &&
+        cacheEntry.pending.length > 0 &&
+        cacheEntry.pending.every((item) => item.settled)
+      ) {
+        cacheEntry.retry = true;
+      }
+      notifySettlement();
+    };
+    const onRejected = (reason: unknown) => {
+      if (entry.settled) {
+        return;
+      }
+      entry.settled = true;
+      entry.rejected = true;
+      entry.reason = reason;
+      const cacheEntry =
+        entry.boundaryId >= 0
+          ? state.boundaryCache!.get(entry.boundaryId)
+          : undefined;
+      if (
+        cacheEntry?.status === 'pending' &&
+        cacheEntry.pending &&
+        cacheEntry.pending.length > 0 &&
+        cacheEntry.pending.every((item) => item.settled)
+      ) {
+        cacheEntry.retry = true;
+      }
+      notifySettlement();
+    };
+    if (entry.thenable && typeof (entry.thenable as any).then === 'function') {
+      Promise.resolve(entry.thenable).then(onFulfilled, onRejected);
+    } else {
+      onFulfilled();
+    }
+  };
+
+  const captureMarkedSegments = (raw: string) => {
+    const cache = state.boundaryCache!;
+    const failedIds = new Set<number>();
+    for (const entry of state.pendingEntries || []) {
+      if (entry.boundaryId >= 0) {
+        failedIds.add(entry.boundaryId);
+      }
+    }
+    for (const id of state.errored || []) {
+      failedIds.add(id);
+    }
+    const contentRegex = /<!--\$I:(\d+)-->([\s\S]*?)<!--\/\$I:\1-->/g;
+    let match: RegExpExecArray | null;
+    while ((match = contentRegex.exec(raw)) !== null) {
+      const id = Number(match[1]);
+      if (failedIds.has(id)) {
+        continue;
+      }
+      const html = match[2];
+      let hasPendingNested = false;
+      for (const failedId of failedIds) {
+        if (failedId !== id && html.includes(`<!--$I:${failedId}-->`)) {
+          hasPendingNested = true;
+          break;
+        }
+      }
+      if (hasPendingNested) {
+        continue;
+      }
+      const previous = cache.get(id) || { status: 'pending' as const };
+      cache.set(id, {
+        ...previous,
+        status: 'resolved',
+        html: normalizeCapturedFragment(match[2]),
+        retry: false,
+        pending: undefined,
+      });
+    }
+    const fallbackRegex = /<!--\$F:(\d+)-->([\s\S]*?)<!--\/\$F:\1-->/g;
+    while ((match = fallbackRegex.exec(raw)) !== null) {
+      const id = Number(match[1]);
+      const previous = cache.get(id) || { status: 'pending' as const };
+      cache.set(id, {
+        ...previous,
+        fallbackHtml: normalizeCapturedFragment(match[2]),
+      });
+    }
+  };
+
+  const syncDiscoveryResults = (currentPending: SSRPendingEntry[]) => {
+    const cache = state.boundaryCache!;
+    for (const id of state.errored || []) {
+      const previous = cache.get(id);
+      if (previous?.status !== 'resolved') {
+        cache.set(id, {
+          ...(previous || { status: 'errored' as const }),
+          status: 'errored',
+          pending: undefined,
+          retry: false,
+        });
+      }
+    }
+    const grouped = new Map<number, SSRPendingEntry[]>();
+    for (const entry of currentPending) {
+      if (entry.boundaryId < 0) {
+        continue;
+      }
+      const list = grouped.get(entry.boundaryId) || [];
+      list.push(entry);
+      grouped.set(entry.boundaryId, list);
+    }
+    for (const [id, entries] of grouped) {
+      const previous = cache.get(id);
+      if (previous?.status === 'resolved' || previous?.status === 'errored') {
+        continue;
+      }
+      cache.set(id, {
+        ...(previous || {}),
+        status: 'pending',
+        pending: entries,
+        retry: false,
+      });
+      for (const entry of entries) {
+        watchPendingEntry(entry);
+      }
+    }
+  };
+
+  const preparePass = (phase: 'discover' | 'shell' | 'final') => {
     state.counter = 0;
     state.changed = false;
     state.pendingEntries = [];
-    const { app, errors } = createServerRoot(element, options, state);
-    const html = await vRenderToString(app as any);
-    return { html, errors, pending: state.pendingEntries };
+    state.suspenseListCounter = 0;
+    state.suspenseLists = new Map();
+    state.rootSuspenseLists = [];
+    state.boundaryListParents = new Map();
+    state.togetherFallbackQueue = [];
+    state.togetherFallbackQueued = new Set();
+    if (phase === 'discover') {
+      state.tempSuspended?.clear();
+    }
+    state.streamPhase = phase;
   };
 
-  const processPendingAbort = async (
-    pending: SSRPendingEntry[],
-    hasRootPending: boolean
-  ) => {
+  const runDiscovery = async () => {
+    preparePass('discover');
+    const { app, errors } = createServerRoot(element, options, state);
+    const raw = await vRenderToString(app as any);
+    await Promise.resolve();
+    captureMarkedSegments(raw);
+    const currentPending = state.pendingEntries || [];
+    syncDiscoveryResults(currentPending);
+    latestRootEntries = currentPending.filter((entry) => entry.boundaryId < 0);
+    return { raw, errors, pending: currentPending };
+  };
+
+  const runOutput = async (phase: 'shell' | 'final') => {
+    preparePass(phase);
+    if (state.tempSuspended) {
+      state.tempSuspended.clear();
+      for (const [id, entry] of state.boundaryCache || []) {
+        if (
+          entry.status === 'pending' ||
+          entry.status === 'errored' ||
+          !state.revealedBoundaries?.has(id)
+        ) {
+          state.tempSuspended.add(id);
+        }
+      }
+    }
+    const { app, errors } = createServerRoot(element, options, state);
+    const raw = reorderSuspenseListMarkers(await vRenderToString(app as any));
+    await Promise.resolve();
+    captureMarkedSegments(raw);
+    return { raw, errors };
+  };
+
+  const renderSyncRaw = (
+    phase: 'discover' | 'shell'
+  ): { raw: string; errors: unknown[]; hasAsyncChunks: boolean } | null => {
+    preparePass(phase);
+    if (phase === 'shell' && state.tempSuspended) {
+      state.tempSuspended.clear();
+      for (const [id, entry] of state.boundaryCache || []) {
+        if (
+          entry.status === 'pending' ||
+          entry.status === 'errored' ||
+          !state.revealedBoundaries?.has(id)
+        ) {
+          state.tempSuspended.add(id);
+        }
+      }
+    }
+    const { vnode, errors } = createServerRoot(element, options, state);
+    const chunks: unknown[] = [];
+    (ssrRenderVNode as any)(
+      (item: unknown) => chunks.push(item),
+      vnode,
+      null,
+      ''
+    );
+    if (hasThenableChunk(chunks)) {
+      return {
+        raw: '',
+        errors,
+        hasAsyncChunks: true,
+      };
+    }
+    const out: string[] = [];
+    unrollSync(chunks, out);
+    const raw = reorderSuspenseListMarkers(out.join(''));
+    captureMarkedSegments(raw);
+    return { raw, errors, hasAsyncChunks: false };
+  };
+
+  const runDiscoverySync = () => {
+    const result = renderSyncRaw('discover');
+    if (!result || result.hasAsyncChunks) {
+      return {
+        raw: result?.raw || '',
+        errors: result?.errors || [],
+        pending: state.pendingEntries || [],
+        hasAsyncChunks: true,
+      };
+    }
+    const currentPending = state.pendingEntries || [];
+    syncDiscoveryResults(currentPending);
+    latestRootEntries = currentPending.filter((entry) => entry.boundaryId < 0);
+    return {
+      raw: result.raw,
+      errors: result.errors,
+      pending: currentPending,
+      hasAsyncChunks: false,
+    };
+  };
+
+  const runOutputSync = (phase: 'shell') => {
+    const result = renderSyncRaw(phase);
+    if (!result || result.hasAsyncChunks) {
+      return {
+        raw: result?.raw || '',
+        errors: result?.errors || [],
+        hasAsyncChunks: true,
+      };
+    }
+    return result;
+  };
+
+  const emitUpdates = (revealed: Set<number>) => {
+    if (!shellResolved || finalResolved) {
+      return;
+    }
+    const cache = state.boundaryCache!;
+    const updates: StreamBoundaryUpdate[] = [];
+    for (const id of revealed) {
+      if (emittedBoundaries.has(id)) {
+        continue;
+      }
+      const entry = cache.get(id);
+      if (entry?.status === 'resolved' && entry.html !== undefined) {
+        emittedBoundaries.add(id);
+        updates.push({ id, html: entry.html });
+      }
+    }
+    if (updates.length > 0 && typeof options.onUpdate === 'function') {
+      options.onUpdate(buildStreamingUpdateHTML(updates));
+    }
+  };
+
+  const collectUnsettledEntries = () => {
+    const entries: SSRPendingEntry[] = [];
+    for (const cacheEntry of state.boundaryCache!.values()) {
+      if (cacheEntry.status !== 'pending' || !cacheEntry.pending) {
+        continue;
+      }
+      for (const entry of cacheEntry.pending) {
+        if (!entry.settled) {
+          entries.push(entry);
+        }
+      }
+    }
+    for (const entry of latestRootEntries) {
+      if (!entry.settled) {
+        entries.push(entry);
+      }
+    }
+    return entries;
+  };
+
+  const hasReadyWork = () => {
+    if (latestRootEntries.some((entry) => entry.settled)) {
+      return true;
+    }
+    for (const cacheEntry of state.boundaryCache!.values()) {
+      if (cacheEntry.status === 'pending' && cacheEntry.retry) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const waitForNextSettlement = (): Promise<'settled' | 'aborted'> =>
+    new Promise((resolve) => {
+      let done = false;
+      const cleanup = () => {
+        settlementListeners.delete(onSettled);
+        signal.removeEventListener('abort', onAbort);
+      };
+      const finish = (result: 'settled' | 'aborted') => {
+        if (done) {
+          return;
+        }
+        done = true;
+        cleanup();
+        resolve(result);
+      };
+      const onSettled = () => {
+        finish('settled');
+      };
+      const onAbort = () => {
+        finish('aborted');
+      };
+      if (signal.aborted) {
+        finish('aborted');
+        return;
+      }
+      settlementListeners.add(onSettled);
+      signal.addEventListener('abort', onAbort, { once: true });
+      if (hasReadyWork()) {
+        finish('settled');
+      }
+    });
+
+  const handleAbort = async () => {
     state.abortHandled = true;
     const abortReason = getAbortReason(signal);
     await Promise.resolve();
     await Promise.resolve();
     if (canceled) {
-      return 'canceled';
+      return 'canceled' as const;
     }
-    for (const entry of pending) {
+    const unresolved: SSRPendingEntry[] = [];
+    for (const cacheEntry of state.boundaryCache!.values()) {
+      if (cacheEntry.status !== 'pending' || !cacheEntry.pending) {
+        continue;
+      }
+      for (const entry of cacheEntry.pending) {
+        if (!entry.settled) {
+          unresolved.push(entry);
+        }
+      }
+    }
+    for (const entry of latestRootEntries) {
+      if (!entry.settled) {
+        unresolved.push(entry);
+      }
+    }
+    const hasRootPending = unresolved.some((entry) => entry.boundaryId < 0);
+    for (const entry of unresolved) {
       notifyError(entry.rejected ? entry.reason : abortReason);
       if (entry.boundaryId >= 0) {
         state.suspended.add(entry.boundaryId);
-        state.tempSuspended!.delete(entry.boundaryId);
-        state.errored!.delete(entry.boundaryId);
+        const cacheEntry = state.boundaryCache!.get(entry.boundaryId);
+        if (cacheEntry?.status === 'pending') {
+          cacheEntry.status = 'errored';
+          cacheEntry.pending = undefined;
+          cacheEntry.retry = false;
+        }
       }
     }
     if (hasRootPending) {
       fatalReported = true;
       throw abortReason;
     }
-    return 'rerender';
+    if (!shellResolved) {
+      const shellPass = await runOutput('shell');
+      if (!canceled && shellPass.errors.length > 0) {
+        throw shellPass.errors[0];
+      }
+      const html = finalizeStreamHTML(shellPass.raw);
+      resolveShellOnce(html);
+      resolveFinalOnce(html);
+    } else {
+      resolveFinalOnce(shellHTML);
+    }
+    return 'done' as const;
   };
+
+  let queuedDiscovery: {
+    raw: string;
+    errors: unknown[];
+    pending: SSRPendingEntry[];
+    hasAsyncChunks: boolean;
+  } | null = null;
+  try {
+    const initialDiscovery = runDiscoverySync();
+    queuedDiscovery = initialDiscovery;
+    if (
+      !signal.aborted &&
+      !initialDiscovery.hasAsyncChunks &&
+      initialDiscovery.errors.length === 0 &&
+      initialDiscovery.pending.length === 0
+    ) {
+      const revealed = computeRevealedBoundaries(state);
+      state.revealedBoundaries = revealed;
+      const shellPass = runOutputSync('shell');
+      if (
+        !signal.aborted &&
+        !shellPass.hasAsyncChunks &&
+        shellPass.errors.length === 0 &&
+        (state.pendingEntries?.length || 0) === 0
+      ) {
+        const html = finalizeStreamHTML(shellPass.raw);
+        resolveShellOnce(html);
+        resolveFinalOnce(html);
+        queuedDiscovery = null;
+      }
+    }
+  } catch (error) {
+    queuedDiscovery = null;
+    if (!shellResolved) {
+      rejectShell(error);
+    }
+    if (!finalResolved) {
+      finalResolved = true;
+      rejectFinal(error);
+    }
+  }
 
   Promise.resolve().then(async () => {
     try {
-      if (canceled) {
+      if (canceled || finalResolved) {
         return;
       }
       if (signal.aborted) {
@@ -1127,139 +1803,160 @@ export function createServerStreamSession(
         fatalReported = true;
         throw reason;
       }
-      for (let pass = 0; pass < MAX_SSR_SUSPENSE_PASSES; pass++) {
+      let forceDiscovery = true;
+      let lastDiscovery: { raw: string; errors: unknown[] } | null = null;
+      let safety = 0;
+      while (safety++ < 1000) {
         if (canceled) {
           return;
         }
-        const { html, errors, pending } = await runPass();
-        if (canceled) {
-          return;
-        }
-        if (errors.length > 0) {
-          throw errors[0];
-        }
         if (signal.aborted && !state.abortHandled) {
-          if (pending.length === 0 || state.abortedBeforeSuspend) {
-            const reason = getAbortReason(signal);
-            notifyError(reason);
-            fatalReported = true;
-            throw reason;
-          }
-        }
-
-        if (pending.length === 0) {
-          if (state.changed) {
-            continue;
-          }
-          const finalHTML = finalizeStreamHTML(html);
-          resolveShellOnce(finalHTML);
-          resolveFinalOnce(finalHTML);
-          return;
-        }
-
-        const boundaryPendingIds: number[] = [];
-        let hasRootPending = false;
-        for (const entry of pending) {
-          if (entry.boundaryId < 0) {
-            hasRootPending = true;
-          } else if (!boundaryPendingIds.includes(entry.boundaryId)) {
-            boundaryPendingIds.push(entry.boundaryId);
-          }
-        }
-
-        const probedBoundaryIds: number[] = [];
-        if (
-          boundaryPendingIds.length > 0 &&
-          !shellResolved &&
-          !hasRootPending
-        ) {
-          for (const id of boundaryPendingIds) {
-            state.tempSuspended!.add(id);
-            probedBoundaryIds.push(id);
-          }
-          let probe = await runPass();
-          for (
-            let probePass = 0;
-            probePass < MAX_SSR_SUSPENSE_PASSES;
-            probePass++
-          ) {
-            if (canceled) {
-              return;
-            }
-            if (probe.errors.length > 0) {
-              throw probe.errors[0];
-            }
-            let addedBoundary = false;
-            for (const entry of probe.pending) {
-              pending.push(entry);
-              const id = entry.boundaryId;
-              if (id >= 0 && !state.tempSuspended!.has(id)) {
-                state.tempSuspended!.add(id);
-                probedBoundaryIds.push(id);
-                addedBoundary = true;
-              }
-            }
-            if (!addedBoundary) {
-              break;
-            }
-            probe = await runPass();
-          }
-          const candidate = finalizeStreamHTML(probe.html);
-          resolveShellOnce(candidate);
-        }
-
-        if (signal.aborted && !state.abortHandled) {
-          const abortResult = await processPendingAbort(
-            pending,
-            hasRootPending
-          );
-          if (abortResult === 'canceled') {
+          const abortResult = await handleAbort();
+          if (abortResult === 'done' || abortResult === 'canceled') {
             return;
           }
           continue;
         }
-
-        const waitResult = await waitForPendingAndAbort(pending, signal);
-        if (canceled) {
-          return;
-        }
-        if (waitResult === 'aborted') {
-          if (!state.abortHandled) {
-            const abortResult = await processPendingAbort(
-              pending,
-              hasRootPending
+        if (forceDiscovery) {
+          forceDiscovery = false;
+          const discovery = queuedDiscovery || (await runDiscovery());
+          queuedDiscovery = null;
+          if (canceled) {
+            return;
+          }
+          lastDiscovery = discovery;
+          if (discovery.errors.length > 0) {
+            throw discovery.errors[0];
+          }
+          if (signal.aborted && !state.abortHandled) {
+            const hasRootPending = discovery.pending.some(
+              (entry) => entry.boundaryId < 0
             );
-            if (abortResult === 'canceled') {
+            if (
+              hasRootPending ||
+              state.abortedBeforeSuspend ||
+              discovery.pending.length === 0
+            ) {
+              const reason = getAbortReason(signal);
+              notifyError(reason);
+              fatalReported = true;
+              throw reason;
+            }
+          }
+          const revealed = computeRevealedBoundaries(state);
+          state.revealedBoundaries = revealed;
+          const hasRootPending = discovery.pending.some(
+            (entry) => entry.boundaryId < 0
+          );
+          if (!shellResolved && !hasRootPending) {
+            let shellPass = await runOutput('shell');
+            let shellAttempts = 0;
+            while (
+              !canceled &&
+              shellAttempts++ < 100 &&
+              (state.pendingEntries?.length || 0) > 0
+            ) {
+              const newlyPending = state.pendingEntries || [];
+              if (!newlyPending.some((entry) => entry.boundaryId >= 0)) {
+                break;
+              }
+              syncDiscoveryResults(newlyPending);
+              const rootPending = newlyPending.filter(
+                (entry) => entry.boundaryId < 0
+              );
+              if (rootPending.length > 0) {
+                latestRootEntries = rootPending;
+                break;
+              }
+              shellPass = await runOutput('shell');
+            }
+            if (canceled) {
+              return;
+            }
+            if (shellPass.errors.length > 0) {
+              throw shellPass.errors[0];
+            }
+            const html = finalizeStreamHTML(shellPass.raw);
+            resolveShellOnce(html);
+            for (const id of revealed) {
+              const cacheEntry = state.boundaryCache!.get(id);
+              if (cacheEntry?.status === 'resolved') {
+                emittedBoundaries.add(id);
+              }
+            }
+            let hasPendingBoundary = false;
+            for (const cacheEntry of state.boundaryCache!.values()) {
+              if (cacheEntry.status === 'pending') {
+                hasPendingBoundary = true;
+                break;
+              }
+            }
+            if (!hasPendingBoundary && !hasRootPending) {
+              resolveFinalOnce(html);
+              return;
+            }
+          } else if (shellResolved) {
+            emitUpdates(revealed);
+          }
+          continue;
+        }
+        for (const cacheEntry of state.boundaryCache!.values()) {
+          if (cacheEntry.status === 'pending' && cacheEntry.retry) {
+            forceDiscovery = true;
+            break;
+          }
+        }
+        if (forceDiscovery) {
+          continue;
+        }
+        const rootSettled = latestRootEntries.some((entry) => entry.settled);
+        if (rootSettled) {
+          forceDiscovery = true;
+          continue;
+        }
+        const unsettled = collectUnsettledEntries();
+        if (unsettled.length > 0) {
+          const waitResult = await waitForNextSettlement();
+          if (canceled) {
+            return;
+          }
+          if (waitResult === 'aborted') {
+            const abortResult = await handleAbort();
+            if (abortResult === 'done' || abortResult === 'canceled') {
               return;
             }
             continue;
           }
+          forceDiscovery = true;
+          continue;
         }
-
-        for (const id of probedBoundaryIds) {
-          state.tempSuspended!.delete(id);
+        // All pending work settled and every retry was processed.
+        if (!shellResolved) {
+          const shellPass = await runOutput('shell');
+          if (canceled) {
+            return;
+          }
+          if (shellPass.errors.length > 0) {
+            throw shellPass.errors[0];
+          }
+          const html = finalizeStreamHTML(shellPass.raw);
+          resolveShellOnce(html);
         }
-        const reportedErrorBoundaries = new Set<number>();
-        for (const entry of pending) {
-          if (!entry.rejected) {
-            continue;
-          }
-          if (entry.boundaryId < 0) {
-            notifyError(entry.reason);
-            fatalReported = true;
-            throw entry.reason;
-          }
-          const id = entry.boundaryId;
-          if (!state.errored!.has(id) && !reportedErrorBoundaries.has(id)) {
-            reportedErrorBoundaries.add(id);
-            state.errored!.add(id);
-            notifyError(entry.reason);
-          }
+        const finalPass = await runOutput('final');
+        if (canceled) {
+          return;
         }
+        if (finalPass.errors.length > 0) {
+          throw finalPass.errors[0];
+        }
+        const finalHTML = finalizeStreamHTML(finalPass.raw);
+        resolveFinalOnce(finalHTML);
+        return;
       }
-      const finalHTML = finalizeStreamHTML('');
-      resolveShellOnce(finalHTML);
-      resolveFinalOnce(finalHTML);
+      const reason = new Error(
+        'Maximum SSR streaming passes exceeded while resolving Suspense.'
+      );
+      throw reason;
     } catch (error) {
       if (canceled) {
         return;
