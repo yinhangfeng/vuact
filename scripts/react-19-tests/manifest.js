@@ -65,6 +65,13 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMBrowser-test.tsx',
     capabilities: ['browser()'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMActivity-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMActivity-test.tsx',
+    capabilities: ['Activity', 'unstable_LegacyHidden'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -115,6 +122,12 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMBrowser-test.tsx',
     capability: 'browser()',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMActivity-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMActivity-test.tsx',
+    capability: 'Activity, unstable_LegacyHidden',
   },
 ]);
 
@@ -236,6 +249,15 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
   },
   {
     local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMActivity-test.tsx',
+    caseNames: [
+      'reveal an inner Suspense boundary without revealing an outer Activity on the same host child',
+    ],
+    reason:
+      'Vue KeepAlive 在 Suspense 挂起时移除旧内容 DOM，而不是像 Fiber 一样保留旧 DOM 并以 display:none 与 fallback 并存。',
+  },
+  {
+    local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMForm-test.tsx',
     caseNames: [
       'sync errors in form actions can be captured by an error boundary',
@@ -265,9 +287,9 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
   },
   {
     capability:
-      'RSC, Activity runtime, Fragment refs, View Transition runtime, and static Fizz streaming',
+      'RSC, Fragment refs, View Transition runtime, and static Fizz streaming',
     upstream: 'multiple React 19.3.1 suites',
     reason:
-      'React 19 public export symbols are aligned and client root error callbacks/useId format are implemented; Activity, FragmentInstance refs, ViewTransition handlers, RSC/Flight, and static Fizz streaming runtime semantics remain out of scope.',
+      'React 19 public export symbols are aligned and client root error callbacks/useId format are implemented; Activity DOM visibility/hidden effects are implemented for client DOM, while FragmentInstance refs, ViewTransition handlers, RSC/Flight, and static Fizz streaming runtime semantics remain out of scope.',
   },
 ]);

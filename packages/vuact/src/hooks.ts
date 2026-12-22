@@ -17,7 +17,10 @@ import type {
 } from 'react';
 import type React from 'react';
 import type { VuactContext, VuactInternalFunctionInstance } from './types';
-import { currentRenderingInstance } from './render-context';
+import {
+  currentRenderingInstance,
+  setCurrentRenderingInstance,
+} from './render-context';
 import {
   cancelEffectCallback,
   flushJobs,
@@ -112,6 +115,7 @@ export interface BaseEffectHook<
   cleanup?: Cleanup | void;
   deps?: DependencyList;
   pendingDeps?: DependencyList;
+  activityHidden?: boolean;
 }
 
 export interface EffectHook extends BaseEffectHook<HookType.Effect> {}
@@ -382,6 +386,77 @@ function baseEffectOnUpdated(this: BaseEffectHook) {
   }
 }
 
+function cleanupEffectForActivity(
+  hook: BaseEffectHook,
+  instance: VuactInternalFunctionInstance
+) {
+  const cleanup = hook.cleanup;
+  if (!cleanup) {
+    return;
+  }
+  hook.cleanup = undefined;
+  const previous = currentRenderingInstance;
+  setCurrentRenderingInstance(undefined);
+  try {
+    callWithErrorHandling(
+      cleanup,
+      instance.vInstance,
+      ErrorCodes.RENDER_FUNCTION
+    );
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setCurrentRenderingInstance(previous);
+  }
+}
+
+function removePendingEffect<T extends BaseEffectHook>(
+  effects: T[] | undefined,
+  hook: T
+) {
+  if (!effects) {
+    return;
+  }
+  const index = effects.indexOf(hook);
+  if (index >= 0) {
+    effects.splice(index, 1);
+  }
+}
+
+function prepareEffectHook<
+  T extends BaseEffectHook,
+  K extends 'pendingEffects' | 'pendingLayoutEffects',
+>(
+  hook: T,
+  callback: EffectCallback,
+  deps: DependencyList | undefined,
+  instance: VuactInternalFunctionInstance,
+  pendingKey: K
+): boolean {
+  const hidden = !!instance.activityHidden?.value;
+  const previousHidden = hook.activityHidden;
+  const visibilityChanged = previousHidden !== hidden;
+  hook.activityHidden = hidden;
+
+  if (hidden) {
+    if (previousHidden === false) {
+      cleanupEffectForActivity(hook, instance);
+    }
+    removePendingEffect(instance[pendingKey] as any, hook);
+    hook.value = callback;
+    hook.deps = deps;
+    hook.pendingDeps = undefined;
+    return false;
+  }
+
+  if (visibilityChanged || depsChanged(hook.deps, deps)) {
+    hook.value = callback;
+    hook.pendingDeps = deps;
+    return true;
+  }
+  return false;
+}
+
 export const useEffect: typeof React.useEffect = function useEffect(
   callback: EffectCallback,
   deps?: DependencyList
@@ -397,10 +472,8 @@ export const useEffect: typeof React.useEffect = function useEffect(
     pushHook(hook);
   }
 
-  if (depsChanged(hook.deps, deps)) {
-    hook.value = callback;
-    hook.pendingDeps = deps;
-    const instance = currentRenderingInstance as VuactInternalFunctionInstance;
+  const instance = currentRenderingInstance as VuactInternalFunctionInstance;
+  if (prepareEffectHook(hook, callback, deps, instance, 'pendingEffects')) {
     let pendingEffects = instance.pendingEffects;
     if (!pendingEffects) {
       pendingEffects = instance.pendingEffects = [];
@@ -422,11 +495,10 @@ export const useLayoutEffect: typeof React.useLayoutEffect =
       pushHook(hook);
     }
 
-    if (depsChanged(hook.deps, deps)) {
-      hook.value = callback;
-      hook.pendingDeps = deps;
-      const instance =
-        currentRenderingInstance as VuactInternalFunctionInstance;
+    const instance = currentRenderingInstance as VuactInternalFunctionInstance;
+    if (
+      prepareEffectHook(hook, callback, deps, instance, 'pendingLayoutEffects')
+    ) {
       let pendingLayoutEffects = instance.pendingLayoutEffects;
       if (!pendingLayoutEffects) {
         pendingLayoutEffects = instance.pendingLayoutEffects = [];

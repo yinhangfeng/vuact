@@ -88,11 +88,13 @@ describe('React 19 upstream test synchronization', () => {
     writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMForm-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'refs-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMBrowser-test.js');
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMActivity-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
 
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
 
     expect(listRelativeFiles(stagingRoot).sort()).toEqual([
+      'react-dom/ReactDOMActivity-test.ts',
       'react-dom/ReactDOMBrowser-test.ts',
       'react-dom/ReactDOMForm-test.ts',
       'react-dom/refs-test.ts',
