@@ -230,7 +230,7 @@ describe('vuact-dom server public api', () => {
       target.writable.on('finish', () => resolve())
     );
     expect(target.html).toBe(
-      '<html><head>' +
+      '<!DOCTYPE html><html><head>' +
         '<link rel="preload" as="script" fetchPriority="low" nonce="abc" href="/main.js" integrity="sha256-x" crossorigin="anonymous"/>' +
         '<link rel="modulepreload" fetchPriority="low" nonce="abc" href="/entry.mjs"/>' +
         '</head><body><div>app</div>' +
@@ -268,6 +268,7 @@ describe('vuact-dom server public api', () => {
       onShellError,
     });
     stream.abort(new Error('cancelled'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onShellError).toHaveBeenCalledTimes(1);
     expect(String(onShellError.mock.calls[0][0])).toContain('cancelled');

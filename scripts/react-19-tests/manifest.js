@@ -163,6 +163,19 @@ export const REACT_19_SUITES = Object.freeze([
       'reader cancellation',
     ],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzServerNode-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx',
+    capabilities: [
+      'renderToPipeableStream',
+      'Node renderToReadableStream',
+      'streaming Suspense',
+      'pipeable abort',
+      'destination stream errors',
+    ],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -288,6 +301,13 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerBrowser-test.tsx',
     capability:
       'renderToReadableStream, streaming Suspense, stream abort, reader cancellation',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMFizzServerNode-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx',
+    capability:
+      'renderToPipeableStream, Node renderToReadableStream, streaming Suspense, pipeable abort, destination stream errors',
   },
 ]);
 

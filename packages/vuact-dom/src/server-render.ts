@@ -733,6 +733,8 @@ export interface ServerStreamSession {
   shell: Promise<string>;
   final: Promise<string>;
   cancel: () => void;
+  cancelSilently: () => void;
+  abort: (reason?: unknown) => void;
 }
 
 export function createServerStreamSession(
@@ -842,6 +844,24 @@ export function createServerStreamSession(
     resolveFinalOnce(shellHTML);
   };
 
+  const cancelSilently = () => {
+    if (canceled || finalResolved) {
+      return;
+    }
+    canceled = true;
+    cancelSignal.abort(
+      new Error('The render was aborted by the server without a reason.')
+    );
+    resolveFinalOnce(shellHTML);
+  };
+
+  const abort = (reason?: unknown) => {
+    if (canceled || finalResolved || cancelSignal.aborted) {
+      return;
+    }
+    cancelSignal.abort(reason);
+  };
+
   const finalizeStreamHTML = (html: string) =>
     finalizeServerHTML(html, false, true, true);
 
@@ -854,8 +874,43 @@ export function createServerStreamSession(
     return { html, errors, pending: state.pendingEntries };
   };
 
-  (async () => {
+  const processPendingAbort = async (
+    pending: SSRPendingEntry[],
+    hasRootPending: boolean
+  ) => {
+    state.abortHandled = true;
+    const abortReason = getAbortReason(signal);
+    await Promise.resolve();
+    await Promise.resolve();
+    if (canceled) {
+      return 'canceled';
+    }
+    for (const entry of pending) {
+      notifyError(entry.rejected ? entry.reason : abortReason);
+      if (entry.boundaryId >= 0) {
+        state.suspended.add(entry.boundaryId);
+        state.tempSuspended!.delete(entry.boundaryId);
+        state.errored!.delete(entry.boundaryId);
+      }
+    }
+    if (hasRootPending) {
+      fatalReported = true;
+      throw abortReason;
+    }
+    return 'rerender';
+  };
+
+  Promise.resolve().then(async () => {
     try {
+      if (canceled) {
+        return;
+      }
+      if (signal.aborted) {
+        const reason = getAbortReason(signal);
+        notifyError(reason);
+        fatalReported = true;
+        throw reason;
+      }
       for (let pass = 0; pass < MAX_SSR_SUSPENSE_PASSES; pass++) {
         if (canceled) {
           return;
@@ -896,49 +951,54 @@ export function createServerStreamSession(
           }
         }
 
-        if (boundaryPendingIds.length > 0 && !shellResolved) {
+        const probedBoundaryIds: number[] = [];
+        if (
+          boundaryPendingIds.length > 0 &&
+          !shellResolved &&
+          !hasRootPending
+        ) {
           for (const id of boundaryPendingIds) {
             state.tempSuspended!.add(id);
+            probedBoundaryIds.push(id);
           }
-          const probe = await runPass();
-          if (canceled) {
-            return;
-          }
-          if (probe.errors.length > 0) {
-            throw probe.errors[0];
+          let probe = await runPass();
+          for (
+            let probePass = 0;
+            probePass < MAX_SSR_SUSPENSE_PASSES;
+            probePass++
+          ) {
+            if (canceled) {
+              return;
+            }
+            if (probe.errors.length > 0) {
+              throw probe.errors[0];
+            }
+            let addedBoundary = false;
+            for (const entry of probe.pending) {
+              pending.push(entry);
+              const id = entry.boundaryId;
+              if (id >= 0 && !state.tempSuspended!.has(id)) {
+                state.tempSuspended!.add(id);
+                probedBoundaryIds.push(id);
+                addedBoundary = true;
+              }
+            }
+            if (!addedBoundary) {
+              break;
+            }
+            probe = await runPass();
           }
           const candidate = finalizeStreamHTML(probe.html);
           resolveShellOnce(candidate);
         }
 
         if (signal.aborted && !state.abortHandled) {
-          state.abortHandled = true;
-          const abortReason = getAbortReason(signal);
-          await Promise.resolve();
-          await Promise.resolve();
-          if (canceled) {
+          const abortResult = await processPendingAbort(
+            pending,
+            hasRootPending
+          );
+          if (abortResult === 'canceled') {
             return;
-          }
-          if (hasRootPending || boundaryPendingIds.length === 0) {
-            notifyError(abortReason);
-            fatalReported = true;
-            throw abortReason;
-          }
-          const entriesByBoundary = new Map<number, SSRPendingEntry[]>();
-          for (const entry of pending) {
-            if (entry.boundaryId < 0) {
-              continue;
-            }
-            const list = entriesByBoundary.get(entry.boundaryId) || [];
-            list.push(entry);
-            entriesByBoundary.set(entry.boundaryId, list);
-          }
-          for (const [id, entries] of entriesByBoundary) {
-            const rejectedEntry = entries.find((entry) => entry.rejected);
-            notifyError(rejectedEntry ? rejectedEntry.reason : abortReason);
-            state.suspended.add(id);
-            state.tempSuspended!.delete(id);
-            state.errored!.delete(id);
           }
           continue;
         }
@@ -948,42 +1008,19 @@ export function createServerStreamSession(
           return;
         }
         if (waitResult === 'aborted') {
-          // The signal may have become aborted after we passed the checks
-          // above. Handle it the same way as the synchronous abort branch.
           if (!state.abortHandled) {
-            state.abortHandled = true;
-            const abortReason = getAbortReason(signal);
-            await Promise.resolve();
-            await Promise.resolve();
-            if (canceled) {
+            const abortResult = await processPendingAbort(
+              pending,
+              hasRootPending
+            );
+            if (abortResult === 'canceled') {
               return;
-            }
-            if (hasRootPending || boundaryPendingIds.length === 0) {
-              notifyError(abortReason);
-              fatalReported = true;
-              throw abortReason;
-            }
-            const entriesByBoundary = new Map<number, SSRPendingEntry[]>();
-            for (const entry of pending) {
-              if (entry.boundaryId < 0) {
-                continue;
-              }
-              const list = entriesByBoundary.get(entry.boundaryId) || [];
-              list.push(entry);
-              entriesByBoundary.set(entry.boundaryId, list);
-            }
-            for (const [id, entries] of entriesByBoundary) {
-              const rejectedEntry = entries.find((entry) => entry.rejected);
-              notifyError(rejectedEntry ? rejectedEntry.reason : abortReason);
-              state.suspended.add(id);
-              state.tempSuspended!.delete(id);
-              state.errored!.delete(id);
             }
             continue;
           }
         }
 
-        for (const id of boundaryPendingIds) {
+        for (const id of probedBoundaryIds) {
           state.tempSuspended!.delete(id);
         }
         const reportedErrorBoundaries = new Set<number>();
@@ -1022,7 +1059,7 @@ export function createServerStreamSession(
         rejectFinal(error);
       }
     }
-  })();
+  });
 
-  return { shell, final, cancel };
+  return { shell, final, cancel, cancelSilently, abort };
 }
