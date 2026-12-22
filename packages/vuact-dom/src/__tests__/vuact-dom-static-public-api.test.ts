@@ -58,13 +58,15 @@ describe('vuact-dom static and browser server public api', () => {
       bootstrapModules: ['/init.mjs'],
     };
     const webResult = await prerender(element, options);
-    await expect(readReadableStream(webResult.prelude)).resolves.toBe(
-      '<div>app</div><script>INIT();</script><script src="/init.js" async=""></script><script type="module" src="/init.mjs" async=""></script>'
-    );
+    const expected =
+      '<link rel="preload" as="script" fetchPriority="low" href="/init.js"/>' +
+      '<link rel="modulepreload" fetchPriority="low" href="/init.mjs"/>' +
+      '<div>app</div><script id="_R_">INIT();</script>' +
+      '<script src="/init.js" async=""></script>' +
+      '<script type="module" src="/init.mjs" async=""></script>';
+    await expect(readReadableStream(webResult.prelude)).resolves.toBe(expected);
     const nodeResult = await prerenderToNodeStream(element, options);
-    await expect(collectNodeStream(nodeResult.prelude)).resolves.toBe(
-      '<div>app</div><script>INIT();</script><script src="/init.js" async=""></script><script type="module" src="/init.mjs" async=""></script>'
-    );
+    await expect(collectNodeStream(nodeResult.prelude)).resolves.toBe(expected);
   });
 
   it('invokes onError and rejects when prerender fails', async () => {
@@ -109,7 +111,17 @@ describe('vuact-dom static and browser server public api', () => {
     });
     await stream.allReady;
     await expect(readReadableStream(stream)).resolves.toBe(
-      '<p>edge</p><script src="/edge.js" async=""></script>'
+      '<link rel="preload" as="script" fetchPriority="low" href="/edge.js"/>' +
+        '<p>edge</p><script src="/edge.js" async=""></script>'
+    );
+  });
+
+  it('emits doctype and an empty head for html document roots', async () => {
+    const result = await prerender(
+      createElement('html', null, createElement('body', null, 'hello'))
+    );
+    await expect(readReadableStream(result.prelude)).resolves.toBe(
+      '<!DOCTYPE html><html><head></head><body>hello</body></html>'
     );
   });
 
