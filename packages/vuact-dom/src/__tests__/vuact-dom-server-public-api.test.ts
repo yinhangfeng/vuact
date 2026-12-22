@@ -230,7 +230,11 @@ describe('vuact-dom server public api', () => {
       target.writable.on('finish', () => resolve())
     );
     expect(target.html).toBe(
-      '<html><body><div>app</div><script nonce="abc">window.__DATA__=1</script>' +
+      '<html><head>' +
+        '<link rel="preload" as="script" fetchPriority="low" nonce="abc" href="/main.js" integrity="sha256-x" crossorigin="anonymous"/>' +
+        '<link rel="modulepreload" fetchPriority="low" nonce="abc" href="/entry.mjs"/>' +
+        '</head><body><div>app</div>' +
+        '<script nonce="abc" id="_R_">window.__DATA__=1</script>' +
         '<script src="/main.js" nonce="abc" integrity="sha256-x" crossorigin="anonymous" async=""></script>' +
         '<script type="module" src="/entry.mjs" nonce="abc" async=""></script></body></html>'
     );
@@ -287,7 +291,8 @@ describe('vuact-dom server public api', () => {
     }
     html += decoder.decode();
     expect(html).toBe(
-      '<article>web stream</article><script src="/app.js" async=""></script>'
+      '<link rel="preload" as="script" fetchPriority="low" href="/app.js"/>' +
+        '<article>web stream</article><script src="/app.js" async=""></script>'
     );
   });
 

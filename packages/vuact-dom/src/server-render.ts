@@ -57,6 +57,55 @@ function renderBootstrapScriptTag(
   return `<script${attrs}></script>`;
 }
 
+function renderBootstrapPreloadTag(
+  descriptor: string | BootstrapScriptDescriptor,
+  options: BootstrapStreamOptions,
+  module: boolean
+) {
+  const normalized =
+    typeof descriptor === 'string' ? { src: descriptor } : descriptor;
+  if (!normalized || typeof normalized.src !== 'string') {
+    return '';
+  }
+  let attrs = module
+    ? ' rel="modulepreload" fetchPriority="low"'
+    : ' rel="preload" as="script" fetchPriority="low"';
+  if (options.nonce) {
+    attrs += ` nonce="${escapeHtmlAttribute(options.nonce)}"`;
+  }
+  attrs += ` href="${escapeHtmlAttribute(normalized.src)}"`;
+  if (normalized.integrity) {
+    attrs += ` integrity="${escapeHtmlAttribute(normalized.integrity)}"`;
+  }
+  if (normalized.crossOrigin) {
+    attrs += ` crossorigin="${escapeHtmlAttribute(normalized.crossOrigin)}"`;
+  }
+  return `<link${attrs}/>`;
+}
+
+function renderBootstrapPreloads(options: BootstrapStreamOptions): string {
+  const preloads: string[] = [];
+  for (const script of options.bootstrapScripts || []) {
+    preloads.push(renderBootstrapPreloadTag(script, options, false));
+  }
+  for (const module of options.bootstrapModules || []) {
+    preloads.push(renderBootstrapPreloadTag(module, options, true));
+  }
+  return preloads.join('');
+}
+
+function injectBootstrapPreloads(html: string, preloads: string): string {
+  if (!preloads) {
+    return html;
+  }
+  const headOpen = /<head(?:\s[^>]*)?>/i.exec(html);
+  if (headOpen) {
+    const insertAt = headOpen.index + headOpen[0].length;
+    return html.slice(0, insertAt) + preloads + html.slice(insertAt);
+  }
+  return preloads + html;
+}
+
 export function appendBootstrapScripts(
   html: string,
   options?: BootstrapStreamOptions
@@ -65,11 +114,14 @@ export function appendBootstrapScripts(
     return html;
   }
   const tags: string[] = [];
+  const shellId = `_${(options as any).identifierPrefix || ''}R_`;
   if (options.bootstrapScriptContent) {
     const nonce = options.nonce
       ? ` nonce="${escapeHtmlAttribute(options.nonce)}"`
       : '';
-    tags.push(`<script${nonce}>${options.bootstrapScriptContent}</script>`);
+    tags.push(
+      `<script${nonce} id="${escapeHtmlAttribute(shellId)}">${options.bootstrapScriptContent}</script>`
+    );
   }
   for (const script of options.bootstrapScripts || []) {
     tags.push(renderBootstrapScriptTag(script, options, false));
@@ -80,12 +132,20 @@ export function appendBootstrapScripts(
   if (tags.length === 0) {
     return html;
   }
+  const withPreloads = injectBootstrapPreloads(
+    html,
+    renderBootstrapPreloads(options)
+  );
   const markup = tags.join('');
-  const bodyCloseIndex = html.lastIndexOf('</body>');
+  const bodyCloseIndex = withPreloads.lastIndexOf('</body>');
   if (bodyCloseIndex !== -1) {
-    return html.slice(0, bodyCloseIndex) + markup + html.slice(bodyCloseIndex);
+    return (
+      withPreloads.slice(0, bodyCloseIndex) +
+      markup +
+      withPreloads.slice(bodyCloseIndex)
+    );
   }
-  return html + markup;
+  return withPreloads + markup;
 }
 
 interface SSRSuspenseState {
@@ -144,6 +204,29 @@ function findTagEnd(html: string, start: number): number {
  * - Void elements self-close (<img/>).
  * - Vue's adjacent text comment separators (<!-- -->) are preserved.
  */
+function ensureDocumentRoot(html: string, includeDoctype: boolean): string {
+  const lower = html.toLowerCase();
+  if (!/^<html(?:\s|>)/.test(lower)) {
+    return html;
+  }
+  let result = html;
+  if (includeDoctype && !lower.startsWith('<!doctype html>')) {
+    result = '<!DOCTYPE html>' + result;
+  }
+  const htmlIndex = result.toLowerCase().indexOf('<html');
+  const htmlOpenEnd = findTagEnd(result, htmlIndex);
+  if (htmlOpenEnd !== -1) {
+    const afterHtmlOpen = result.slice(htmlOpenEnd + 1);
+    if (!/^\s*<head(?:\s|>)/i.test(afterHtmlOpen)) {
+      result =
+        result.slice(0, htmlOpenEnd + 1) +
+        '<head></head>' +
+        result.slice(htmlOpenEnd + 1);
+    }
+  }
+  return result;
+}
+
 export function finalizeServerHTML(
   html: string,
   stripTextSeparators = false
@@ -225,7 +308,7 @@ export function finalizeServerHTML(
   ) {
     return '';
   }
-  return out;
+  return ensureDocumentRoot(out, stripTextSeparators);
 }
 
 function createServerRoot(

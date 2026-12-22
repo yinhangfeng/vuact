@@ -24,7 +24,7 @@ export function renderToStaticMarkup(
   element: ReactNode,
   options?: ServerOptions
 ): string {
-  return renderServerSync(element, options);
+  return renderServerSync(element, options, true);
 }
 
 export function renderToReadableStream(
