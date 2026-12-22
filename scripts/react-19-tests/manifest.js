@@ -116,6 +116,24 @@ export const REACT_19_SUITES = Object.freeze([
   },
   {
     packageName: 'react-dom',
+    sourceFile: 'ReactClassComponentPropResolutionFizz-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactClassComponentPropResolutionFizz-test.tsx',
+    capabilities: ['class component prop resolution during Fizz hydration'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMUseId-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMUseId-test.tsx',
+    capabilities: [
+      'useId tree ids',
+      'useId hydration',
+      'SuspenseList hydration',
+    ],
+  },
+  {
+    packageName: 'react-dom',
     sourceFile: 'ReactServerRendering-test.js',
     destination:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRendering-test.tsx',
@@ -356,6 +374,19 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMHostComponentTransitions-test.tsx',
     capability: 'HostSingleton, resource transitions',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactClassComponentPropResolutionFizz-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactClassComponentPropResolutionFizz-test.tsx',
+    capability: 'class component prop resolution during Fizz hydration',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMUseId-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMUseId-test.tsx',
+    capability: 'useId tree ids, hydration, SuspenseList',
   },
   {
     upstream: 'packages/react-dom/src/__tests__/ReactServerRendering-test.js',
@@ -652,6 +683,18 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
     ],
     reason:
       '最终错误边界和 action 队列行为继续由执行用例验证；Vue 错误边界只渲染一次，不复刻 Fiber 的错误 replay 次数。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMUseId-test.tsx',
+    caseNames: [
+      'Supports SuspenseList (reveal order "backwards") with a single child in a list of many',
+      'Supports SuspenseList (reveal order "backwards")',
+      'inserting/deleting siblings outside a dehydrated Suspense boundary',
+      'inserting/deleting siblings inside a dehydrated Suspense boundary',
+    ],
+    reason:
+      '本地用例保留 Vue 递归水合语义：不输出 upstream Fizz 空 legacy-backwards 行的尾部文本分隔注释，不复制 legacy-backwards 水合顺序 bug，且水合是 eager 的（ref 立即绑定，而非 Fiber selective hydration 延迟绑定）；服务端使用树形 id、DOM 快照和兄弟节点换序复用均按本地行为断言。',
   },
 ]);
 

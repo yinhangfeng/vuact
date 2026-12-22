@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Fragment as VueFragment, Teleport, isVNode } from 'vue';
 import { Fragment, createElement, vueToReact } from 'vuact';
 import { elementToVNode } from '../element-to-vnode';
+import { ANCHORLESS_FRAGMENT_TYPE } from '../anchorless-fragment';
 import { REACT_PORTAL_TYPE } from '../symbols';
 
 describe('elementToVNode', () => {
@@ -45,7 +46,7 @@ describe('elementToVNode', () => {
     expect((element as any)._$vnode_props).toBe(vnode.props);
   });
 
-  it('converts Fragment children into Vue Fragment VNodes', () => {
+  it('converts Fragment children into anchorless client Fragment VNodes', () => {
     const element = createElement(
       Fragment,
       { key: 'group' },
@@ -56,12 +57,25 @@ describe('elementToVNode', () => {
 
     const vnode = elementToVNode(element as any);
 
-    expect(vnode.type).toBe(VueFragment);
+    expect(vnode.type).toBe(ANCHORLESS_FRAGMENT_TYPE);
     expect(vnode.props).toMatchObject({ key: 'group' });
-    expect(vnode.children).toHaveLength(3);
+    expect(vnode.children).toHaveLength(2);
     expect(vnode.children[0].type).toBe('span');
-    expect(vnode.children[1]).toBe('');
-    expect(vnode.children[2].type).toBe('b');
+    expect(vnode.children[1].type).toBe('b');
+  });
+
+  it('keeps Vue Fragment VNodes when serializing for SSR', () => {
+    const element = createElement(
+      Fragment,
+      null,
+      createElement('span', null, 'A')
+    );
+
+    const vnode = elementToVNode(element as any, undefined, {
+      isSSR: true,
+    } as any);
+
+    expect(vnode.type).toBe(VueFragment);
   });
 
   it('converts React portal objects into Vue Teleport VNodes', () => {

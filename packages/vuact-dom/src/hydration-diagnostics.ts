@@ -510,12 +510,17 @@ function collectVNodeHydrationArtifactsInternal(
     };
     return { snapshots: [snapshot], display: [display] };
   }
-  if (typeDesc.includes('Fragment') || typeDesc.includes('v-fgt')) {
+  if (
+    (type as any)?.__vuactAnchorlessFragment === true ||
+    typeDesc.includes('Fragment') ||
+    typeDesc.includes('v-fgt')
+  ) {
     return collectVNodeHydrationArtifactsInternal(
       vnode.children,
       seen,
       owners,
-      rawPropsOverride
+      rawPropsOverride,
+      suppressedHosts
     );
   }
   if (typeDesc.includes('Teleport')) {

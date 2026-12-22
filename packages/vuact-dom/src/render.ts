@@ -6,12 +6,15 @@ import {
   createApp,
   getCurrentInstance,
   type AppContext,
+  Static,
 } from 'vue';
 import {
   reactToVue,
   useConfigProvider,
   getComponentStackFromVueInstance,
   getRootOptionsFromVueInstance,
+  beginHydrationIdScope,
+  endHydrationIdScope,
   type VuactConfig,
 } from 'vuact';
 import type { Container, Renderer } from 'react-dom';
@@ -131,6 +134,206 @@ export function resolveRootNamespace(container: Container | null) {
   if (namespaceURI === 'http://www.w3.org/2000/svg') return 'svg';
   if (namespaceURI === 'http://www.w3.org/1998/Math/MathML') return 'mathml';
   return undefined;
+}
+
+function addDomDescendants(node: Node, keep: Set<Node>) {
+  if (node.nodeType === 1) {
+    const children = (node as Element).querySelectorAll('*');
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i];
+      if (child.firstChild == null) {
+        keep.add(child);
+      }
+    }
+    let current: Node | null = node.firstChild;
+    while (current) {
+      keep.add(current);
+      current = current.nextSibling;
+    }
+  }
+}
+
+function collectLiveHydrationNodes(
+  vnode: any,
+  keep: Set<Node>,
+  visited: Set<any>
+) {
+  if (!vnode || typeof vnode !== 'object') {
+    return;
+  }
+  if (Array.isArray(vnode)) {
+    for (const child of vnode) {
+      collectLiveHydrationNodes(child, keep, visited);
+    }
+    return;
+  }
+  if (visited.has(vnode)) {
+    return;
+  }
+  visited.add(vnode);
+  if (vnode.el && vnode.el.nodeType) {
+    keep.add(vnode.el);
+  }
+  if (vnode.anchor && vnode.anchor.nodeType) {
+    keep.add(vnode.anchor);
+  }
+  if (vnode.component) {
+    collectLiveHydrationNodes(vnode.component.subTree, keep, visited);
+  }
+  if (vnode.type === Static) {
+    let node = vnode.el;
+    const end = vnode.anchor;
+    while (node) {
+      keep.add(node);
+      if (node === end) break;
+      node = node.nextSibling;
+    }
+    return;
+  }
+  const children = vnode.children;
+  if (Array.isArray(children)) {
+    for (const child of children) {
+      collectLiveHydrationNodes(child, keep, visited);
+    }
+  } else if (vnode.el && vnode.el.nodeType === 1) {
+    // Text / innerHTML host children are not represented as child vnodes.
+    let current: Node | null = vnode.el.firstChild;
+    while (current) {
+      keep.add(current);
+      if (current.nodeType === 1) {
+        addDomDescendants(current as Element, keep);
+      }
+      current = current.nextSibling;
+    }
+  }
+}
+
+function pruneUnreferencedDom(node: Node, keep: Set<Node>, isRoot: boolean) {
+  let child = node.firstChild;
+  while (child) {
+    const next = child.nextSibling;
+    if (!keep.has(child)) {
+      node.removeChild(child);
+    } else if (child.nodeType === 1) {
+      pruneUnreferencedDom(child, keep, false);
+    }
+    child = next;
+  }
+}
+
+function renameHydrationFragmentMarkers(container: Node): () => void {
+  const changed: Array<{ node: Comment; data: string }> = [];
+  const walk = (parent: Node) => {
+    const stack: Comment[] = [];
+    let child = parent.firstChild;
+    while (child) {
+      if (child.nodeType === 8) {
+        const comment = child as Comment;
+        if (comment.data === '$') {
+          stack.push(comment);
+        } else if (comment.data === '/$') {
+          if (stack.length > 0) {
+            const open = stack.pop()!;
+            changed.push({ node: open, data: '$' });
+            changed.push({ node: comment, data: '/$' });
+            open.data = '[';
+            comment.data = ']';
+          }
+        }
+      } else if (child.nodeType === 1) {
+        walk(child);
+      }
+      child = child.nextSibling;
+    }
+  };
+  walk(container);
+  let restored = false;
+  return () => {
+    if (restored) {
+      return;
+    }
+    restored = true;
+    for (const entry of changed) {
+      entry.node.data = entry.data;
+    }
+  };
+}
+
+function cleanupHydrationDom(
+  rootVnode: any,
+  container: Node | null,
+  preservedComments?: Set<Node>
+) {
+  if (!container) {
+    return;
+  }
+  const liveRoot = (container as any)._vnode || rootVnode;
+  const keep = new Set<Node>([container]);
+  collectLiveHydrationNodes(liveRoot, keep, new Set());
+  if (preservedComments) {
+    for (const comment of preservedComments) {
+      keep.add(comment);
+    }
+  }
+  pruneUnreferencedDom(container, keep, true);
+}
+
+function prepareHydrationTextSeparators(
+  container: Node,
+  preserved: Set<Node>
+): () => void {
+  const groups = new Map<
+    Node,
+    { parent: Node; start: Node; comments: Comment[] }
+  >();
+  const walk = (parent: Node) => {
+    let child = parent.firstChild;
+    while (child) {
+      if (child.nodeType === 1) {
+        walk(child);
+        child = child.nextSibling;
+        continue;
+      }
+      if (child.nodeType === 8 && (child as Comment).data === ' ') {
+        const comment = child as Comment;
+        preserved.add(comment);
+        const left = comment.previousSibling;
+        const right = comment.nextSibling;
+        if (left && left.nodeType === 3 && right && right.nodeType === 3) {
+          (left as Text).data += (right as Text).data;
+          let group = groups.get(left);
+          if (!group) {
+            group = { parent, start: left, comments: [] };
+            groups.set(left, group);
+          }
+          group.comments.push(comment);
+          parent.removeChild(comment);
+          parent.removeChild(right);
+          child = left.nextSibling;
+          continue;
+        }
+      }
+      child = child.nextSibling;
+    }
+  };
+  walk(container);
+  let restored = false;
+  return () => {
+    if (restored) {
+      return;
+    }
+    restored = true;
+    for (const group of groups.values()) {
+      let target = group.start.nextSibling;
+      for (const comment of group.comments) {
+        if (!target || target.parentNode !== group.parent) {
+          break;
+        }
+        group.parent.insertBefore(comment, target);
+        target = target.nextSibling;
+      }
+    }
+  };
 }
 
 function syncHydratedFormActionProps(vnode: any) {
@@ -339,9 +542,29 @@ export function _render(
     const serverSnapshot = container
       ? captureHydrationSnapshot(container as Node)
       : null;
+    const hydrationPreservedComments = new Set<Node>();
     const serverTextLayouts = new Map<Element, ServerTextLayoutEntry[]>();
     if (container && (container as Node).nodeType === 1) {
       captureServerTextLayouts(container as Element, serverTextLayouts);
+    }
+    const restoreHydrationMarkers = container
+      ? renameHydrationFragmentMarkers(container as Node)
+      : null;
+    const restoreHydrationTextSeparators = container
+      ? prepareHydrationTextSeparators(
+          container as Node,
+          hydrationPreservedComments
+        )
+      : null;
+    let hydrationMarkersRestored = false;
+    const restoreHydrationMarkerComments = () => {
+      if (!hydrationMarkersRestored) {
+        hydrationMarkersRestored = true;
+        restoreHydrationTextSeparators?.();
+        restoreHydrationMarkers?.();
+      }
+    };
+    if (container && (container as Node).nodeType === 1) {
       const elements = [container as Element].concat(
         Array.from((container as Element).querySelectorAll('*'))
       );
@@ -372,12 +595,39 @@ export function _render(
         originalConsoleError.apply(console, args as any);
       };
       let hydrateResult: any;
+      let hydrationIdScopeOpen = false;
       try {
-        hydrateResult = vHydrate(root as any, container as any);
-      } finally {
-        console.error = originalConsoleError;
+        beginHydrationIdScope();
+        hydrationIdScopeOpen = true;
+        try {
+          hydrateResult = vHydrate(root as any, container as any);
+        } finally {
+          console.error = originalConsoleError;
+        }
+        if (!hydrateResult || typeof hydrateResult.then !== 'function') {
+          endHydrationIdScope();
+          hydrationIdScopeOpen = false;
+          restoreHydrationMarkerComments();
+        }
+      } catch (err) {
+        if (hydrationIdScopeOpen) {
+          endHydrationIdScope();
+          hydrationIdScopeOpen = false;
+        }
+        restoreHydrationMarkerComments();
+        throw err;
       }
       const finishHydration = () => {
+        if (hydrationIdScopeOpen) {
+          endHydrationIdScope();
+          hydrationIdScopeOpen = false;
+        }
+        restoreHydrationMarkerComments();
+        cleanupHydrationDom(
+          root,
+          (container as Node) ?? null,
+          hydrationPreservedComments
+        );
         syncHydratedFormActionProps(root);
         const ownerDocument =
           (container as Node | null)?.ownerDocument ??
@@ -418,6 +668,11 @@ export function _render(
         Promise.resolve().then(finishHydration);
       }
       if (container) {
+        cleanupHydrationDom(
+          root,
+          container as Node,
+          hydrationPreservedComments
+        );
         const suppressedHosts: SuppressedHostArtifact[] = [];
         const artifacts = captureVNodeHydrationArtifacts(root, suppressedHosts);
         restoreSuppressedHydrationDoms(suppressedHosts, serverTextLayouts);

@@ -12,6 +12,8 @@ import { REACT_FRAGMENT_TYPE } from './symbols';
 import { setRef } from './ref';
 import { useRenderContext } from './render-context';
 import { injectActivityHidden } from './activity';
+import { useConfig } from './config';
+import { createAnchorlessFragment } from './anchorless-fragment';
 
 function Fragment(props: any) {
   return props.children;
@@ -72,6 +74,7 @@ const VuactFragmentComponent = defineComponent({
   setup(props, { slots }) {
     const vInstance = getCurrentInstance()!;
     const renderContext = useRenderContext();
+    const config = useConfig();
     const activityHidden = injectActivityHidden();
     const host: VuactFragmentHost = {
       getSubTree: () => vInstance.subTree,
@@ -152,7 +155,11 @@ const VuactFragmentComponent = defineComponent({
           runCommit(() => attachRef(nextRef));
         }
       }
-      return slots.default?.();
+      const result = slots.default?.();
+      if (!config?.isSSR && Array.isArray(result)) {
+        return createAnchorlessFragment(result);
+      }
+      return result;
     };
   },
 });

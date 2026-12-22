@@ -21,6 +21,8 @@ import { isOn, processEventProp } from './event';
 import { reactRefToVueRef } from './ref';
 import type { RenderContext } from './render-context';
 import { Fragment, VuactFragment } from './fragment';
+import { createAnchorlessFragment } from './anchorless-fragment';
+import { syncComponentVNodeEl } from './component-el';
 import { VuactActivity, VuactLegacyHidden } from './activity';
 import { VuactViewTransition } from './view-transition';
 import { VuactSuspenseList } from './suspense';
@@ -42,6 +44,11 @@ import type {
 import type { VuactConfig } from './config';
 import { isThenable, resolveThenable } from './thenable';
 import { readContext, isContext } from './context';
+import {
+  getActiveTreeContext,
+  pushTreeContext,
+  withTreeContext,
+} from './id-context';
 import {
   domComponentsRegistry,
   documentSingletonComponents,
@@ -76,16 +83,29 @@ export function elementToVNode(
 
     if (element._$vue_vnode) {
       // element 是由 vnode 转换过来的，且没被修改，直接返回原始 vnode
-      return element._$vue_vnode;
+      const vnode = element._$vue_vnode;
+      if (!(vnode as any).__vuactTreeContext) {
+        (vnode as any).__vuactTreeContext = getActiveTreeContext();
+      }
+      return vnode;
     }
 
     if (Array.isArray(element)) {
       if (__DEV__) {
         (globalThis as any).__VUACT_BENCH_RECORD__?.('elementToVNode.array');
       }
-      const mapped = element.map((ele) =>
-        elementToVNode(ele, renderContext, config, activeVTState)
-      );
+      const baseContext = getActiveTreeContext();
+      const totalChildren = element.length;
+      const mapped = element
+        .map((ele, index) =>
+          withTreeContext(
+            pushTreeContext(baseContext, totalChildren, index),
+            () => elementToVNode(ele, renderContext, config, activeVTState)
+          )
+        )
+        .filter(
+          (child) => child != null && child !== '' && typeof child !== 'boolean'
+        );
       return config?.isSSR ? insertSSRTextSeparators(mapped) : mapped;
     }
 
@@ -96,12 +116,22 @@ export function elementToVNode(
       }
       const iterator = iteratorFn.call(element);
       let step;
-      const result: any[] = [];
+      const values: any[] = [];
       while (!(step = iterator.next()).done) {
-        result.push(
-          elementToVNode(step.value, renderContext, config, activeVTState)
-        );
+        values.push(step.value);
       }
+      const baseContext = getActiveTreeContext();
+      const totalChildren = values.length;
+      const result = values
+        .map((value, index) =>
+          withTreeContext(
+            pushTreeContext(baseContext, totalChildren, index),
+            () => elementToVNode(value, renderContext, config, activeVTState)
+          )
+        )
+        .filter(
+          (child) => child != null && child !== '' && typeof child !== 'boolean'
+        );
       return config?.isSSR ? insertSSRTextSeparators(result) : result;
     }
 
@@ -735,6 +765,14 @@ function fragmentElementToVNode(
     });
   }
 
+  if (!config?.isSSR) {
+    if (Object.keys(props).length === 0) {
+      return createAnchorlessFragment(children);
+    }
+    if (Object.keys(props).length === 1 && props.key != null) {
+      return createAnchorlessFragment(children, element.key);
+    }
+  }
   if (Object.keys(props).length === 0) {
     return createVNode(VFragment, null, children);
   }
@@ -768,12 +806,17 @@ function reactPropToSlot(
   renderContext?: RenderContext,
   config?: VuactConfig
 ) {
+  const treeContext = getActiveTreeContext();
   if (typeof prop === 'function') {
     return (...args: any[]) => {
-      return elementToVNode(prop(...args), renderContext, config);
+      return withTreeContext(treeContext, () =>
+        elementToVNode(prop(...args), renderContext, config)
+      );
     };
   }
-  const vnode = elementToVNode(prop, renderContext, config);
+  const vnode = withTreeContext(treeContext, () =>
+    elementToVNode(prop, renderContext, config)
+  );
   return () => vnode;
 }
 
@@ -782,8 +825,11 @@ function elementToSlot(
   renderContext?: RenderContext,
   config?: VuactConfig
 ) {
+  const treeContext = getActiveTreeContext();
   return () => {
-    return elementToVNode(element, renderContext, config);
+    return withTreeContext(treeContext, () =>
+      elementToVNode(element, renderContext, config)
+    );
   };
 }
 
@@ -861,6 +907,7 @@ function vueComponentElementToVNode(
   }
 
   const vnode = createVNode(type, vnodeProps, slots);
+  (vnode as any).__vuactTreeContext = getActiveTreeContext();
   Object.defineProperty(vnode, '__vuactReactProps', {
     value: props,
     configurable: true,
@@ -868,7 +915,7 @@ function vueComponentElementToVNode(
   if (config?.isSSR) {
     attachVNodeSSRVTState(vnode, ssrVTState);
   }
-  return vnode;
+  return vnode.shapeFlag & 6 ? syncComponentVNodeEl(vnode) : vnode;
 }
 
 function reactComponentElementToVNode(
@@ -892,6 +939,7 @@ function reactComponentElementToVNode(
         : 'reactComponentElementToVNode.cacheMiss'
     );
   }
+  const treeContext = getActiveTreeContext();
   const vnode = createVNode(
     reactToVue(element.type),
     element.key != null
@@ -901,10 +949,11 @@ function reactComponentElementToVNode(
         }
       : { $element: element }
   );
+  (vnode as any).__vuactTreeContext = treeContext;
   if (ssrVTState !== undefined) {
     attachVNodeSSRVTState(vnode, ssrVTState);
   }
-  return vnode;
+  return syncComponentVNodeEl(vnode);
 }
 
 function _createVNode(type: any, props: any, children: any, ref: any) {

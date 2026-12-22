@@ -37,6 +37,8 @@ import type {
   VuactComponentInternalInstance,
 } from './types';
 import { Fragment } from './fragment';
+import { createAnchorlessFragment } from './anchorless-fragment';
+import { syncComponentVNodeEl } from './component-el';
 import {
   isInTransitionUpdateTree,
   markTransitionSuspensePending,
@@ -533,7 +535,7 @@ const VSuspense = defineComponent({
             ) {
               const content = createStaticVNode(entry.html, 1);
               let contentNode: any = content;
-              if (ssrSuspenseState.wasPending?.has(id) || ssrListContext) {
+              if (!props.noFallback && id >= 0) {
                 contentNode = [
                   createCommentVNode('$'),
                   content,
@@ -634,8 +636,11 @@ const VSuspense = defineComponent({
             const res = renderContentSlot();
             children = Array.isArray(res) && res.length === 1 ? res[0] : res;
           }
-          if (id >= 0 && ssrSuspenseState.wasPending?.has(id)) {
-            if (ssrSuspenseState.streaming) {
+          if (id >= 0 && !props.noFallback) {
+            if (
+              ssrSuspenseState.wasPending?.has(id) &&
+              ssrSuspenseState.streaming
+            ) {
               return [
                 createCommentVNode('$B:' + id),
                 children,
@@ -665,16 +670,23 @@ const VSuspense = defineComponent({
         // Keep the same client subtree shape (KeepAlive + fallback slot
         // placeholder) so Vue hydration can reuse server markup. Wrapping with
         // KeepAlive does not add DOM nodes of its own.
-        return [
-          createVNode(KeepAlive, null, () =>
-            createVNode(
-              KeepAliveRoot,
-              { onReady: () => (hasContent = true) },
-              slots.default
+        const suspenseChildren = [
+          syncComponentVNodeEl(
+            createVNode(KeepAlive, null, () =>
+              syncComponentVNodeEl(
+                createVNode(
+                  KeepAliveRoot,
+                  { onReady: () => (hasContent = true) },
+                  slots.default
+                )
+              )
             )
           ),
           undefined,
         ];
+        return config?.isSSR
+          ? suspenseChildren
+          : createAnchorlessFragment(suspenseChildren);
       }
       if (props.noFallback) {
         // 在 VuactRootComponent 中使用
@@ -683,6 +695,9 @@ const VSuspense = defineComponent({
           const res = slots.default?.();
           if (Array.isArray(res) && res.length === 1) {
             return res[0];
+          }
+          if (!config?.isSSR && Array.isArray(res)) {
+            return createAnchorlessFragment(res);
           }
           return res;
         } catch (err) {
@@ -693,18 +708,22 @@ const VSuspense = defineComponent({
         }
       }
       if (!resourceChecker) {
-        return [
-          createVNode(
-            KeepAlive,
-            null,
-            suspended.value
-              ? undefined
-              : () =>
-                  createVNode(
-                    KeepAliveRoot,
-                    { onReady: () => (hasContent = true) },
-                    slots.default
-                  )
+        const suspenseChildren = [
+          syncComponentVNodeEl(
+            createVNode(
+              KeepAlive,
+              null,
+              suspended.value
+                ? undefined
+                : () =>
+                    syncComponentVNodeEl(
+                      createVNode(
+                        KeepAliveRoot,
+                        { onReady: () => (hasContent = true) },
+                        slots.default
+                      )
+                    )
+            )
           ),
           suspended.value
             ? elementToVNode(
@@ -715,6 +734,9 @@ const VSuspense = defineComponent({
               )
             : undefined,
         ];
+        return config?.isSSR
+          ? suspenseChildren
+          : createAnchorlessFragment(suspenseChildren);
       }
       const rawChildren = slots.default?.();
       const children = normalizeSuspenseChildren(rawChildren);
@@ -732,23 +754,30 @@ const VSuspense = defineComponent({
           ? committedChildren
           : children
         : children;
-      return [
-        createVNode(
-          KeepAlive,
-          null,
-          suspended.value || blockingResource
-            ? undefined
-            : () =>
-                createVNode(
-                  KeepAliveRoot,
-                  { onReady: () => (hasContent = true) },
-                  () => contentChildren
-                )
+      const suspenseChildren = [
+        syncComponentVNodeEl(
+          createVNode(
+            KeepAlive,
+            null,
+            suspended.value || blockingResource
+              ? undefined
+              : () =>
+                  syncComponentVNodeEl(
+                    createVNode(
+                      KeepAliveRoot,
+                      { onReady: () => (hasContent = true) },
+                      () => contentChildren
+                    )
+                  )
+          )
         ),
         suspended.value || blockingResource
           ? elementToVNode(props.fallback, renderContext, config)
           : undefined,
       ];
+      return config?.isSSR
+        ? suspenseChildren
+        : createAnchorlessFragment(suspenseChildren);
     };
   },
 });
@@ -763,10 +792,15 @@ const KeepAliveRoot = defineComponent({
     onReady: Function,
   },
   setup(props, { slots }) {
+    const config = useConfig();
     onMounted(() => props.onReady?.());
     return () => {
       // TODO elementToVnode 中 resolveThenable 发生错误处理
-      return slots.default?.();
+      const result = slots.default?.();
+      if (!config?.isSSR && Array.isArray(result)) {
+        return createAnchorlessFragment(result);
+      }
+      return result;
     };
   },
 });
@@ -883,6 +917,9 @@ const VSuspenseList = defineComponent({
           : children == null
             ? logger
             : [children, logger];
+      }
+      if (!config?.isSSR && Array.isArray(children)) {
+        return createAnchorlessFragment(children);
       }
       return children;
     };

@@ -8,6 +8,17 @@ export { vueToReact as v2r } from './vue-to-react';
 export * from './symbols';
 export { createBaseElement, cloneAndReplaceKey } from './element';
 export { elementToVNode } from './element-to-vnode';
+export {
+  ANCHORLESS_FRAGMENT_TYPE,
+  isAnchorlessFragmentVNode,
+  getFirstDomNode,
+  getLastDomNode,
+} from './anchorless-fragment';
+export {
+  beginHydrationIdScope,
+  endHydrationIdScope,
+  isHydratingIds,
+} from './id-context';
 export { vNodeToElement } from './vnode-to-element';
 export { isVuactComponentInstance } from './utils/vuact';
 export { useRenderContext, provideRendereContext } from './render-context';
