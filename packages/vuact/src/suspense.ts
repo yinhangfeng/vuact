@@ -82,6 +82,15 @@ const VSuspense = defineComponent({
     const suspenseInstance = getCurrentInstance();
     const renderContext = useRenderContext();
     const config = useConfig();
+    const ssrSuspenseState = (config as any)?.__vuactSSRSuspenseState as
+      | {
+          counter: number;
+          suspended: Set<number>;
+          changed: boolean;
+        }
+      | undefined;
+    const ssrBoundaryId =
+      config?.isSSR && ssrSuspenseState ? ssrSuspenseState.counter++ : -1;
     const suspended = shallowRef(false);
     const thenableSet = new Set<any>();
     let finishCallbacks: (() => void)[] = [];
@@ -170,6 +179,17 @@ const VSuspense = defineComponent({
     function onError(error: any, instance?: ComponentPublicInstance | null) {
       if (!isThenable(error)) {
         return;
+      }
+
+      if (config?.isSSR) {
+        if (ssrSuspenseState && ssrBoundaryId >= 0) {
+          if (!ssrSuspenseState.suspended.has(ssrBoundaryId)) {
+            ssrSuspenseState.suspended.add(ssrBoundaryId);
+            ssrSuspenseState.changed = true;
+          }
+        }
+        suspended.value = true;
+        return false;
       }
 
       const errorInstance =
@@ -274,6 +294,28 @@ const VSuspense = defineComponent({
 
     onErrorCaptured(onError);
     return () => {
+      if (config?.isSSR) {
+        if (
+          ssrSuspenseState &&
+          ssrBoundaryId >= 0 &&
+          ssrSuspenseState.suspended.has(ssrBoundaryId)
+        ) {
+          return elementToVNode(props.fallback, renderContext, config);
+        }
+        // Keep the same client subtree shape (KeepAlive + fallback slot
+        // placeholder) so Vue hydration can reuse server markup. Wrapping with
+        // KeepAlive does not add DOM nodes of its own.
+        return [
+          createVNode(KeepAlive, null, () =>
+            createVNode(
+              KeepAliveRoot,
+              { onReady: () => (hasContent = true) },
+              slots.default
+            )
+          ),
+          undefined,
+        ];
+      }
       if (props.noFallback) {
         // 在 VuactRootComponent 中使用
         suspended.value;

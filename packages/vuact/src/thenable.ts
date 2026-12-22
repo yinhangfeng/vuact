@@ -7,7 +7,11 @@ export type Thenable<T> = PromiseLike<T> & {
 };
 
 export function isThenable(val: unknown): val is Thenable<any> {
-  return typeof val === 'object' && typeof (val as any).then === 'function';
+  return (
+    val != null &&
+    (typeof val === 'object' || typeof val === 'function') &&
+    typeof (val as any).then === 'function'
+  );
 }
 
 export function resolveThenable<T>(thenable: Thenable<T>): T {

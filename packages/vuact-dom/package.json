@@ -24,11 +24,26 @@
     "./server": {
       "import": "./src/server.ts"
     },
+    "./server.browser": {
+      "import": "./src/server.browser.ts"
+    },
+    "./static": {
+      "import": "./src/static.ts"
+    },
+    "./static.browser": {
+      "import": "./src/static.browser.ts"
+    },
+    "./static.edge": {
+      "import": "./src/static.browser.ts"
+    },
     "./test-utils": {
       "import": "./src/test-utils.ts"
     },
     "./register-dom-components": {
       "import": "./src/register-dom-components.ts"
+    },
+    "./server.edge": {
+      "import": "./src/server.browser.ts"
     }
   },
   "main": "./src/index.ts",
@@ -66,9 +81,9 @@
   "publishConfig": {
     "exports": {
       ".": {
-        "types": "./dist/index.d.ts",
-        "import": "./dist/index.js",
-        "module": "./dist/index.js"
+        "types": "./dist/.d.ts",
+        "import": "./dist/.js",
+        "module": "./dist/.js"
       },
       "./client": {
         "types": "./dist/client.d.ts",
@@ -80,6 +95,26 @@
         "import": "./dist/server.js",
         "module": "./dist/server.js"
       },
+      "./server.browser": {
+        "types": "./dist/server.browser.d.ts",
+        "import": "./dist/server.browser.js",
+        "module": "./dist/server.browser.js"
+      },
+      "./static": {
+        "types": "./dist/static.d.ts",
+        "import": "./dist/static.js",
+        "module": "./dist/static.js"
+      },
+      "./static.browser": {
+        "types": "./dist/static.browser.d.ts",
+        "import": "./dist/static.browser.js",
+        "module": "./dist/static.browser.js"
+      },
+      "./static.edge": {
+        "types": "./dist/static.browser.d.ts",
+        "import": "./dist/static.browser.js",
+        "module": "./dist/static.browser.js"
+      },
       "./test-utils": {
         "types": "./dist/test-utils.d.ts",
         "import": "./dist/test-utils.js",
@@ -89,6 +124,11 @@
         "types": "./dist/register-dom-components.d.ts",
         "import": "./dist/register-dom-components.js",
         "module": "./dist/register-dom-components.js"
+      },
+      "./server.edge": {
+        "types": "./dist/server.browser.d.ts",
+        "import": "./dist/server.browser.js",
+        "module": "./dist/server.browser.js"
       }
     },
     "main": "./dist/index.js"

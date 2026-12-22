@@ -114,6 +114,20 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMHostComponentTransitions-test.tsx',
     capabilities: ['HostSingleton', 'resource transitions'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactServerRendering-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRendering-test.tsx',
+    capabilities: [
+      'renderToString',
+      'renderToStaticMarkup',
+      'Suspense fallback',
+      'React.lazy',
+      'ReactSharedInternals.H.readContext',
+      'contextType',
+    ],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -210,6 +224,13 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMHostComponentTransitions-test.tsx',
     capability: 'HostSingleton, resource transitions',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactServerRendering-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRendering-test.tsx',
+    capability:
+      'renderToString, renderToStaticMarkup, Suspense fallback, React.lazy, contextType',
   },
 ]);
 

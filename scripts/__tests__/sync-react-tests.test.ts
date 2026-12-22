@@ -119,6 +119,11 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom',
       'ReactDOMHostComponentTransitions-test.js'
     );
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
+      'ReactServerRendering-test.js'
+    );
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
 
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
@@ -132,6 +137,7 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom/ReactDOMHostComponentTransitions-test.ts',
       'react-dom/ReactDOMSingletonComponents-test.ts',
       'react-dom/ReactDOMViewTransition-test.ts',
+      'react-dom/ReactServerRendering-test.ts',
       'react-dom/refs-test.ts',
       'react-reconciler/ReactAsyncActions-test.ts',
       'react-reconciler/ReactDeferredValue-test.ts',
