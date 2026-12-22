@@ -257,21 +257,33 @@ function ensureDocumentRoot(html: string, includeDoctype: boolean): string {
 
 export function finalizeServerHTML(
   html: string,
-  stripTextSeparators = false
+  stripTextSeparators = false,
+  includeDocumentDoctype = stripTextSeparators,
+  stripVueMarkers = stripTextSeparators
 ): string {
   if (!html) {
     return html;
   }
   let out = '';
   let i = 0;
+  let lastWasText = false;
+  const isStreamingOutput = stripVueMarkers && !stripTextSeparators;
   const lowerHtml = html.toLowerCase();
   while (i < html.length) {
     const lt = html.indexOf('<', i);
     if (lt === -1) {
-      out += html.slice(i);
+      const tail = html.slice(i);
+      out += tail;
+      if (tail.length > 0) {
+        lastWasText = true;
+      }
       break;
     }
-    out += html.slice(i, lt);
+    const textChunk = html.slice(i, lt);
+    out += textChunk;
+    if (textChunk.length > 0) {
+      lastWasText = true;
+    }
     if (html.startsWith('<!--', lt)) {
       const end = html.indexOf('-->', lt + 4);
       if (end === -1) {
@@ -283,8 +295,9 @@ export function finalizeServerHTML(
         if (!stripTextSeparators) {
           out += '<!-- -->';
         }
+        lastWasText = false;
       } else if (
-        stripTextSeparators &&
+        (stripTextSeparators || stripVueMarkers) &&
         (comment === '<!---->' ||
           comment === '<!--[-->' ||
           comment === '<!--[!-->' ||
@@ -293,9 +306,13 @@ export function finalizeServerHTML(
         // Static markup has no hydration step; drop Vue anchors to match
         // React's renderToStaticMarkup output.
       } else {
+        if (comment === '<!--/$-->' && isStreamingOutput && lastWasText) {
+          out += '<!-- -->';
+        }
         // Preserve Vue fragment/comment anchors so client hydration can reuse
         // server markup. A root containing only comments is stripped below.
         out += comment;
+        lastWasText = false;
       }
       i = end + 3;
       continue;
@@ -316,6 +333,7 @@ export function finalizeServerHTML(
             ? tag.slice(0, -1) + '/>'
             : tag;
         i = gt + 1;
+        lastWasText = false;
         if (RAW_TEXT_ELEMENTS.has(name) && !selfClosing) {
           const closeIndex = lowerHtml.indexOf('</' + name, i);
           if (closeIndex !== -1) {
@@ -327,6 +345,7 @@ export function finalizeServerHTML(
       }
     }
     out += tag;
+    lastWasText = false;
     i = gt + 1;
   }
   const trimmed = out.trim();
@@ -336,7 +355,7 @@ export function finalizeServerHTML(
   ) {
     return '';
   }
-  return ensureDocumentRoot(out, stripTextSeparators);
+  return ensureDocumentRoot(out, includeDocumentDoctype);
 }
 
 function createServerRoot(
@@ -699,4 +718,311 @@ export async function renderServerStaticPrerender(
     }
   }
   return finalizeServerHTML(html, true);
+}
+
+export interface ServerStreamOptions {
+  identifierPrefix?: string;
+  signal?: AbortSignal;
+  onError?: (
+    error: unknown,
+    errorInfo: { componentStack?: string }
+  ) => string | void;
+}
+
+export interface ServerStreamSession {
+  shell: Promise<string>;
+  final: Promise<string>;
+  cancel: () => void;
+}
+
+export function createServerStreamSession(
+  element: ReactNode,
+  options: ServerStreamOptions = {}
+): ServerStreamSession {
+  let resolveShell!: (html: string) => void;
+  let rejectShell!: (error: unknown) => void;
+  let resolveFinal!: (html: string) => void;
+  let rejectFinal!: (error: unknown) => void;
+  const shell = new Promise<string>((resolve, reject) => {
+    resolveShell = resolve;
+    rejectShell = reject;
+  });
+  const final = new Promise<string>((resolve, reject) => {
+    resolveFinal = resolve;
+    rejectFinal = reject;
+  });
+  final.catch(() => {});
+
+  const state = createSSRSuspenseState();
+  state.staticPrerender = true;
+  state.tempSuspended = new Set();
+  state.errored = new Set();
+  state.wasPending = new Set();
+  state.pendingEntries = [];
+  state.onError = options.onError;
+
+  const abortListeners = new Set<() => void>();
+  const cancelSignal = {
+    aborted: false,
+    reason: undefined as unknown,
+    addEventListener(type: string, listener: () => void) {
+      if (type === 'abort') {
+        abortListeners.add(listener);
+      }
+    },
+    removeEventListener(type: string, listener: () => void) {
+      if (type === 'abort') {
+        abortListeners.delete(listener);
+      }
+    },
+    abort(reason: unknown) {
+      if (cancelSignal.aborted) {
+        return;
+      }
+      cancelSignal.aborted = true;
+      cancelSignal.reason = reason;
+      for (const listener of Array.from(abortListeners)) {
+        listener();
+      }
+      abortListeners.clear();
+    },
+  };
+  const userSignal = options.signal;
+  if (userSignal) {
+    if (userSignal.aborted) {
+      cancelSignal.abort(userSignal.reason);
+    } else {
+      userSignal.addEventListener(
+        'abort',
+        () => {
+          cancelSignal.abort(userSignal.reason);
+        },
+        { once: true }
+      );
+    }
+  }
+  const signal = cancelSignal as unknown as AbortSignal;
+  state.signal = signal;
+
+  let shellResolved = false;
+  let finalResolved = false;
+  let canceled = false;
+  let shellHTML = '';
+  let fatalReported = false;
+
+  const notifyError = (error: unknown) => {
+    if (typeof options.onError === 'function') {
+      options.onError(error, { componentStack: '' });
+    }
+  };
+  const resolveShellOnce = (html: string) => {
+    if (!shellResolved) {
+      shellResolved = true;
+      shellHTML = html;
+      resolveShell(html);
+    }
+  };
+  const resolveFinalOnce = (html: string) => {
+    if (!finalResolved) {
+      finalResolved = true;
+      resolveFinal(html);
+    }
+  };
+
+  const cancel = () => {
+    if (canceled || finalResolved) {
+      return;
+    }
+    canceled = true;
+    const cancelError = new Error(
+      'The render was aborted by the server without a reason.'
+    );
+    notifyError(cancelError);
+    cancelSignal.abort(cancelError);
+    resolveFinalOnce(shellHTML);
+  };
+
+  const finalizeStreamHTML = (html: string) =>
+    finalizeServerHTML(html, false, true, true);
+
+  const runPass = async () => {
+    state.counter = 0;
+    state.changed = false;
+    state.pendingEntries = [];
+    const { app, errors } = createServerRoot(element, options, state);
+    const html = await vRenderToString(app as any);
+    return { html, errors, pending: state.pendingEntries };
+  };
+
+  (async () => {
+    try {
+      for (let pass = 0; pass < MAX_SSR_SUSPENSE_PASSES; pass++) {
+        if (canceled) {
+          return;
+        }
+        const { html, errors, pending } = await runPass();
+        if (canceled) {
+          return;
+        }
+        if (errors.length > 0) {
+          throw errors[0];
+        }
+        if (signal.aborted && !state.abortHandled) {
+          if (pending.length === 0 || state.abortedBeforeSuspend) {
+            const reason = getAbortReason(signal);
+            notifyError(reason);
+            fatalReported = true;
+            throw reason;
+          }
+        }
+
+        if (pending.length === 0) {
+          if (state.changed) {
+            continue;
+          }
+          const finalHTML = finalizeStreamHTML(html);
+          resolveShellOnce(finalHTML);
+          resolveFinalOnce(finalHTML);
+          return;
+        }
+
+        const boundaryPendingIds: number[] = [];
+        let hasRootPending = false;
+        for (const entry of pending) {
+          if (entry.boundaryId < 0) {
+            hasRootPending = true;
+          } else if (!boundaryPendingIds.includes(entry.boundaryId)) {
+            boundaryPendingIds.push(entry.boundaryId);
+          }
+        }
+
+        if (boundaryPendingIds.length > 0 && !shellResolved) {
+          for (const id of boundaryPendingIds) {
+            state.tempSuspended!.add(id);
+          }
+          const probe = await runPass();
+          if (canceled) {
+            return;
+          }
+          if (probe.errors.length > 0) {
+            throw probe.errors[0];
+          }
+          const candidate = finalizeStreamHTML(probe.html);
+          resolveShellOnce(candidate);
+        }
+
+        if (signal.aborted && !state.abortHandled) {
+          state.abortHandled = true;
+          const abortReason = getAbortReason(signal);
+          await Promise.resolve();
+          await Promise.resolve();
+          if (canceled) {
+            return;
+          }
+          if (hasRootPending || boundaryPendingIds.length === 0) {
+            notifyError(abortReason);
+            fatalReported = true;
+            throw abortReason;
+          }
+          const entriesByBoundary = new Map<number, SSRPendingEntry[]>();
+          for (const entry of pending) {
+            if (entry.boundaryId < 0) {
+              continue;
+            }
+            const list = entriesByBoundary.get(entry.boundaryId) || [];
+            list.push(entry);
+            entriesByBoundary.set(entry.boundaryId, list);
+          }
+          for (const [id, entries] of entriesByBoundary) {
+            const rejectedEntry = entries.find((entry) => entry.rejected);
+            notifyError(rejectedEntry ? rejectedEntry.reason : abortReason);
+            state.suspended.add(id);
+            state.tempSuspended!.delete(id);
+            state.errored!.delete(id);
+          }
+          continue;
+        }
+
+        const waitResult = await waitForPendingAndAbort(pending, signal);
+        if (canceled) {
+          return;
+        }
+        if (waitResult === 'aborted') {
+          // The signal may have become aborted after we passed the checks
+          // above. Handle it the same way as the synchronous abort branch.
+          if (!state.abortHandled) {
+            state.abortHandled = true;
+            const abortReason = getAbortReason(signal);
+            await Promise.resolve();
+            await Promise.resolve();
+            if (canceled) {
+              return;
+            }
+            if (hasRootPending || boundaryPendingIds.length === 0) {
+              notifyError(abortReason);
+              fatalReported = true;
+              throw abortReason;
+            }
+            const entriesByBoundary = new Map<number, SSRPendingEntry[]>();
+            for (const entry of pending) {
+              if (entry.boundaryId < 0) {
+                continue;
+              }
+              const list = entriesByBoundary.get(entry.boundaryId) || [];
+              list.push(entry);
+              entriesByBoundary.set(entry.boundaryId, list);
+            }
+            for (const [id, entries] of entriesByBoundary) {
+              const rejectedEntry = entries.find((entry) => entry.rejected);
+              notifyError(rejectedEntry ? rejectedEntry.reason : abortReason);
+              state.suspended.add(id);
+              state.tempSuspended!.delete(id);
+              state.errored!.delete(id);
+            }
+            continue;
+          }
+        }
+
+        for (const id of boundaryPendingIds) {
+          state.tempSuspended!.delete(id);
+        }
+        const reportedErrorBoundaries = new Set<number>();
+        for (const entry of pending) {
+          if (!entry.rejected) {
+            continue;
+          }
+          if (entry.boundaryId < 0) {
+            notifyError(entry.reason);
+            fatalReported = true;
+            throw entry.reason;
+          }
+          const id = entry.boundaryId;
+          if (!state.errored!.has(id) && !reportedErrorBoundaries.has(id)) {
+            reportedErrorBoundaries.add(id);
+            state.errored!.add(id);
+            notifyError(entry.reason);
+          }
+        }
+      }
+      const finalHTML = finalizeStreamHTML('');
+      resolveShellOnce(finalHTML);
+      resolveFinalOnce(finalHTML);
+    } catch (error) {
+      if (canceled) {
+        return;
+      }
+      if (!fatalReported) {
+        notifyError(error);
+      }
+      if (!shellResolved) {
+        rejectShell(error);
+      }
+      if (!finalResolved) {
+        finalResolved = true;
+        rejectFinal(error);
+      }
+    }
+  })();
+
+  return { shell, final, cancel };
 }

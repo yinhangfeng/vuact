@@ -151,7 +151,7 @@ export async function serverAct<T>(scope: () => T | Promise<T>): Promise<T> {
     }
     return result as Promise<T>;
   }
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 30; i++) {
     await Promise.resolve();
     try {
       (globalThis as any).jest?.runAllTimers?.();

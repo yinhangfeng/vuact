@@ -134,6 +134,11 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom',
       'ReactDOMFizzStaticBrowser-test.js'
     );
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
+      'ReactDOMFizzServerBrowser-test.js'
+    );
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
 
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
@@ -141,6 +146,7 @@ describe('React 19 upstream test synchronization', () => {
     expect(listRelativeFiles(stagingRoot).sort()).toEqual([
       'react-dom/ReactDOMActivity-test.ts',
       'react-dom/ReactDOMBrowser-test.ts',
+      'react-dom/ReactDOMFizzServerBrowser-test.ts',
       'react-dom/ReactDOMFizzStaticBrowser-test.ts',
       'react-dom/ReactDOMFizzStaticNode-test.ts',
       'react-dom/ReactDOMForm-test.ts',
