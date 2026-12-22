@@ -59,8 +59,8 @@ describe('React 19 upstream test synchronization', () => {
   it('pins the approved stable React baseline', () => {
     expect(REACT_19_BASELINE).toEqual({
       repository: 'https://github.com/facebook/react.git',
-      tag: 'v19.2.8',
-      commit: '1dd4ecbdabf826f527fc9a58c05ea70375b7d170',
+      tag: 'v19.3.1',
+      commit: '61aa00df822d0eb76d0362eb8b6fdd3527693efe',
     });
   });
 
@@ -81,11 +81,13 @@ describe('React 19 upstream test synchronization', () => {
     );
     writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMForm-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'refs-test.js');
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMBrowser-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
 
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
 
     expect(listRelativeFiles(stagingRoot).sort()).toEqual([
+      'react-dom/ReactDOMBrowser-test.ts',
       'react-dom/ReactDOMForm-test.ts',
       'react-dom/refs-test.ts',
       'react-reconciler/ReactAsyncActions-test.ts',

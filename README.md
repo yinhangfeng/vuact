@@ -214,7 +214,7 @@ pnpm examples
 - Test coverage for React-specific form controls, hydration/streaming SSR, legacy context/string refs, and some development warnings is still incomplete, so behavior may differ
 - React 19 RSC is not supported
 - React internals such as custom reconcilers, persistent renderers, Fiber profiling, and DevTools Fiber integration are outside Vuact's compatibility target
-- See the [React 18 upstream test report](docs/react-18-upstream-test-report.md) for verified coverage and remaining gaps. For code-level mismatches, search for `TODO vuact0` through `TODO vuact3` (`vuact0` has the highest impact)
+- See the [React 18 upstream test report](docs/react-18-upstream-test-report.md) and [React 19 upstream test report](docs/react-19-upstream-test-report.md) (tracking React 19.3.1) for verified coverage and remaining gaps. For code-level mismatches, search for `TODO vuact0` through `TODO vuact3` (`vuact0` has the highest impact)
 
 ## Advanced Configuration
 

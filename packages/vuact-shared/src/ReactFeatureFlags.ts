@@ -31,6 +31,9 @@ export const enableComponentStackLocations = true;
 export const favorSafetyOverHydrationPerf = true;
 export const enableAsyncActions = true;
 
+// Enables the browser() API exported from react-dom (React 19.3).
+export const enableBrowserAPI = true;
+
 // Need to remove didTimeout argument from Scheduler before landing
 export const disableSchedulerTimeoutInWorkLoop = false;
 
@@ -84,6 +87,10 @@ export const enableAsyncIterableChildren = false;
 export const enableTaint = false;
 
 export const enablePostpone = false;
+
+export const enableViewTransition = true;
+// `optimisticKey` is still experimental in React 19.3.1 stable.
+export const enableOptimisticKey = false;
 
 /**
  * Switches the Fabric API from doing layout in commit work instead of complete work.
@@ -239,7 +246,13 @@ export const enableRenderableContext = true;
 // in open source, but www codebase still relies on it. Need to remove.
 export const disableCommentsAsDOMContainers = true;
 
-export const enableTrustedTypesIntegration = false;
+export const enableTrustedTypesIntegration = true;
+export const enableParallelTransitions = true;
+export const enableConditionalUseWarning = true;
+export const enableFragmentRefs = true;
+export const enableFragmentRefsScrollIntoView = true;
+export const enableFragmentRefsInstanceHandles = true;
+export const enableFragmentRefsTextNodes = true;
 
 // Prevent the value and checked attributes from syncing with their related
 // DOM properties
