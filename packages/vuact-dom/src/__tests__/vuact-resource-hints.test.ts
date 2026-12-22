@@ -192,7 +192,7 @@ describe('React 19 client resource hints', () => {
     expect(scripts[0].hasAttribute('async')).toBe(true);
   });
 
-  it('preinitModules scripts as type=module and supports style modules', () => {
+  it('preinitModules scripts as type=module and ignores non-script as values', () => {
     preinitModule('https://cdn.example.com/mod.js');
     preinitModule('https://cdn.example.com/mod.js');
     preinitModule('https://cdn.example.com/mod.css', { as: 'style' });
@@ -203,12 +203,20 @@ describe('React 19 client resource hints', () => {
       'https://cdn.example.com/mod.js'
     );
     expect(scripts[0].hasAttribute('async')).toBe(true);
+    expect(
+      document.head.querySelectorAll('link[rel="stylesheet"]')
+    ).toHaveLength(0);
+  });
 
-    const styles = document.head.querySelectorAll('link[rel="stylesheet"]');
-    expect(styles).toHaveLength(1);
-    expect(styles[0].getAttribute('href')).toBe(
-      'https://cdn.example.com/mod.css'
-    );
+  it('honors preinit style precedence and fetchPriority options', () => {
+    preinit('https://cdn.example.com/app.css', {
+      as: 'style',
+      precedence: 'high',
+      fetchPriority: 'high',
+    });
+    const style = document.head.querySelector('link[rel="stylesheet"]');
+    expect(style?.getAttribute('data-precedence')).toBe('high');
+    expect(style?.getAttribute('fetchpriority')).toBe('high');
   });
 
   it('ignores invalid arguments without throwing', () => {
@@ -222,6 +230,13 @@ describe('React 19 client resource hints', () => {
     expect(() =>
       preinitModule('https://cdn.example.com/x', { as: 'invalid' } as any)
     ).not.toThrow();
-    expect(document.head.children).toHaveLength(0);
+    const modulePreloads = [
+      ...document.head.querySelectorAll('link[rel="modulepreload"]'),
+    ];
+    expect(modulePreloads).toHaveLength(1);
+    expect(modulePreloads[0].getAttribute('href')).toBe(
+      'https://cdn.example.com/x'
+    );
+    expect(document.head.children).toHaveLength(1);
   });
 });

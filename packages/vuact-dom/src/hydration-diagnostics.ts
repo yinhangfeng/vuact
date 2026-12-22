@@ -8,6 +8,7 @@ type SnapshotNode =
       attrs: Record<string, string>;
       children: SnapshotNode[];
       html?: string;
+      rawHtml?: string;
     };
 
 const ATTR_PROP_NAMES: Record<string, string> = {
@@ -26,6 +27,19 @@ const ATTR_PROP_NAMES: Record<string, string> = {
   novalidate: 'noValidate',
   formaction: 'formAction',
 };
+
+const HYDRATION_MISMATCH_EXPLANATION = `
+
+- A server/client branch \`if (typeof window !== 'undefined')\`.
+- Variable input such as \`Date.now()\` or \`Math.random()\` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+`;
 
 function isIgnorableComment(node: Node): boolean {
   if (node.nodeType !== 8) {
@@ -47,7 +61,16 @@ function snapshotNode(node: Node): SnapshotNode | null {
   const element = node as Element;
   const attrs: Record<string, string> = {};
   for (const attr of Array.from(element.attributes)) {
-    attrs[attr.name.toLowerCase()] = attr.value;
+    const name = attr.name.toLowerCase();
+    if (name === 'nonce') {
+      const nonceProp = (element as any).nonce;
+      attrs.nonce =
+        typeof nonceProp === 'string' && nonceProp !== ''
+          ? nonceProp
+          : attr.value;
+      continue;
+    }
+    attrs[name] = attr.value;
   }
   const children: SnapshotNode[] = [];
   for (const child of Array.from(element.childNodes)) {
@@ -64,6 +87,7 @@ function snapshotNode(node: Node): SnapshotNode | null {
     tag: element.tagName.toLowerCase(),
     attrs,
     children,
+    rawHtml: element.innerHTML,
   };
 }
 
@@ -123,6 +147,7 @@ function vnodePropsToAttrs(props: any): Record<string, string> {
       rawKey === 'ref' ||
       rawKey === 'children' ||
       rawKey === 'innerHTML' ||
+      rawKey === 'dangerouslySetInnerHTML' ||
       rawKey.startsWith('__') ||
       rawKey.startsWith('on') ||
       rawKey.startsWith('onUpdate')
@@ -147,7 +172,7 @@ function vnodePropsToAttrs(props: any): Record<string, string> {
       }
       continue;
     }
-    if (rawKey === 'innerHTML' || rawKey === 'textContent') {
+    if (rawKey === 'textContent') {
       continue;
     }
     let attrName = rawKey;
@@ -166,6 +191,20 @@ function vnodePropsToAttrs(props: any): Record<string, string> {
     attrs[attrName.toLowerCase()] = value === true ? '' : String(value);
   }
   return attrs;
+}
+
+function getVNodeInnerHTML(props: any): string | undefined {
+  if (!props) {
+    return undefined;
+  }
+  if (typeof props.innerHTML === 'string') {
+    return props.innerHTML;
+  }
+  const dangerous = props.dangerouslySetInnerHTML;
+  if (dangerous && typeof dangerous.__html === 'string') {
+    return dangerous.__html;
+  }
+  return undefined;
 }
 
 function collectVNodeSnapshots(
@@ -205,7 +244,13 @@ function collectVNodeSnapshots(
   if (typeof type === 'string') {
     const children: SnapshotNode[] = [];
     const rawChildren = vnode.children;
-    if (typeof rawChildren === 'string' || typeof rawChildren === 'number') {
+    const rawHtml = getVNodeInnerHTML(vnode.props);
+    if (rawHtml !== undefined) {
+      // dangerouslySetInnerHTML owns the element's children.
+    } else if (
+      typeof rawChildren === 'string' ||
+      typeof rawChildren === 'number'
+    ) {
       if (rawChildren !== '') {
         children.push({ kind: 'text', text: String(rawChildren) });
       }
@@ -217,6 +262,7 @@ function collectVNodeSnapshots(
       tag: type.toLowerCase(),
       attrs: vnodePropsToAttrs(vnode.props),
       children,
+      html: rawHtml,
     });
     return;
   }
@@ -244,10 +290,6 @@ function formatPropValue(value: string | undefined): string {
   return value === undefined ? 'null' : JSON.stringify(value);
 }
 
-function emitWarning(message: string) {
-  console.error(`Warning: ${message}`);
-}
-
 function reportRecoverable(
   message: string,
   rootErrorOptions?: VuactRootErrorOptions
@@ -262,15 +304,66 @@ function reportRecoverable(
   }
 }
 
+type MismatchKind = 'text' | 'attributes' | 'structure';
+
+interface CompareState {
+  mismatch: boolean;
+  kinds: Set<MismatchKind>;
+  details: string[];
+  treeLines: string[];
+}
+
+function recordDetail(state: CompareState, message: string): void {
+  state.details.push(message);
+}
+
+function elementAttrsText(
+  snap: Extract<SnapshotNode, { kind: 'element' }>
+): string {
+  const parts = Object.keys(snap.attrs).map(
+    (name) => `${name}=${JSON.stringify(snap.attrs[name])}`
+  );
+  return parts.length > 0 ? ` ${parts.join(' ')}` : '';
+}
+
+function pushTreeLine(state: CompareState, depth: number, line: string): void {
+  state.treeLines.push(`${'  '.repeat(depth)}${line}`);
+}
+
+function formatValueProp(value: string | undefined) {
+  return value === undefined ? 'null' : JSON.stringify(value);
+}
+
+function escapeSnapshotText(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function serializeSnapshotNode(node: SnapshotNode): string {
+  if (node.kind === 'text') {
+    return escapeSnapshotText(node.text);
+  }
+  const attrs = Object.keys(node.attrs)
+    .map((name) => ` ${name}=${JSON.stringify(node.attrs[name])}`)
+    .join('');
+  const children = node.children.map(serializeSnapshotNode).join('');
+  return `<${node.tag}${attrs}>${children}</${node.tag}>`;
+}
+
 function compareAttributes(
   server: Extract<SnapshotNode, { kind: 'element' }>,
-  client: Extract<SnapshotNode, { kind: 'element' }>
-): boolean {
+  client: Extract<SnapshotNode, { kind: 'element' }>,
+  state: CompareState,
+  depth: number
+): void {
   let hasMismatch = false;
   const allNames = new Set([
     ...Object.keys(server.attrs),
     ...Object.keys(client.attrs),
   ]);
+  const attrDiffLines: string[] = [];
   // React special-cases className, style and dangerous innerHTML in its
   // hydration diff. Regular attributes use their DOM name.
   for (const rawName of allNames) {
@@ -293,49 +386,113 @@ function compareAttributes(
         continue;
       }
     }
-    emitWarning(
+    recordDetail(
+      state,
       `Prop \`${propName}\` did not match. Server: ${displayServer} Client: ${displayClient}`
     );
+    state.kinds.add('attributes');
     hasMismatch = true;
+    attrDiffLines.push(`+ ${propName}=${displayClient}`);
+    attrDiffLines.push(`- ${propName}=${displayServer}`);
   }
-  return hasMismatch;
+
+  if (client.html !== undefined) {
+    const serverHtml =
+      server.html !== undefined
+        ? server.html
+        : server.rawHtml !== undefined
+          ? server.rawHtml
+          : server.children.map(serializeSnapshotNode).join('');
+    if (serverHtml !== client.html) {
+      recordDetail(
+        state,
+        `Prop \`dangerouslySetInnerHTML\` did not match. Server: ${formatPropValue(
+          serverHtml
+        )} Client: ${formatPropValue(client.html)}`
+      );
+      state.kinds.add('attributes');
+      hasMismatch = true;
+      attrDiffLines.push(`+ __html: ${JSON.stringify(client.html)}`);
+      attrDiffLines.push(`- __html: ${JSON.stringify(serverHtml)}`);
+    }
+  }
+
+  if (hasMismatch) {
+    state.mismatch = true;
+  }
+  if (hasMismatch && attrDiffLines.length > 0) {
+    const indent = '  '.repeat(depth);
+    const tagPrefix = `<${client.tag}`;
+    state.treeLines.push(`${indent}${tagPrefix}`);
+    for (const line of attrDiffLines) {
+      state.treeLines.push(`${indent}  ${line}`);
+    }
+    state.treeLines.push(`${indent}>`);
+    // The opening tag was already emitted by the caller; replace it.
+    const openIndex = state.treeLines.length - attrDiffLines.length - 3;
+    if (
+      state.treeLines[openIndex] ===
+      `${indent}${tagPrefix}${elementAttrsText(client)}>`
+    ) {
+      state.treeLines.splice(openIndex, 1);
+    }
+  }
 }
 
 function compareNodes(
   server: SnapshotNode | null,
   client: SnapshotNode | null,
   parentTag: string,
-  state: { mismatch: boolean }
+  state: CompareState,
+  depth: number
 ): void {
   if (!server && !client) {
     return;
   }
   if (server && !client) {
+    state.kinds.add('structure');
     if (server.kind === 'element') {
-      emitWarning(
+      recordDetail(
+        state,
         `Did not expect server HTML to contain a <${server.tag}> in <${parentTag}>.`
       );
+      pushTreeLine(
+        state,
+        depth,
+        `- <${server.tag}${elementAttrsText(server)}>`
+      );
     } else if (server.text) {
-      emitWarning(
+      recordDetail(
+        state,
         `Did not expect server HTML to contain the text node ${JSON.stringify(
           server.text
         )} in <${parentTag}>.`
       );
+      pushTreeLine(state, depth, `- ${server.text}`);
     }
     state.mismatch = true;
     return;
   }
   if (!server && client) {
+    state.kinds.add('structure');
     if (client.kind === 'element') {
-      emitWarning(
+      recordDetail(
+        state,
         `Expected server HTML to contain a matching <${client.tag}> in <${parentTag}>.`
       );
+      pushTreeLine(
+        state,
+        depth,
+        `+ <${client.tag}${elementAttrsText(client)}>`
+      );
     } else if (client.text) {
-      emitWarning(
+      recordDetail(
+        state,
         `Expected server HTML to contain a matching text node for ${JSON.stringify(
           client.text
         )} in <${parentTag}>.`
       );
+      pushTreeLine(state, depth, `+ ${client.text}`);
     }
     state.mismatch = true;
     return;
@@ -344,31 +501,58 @@ function compareNodes(
     return;
   }
   if (server.kind !== client.kind) {
+    state.kinds.add('structure');
     if (client.kind === 'element') {
-      emitWarning(
+      recordDetail(
+        state,
         `Expected server HTML to contain a matching <${client.tag}> in <${parentTag}>.`
       );
+      pushTreeLine(
+        state,
+        depth,
+        `+ <${client.tag}${elementAttrsText(client)}>`
+      );
+      if (server.kind === 'text' && server.text) {
+        pushTreeLine(state, depth, `- ${server.text}`);
+      }
     } else if (server.kind === 'element') {
-      emitWarning(
+      recordDetail(
+        state,
         `Did not expect server HTML to contain a <${server.tag}> in <${parentTag}>.`
       );
+      pushTreeLine(
+        state,
+        depth,
+        `- <${server.tag}${elementAttrsText(server)}>`
+      );
+      if (client.kind === 'text' && client.text) {
+        pushTreeLine(state, depth, `+ ${client.text}`);
+      }
     } else {
-      emitWarning(
+      recordDetail(
+        state,
         `Text content did not match. Server: ${JSON.stringify(
           server.text
         )} Client: ${JSON.stringify(client.text)}`
       );
+      state.kinds.add('text');
+      pushTreeLine(state, depth, `+ ${client.text}`);
+      pushTreeLine(state, depth, `- ${server.text}`);
     }
     state.mismatch = true;
     return;
   }
   if (server.kind === 'text' && client.kind === 'text') {
     if (server.text !== client.text) {
-      emitWarning(
+      recordDetail(
+        state,
         `Text content did not match. Server: ${JSON.stringify(
           server.text
         )} Client: ${JSON.stringify(client.text)}`
       );
+      state.kinds.add('text');
+      pushTreeLine(state, depth, `+ ${client.text}`);
+      pushTreeLine(state, depth, `- ${server.text}`);
       state.mismatch = true;
     }
     return;
@@ -377,6 +561,7 @@ function compareNodes(
     return;
   }
   if (server.tag !== client.tag) {
+    state.kinds.add('structure');
     const hasMatchingServerChild = server.children.some(
       (child) => child.kind === 'element' && child.tag === client.tag
     );
@@ -384,33 +569,73 @@ function compareNodes(
       (child) => child.kind === 'element' && child.tag === server.tag
     );
     if (hasMatchingServerChild) {
-      emitWarning(
+      recordDetail(
+        state,
         `Expected server HTML to contain a matching <${client.tag}> in <${parentTag}>.`
       );
     } else if (hasMatchingClientChild) {
-      emitWarning(
+      recordDetail(
+        state,
         `Did not expect server HTML to contain a <${server.tag}> in <${parentTag}>.`
       );
     } else {
-      emitWarning(
+      recordDetail(
+        state,
         `Expected server HTML to contain a matching <${client.tag}> in <${parentTag}>.`
       );
     }
+    pushTreeLine(state, depth, `- <${server.tag}${elementAttrsText(server)}>`);
+    pushTreeLine(state, depth, `+ <${client.tag}${elementAttrsText(client)}>`);
     state.mismatch = true;
     return;
   }
-  if (compareAttributes(server, client)) {
-    state.mismatch = true;
+
+  const openLine = `<${client.tag}${elementAttrsText(client)}>`;
+  const openIndex = state.treeLines.length;
+  pushTreeLine(state, depth, openLine);
+  compareAttributes(server, client, state, depth);
+  if (client.html === undefined) {
+    const max = Math.max(server.children.length, client.children.length);
+    for (let index = 0; index < max; index++) {
+      compareNodes(
+        server.children[index] ?? null,
+        client.children[index] ?? null,
+        client.tag,
+        state,
+        depth + 1
+      );
+    }
   }
-  const max = Math.max(server.children.length, client.children.length);
-  for (let index = 0; index < max; index++) {
-    compareNodes(
-      server.children[index] ?? null,
-      client.children[index] ?? null,
-      client.tag,
-      state
-    );
+  if (state.treeLines.length === openIndex + 1 && openLine.endsWith('>')) {
+    // Self-closing display for elements without children/diffs.
+    state.treeLines[openIndex] =
+      `${'  '.repeat(depth)}<${client.tag}${elementAttrsText(client)} />`;
+  } else {
+    pushTreeLine(state, depth, `</${client.tag}>`);
   }
+}
+
+function buildConsolidatedMessage(state: CompareState): string {
+  let header: string;
+  if (state.kinds.has('text')) {
+    header =
+      "Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:";
+  } else if (state.kinds.has('attributes') && !state.kinds.has('structure')) {
+    header =
+      "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:";
+  } else {
+    header =
+      "Hydration failed because the server rendered HTML didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:";
+  }
+  const tree =
+    state.treeLines.length > 0 ? `\n\n${state.treeLines.join('\n')}` : '';
+  const details =
+    state.details.length > 0
+      ? `\n\nHydration mismatch details:\n${state.details
+          .map((detail) => `Warning: ${detail}`)
+          .join('\n')}`
+      : '';
+  return `${header}${HYDRATION_MISMATCH_EXPLANATION}${tree}${details}`;
 }
 
 export function reportHydrationMismatches(
@@ -424,27 +649,41 @@ export function reportHydrationMismatches(
     return false;
   }
   const clientSnapshot = captureHydrationSnapshot(container);
-  const state = { mismatch: false };
+  const state: CompareState = {
+    mismatch: false,
+    kinds: new Set(),
+    details: [],
+    treeLines: [],
+  };
   if (clientVNodeSnapshots && clientVNodeSnapshots.length > 0) {
     if (compareAsElementRoot) {
       compareNodes(
         serverSnapshot,
         clientVNodeSnapshots[0] ?? null,
         serverSnapshot.kind === 'element' ? serverSnapshot.tag : 'root',
-        state
+        state,
+        0
       );
     } else {
       const parentTag =
         serverSnapshot.kind === 'element' ? serverSnapshot.tag : 'root';
       const serverChildren =
         serverSnapshot.kind === 'element' ? serverSnapshot.children : [];
+      if (serverSnapshot.kind === 'element') {
+        pushTreeLine(
+          state,
+          0,
+          `<${serverSnapshot.tag}${elementAttrsText(serverSnapshot)}>`
+        );
+      }
       const max = Math.max(serverChildren.length, clientVNodeSnapshots.length);
       for (let index = 0; index < max; index++) {
         compareNodes(
           serverChildren[index] ?? null,
           clientVNodeSnapshots[index] ?? null,
           parentTag,
-          state
+          state,
+          serverSnapshot.kind === 'element' ? 1 : 0
         );
       }
     }
@@ -457,7 +696,8 @@ export function reportHydrationMismatches(
         serverSnapshot,
         clientSnapshot,
         serverSnapshot.kind === 'element' ? serverSnapshot.tag : 'root',
-        state
+        state,
+        0
       );
     } else {
       const parentTag =
@@ -472,7 +712,8 @@ export function reportHydrationMismatches(
           serverChildren[index] ?? null,
           clientChildren[index] ?? null,
           parentTag,
-          state
+          state,
+          1
         );
       }
     }
@@ -480,9 +721,11 @@ export function reportHydrationMismatches(
   if (state.mismatch) {
     const rootName =
       serverSnapshot.kind === 'element' ? `<${serverSnapshot.tag}>` : 'root';
-    const errorMessage = 'Text content does not match server-rendered HTML.';
-    emitWarning(
-      `An error occurred during hydration. The server HTML was replaced with client content in ${rootName}.`
+    const errorMessage =
+      "Hydration failed because the server rendered HTML didn't match the client. (Text content does not match server-rendered HTML.)";
+    console.error(buildConsolidatedMessage(state));
+    console.error(
+      `Warning: An error occurred during hydration. The server HTML was replaced with client content in ${rootName}.`
     );
     reportRecoverable(errorMessage, options);
   }
