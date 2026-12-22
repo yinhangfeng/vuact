@@ -262,6 +262,26 @@ function ensureDocumentRoot(html: string, includeDoctype: boolean): string {
   return result;
 }
 
+const FORM_REPLAY_SCRIPT =
+  'addEventListener("submit",function(a){if(a.defaultPrevented)return;' +
+  'var b=a.target,d=a.submitter,c=b.action,e=d;' +
+  'if(d){var f=d.getAttribute("formAction");null!=f&&(c=f,e=null)}' +
+  'if(typeof c==="string"&&/^\s*javascript:/i.test(c)){a.preventDefault();' +
+  'var data=new FormData(b,e||undefined);var doc=b.ownerDocument||b;' +
+  '(doc.$$reactFormReplay=doc.$$reactFormReplay||[]).push([b,d,data])}});';
+
+function injectFormReplayScript(html: string): string {
+  if (!html.includes('javascript:throw')) {
+    return html;
+  }
+  const script = `<script>${FORM_REPLAY_SCRIPT}</script>`;
+  const bodyCloseIndex = html.lastIndexOf('</body>');
+  if (bodyCloseIndex !== -1) {
+    return html.slice(0, bodyCloseIndex) + script + html.slice(bodyCloseIndex);
+  }
+  return html + script;
+}
+
 export function finalizeServerHTML(
   html: string,
   stripTextSeparators = false,
@@ -367,7 +387,9 @@ export function finalizeServerHTML(
   ) {
     return '';
   }
-  return ensureDocumentRoot(out, includeDocumentDoctype);
+  return injectFormReplayScript(
+    ensureDocumentRoot(out, includeDocumentDoctype)
+  );
 }
 
 function createServerRoot(

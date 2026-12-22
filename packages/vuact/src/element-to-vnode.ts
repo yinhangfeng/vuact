@@ -352,6 +352,47 @@ function applySelectValueToChildren(
   return node;
 }
 
+const FORM_ACTION_JAVASCRIPT_URL =
+  "javascript:throw new Error('" +
+  'A React form was unexpectedly submitted. If you called form.submit() manually, ' +
+  "consider using form.requestSubmit() instead. If you\'re trying to use " +
+  'event.stopPropagation() in a submit event handler, consider also calling ' +
+  'event.preventDefault().' +
+  "')";
+
+function getCustomFormActionFields(action: unknown, prefix = 'F'): any {
+  if (
+    typeof action === 'function' &&
+    typeof (action as any).$$FORM_ACTION === 'function'
+  ) {
+    try {
+      const fields = (action as any).$$FORM_ACTION(prefix);
+      if (fields) {
+        return fields;
+      }
+    } catch {
+      // Fall through to replaying on the client.
+    }
+  }
+  return null;
+}
+
+function buildFormActionHiddenInputs(data: any): any[] {
+  const hiddenInputs: any[] = [];
+  if (data && typeof data.forEach === 'function') {
+    data.forEach((value: any, key: any) => {
+      hiddenInputs.push(
+        createVNode('input', {
+          type: 'hidden',
+          name: String(key),
+          value: String(value),
+        })
+      );
+    });
+  }
+  return hiddenInputs;
+}
+
 function nativeElementToVNode(
   element: VuactElement,
   renderContext?: RenderContext,
@@ -462,6 +503,47 @@ function nativeElementToVNode(
     });
   }
 
+  let inputFollowingHiddenInputs: any[] | null = null;
+  let buttonLeadingHiddenInputs: any[] | null = null;
+  if (
+    typeof element.type === 'string' &&
+    (element.type === 'input' || element.type === 'button') &&
+    typeof props.formAction === 'function'
+  ) {
+    const customFields = getCustomFormActionFields(props.formAction);
+    if (customFields) {
+      const hiddenInputs = buildFormActionHiddenInputs(customFields.data);
+      if (element.type === 'input') {
+        inputFollowingHiddenInputs = hiddenInputs;
+      } else {
+        buttonLeadingHiddenInputs = hiddenInputs;
+      }
+      if (config?.isSSR) {
+        vnodeProps = { ...vnodeProps };
+        if (customFields.name != null) {
+          vnodeProps.name = customFields.name;
+        }
+        vnodeProps.formAction = customFields.action || '';
+        if (customFields.encType != null) {
+          vnodeProps.formEncType = customFields.encType;
+        }
+        if (customFields.method != null) {
+          vnodeProps.formMethod = customFields.method;
+        }
+        if (customFields.target != null) {
+          vnodeProps.formTarget = customFields.target;
+        }
+      }
+    } else if (config?.isSSR) {
+      vnodeProps = { ...vnodeProps };
+      delete vnodeProps.name;
+      delete vnodeProps.formEncType;
+      delete vnodeProps.formMethod;
+      delete vnodeProps.formTarget;
+      vnodeProps.formAction = FORM_ACTION_JAVASCRIPT_URL;
+    }
+  }
+
   // React SSR form semantics: select value/defaultValue controls option
   // selection and is not emitted as an attribute; defaultValue/defaultChecked
   // are mapped to initial value/checked attributes.
@@ -525,6 +607,16 @@ function nativeElementToVNode(
     children = element._$origin_vue_vnode.children;
   }
 
+  if (buttonLeadingHiddenInputs && buttonLeadingHiddenInputs.length > 0) {
+    const leading = buttonLeadingHiddenInputs;
+    const existing = Array.isArray(children)
+      ? children
+      : children == null
+        ? []
+        : [children];
+    children = [...leading, ...existing];
+  }
+
   const ref = element.ref
     ? reactRefToVueRef(element.ref, renderContext)
     : undefined;
@@ -534,6 +626,9 @@ function nativeElementToVNode(
     value: props,
     configurable: true,
   });
+  if (inputFollowingHiddenInputs && inputFollowingHiddenInputs.length > 0) {
+    return [vnode, ...inputFollowingHiddenInputs];
+  }
   return vnode;
 }
 

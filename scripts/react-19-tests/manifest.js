@@ -178,6 +178,29 @@ export const REACT_19_SUITES = Object.freeze([
   },
   {
     packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzForm-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzForm-test.tsx',
+    capabilities: [
+      'form action SSR',
+      'formAction SSR',
+      'server action hidden fields',
+      'useFormStatus SSR',
+    ],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzDeferredValue-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzDeferredValue-test.tsx',
+    capabilities: [
+      'renderToReadableStream',
+      'useDeferredValue initialValue',
+      'streaming hydration priority',
+    ],
+  },
+  {
+    packageName: 'react-dom',
     sourceFile: 'ReactDOMFizzSuppressHydrationWarning-test.js',
     destination:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzSuppressHydrationWarning-test.tsx',
@@ -339,6 +362,21 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx',
     capability:
       'renderToPipeableStream, Node renderToReadableStream, streaming Suspense, pipeable abort, destination stream errors',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMFizzForm-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzForm-test.tsx',
+    capability:
+      'form action SSR, formAction SSR, server action hidden fields, useFormStatus SSR',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMFizzDeferredValue-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzDeferredValue-test.tsx',
+    capability:
+      'renderToReadableStream, useDeferredValue initialValue, streaming hydration priority',
   },
   {
     upstream:

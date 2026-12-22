@@ -133,6 +133,52 @@ export function resolveRootNamespace(container: Container | null) {
   return undefined;
 }
 
+function syncHydratedFormActionProps(vnode: any) {
+  if (Array.isArray(vnode)) {
+    for (const child of vnode) {
+      syncHydratedFormActionProps(child);
+    }
+    return;
+  }
+  if (!vnode || typeof vnode !== 'object') {
+    return;
+  }
+  const type = vnode.type;
+  if (typeof type === 'string') {
+    const el = vnode.el as HTMLElement | null;
+    const reactProps = vnode.__vuactReactProps;
+    if (el && reactProps && el.nodeType === 1) {
+      if (typeof reactProps.formAction === 'function') {
+        Object.defineProperty(el, '_$formAction', {
+          enumerable: false,
+          value: reactProps.formAction,
+          configurable: true,
+        });
+      }
+      if (reactProps.formTarget != null) {
+        el.setAttribute('formtarget', String(reactProps.formTarget));
+      }
+      if (reactProps.formEncType != null) {
+        el.setAttribute('formenctype', String(reactProps.formEncType));
+      }
+      if (reactProps.formMethod != null) {
+        el.setAttribute('formmethod', String(reactProps.formMethod));
+      }
+    }
+    if (Array.isArray(vnode.children)) {
+      syncHydratedFormActionProps(vnode.children);
+    }
+    return;
+  }
+  if (vnode.component) {
+    syncHydratedFormActionProps(vnode.component.subTree);
+    return;
+  }
+  if (Array.isArray(vnode.children)) {
+    syncHydratedFormActionProps(vnode.children);
+  }
+}
+
 type ServerTextLayoutEntry = { nodeType: 3 | 8; data: string };
 
 function captureServerTextLayouts(
@@ -296,6 +342,18 @@ export function _render(
     const serverTextLayouts = new Map<Element, ServerTextLayoutEntry[]>();
     if (container && (container as Node).nodeType === 1) {
       captureServerTextLayouts(container as Element, serverTextLayouts);
+      const elements = [container as Element].concat(
+        Array.from((container as Element).querySelectorAll('*'))
+      );
+      for (const element of elements) {
+        if (!(element as any)._$vuact) {
+          Object.defineProperty(element, '_$vuact', {
+            enumerable: false,
+            configurable: true,
+            value: true,
+          });
+        }
+      }
     }
     // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
     try {
@@ -313,10 +371,51 @@ export function _render(
         }
         originalConsoleError.apply(console, args as any);
       };
+      let hydrateResult: any;
       try {
-        vHydrate(root as any, container as any);
+        hydrateResult = vHydrate(root as any, container as any);
       } finally {
         console.error = originalConsoleError;
+      }
+      const finishHydration = () => {
+        syncHydratedFormActionProps(root);
+        const ownerDocument =
+          (container as Node | null)?.ownerDocument ??
+          (typeof document !== 'undefined' ? document : null);
+        const replayQueue = ownerDocument
+          ? (ownerDocument as any).$$reactFormReplay
+          : null;
+        if (Array.isArray(replayQueue) && replayQueue.length > 0) {
+          const remaining: any[] = [];
+          const containerNode = container as Node | null;
+          for (const entry of replayQueue) {
+            const form = entry?.[0] as HTMLFormElement | undefined;
+            const submitter = entry?.[1] as HTMLElement | null | undefined;
+            const isInContainer =
+              form != null &&
+              (containerNode === form ||
+                (containerNode != null &&
+                  typeof containerNode.contains === 'function' &&
+                  containerNode.contains(form)));
+            if (!isInContainer) {
+              remaining.push(entry);
+              continue;
+            }
+            const replayEvent = new Event('submit', {
+              bubbles: true,
+              cancelable: true,
+            });
+            (replayEvent as any).submitter = submitter ?? null;
+            form.dispatchEvent(replayEvent);
+          }
+          (ownerDocument as any).$$reactFormReplay =
+            remaining.length > 0 ? remaining : undefined;
+        }
+      };
+      if (hydrateResult && typeof hydrateResult.then === 'function') {
+        hydrateResult.then(finishHydration, finishHydration);
+      } else {
+        Promise.resolve().then(finishHydration);
       }
       if (container) {
         const suppressedHosts: SuppressedHostArtifact[] = [];
