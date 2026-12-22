@@ -7,7 +7,11 @@ import {
   onUpdated,
   type ComponentInternalInstance,
 } from 'vue';
-import { getRootOptionsFromVueInstance, useConfig } from 'vuact';
+import {
+  getRootOptionsFromVueInstance,
+  injectActivityHidden,
+  useConfig,
+} from 'vuact';
 
 type MetadataTag = 'title' | 'meta' | 'link' | 'style' | 'script';
 
@@ -149,7 +153,8 @@ function extractText(node: any): string {
 function classifySnapshot(
   tag: MetadataTag,
   rawAttrs: Record<string, any>,
-  slots: any
+  slots: any,
+  inSvgContext = false
 ): Snapshot {
   const normalized = normalizeProps(rawAttrs);
   const hasPrecedence = typeof rawAttrs.precedence === 'string';
@@ -212,6 +217,11 @@ function classifySnapshot(
     } else {
       inline = true;
     }
+  }
+
+  if (inSvgContext) {
+    inline = true;
+    resource = false;
   }
 
   const children = slots.default?.();
@@ -819,6 +829,74 @@ export function checkDocumentResourceSuspense(
   return null;
 }
 
+type NamespaceContext = 'svg' | 'html' | null;
+
+function findVNodeInNamespaceContext(
+  vnode: any,
+  target: any,
+  context: NamespaceContext
+): { found: boolean; context: NamespaceContext } {
+  if (vnode === target) {
+    return { found: true, context };
+  }
+  if (Array.isArray(vnode)) {
+    for (const child of vnode) {
+      const result = findVNodeInNamespaceContext(child, target, context);
+      if (result.found) {
+        return result;
+      }
+    }
+    return { found: false, context: null };
+  }
+  if (!vnode || typeof vnode !== 'object') {
+    return { found: false, context: null };
+  }
+  let nextContext = context;
+  if (typeof vnode.type === 'string') {
+    const tag = vnode.type.toLowerCase();
+    if (tag === 'svg') {
+      nextContext = 'svg';
+    } else if (tag === 'foreignobject') {
+      nextContext = 'html';
+    }
+  }
+  const children = vnode.children;
+  if (Array.isArray(children)) {
+    for (const child of children) {
+      const result = findVNodeInNamespaceContext(child, target, nextContext);
+      if (result.found) {
+        return result;
+      }
+    }
+  }
+  return { found: false, context: null };
+}
+
+function isInstanceInSvgContext(instance: ComponentInternalInstance): boolean {
+  let current: ComponentInternalInstance | null = instance;
+  while (current) {
+    const parent = current.parent as ComponentInternalInstance | null;
+    if (!parent) {
+      break;
+    }
+    const result = findVNodeInNamespaceContext(
+      parent.subTree,
+      current.vnode,
+      null
+    );
+    if (result.found) {
+      if (result.context === 'svg') {
+        return true;
+      }
+      if (result.context === 'html') {
+        return false;
+      }
+    }
+    current = parent;
+  }
+  return false;
+}
+
 function exposeElement(instance: ComponentInternalInstance, element: Element) {
   // Let React refs attached to metadata/script components receive the actual
   // DOM node rather than Vue's component public instance.
@@ -839,10 +917,13 @@ function createMetadataComponent(tag: MetadataTag) {
     setup(_, { attrs, slots }) {
       const instance = getCurrentInstance()! as ComponentInternalInstance;
       const config = useConfig();
+      const activityHidden = injectActivityHidden();
       // Legacy synchronous render keeps metadata elements inline for React 18
       // parity; createRoot/hydrateRoot use async mode and hoist them to head.
       const hoistEnabled = config?.asyncMode !== false;
       let latest: Snapshot | null = null;
+      let latestSvgContext = false;
+      let latestHiddenInstance = false;
       let committed: Snapshot | null = null;
       let registered: {
         doc: Document;
@@ -888,19 +969,24 @@ function createMetadataComponent(tag: MetadataTag) {
         if (!latest) {
           return;
         }
+        if (latestHiddenInstance) {
+          committed = latest;
+          cleanup();
+          return;
+        }
         if (committed) {
           reportLinkTransition(committed, latest);
         }
         committed = latest;
         if (latest.inline || !hoistEnabled) {
-          if (latest.inline && hoistEnabled && __DEV__) {
+          if (latest.inline && hoistEnabled && __DEV__ && !latestSvgContext) {
             validateLinkPropsForStyleResource(latest);
             warnInlineMetadataOutsideDocument(instance, latest);
           }
           cleanup();
           return;
         }
-        if (!latest.inline && __DEV__) {
+        if (!latest.inline && __DEV__ && !latestSvgContext) {
           validateLinkPropsForStyleResource(latest);
         }
         const doc =
@@ -945,7 +1031,12 @@ function createMetadataComponent(tag: MetadataTag) {
       onBeforeUnmount(cleanup);
 
       return () => {
-        const snap = classifySnapshot(tag, attrs as any, slots);
+        const inSvgContext = isInstanceInSvgContext(instance);
+        latestSvgContext = inSvgContext;
+        const hiddenInActivity = !!activityHidden?.value;
+        const snap = classifySnapshot(tag, attrs as any, slots, inSvgContext);
+        latestHiddenInstance =
+          hiddenInActivity && !snap.inline && !snap.resource;
         latest = snap;
         if (snap.resource && hoistEnabled && snap.tag === 'link') {
           const doc =

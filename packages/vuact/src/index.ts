@@ -13,6 +13,7 @@ export { isVuactComponentInstance } from './utils/vuact';
 export { useRenderContext, provideRendereContext } from './render-context';
 export { nextTick };
 export { withCapturedOwnerStack } from './capture-owner-stack';
+export { injectActivityHidden } from './activity';
 export { VuactSuspense } from './suspense';
 export { VuactViewTransition } from './view-transition';
 export {
