@@ -178,6 +178,17 @@ export const REACT_19_SUITES = Object.freeze([
   },
   {
     packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzSuppressHydrationWarning-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzSuppressHydrationWarning-test.tsx',
+    capabilities: [
+      'renderToPipeableStream',
+      'suppressHydrationWarning',
+      'selective hydration recovery',
+    ],
+  },
+  {
+    packageName: 'react-dom',
     sourceFile: 'ReactDOMFizzServerNode-test.js',
     destination:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx',
@@ -328,6 +339,14 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx',
     capability:
       'renderToPipeableStream, Node renderToReadableStream, streaming Suspense, pipeable abort, destination stream errors',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMFizzSuppressHydrationWarning-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzSuppressHydrationWarning-test.tsx',
+    capability:
+      'renderToPipeableStream, suppressHydrationWarning, selective hydration recovery',
   },
 ]);
 

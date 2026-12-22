@@ -253,6 +253,11 @@ export interface VNodeHydrationArtifacts {
   display: ClientDisplayNode[];
 }
 
+export interface SuppressedHostArtifact {
+  snapshot: Extract<SnapshotNode, { kind: 'element' }>;
+  el: Element | null;
+}
+
 const SPECIAL_DISPLAY_PROPS = new Set([
   'children',
   'key',
@@ -374,7 +379,8 @@ function collectVNodeHydrationArtifactsInternal(
   vnode: any,
   seen: WeakSet<object>,
   owners: string[] = [],
-  rawPropsOverride?: Record<string, unknown> | null
+  rawPropsOverride?: Record<string, unknown> | null,
+  suppressedHosts?: SuppressedHostArtifact[]
 ): VNodeHydrationArtifacts {
   const empty: VNodeHydrationArtifacts = { snapshots: [], display: [] };
   if (vnode == null || typeof vnode === 'boolean') {
@@ -403,7 +409,8 @@ function collectVNodeHydrationArtifactsInternal(
         child,
         seen,
         owners,
-        rawPropsOverride
+        rawPropsOverride,
+        suppressedHosts
       );
       result.snapshots.push(...childResult.snapshots);
       result.display.push(...childResult.display);
@@ -470,7 +477,8 @@ function collectVNodeHydrationArtifactsInternal(
         rawChildren,
         seen,
         owners,
-        rawPropsOverride
+        rawPropsOverride,
+        suppressedHosts
       );
       childArtifacts.snapshots.push(...nested.snapshots);
       childArtifacts.display.push(...nested.display);
@@ -487,6 +495,12 @@ function collectVNodeHydrationArtifactsInternal(
       suppressHydrationWarning:
         rawReactProps?.suppressHydrationWarning === true,
     };
+    if (snapshot.suppressHydrationWarning) {
+      suppressedHosts?.push({
+        snapshot,
+        el: ((vnode as any).el as Element | null) ?? null,
+      });
+    }
     const display: ClientDisplayNode = {
       kind: 'element',
       tag: snapshot.tag,
@@ -521,7 +535,8 @@ function collectVNodeHydrationArtifactsInternal(
         vnode.component.subTree,
         seen,
         owners,
-        rawPropsOverride
+        rawPropsOverride,
+        suppressedHosts
       );
     }
     const isMetadata = isMetadataWrapperName(vnode);
@@ -529,7 +544,8 @@ function collectVNodeHydrationArtifactsInternal(
       vnode.component.subTree,
       seen,
       componentName ? [...owners, componentName] : owners,
-      isMetadata ? rawProps : rawPropsOverride
+      isMetadata ? rawProps : rawPropsOverride,
+      suppressedHosts
     );
     const displayChildren = childArtifacts.display;
     if (componentName && !isMetadata) {
@@ -554,9 +570,16 @@ function collectVNodeHydrationArtifactsInternal(
 }
 
 export function captureVNodeHydrationArtifacts(
-  vnode: any
+  vnode: any,
+  suppressedHosts?: SuppressedHostArtifact[]
 ): VNodeHydrationArtifacts {
-  return collectVNodeHydrationArtifactsInternal(vnode, new WeakSet());
+  return collectVNodeHydrationArtifactsInternal(
+    vnode,
+    new WeakSet(),
+    [],
+    null,
+    suppressedHosts
+  );
 }
 
 export function captureVNodeHydrationSnapshots(vnode: any): SnapshotNode[] {
@@ -852,6 +875,33 @@ function compareChildLists(
   ) {
     // React suppresses the warning for a client-only single text child when
     // the server rendered no text at all for a suppressHydrationWarning host.
+    return;
+  }
+  if (
+    parentSuppressHydrationWarning &&
+    serverChildren.some((child) => child.kind === 'text') &&
+    clientChildren.some((child) => child.kind === 'text')
+  ) {
+    // suppressHydrationWarning suppresses text-node content/count differences
+    // when both trees have text children, but still validates element
+    // insertion/deletion.
+    const serverElements = serverChildren.filter(
+      (child) => child.kind !== 'text'
+    );
+    const clientElements = clientChildren.filter(
+      (child) => child.kind !== 'text'
+    );
+    for (const op of alignChildren(serverElements, clientElements)) {
+      compareNodes(
+        op.server,
+        op.client,
+        parentTag,
+        state,
+        depth,
+        parentOwners,
+        parentSuppressHydrationWarning
+      );
+    }
     return;
   }
   for (const op of alignChildren(serverChildren, clientChildren)) {
