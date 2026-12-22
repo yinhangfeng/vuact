@@ -28,6 +28,9 @@ export {
   addTransitionEndCallback,
   deferInTransition,
   addTransitionType,
+  whenTransitionSuspenseSettled,
+  hasPendingTransitionSuspense,
+  getTransitionUpdateVersion,
 } from './transition';
 export { provideContext, injectContext, VueContextProvider } from './context';
 export { lazyReactToVue } from './lazy';

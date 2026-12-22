@@ -14,6 +14,9 @@ import {
   flushJobs,
   getTransitionRunningCount,
   startTransitionWithCallback,
+  whenTransitionSuspenseSettled,
+  hasPendingTransitionSuspense,
+  getTransitionUpdateVersion,
 } from 'vuact';
 import {
   registerManagedForm,
@@ -37,6 +40,32 @@ export function normalizeFormAction(action: unknown): FormAction {
     return null;
   }
   return (enableTrustedTypesIntegration ? action : String(action)) as any;
+}
+
+function hasSuspenseBoundary(vnode: any): boolean {
+  if (!vnode || typeof vnode !== 'object') {
+    return false;
+  }
+  const type = vnode.type;
+  if (type?.__vuactSuspense || type?.name === 'Suspense') {
+    return true;
+  }
+  if (vnode.component && hasSuspenseBoundary(vnode.component.subTree)) {
+    return true;
+  }
+  const children = vnode.children;
+  if (Array.isArray(children)) {
+    for (const child of children) {
+      if (hasSuspenseBoundary(child)) {
+        return true;
+      }
+    }
+  } else if (children && typeof children === 'object') {
+    if (hasSuspenseBoundary(children)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export default defineComponent({
@@ -121,6 +150,7 @@ export default defineComponent({
           method: form.method,
           action,
         };
+        const transitionUpdateVersionBefore = getTransitionUpdateVersion();
 
         startTransitionWithCallback(
           () => {
@@ -132,8 +162,15 @@ export default defineComponent({
             }
           },
           (error) => {
-            formStatusContext.value = sharedNotPendingObject;
+            const resetStatus = () => {
+              formStatusContext.value = sharedNotPendingObject;
+            };
+            const resetStatusAndFlush = () => {
+              resetStatus();
+              flushJobs();
+            };
             if (error !== undefined) {
+              resetStatus();
               callWithErrorHandling(
                 () => {
                   throw error;
@@ -141,6 +178,22 @@ export default defineComponent({
                 instance,
                 ErrorCodes.RENDER_FUNCTION
               );
+            } else if (
+              getTransitionUpdateVersion() === transitionUpdateVersionBefore ||
+              !hasSuspenseBoundary(instance.subTree)
+            ) {
+              resetStatusAndFlush();
+            } else {
+              // The transition update itself was deferred to a Vue flush. Let
+              // that flush render first, then keep pending status if a
+              // Transition Suspense update is waiting for its thenable.
+              queueMicrotask(() => {
+                if (hasPendingTransitionSuspense()) {
+                  whenTransitionSuspenseSettled(resetStatusAndFlush);
+                } else {
+                  resetStatusAndFlush();
+                }
+              });
             }
           }
         );

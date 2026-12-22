@@ -4,6 +4,7 @@ import {
   getCurrentInstance,
   KeepAlive,
   onErrorCaptured,
+  onMounted,
   shallowRef,
   type PropType,
   type ComponentInternalInstance,
@@ -22,6 +23,11 @@ import type {
   VuactComponentInternalInstance,
 } from './types';
 import { Fragment } from './fragment';
+import {
+  isInTransitionUpdateTree,
+  markTransitionSuspensePending,
+  markTransitionSuspenseResolved,
+} from './transition';
 
 const VSuspense = defineComponent({
   name: 'Suspense',
@@ -47,16 +53,35 @@ const VSuspense = defineComponent({
     const suspended = shallowRef(false);
     const thenableSet = new Set<any>();
     let finishCallbacks: (() => void)[] = [];
+    let hasContent = false;
+    let preserveSuspension = false;
 
     function onError(error: any, instance?: ComponentPublicInstance | null) {
       if (!isThenable(error)) {
         return;
       }
 
+      const errorInstance =
+        (error as ThenableErrorExtra)._$vInstance ??
+        (instance?.$ as VuactComponentInternalInstance);
+
       thenableSet.add(error);
+      if (thenableSet.size > 1 && preserveSuspension) {
+        markTransitionSuspensePending(error);
+      }
       if (thenableSet.size === 1) {
+        // Keep previously committed content when a Transition update suspends.
+        // Initial mounts and non-transition updates still show the fallback.
+        preserveSuspension =
+          hasContent &&
+          !suspended.value &&
+          !!errorInstance &&
+          isInTransitionUpdateTree(errorInstance, suspenseInstance);
+        if (preserveSuspension) {
+          markTransitionSuspensePending(error);
+        }
         queuePostFlushCb(() => {
-          if (thenableSet.size) {
+          if (thenableSet.size && !preserveSuspension) {
             suspended.value = true;
           }
         });
@@ -67,9 +92,6 @@ const VSuspense = defineComponent({
         }
       }
 
-      const errorInstance =
-        (error as ThenableErrorExtra)._$vInstance ??
-        (instance?.$ as VuactComponentInternalInstance);
       if (errorInstance) {
         let updateInstance: VuactComponentInternalInstance | null =
           errorInstance;
@@ -112,9 +134,12 @@ const VSuspense = defineComponent({
       }
 
       const onFinish = () => {
+        markTransitionSuspenseResolved(error);
         thenableSet.delete(error);
         if (thenableSet.size === 0) {
           // TODO 暂停的组件计数？ 一个组件的 error 只使用最后一次的，组件状态：最后一次渲染的错误，如果错误为空或者 thenable error 结束则认为改组件 suspense 结束
+          const wasPreserving = preserveSuspension;
+          preserveSuspension = false;
           suspended.value = false;
 
           const callbacks = finishCallbacks;
@@ -122,6 +147,7 @@ const VSuspense = defineComponent({
           for (const callback of callbacks) {
             callback();
           }
+          void wasPreserving;
         }
       };
 
@@ -153,7 +179,12 @@ const VSuspense = defineComponent({
           null,
           suspended.value
             ? undefined
-            : () => createVNode(KeepAliveRoot, null, slots.default)
+            : () =>
+                createVNode(
+                  KeepAliveRoot,
+                  { onReady: () => (hasContent = true) },
+                  slots.default
+                )
         ),
         suspended.value
           ? elementToVNode(props.fallback, renderContext, config)
@@ -163,11 +194,17 @@ const VSuspense = defineComponent({
   },
 });
 
+(VSuspense as any).__vuactSuspense = true;
+
 const Suspense = vueToReact(VSuspense) as typeof React.Suspense;
 
 const KeepAliveRoot = defineComponent({
   name: 'KeepAliveRoot',
-  setup(_, { slots }) {
+  props: {
+    onReady: Function,
+  },
+  setup(props, { slots }) {
+    onMounted(() => props.onReady?.());
     return () => {
       // TODO elementToVnode 中 resolveThenable 发生错误处理
       return slots.default?.();

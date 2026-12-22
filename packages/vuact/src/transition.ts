@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { ComponentInternalInstance } from 'vue';
 import { isThenable } from './thenable';
 import { reportGlobalError } from './utils/utils';
 
@@ -98,6 +99,10 @@ export function resetTransitionsForTests() {
   runningCount = 0;
   activeTransitionTypes = null;
   transitionCallbacks = [];
+  transitionUpdateCounts.clear();
+  transitionUpdateVersion = 0;
+  pendingTransitionSuspenseThenables.clear();
+  transitionSuspenseSettledCallbacks.length = 0;
 }
 
 export function addTransitionEndCallback(callback: () => void) {
@@ -116,5 +121,101 @@ export function deferInTransition(func: () => void) {
     addTransitionEndCallback(func);
   } else {
     func();
+  }
+}
+
+const transitionUpdateCounts = new Map<object, number>();
+let transitionUpdateVersion = 0;
+
+/**
+ * Marks a Vue component instance whose upcoming update originates from a
+ * Transition. Suspense uses this to retain already-committed content instead
+ * of switching to the fallback while the transition is suspended.
+ */
+export function markTransitionUpdate(
+  instance: ComponentInternalInstance | null | undefined
+) {
+  if (!instance) {
+    return;
+  }
+  transitionUpdateVersion++;
+  transitionUpdateCounts.set(
+    instance,
+    (transitionUpdateCounts.get(instance) ?? 0) + 1
+  );
+  // Two microtasks ensure cleanup runs after Vue's queued flush (which is
+  // itself a microtask), even when markTransitionUpdate runs before enqueue.
+  queueMicrotask(() => {
+    queueMicrotask(() => {
+      const count = transitionUpdateCounts.get(instance) ?? 0;
+      if (count <= 1) {
+        transitionUpdateCounts.delete(instance);
+      } else {
+        transitionUpdateCounts.set(instance, count - 1);
+      }
+    });
+  });
+}
+
+export function getTransitionUpdateVersion() {
+  return transitionUpdateVersion;
+}
+
+export function isTransitionUpdateInstance(instance: any): boolean {
+  return !!instance && transitionUpdateCounts.has(instance);
+}
+
+export function isInTransitionUpdateTree(
+  instance: any,
+  boundary: any
+): boolean {
+  // The transition state update may live on a component above the Suspense
+  // boundary (for example App owns the state while rendering <Suspense>).
+  // Check the full ancestor chain rather than stopping at the boundary.
+  void boundary;
+  for (let current = instance; current; current = current.parent) {
+    if (transitionUpdateCounts.has(current)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const pendingTransitionSuspenseThenables = new Set<object>();
+const transitionSuspenseSettledCallbacks: (() => void)[] = [];
+
+export function markTransitionSuspensePending(thenable: any) {
+  if (thenable && typeof thenable === 'object') {
+    pendingTransitionSuspenseThenables.add(thenable);
+  }
+}
+
+export function markTransitionSuspenseResolved(thenable: any) {
+  if (
+    !thenable ||
+    !pendingTransitionSuspenseThenables.delete(thenable) ||
+    pendingTransitionSuspenseThenables.size !== 0
+  ) {
+    return;
+  }
+  const callbacks = transitionSuspenseSettledCallbacks.splice(0);
+  for (const callback of callbacks) {
+    callback();
+  }
+}
+
+/**
+ * Runs immediately when no Transition Suspense thenable is pending, otherwise
+ * waits until all currently pending Transition Suspense thenables settle.
+ */
+export function hasPendingTransitionSuspense() {
+  return pendingTransitionSuspenseThenables.size > 0;
+}
+
+export function whenTransitionSuspenseSettled(callback: () => void) {
+  if (pendingTransitionSuspenseThenables.size === 0) {
+    callback();
+  } else {
+    transitionSuspenseSettledCallbacks.push(callback);
   }
 }

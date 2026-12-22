@@ -3,7 +3,7 @@ import { EMPTY_OBJ } from './constants';
 import { shallowEqual } from './utils/shallow-equal';
 import type { VuactComponent } from './types';
 import { updateQueue, type UpdateQueue } from './updater';
-import { deferInTransition } from './transition';
+import { deferInTransition, markTransitionUpdate } from './transition';
 
 export const BaseComponent: any = function BaseComponent<
   P = {},
@@ -53,6 +53,7 @@ baseComponentProtoType.setState = function setState<
     deferInTransition(() => {
       if (internalInstance.element) {
         internalInstance.pendingStates.push(state);
+        markTransitionUpdate(internalInstance.vInstance);
         internalInstance.enqueueUpdateState(callback);
       }
     });

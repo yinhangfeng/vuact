@@ -27,6 +27,7 @@ import { setRef } from './ref';
 import {
   startTransitionWithCallback,
   addTransitionEndCallback,
+  markTransitionUpdate,
   _isInTransition,
 } from './transition';
 import { isThenable, resolveThenable } from './thenable';
@@ -274,6 +275,7 @@ export const useState: typeof React.useState = function useState<S>(
         hook.pendingTransition = true;
         addTransitionEndCallback(() => {
           hook.pendingTransition = false;
+          markTransitionUpdate(instance.vInstance);
           instance.enqueueForceUpdate();
         });
       } else {
@@ -335,6 +337,7 @@ export const useReducer = function useReducer<S, A>(
         hook.pendingTransition = true;
         addTransitionEndCallback(() => {
           hook.pendingTransition = false;
+          markTransitionUpdate(instance.vInstance);
           instance.enqueueForceUpdate();
         });
       } else {
@@ -817,7 +820,7 @@ export const useActionState: typeof React.useActionState =
         }
       };
 
-      const commit = () => {
+      const commit = (fromTransition = false) => {
         let nextState: any;
         if (hook.pendingState) {
           nextState = hook.pendingState[0];
@@ -826,12 +829,15 @@ export const useActionState: typeof React.useActionState =
           nextState = hook.value[0];
         }
         hook.value = [nextState, dispatch, false];
+        if (fromTransition) {
+          markTransitionUpdate(instance.vInstance);
+        }
         instance.enqueueForceUpdate();
       };
 
       const onTransitionFinish = () => {
         hasTransitionFinishCallback = false;
-        commit();
+        commit(true);
       };
 
       const doDispatch = () => {
@@ -878,6 +884,7 @@ export const useActionState: typeof React.useActionState =
         if (isInTransition) {
           const currentValue = hook.value;
           if (!currentValue[2]) {
+            markTransitionUpdate(instance.vInstance);
             hook.value = [currentValue[0], dispatch, true];
             instance.enqueueForceUpdate();
           }
