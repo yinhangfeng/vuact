@@ -9,7 +9,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.SpeedDial);
+      return () => h(portExports.SpeedDial, { ariaLabel: 'speed dial' });
     },
   }),
 };
@@ -36,6 +36,7 @@ export const ModelOpen = {
             value.value ? 'after:open' : 'before:open'
           ),
           h(portExports.SpeedDial, {
+            ariaLabel: 'speed dial',
             open: value.value,
           }),
         ]);
@@ -69,7 +70,10 @@ export const EventOnUpdateOpen = {
             { 'data-testid': 'state-event-onupdate-open' },
             String(count.value)
           ),
-          h(portExports.SpeedDial, props),
+          h(portExports.SpeedDial, {
+            ariaLabel: 'speed dial',
+            ...props,
+          }),
         ]);
     },
   }),

@@ -17,7 +17,7 @@ export const Smoke = {
 export const ModelModelValue = {
   render: () => ({
     setup() {
-      const value = ref('before:modelValue');
+      const value = ref(30);
       return () =>
         h('section', { 'data-testid': 'model-modelvalue' }, [
           h(
@@ -25,7 +25,7 @@ export const ModelModelValue = {
             {
               'data-testid': 'trigger-model-modelvalue',
               onClick: () => {
-                value.value = 'after:modelValue';
+                value.value = 70;
               },
             },
             'update modelValue'

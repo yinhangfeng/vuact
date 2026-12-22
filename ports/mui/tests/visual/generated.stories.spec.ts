@@ -838,7 +838,7 @@ const interactionStories = [
     kind: 'model',
     stateTestId: 'state-model-modelvalue',
     triggerTestId: 'trigger-model-modelvalue',
-    expectedText: 'after:modelValue',
+    expectedText: '70',
   },
   {
     componentName: 'Slider',

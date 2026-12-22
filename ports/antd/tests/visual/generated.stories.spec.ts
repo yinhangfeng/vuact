@@ -487,7 +487,7 @@ const interactionStories = [
     kind: 'model',
     stateTestId: 'state-model-modelvalue',
     triggerTestId: 'trigger-model-modelvalue',
-    expectedText: 'after:modelValue',
+    expectedText: '2021-02-03',
   },
   {
     componentName: 'DatePicker',
@@ -1009,7 +1009,7 @@ const interactionStories = [
     kind: 'model',
     stateTestId: 'state-model-modelvalue',
     triggerTestId: 'trigger-model-modelvalue',
-    expectedText: 'after:modelValue',
+    expectedText: '12:34:56',
   },
   {
     componentName: 'TimePicker',
@@ -1171,7 +1171,7 @@ const interactionStories = [
     kind: 'model',
     stateTestId: 'state-model-filelist',
     triggerTestId: 'trigger-model-filelist',
-    expectedText: 'after:fileList',
+    expectedText: 'after-filelist.txt',
   },
   {
     componentName: 'Upload',

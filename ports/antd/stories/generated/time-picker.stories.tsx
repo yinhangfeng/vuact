@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { ref } from 'vue';
 import * as portExports from '../../src';
 
@@ -17,7 +18,7 @@ export const Smoke = {
 export const ModelModelValue = {
   render: () => ({
     setup() {
-      const value = ref('before:modelValue');
+      const value = ref(dayjs('2020-01-01T10:00:00'));
       return () => {
         const componentProps = {
           modelValue: value.value,
@@ -28,12 +29,14 @@ export const ModelModelValue = {
               data-testid="trigger-model-modelvalue"
               type="button"
               onClick={() => {
-                value.value = 'after:modelValue';
+                value.value = dayjs('2020-01-01T12:34:56');
               }}
             >
               update modelValue
             </button>
-            <output data-testid="state-model-modelvalue">{value.value}</output>
+            <output data-testid="state-model-modelvalue">
+              {value.value.format('HH:mm:ss')}
+            </output>
             <portExports.TimePicker {...(componentProps as any)} />
           </section>
         );

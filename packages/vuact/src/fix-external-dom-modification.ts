@@ -39,15 +39,13 @@ export function fixExternalDomModification(
   currentRenderResult: any
 ) {
   const prevTree = vInstance.subTree;
-  if (
-    !(
-      prevTree &&
-      prevTree.type === Comment &&
-      currentRenderResult &&
-      prevTree.el &&
-      !prevTree.el.parentNode
-    )
-  ) {
+  if (!(
+    prevTree &&
+    prevTree.type === Comment &&
+    currentRenderResult &&
+    prevTree.el &&
+    !prevTree.el.parentNode
+  )) {
     return;
   }
   // 外部修改了 dom，上一次渲染了 comment，且这次渲染非空，且 prevTree.el.parentNode 为空（被外部修改了）

@@ -17,7 +17,9 @@ export const Smoke = {
 export const ModelFileList = {
   render: () => ({
     setup() {
-      const value = ref('before:fileList');
+      const value = ref([
+        { uid: '1', name: 'before.txt', status: 'done' as const },
+      ]);
       return () => {
         const componentProps = {
           fileList: value.value,
@@ -28,12 +30,20 @@ export const ModelFileList = {
               data-testid="trigger-model-filelist"
               type="button"
               onClick={() => {
-                value.value = 'after:fileList';
+                value.value = [
+                  {
+                    uid: '2',
+                    name: 'after-filelist.txt',
+                    status: 'done' as const,
+                  },
+                ];
               }}
             >
               update fileList
             </button>
-            <output data-testid="state-model-filelist">{value.value}</output>
+            <output data-testid="state-model-filelist">
+              {value.value.map((item) => item.name).join(',')}
+            </output>
             <portExports.Upload {...(componentProps as any)} />
           </section>
         );

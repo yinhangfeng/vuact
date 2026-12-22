@@ -116,7 +116,26 @@ function getChildren() {
   return toJSON()!.children;
 }
 
-export default {
+export interface VuactNoopRenderer {
+  getChildren(): any;
+  getOrCreateRootContainer(id?: string): any;
+  createRoot(id?: string): any;
+  createLegacyRoot(id?: string): any;
+  createPortal: (...args: any[]) => any;
+  render(element: any, callback?: any): void;
+  renderLegacySyncRoot(element: any, callback?: any): any;
+  renderToRootWithID(element: any, rootId: string, callback?: any): void;
+  batchedUpdates: (...args: any[]) => any;
+  flushSync: (...args: any[]) => any;
+  act: (...args: any[]) => any;
+  nextTick: (...args: any[]) => any;
+  _internalRoot: {
+    readonly containerInfo: any;
+  };
+  _reset(): void;
+}
+
+const noopRenderer: VuactNoopRenderer = {
   // _Scheduler,
   getChildren,
   // dangerouslyGetChildren,
@@ -166,3 +185,5 @@ export default {
     rootContainers = {};
   },
 };
+
+export default noopRenderer;

@@ -1069,7 +1069,7 @@ describe.skip('ReactDOMServer', () => {
 
     expect(async () => {
       await ReactDOMServer.renderToString(<Foo />);
-    }).toThrow("Cannot read property 'world' of undefined");
+    }).toThrow("Cannot read properties of undefined (reading 'world')");
   });
 
   it('should warn when class contextType is undefined', () => {
@@ -1085,7 +1085,7 @@ describe.skip('ReactDOMServer', () => {
     expect(() => {
       expect(async () => {
         await ReactDOMServer.renderToString(<Foo />);
-      }).toThrow("Cannot read property 'world' of undefined");
+      }).toThrow("Cannot read properties of undefined (reading 'world')");
     }).toErrorDev(
       'Foo defines an invalid contextType. ' +
         'contextType should point to the Context object returned by React.createContext(). ' +
@@ -1111,7 +1111,7 @@ describe.skip('ReactDOMServer', () => {
     expect(() => {
       expect(async () => {
         await ReactDOMServer.renderToString(<Foo />);
-      }).toThrow("Cannot read property 'hello' of undefined");
+      }).toThrow("Cannot read properties of undefined (reading 'hello')");
     }).toErrorDev(
       'Foo defines an invalid contextType. ' +
         'contextType should point to the Context object returned by React.createContext(). ' +
@@ -1130,7 +1130,7 @@ describe.skip('ReactDOMServer', () => {
     expect(() => {
       expect(async () => {
         await ReactDOMServer.renderToString(<Foo />);
-      }).toThrow("Cannot read property 'world' of undefined");
+      }).toThrow("Cannot read properties of undefined (reading 'world')");
     }).toErrorDev(
       'Foo defines an invalid contextType. ' +
         'contextType should point to the Context object returned by React.createContext(). ' +

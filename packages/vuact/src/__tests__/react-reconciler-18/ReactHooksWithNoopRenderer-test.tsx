@@ -267,7 +267,7 @@ describe('ReactHooksWithNoopRenderer', () => {
   it.skipIf(__VUACT_SKIP_TEST__)('throws when called outside the render phase', () => {
     expect(() => {
       expect(() => useState(0)).toThrow(
-        "Cannot read property 'useState' of null",
+        "Cannot read properties of null (reading 'useState')",
       );
     }).toErrorDev(
       'Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for' +

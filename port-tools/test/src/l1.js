@@ -1,11 +1,11 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import {
   assertNoIssues,
+  findWorkspaceRoot,
   makeIssue,
   readPortFiles,
-  toRelativePath,
 } from './utils.js';
 
 function listGeneratedWrappers(dir) {
@@ -46,17 +46,24 @@ function hasR2VSecondArg(source) {
 
 export async function runL1({ portRoot }) {
   const { meta } = await readPortFiles(portRoot);
+  // meta 中记录的 filePath 相对 workspace 根目录；端口测试从端口目录执行，需要显式解析。
+  const workspaceRoot = findWorkspaceRoot(portRoot);
+  const resolveMetaPath = (filePath) => resolve(workspaceRoot, filePath);
+  const toDisplayPath = (filePath) => relative(workspaceRoot, filePath);
   const issues = [];
   const seenFiles = new Map();
   const recordedFiles = new Set();
 
   for (const component of meta.components ?? []) {
-    if (!component.filePath || !existsSync(component.filePath)) {
+    const componentFilePath = component.filePath
+      ? resolveMetaPath(component.filePath)
+      : undefined;
+    if (!componentFilePath || !existsSync(componentFilePath)) {
       issues.push(makeIssue(`组件 wrapper 文件不存在`, component.name));
       continue;
     }
 
-    const filePath = resolve(component.filePath);
+    const filePath = componentFilePath;
     recordedFiles.add(filePath);
     const duplicatedBy = seenFiles.get(filePath);
     if (duplicatedBy) {
@@ -70,33 +77,30 @@ export async function runL1({ portRoot }) {
       seenFiles.set(filePath, component.name);
     }
 
-    const source = await readFile(component.filePath, 'utf8');
+    const source = await readFile(filePath, 'utf8');
     if (!source.includes('r2v(')) {
       issues.push(
-        makeIssue(`组件 wrapper 未调用 r2v`, toRelativePath(component.filePath))
+        makeIssue(`组件 wrapper 未调用 r2v`, toDisplayPath(filePath))
       );
     }
     if (!source.includes('vuact')) {
       issues.push(
         makeIssue(
           `组件 wrapper 未从 vuact 引入桥接能力`,
-          toRelativePath(component.filePath)
+          toDisplayPath(filePath)
         )
       );
     }
     if (importsRuntimeHints(source)) {
       issues.push(
-        makeIssue(
-          `组件 wrapper 不得运行时导入 hints`,
-          toRelativePath(component.filePath)
-        )
+        makeIssue(`组件 wrapper 不得运行时导入 hints`, toDisplayPath(filePath))
       );
     }
     if (usesRuntimeHintsAsOptions(source)) {
       issues.push(
         makeIssue(
           `组件 wrapper 的 r2v 第二参数不得来自运行时 hints 表`,
-          toRelativePath(component.filePath)
+          toDisplayPath(filePath)
         )
       );
     }
@@ -130,7 +134,10 @@ export async function runL1({ portRoot }) {
   }
 
   for (const reexport of meta.reexports ?? []) {
-    if (!reexport.filePath || !existsSync(reexport.filePath)) {
+    const reexportPath = reexport.filePath
+      ? resolveMetaPath(reexport.filePath)
+      : undefined;
+    if (!reexportPath || !existsSync(reexportPath)) {
       issues.push(makeIssue(`re-export 文件不存在`, reexport.sourcePath));
     }
   }
@@ -146,7 +153,7 @@ export async function runL1({ portRoot }) {
       issues.push(
         makeIssue(
           `存在 meta 未记录的陈旧 generated wrapper`,
-          toRelativePath(filePath)
+          toDisplayPath(filePath)
         )
       );
     }

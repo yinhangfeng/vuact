@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { h } from 'vue';
 import * as portExports from '../../src';
 
@@ -9,7 +10,10 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Accordion);
+      return () =>
+        h(portExports.Accordion, {
+          children: createElement('div', null, 'content'),
+        });
     },
   }),
 };

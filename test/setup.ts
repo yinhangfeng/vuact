@@ -8,7 +8,6 @@ import 'vuact-dom/register-dom-components';
 // @ts-ignore vitest 运行时通过 alias 解析，类型检查阶段不再走 tsconfig paths
 import RectNoop from 'react-noop-renderer';
 import reactTestMatchers from './matchers/reactTestMatchers.js';
-import toThrow from './matchers/toThrow.js';
 import toWarnDev from './matchers/toWarnDev.js';
 import { getTestFlags } from './test-flags.js';
 import Scheduler from './scheduler-mock.js';
@@ -36,7 +35,6 @@ if (process.env.NODE_ENV === 'production') {
 
 expect.extend({
   ...reactTestMatchers,
-  ...toThrow,
   ...toWarnDev,
 } as any);
 

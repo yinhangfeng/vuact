@@ -382,9 +382,9 @@ type VuePropsFromTransformConfig<P extends Record<string, any>, Config> = [
   ? {}
   : Config extends VuePropsTransformConfigLike
     ? {
-        [K in keyof Config as K extends string
-          ? K
-          : never]?: K extends `onUpdate:${string}`
+        [
+          K in keyof Config as K extends string ? K : never
+        ]?: K extends `onUpdate:${string}`
           ? VueUpdateHandler
           : TransformTarget<Config[K]> extends keyof P
             ? LegacyNormalizeVueRenderable<P[TransformTarget<Config[K]>]>
@@ -398,9 +398,9 @@ type VuePropsFromSlotConfig<P extends Record<string, any>, Config> = [
   ? {}
   : Config extends SlotTransformConfigLike
     ? {
-        [K in keyof Config as K extends keyof P
-          ? K
-          : never]?: LegacyNormalizeVueRenderable<P[Extract<K, keyof P>]>;
+        [
+          K in keyof Config as K extends keyof P ? K : never
+        ]?: LegacyNormalizeVueRenderable<P[Extract<K, keyof P>]>;
       }
     : {};
 
@@ -441,9 +441,9 @@ type ApplyVueInteropProps<P extends Record<string, any>, Rules> = [
   ? P
   : Rules extends VueInteropPropRulesLike
     ? Omit<P, Extract<keyof P, keyof Rules>> & {
-        [K in keyof P as K extends keyof Rules
-          ? K
-          : never]: ApplyVueInteropPropRule<
+        [
+          K in keyof P as K extends keyof Rules ? K : never
+        ]: ApplyVueInteropPropRule<
           P[K],
           K extends keyof Rules ? Rules[K] : never
         >;
@@ -484,9 +484,11 @@ type ScopeNamesToObject<
   ? EmptySlotScope
   : Names extends readonly string[]
     ? Readonly<{
-        [Index in TupleIndex<Names> as Names[Index] extends string
-          ? Names[Index]
-          : never]: Index extends keyof Args ? Args[Index] : unknown;
+        [
+          Index in TupleIndex<Names> as Names[Index] extends string
+            ? Names[Index]
+            : never
+        ]: Index extends keyof Args ? Args[Index] : unknown;
       }>
     : EmptySlotScope;
 
@@ -657,7 +659,7 @@ export type VuactVueComponent = (
   VuactVueComponentTypeInner;
 
 export type ExtractVueComponentProps<T extends VuactVueComponent> =
-  T extends DefineComponent<infer P, any>
+  T extends DefineComponent<infer P, any, any>
     ? P
     : T extends DefineSetupFnComponent<infer P>
       ? P
@@ -671,9 +673,9 @@ export type ExtractVueComponentProps<T extends VuactVueComponent> =
 
 type ExtractVueComponentSlots<T> = T extends new () => { $slots: infer S }
   ? {
-      [K in keyof S as K extends 'default'
-        ? 'children'
-        : `slot:${string & K}`]: ModifyOptionalFunctionReturn<S[K], any> | {};
+      [
+        K in keyof S as K extends 'default' ? 'children' : `slot:${string & K}`
+      ]: ModifyOptionalFunctionReturn<S[K], any> | {};
     } & {
       children?: {};
     }

@@ -30,16 +30,16 @@ jobs:
 
     steps:
       # 用事件里的不可变 SHA：tag 在排队期间被移动时，避免「发布产物来自 A、校验源码是 B」
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.node-version'
           registry-url: 'https://registry.npmjs.org'

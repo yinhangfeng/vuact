@@ -1,5 +1,9 @@
+import { createElement } from 'react';
 import { h, ref } from 'vue';
 import * as portExports from '../../src';
+
+const renderInput = (params: any) =>
+  createElement('input', params?.inputProps ?? {});
 
 export default {
   title: 'Generated/Autocomplete',
@@ -9,7 +13,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Autocomplete);
+      return () => h(portExports.Autocomplete, { renderInput });
     },
   }),
 };
@@ -33,6 +37,7 @@ export const ModelModelValue = {
           h('output', { 'data-testid': 'state-model-modelvalue' }, value.value),
           h(portExports.Autocomplete, {
             modelValue: value.value,
+            renderInput,
           }),
         ]);
     },
@@ -65,7 +70,7 @@ export const EventOnUpdateModelValue = {
             { 'data-testid': 'state-event-onupdate-modelvalue' },
             String(count.value)
           ),
-          h(portExports.Autocomplete, props),
+          h(portExports.Autocomplete, { renderInput, ...props }),
         ]);
     },
   }),

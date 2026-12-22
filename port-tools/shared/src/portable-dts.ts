@@ -6,7 +6,24 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import ts from 'typescript';
+import {
+  isArrowFunction,
+  isCallExpression,
+  isExportAssignment,
+  isFunctionExpression,
+  isIdentifier,
+  isImportDeclaration,
+  isNumericLiteral,
+  isObjectLiteralExpression,
+  isPropertyAssignment,
+  isStringLiteral,
+  isVariableStatement,
+  SyntaxKind,
+  type Expression,
+  type PropertyName,
+  type SourceFile,
+} from '@typescript/native/ast';
+import { API, ScriptKind } from '@typescript/native/sync';
 import type { Plugin } from 'vite';
 
 export interface PortableDtsOptions {
@@ -23,47 +40,45 @@ interface ParsedWrapper {
   optionsType?: string;
 }
 
-function formatKey(name: ts.PropertyName, sourceFile: ts.SourceFile) {
-  if (ts.isIdentifier(name)) {
+function formatKey(name: PropertyName, sourceFile: SourceFile) {
+  if (isIdentifier(name)) {
     return name.text;
   }
-  if (ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+  if (isStringLiteral(name) || isNumericLiteral(name)) {
     return JSON.stringify(name.text);
   }
   return JSON.stringify(name.getText(sourceFile));
 }
 
-function isFunctionLikeExpression(node: ts.Expression) {
+function isFunctionLikeExpression(node: Expression) {
   return (
-    ts.isArrowFunction(node) ||
-    ts.isFunctionExpression(node) ||
-    ts.isIdentifier(node)
+    isArrowFunction(node) || isFunctionExpression(node) || isIdentifier(node)
   );
 }
 
 function expressionToTypeSource(
-  expression: ts.Expression,
-  sourceFile: ts.SourceFile,
+  expression: Expression,
+  sourceFile: SourceFile,
   level = 0
 ): string {
   const indent = '  '.repeat(level);
   const nextIndent = '  '.repeat(level + 1);
 
-  if (ts.isStringLiteral(expression)) {
+  if (isStringLiteral(expression)) {
     return JSON.stringify(expression.text);
   }
-  if (expression.kind === ts.SyntaxKind.TrueKeyword) {
+  if (expression.kind === SyntaxKind.TrueKeyword) {
     return 'true';
   }
-  if (expression.kind === ts.SyntaxKind.FalseKeyword) {
+  if (expression.kind === SyntaxKind.FalseKeyword) {
     return 'false';
   }
   if (isFunctionLikeExpression(expression)) {
     return '(...args: any[]) => any';
   }
-  if (ts.isObjectLiteralExpression(expression)) {
+  if (isObjectLiteralExpression(expression)) {
     const members = expression.properties.map((property) => {
-      if (!ts.isPropertyAssignment(property)) {
+      if (!isPropertyAssignment(property)) {
         throw new Error(
           'portable d.ts 仅支持静态对象属性形式的 inline options'
         );
@@ -84,9 +99,9 @@ function expressionToTypeSource(
   return 'any';
 }
 
-function findReactImport(sourceFile: ts.SourceFile) {
+function findReactImport(sourceFile: SourceFile) {
   for (const statement of sourceFile.statements) {
-    if (!ts.isImportDeclaration(statement)) {
+    if (!isImportDeclaration(statement)) {
       continue;
     }
     if (statement.moduleSpecifier.getText(sourceFile) === "'vuact'") {
@@ -97,28 +112,28 @@ function findReactImport(sourceFile: ts.SourceFile) {
   return undefined;
 }
 
-function findWrapper(sourceFile: ts.SourceFile) {
+function findWrapper(sourceFile: SourceFile) {
   const defaultExportName = sourceFile.statements.find((statement) => {
     return (
-      ts.isExportAssignment(statement) &&
-      ts.isIdentifier(statement.expression) &&
+      isExportAssignment(statement) &&
+      isIdentifier(statement.expression) &&
       !statement.isExportEquals
     );
   });
   const defaultIdentifier =
-    defaultExportName && ts.isExportAssignment(defaultExportName)
+    defaultExportName && isExportAssignment(defaultExportName)
       ? defaultExportName.expression.getText(sourceFile)
       : undefined;
 
   for (const statement of sourceFile.statements) {
-    if (!ts.isVariableStatement(statement)) {
+    if (!isVariableStatement(statement)) {
       continue;
     }
-    const hasExport = statement.modifiers?.some(
-      (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword
-    );
+    const hasExport = statement
+      .getModifiers()
+      ?.some((modifier) => modifier.kind === SyntaxKind.ExportKeyword);
     const declaration = statement.declarationList.declarations[0];
-    if (!declaration || !ts.isIdentifier(declaration.name)) {
+    if (!declaration || !isIdentifier(declaration.name)) {
       continue;
     }
     const isDefaultExport = declaration.name.text === defaultIdentifier;
@@ -126,7 +141,7 @@ function findWrapper(sourceFile: ts.SourceFile) {
       continue;
     }
     const initializer = declaration.initializer;
-    if (!initializer || !ts.isCallExpression(initializer)) {
+    if (!initializer || !isCallExpression(initializer)) {
       continue;
     }
     if (initializer.expression.getText(sourceFile) !== 'r2v') {
@@ -144,15 +159,30 @@ function findWrapper(sourceFile: ts.SourceFile) {
 
 export function emitComponentDeclaration(
   source: string,
-  fileName = 'wrapper.ts'
+  fileName = 'wrapper.ts',
+  api?: API
 ) {
-  const sourceFile = ts.createSourceFile(
-    fileName,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TS
-  );
+  const ownsApi = !api;
+  const tsApi = api ?? new API();
+  let sourceFile: SourceFile;
+  try {
+    const retained = tsApi.createSourceFile(fileName, source, {
+      scriptKind: ScriptKind.TS,
+    });
+    try {
+      sourceFile = retained.sourceFile;
+      return emitFromSourceFile(sourceFile, fileName);
+    } finally {
+      retained.dispose();
+    }
+  } finally {
+    if (ownsApi) {
+      tsApi.close();
+    }
+  }
+}
+
+function emitFromSourceFile(sourceFile: SourceFile, fileName: string) {
   const reactImport = findReactImport(sourceFile);
   const wrapper = findWrapper(sourceFile);
   if (!reactImport || !wrapper) {
@@ -165,7 +195,7 @@ export function emitComponentDeclaration(
   if (!reactComponent) {
     throw new Error(`${fileName} 缺少 r2v React 组件参数`);
   }
-  if (options && !ts.isObjectLiteralExpression(options)) {
+  if (options && !isObjectLiteralExpression(options)) {
     throw new Error(
       `${fileName} 使用了动态 options；portable d.ts 需要 codegen 生成的 inline options`
     );
@@ -242,23 +272,29 @@ export function generatePortableDts(options: PortableDtsOptions) {
 
   mkdirSync(distComponents, { recursive: true });
 
-  for (const file of readdirSync(srcComponents)) {
-    if (!file.endsWith('.ts') || file.endsWith('.d.ts')) {
-      continue;
-    }
+  const api = new API();
+  try {
+    for (const file of readdirSync(srcComponents)) {
+      if (!file.endsWith('.ts') || file.endsWith('.d.ts')) {
+        continue;
+      }
 
-    const sourcePath = join(srcComponents, file);
-    const targetPath = join(distComponents, file.replace(/\.ts$/, '.d.ts'));
-    const declaration = emitComponentDeclaration(
-      readFileSync(sourcePath, 'utf8'),
-      file
-    );
-    assertNoAnyWrapper(declaration, targetPath);
-    writeFileSync(targetPath, declaration);
+      const sourcePath = join(srcComponents, file);
+      const targetPath = join(distComponents, file.replace(/\.ts$/, '.d.ts'));
+      const declaration = emitComponentDeclaration(
+        readFileSync(sourcePath, 'utf8'),
+        file,
+        api
+      );
+      assertNoAnyWrapper(declaration, targetPath);
+      writeFileSync(targetPath, declaration);
 
-    if (!existsSync(targetPath)) {
-      throw new Error(`${targetPath} 未生成对应组件声明`);
+      if (!existsSync(targetPath)) {
+        throw new Error(`${targetPath} 未生成对应组件声明`);
+      }
     }
+  } finally {
+    api.close();
   }
 
   copyIfExists(options.root, `${srcDir}/index.ts`, `${distDir}/index.d.ts`);

@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// WSLg 注入的 DISPLAY/WAYLAND_DISPLAY 会让 headless Chromium 的 rAF 冻结，
+// Playwright 的可操作性检查会一直卡在 "stable"；headless 测试不需要显示服务。
+delete process.env.DISPLAY;
+delete process.env.WAYLAND_DISPLAY;
+
 export default defineConfig({
   // tests/visual 与 tests/component-e2e 都属于 Playwright L3 范围。
   testDir: './tests',

@@ -351,7 +351,7 @@ describe.skip('renderSubtreeIntoContainer', () => {
             "unstable_renderSubtreeIntoContainer, which isn't supported. Try to " +
             'make sure you have only one copy of React (and ideally, switch to ' +
             'ReactDOM.createPortal).'
-        : "Cannot read property '_processChildContext' of undefined",
+        : "Cannot read properties of undefined (reading '_processChildContext')",
     );
   });
 });

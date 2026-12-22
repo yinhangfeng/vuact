@@ -34,7 +34,7 @@ export function scheduleEffectCallback(callback: () => void) {
 
   const cancel = () => {
     clearTimeout(timeout);
-    if (raf != null) {
+    if (raf != null && typeof cancelAnimationFrame == 'function') {
       cancelAnimationFrame(raf);
     }
     if (__TEST_SCHEDULER__) {

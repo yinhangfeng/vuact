@@ -1,5 +1,8 @@
+import { createElement } from 'react';
 import { h, ref } from 'vue';
 import * as portExports from '../../src';
+
+const modalChild = () => createElement('div', null, 'content');
 
 export default {
   title: 'Generated/Modal',
@@ -9,7 +12,7 @@ export default {
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Modal);
+      return () => h(portExports.Modal, { children: modalChild() });
     },
   }),
 };
@@ -37,6 +40,7 @@ export const ModelOpen = {
           ),
           h(portExports.Modal, {
             open: value.value,
+            children: modalChild(),
           }),
         ]);
     },
@@ -69,7 +73,7 @@ export const EventOnUpdateOpen = {
             { 'data-testid': 'state-event-onupdate-open' },
             String(count.value)
           ),
-          h(portExports.Modal, props),
+          h(portExports.Modal, { ...props, children: modalChild() }),
         ]);
     },
   }),
