@@ -84,6 +84,72 @@ describe('client hydration diagnostics', () => {
     container.remove();
   });
 
+  it('emits consolidated text mismatch diagnosis with tree snapshot', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => {
+      errors.push(args.map(String).join(' '));
+    });
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<div class="parent"><main class="child">server</main></div>';
+    document.body.appendChild(container);
+    hydrate(
+      container,
+      React.createElement(
+        'div',
+        { className: 'parent' },
+        React.createElement('main', { className: 'child' }, 'client')
+      )
+    );
+    await act(async () => {});
+    const consolidated = errors.find((line) =>
+      line.includes(
+        "Hydration failed because the server rendered text didn't match the client."
+      )
+    );
+    expect(consolidated).toBeDefined();
+    expect(consolidated).toContain('- A server/client branch');
+    expect(consolidated).toContain('https://react.dev/link/hydration-mismatch');
+    expect(consolidated).toContain('+ client');
+    expect(consolidated).toContain('- server');
+    expect(consolidated).toContain(
+      'Warning: Text content did not match. Server: "server" Client: "client"'
+    );
+    container.remove();
+  });
+
+  it('reports dangerouslySetInnerHTML mismatch in consolidated attribute diff', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => {
+      errors.push(args.map(String).join(' '));
+    });
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<div class="parent"><main class="child"><span>server</span></main></div>';
+    document.body.appendChild(container);
+    hydrate(
+      container,
+      React.createElement(
+        'div',
+        { className: 'parent' },
+        React.createElement('main', {
+          className: 'child',
+          dangerouslySetInnerHTML: { __html: '<span>client</span>' },
+        })
+      )
+    );
+    await act(async () => {});
+    const consolidated = errors.find((line) =>
+      line.includes(
+        "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties."
+      )
+    );
+    expect(consolidated).toBeDefined();
+    expect(consolidated).toContain('+ __html: "<span>client</span>"');
+    expect(consolidated).toContain('- __html: "<span>server</span>"');
+    container.remove();
+  });
+
   it('reports prop, missing and extra node mismatches', async () => {
     const errors: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((...args) => {

@@ -1,18 +1,3 @@
-const VALID_PRELOAD_AS = new Set([
-  'audio',
-  'document',
-  'embed',
-  'fetch',
-  'font',
-  'image',
-  'object',
-  'script',
-  'style',
-  'track',
-  'video',
-  'worker',
-]);
-
 type ResourceOptions = Record<string, any>;
 
 function getOwnerDocument(): Document | null {
@@ -23,14 +8,38 @@ function getContainer(doc: Document): Element | null {
   return doc.head || doc.documentElement;
 }
 
+function describeValueForWarning(value: unknown): string {
+  if (value === undefined) {
+    return '`undefined`';
+  }
+  if (value === null) {
+    return '`null`';
+  }
+  if (typeof value === 'string') {
+    return value === '' ? 'an empty string' : `\`${value}\``;
+  }
+  return `something with type "${typeof value}"`;
+}
+
+function describeValueForEnumWarning(value: unknown): string {
+  if (value === undefined) {
+    return '`undefined`';
+  }
+  if (value === null) {
+    return '`null`';
+  }
+  if (typeof value === 'string') {
+    return JSON.stringify(value);
+  }
+  return `something with type "${typeof value}"`;
+}
+
 function isValidHref(method: string, href: unknown): href is string {
   if (typeof href !== 'string' || href.length === 0) {
     if (__DEV__) {
-      const encountered =
-        href === '' ? 'an empty string' : `\`${String(href)}\``;
       console.error(
         `${method}(): Expected the \`href\` argument (first) to be a non-empty string ` +
-          `but encountered ${encountered} instead.`
+          `but encountered ${describeValueForWarning(href)} instead.`
       );
     }
     return false;
@@ -48,19 +57,29 @@ function normalizeCrossOrigin(value: unknown): string | undefined {
   return '';
 }
 
+function normalizeCrossOriginAs(
+  as: unknown,
+  value: unknown
+): string | undefined {
+  if (as === 'font') {
+    return '';
+  }
+  return normalizeCrossOrigin(value);
+}
+
 function normalizeCrossOriginValue(
   method: string,
-  value: unknown
+  value: unknown,
+  warnOnInvalid = false
 ): string | undefined {
   if (value === undefined) {
     return undefined;
   }
   if (typeof value !== 'string') {
-    if (__DEV__) {
-      const type = value === null ? 'null' : typeof value;
+    if (warnOnInvalid && __DEV__) {
       console.error(
         `${method}(): Expected the \`crossOrigin\` option (second argument) ` +
-          `to be a string but encountered something with type "${type}" instead. ` +
+          `to be a string but encountered ${describeValueForWarning(value)} instead. ` +
           'Try removing this option or passing a string value instead.'
       );
     }
@@ -179,7 +198,39 @@ function hasScript(doc: Document, src: string, module: boolean): boolean {
 }
 
 export function prefetchDNS(href: string) {
-  if (!isValidHref('ReactDOM.prefetchDNS', href)) {
+  if (__DEV__) {
+    if (typeof href !== 'string' || !href) {
+      console.error(
+        'ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered ' +
+          `${describeValueForWarning(href)} instead.`
+      );
+    } else if (arguments.length > 1) {
+      const options = arguments[1];
+      if (
+        typeof options === 'object' &&
+        options !== null &&
+        Object.prototype.hasOwnProperty.call(options, 'crossOrigin')
+      ) {
+        console.error(
+          'ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered ' +
+            `${describeValueForEnumWarning(options)} as a second argument instead. ` +
+            'This argument is reserved for future options and is currently disallowed. ' +
+            'It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. ' +
+            'Browsers do not perform DNS queries using CORS and setting this attribute ' +
+            'on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just ' +
+            'a single string argument, `href`.'
+        );
+      } else {
+        console.error(
+          'ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered ' +
+            `${describeValueForEnumWarning(options)} as a second argument instead. ` +
+            'This argument is reserved for future options and is currently disallowed. ' +
+            'Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.'
+        );
+      }
+    }
+  }
+  if (typeof href !== 'string' || !href) {
     return;
   }
   const doc = getOwnerDocument();
@@ -193,17 +244,37 @@ export function prefetchDNS(href: string) {
 }
 
 export function preconnect(href: string, options?: { crossOrigin?: string }) {
-  if (!isValidHref('ReactDOM.preconnect', href)) {
+  if (__DEV__) {
+    if (typeof href !== 'string' || !href) {
+      console.error(
+        'ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered ' +
+          `${describeValueForWarning(href)} instead.`
+      );
+    } else if (options != null && typeof options !== 'object') {
+      console.error(
+        'ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered ' +
+          `${describeValueForEnumWarning(options)} instead. The only supported option at this time is ` +
+          '`crossOrigin` which accepts a string.'
+      );
+    } else if (options != null && typeof options.crossOrigin !== 'string') {
+      console.error(
+        'ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) ' +
+          'to be a string but encountered ' +
+          `${describeValueForWarning(options.crossOrigin)} instead. ` +
+          'Try removing this option or passing a string value instead.'
+      );
+    }
+  }
+  if (typeof href !== 'string' || !href) {
     return;
   }
   const doc = getOwnerDocument();
   if (!doc) {
     return;
   }
-  const crossOrigin = normalizeCrossOriginValue(
-    'ReactDOM.preconnect',
-    options?.crossOrigin
-  );
+  const crossOrigin = options
+    ? normalizeCrossOriginValue('ReactDOM.preconnect', options.crossOrigin)
+    : undefined;
   appendLink(doc, {
     rel: 'preconnect',
     href,
@@ -212,27 +283,41 @@ export function preconnect(href: string, options?: { crossOrigin?: string }) {
 }
 
 export function preload(href: string, options: ResourceOptions) {
-  if (!isValidHref('ReactDOM.preload', href)) {
-    return;
-  }
-  if (!options || typeof options !== 'object') {
-    if (__DEV__) {
+  if (__DEV__) {
+    let encountered = '';
+    if (typeof href !== 'string' || !href) {
+      encountered += ` The \`href\` argument encountered was ${describeValueForWarning(
+        href
+      )}.`;
+    }
+    if (options == null || typeof options !== 'object') {
+      encountered += ` The \`options\` argument encountered was ${describeValueForWarning(
+        options
+      )}.`;
+    } else if (typeof options.as !== 'string' || !options.as) {
+      encountered += ` The \`as\` option encountered was ${describeValueForWarning(
+        options.as
+      )}.`;
+    }
+    if (encountered) {
       console.error(
-        'ReactDOM.preload(): Expected the `options` argument (second) to be an object with an `as` property.'
+        'ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an ' +
+          '`options` object with an `as` property valid for a `<link rel="preload" as="..." />` tag.' +
+          encountered
       );
     }
+  }
+  if (
+    typeof href !== 'string' ||
+    !href ||
+    options == null ||
+    typeof options !== 'object' ||
+    typeof options.as !== 'string' ||
+    !options.as
+  ) {
     return;
   }
   const as = options.as;
-  if (typeof as !== 'string' || !VALID_PRELOAD_AS.has(as)) {
-    if (__DEV__) {
-      console.error(
-        'ReactDOM.preload(): Expected the `as` property in the `options` argument (second) ' +
-          'to contain a valid value.'
-      );
-    }
-    return;
-  }
   const doc = getOwnerDocument();
   if (!doc) {
     return;
@@ -250,10 +335,7 @@ export function preload(href: string, options: ResourceOptions) {
     return;
   }
 
-  const crossOrigin =
-    as === 'font'
-      ? ''
-      : normalizeCrossOriginValue('ReactDOM.preload', options.crossOrigin);
+  const crossOrigin = normalizeCrossOriginAs(as, options.crossOrigin);
   if (as === 'style' && hasStylesheet(doc, href)) {
     return;
   }
@@ -299,34 +381,46 @@ export function preload(href: string, options: ResourceOptions) {
 }
 
 export function preloadModule(href: string, options?: ResourceOptions) {
-  if (!isValidHref('ReactDOM.preloadModule', href)) {
-    return;
-  }
-  if (
-    options !== undefined &&
-    (options === null || typeof options !== 'object')
-  ) {
-    if (__DEV__) {
+  if (__DEV__) {
+    let encountered = '';
+    if (typeof href !== 'string' || !href) {
+      encountered += ` The \`href\` argument encountered was ${describeValueForWarning(
+        href
+      )}.`;
+    }
+    if (options !== undefined && typeof options !== 'object') {
+      encountered += ` The \`options\` argument encountered was ${describeValueForWarning(
+        options
+      )}.`;
+    } else if (
+      options &&
+      typeof options === 'object' &&
+      'as' in options &&
+      typeof options.as !== 'string'
+    ) {
+      encountered += ` The \`as\` option encountered was ${describeValueForWarning(
+        options.as
+      )}.`;
+    }
+    if (encountered) {
       console.error(
-        'ReactDOM.preloadModule(): Expected the `options` argument (second) to be an object.'
+        'ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, ' +
+          'an `options` object with an `as` property valid for a `<link rel="modulepreload" as="..." />` tag.' +
+          encountered
       );
     }
+  }
+  if (typeof href !== 'string' || !href) {
     return;
   }
   const doc = getOwnerDocument();
   if (!doc) {
     return;
   }
-  const as = options?.as;
-  if (as !== undefined && typeof as !== 'string') {
-    if (__DEV__) {
-      console.error(
-        'ReactDOM.preloadModule(): Expected the `as` property in the `options` argument (second) to contain a string.'
-      );
-    }
-    return;
-  }
-  const normalizedAs = as && as !== 'script' ? as : null;
+  const hasOptions = options !== undefined && options !== null;
+  const optionRecord = hasOptions && typeof options === 'object' ? options : {};
+  const as = hasOptions ? optionRecord.as : undefined;
+  const normalizedAs = typeof as === 'string' && as !== 'script' ? as : null;
   if (
     (normalizedAs === null ||
       normalizedAs === 'serviceworker' ||
@@ -339,64 +433,80 @@ export function preloadModule(href: string, options?: ResourceOptions) {
   if (hasModulePreload(doc, href, normalizedAs)) {
     return;
   }
-  const crossOrigin = normalizeCrossOriginValue(
-    'ReactDOM.preloadModule',
-    options?.crossOrigin
-  );
+  const crossOrigin = hasOptions
+    ? normalizeCrossOriginAs(as, optionRecord.crossOrigin)
+    : undefined;
   appendLink(doc, {
     rel: 'modulepreload',
     href,
     as: normalizedAs,
     crossorigin: crossOrigin ?? null,
     integrity:
-      typeof options?.integrity === 'string' ? options.integrity : null,
+      typeof optionRecord.integrity === 'string'
+        ? optionRecord.integrity
+        : null,
     fetchpriority:
-      typeof options?.fetchPriority === 'string' ? options.fetchPriority : null,
-    nonce: typeof options?.nonce === 'string' ? options.nonce : null,
+      typeof optionRecord.fetchPriority === 'string'
+        ? optionRecord.fetchPriority
+        : null,
+    nonce: typeof optionRecord.nonce === 'string' ? optionRecord.nonce : null,
   });
 }
 
 export function preinit(href: string, options?: ResourceOptions) {
-  if (!isValidHref('ReactDOM.preinit', href)) {
-    return;
-  }
-  if (!options || typeof options !== 'object') {
-    if (__DEV__) {
+  if (__DEV__) {
+    if (typeof href !== 'string' || !href) {
       console.error(
-        'ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property.'
+        'ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string ' +
+          `but encountered ${describeValueForWarning(href)} instead.`
+      );
+    } else if (options == null || typeof options !== 'object') {
+      console.error(
+        'ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` ' +
+          'property describing the type of resource to be preinitialized but encountered ' +
+          `${describeValueForEnumWarning(options)} instead.`
+      );
+    } else if (options.as !== 'style' && options.as !== 'script') {
+      console.error(
+        'ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain ' +
+          'a valid value describing the type of resource to be preinitialized but encountered ' +
+          `${describeValueForEnumWarning(options.as)} instead. ` +
+          'Valid values for `as` are "style" and "script".'
       );
     }
+  }
+  if (
+    typeof href !== 'string' ||
+    !href ||
+    !options ||
+    typeof options !== 'object' ||
+    (options.as !== 'style' && options.as !== 'script')
+  ) {
     return;
   }
   const as = options.as;
-  if (as !== 'style' && as !== 'script') {
-    if (__DEV__) {
-      console.error(
-        'ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) ' +
-          'to contain a valid value. Valid values for `as` are "style" and "script".'
-      );
-    }
-    return;
-  }
   const doc = getOwnerDocument();
   if (!doc) {
     return;
   }
   if (as === 'style') {
-    const crossOrigin = normalizeCrossOriginValue(
-      'ReactDOM.preinit',
-      options.crossOrigin
-    );
-    appendLink(doc, {
+    const crossOrigin = normalizeCrossOriginAs(as, options.crossOrigin);
+    const matchExpected: Record<string, string | null> = {
       rel: 'stylesheet',
       href,
-      'data-precedence': 'default',
+      'data-precedence':
+        typeof options.precedence === 'string' ? options.precedence : 'default',
       crossorigin: crossOrigin ?? null,
       integrity:
         typeof options.integrity === 'string' ? options.integrity : null,
       nonce: typeof options.nonce === 'string' ? options.nonce : null,
       media: typeof options.media === 'string' ? options.media : null,
-    });
+      fetchpriority:
+        typeof options.fetchPriority === 'string'
+          ? options.fetchPriority
+          : null,
+    };
+    appendLink(doc, matchExpected);
     return;
   }
 
@@ -410,7 +520,7 @@ export function preinit(href: string, options?: ResourceOptions) {
   setOptionalAttribute(
     script,
     'crossorigin',
-    normalizeCrossOriginValue('ReactDOM.preinit', options.crossOrigin)
+    normalizeCrossOriginAs(as, options.crossOrigin)
   );
   setOptionalAttribute(script, 'integrity', options.integrity);
   setOptionalAttribute(script, 'nonce', options.nonce);
@@ -419,52 +529,55 @@ export function preinit(href: string, options?: ResourceOptions) {
 }
 
 export function preinitModule(href: string, options?: ResourceOptions) {
-  if (!isValidHref('ReactDOM.preinitModule', href)) {
-    return;
-  }
-  if (
-    options !== undefined &&
-    (options === null || typeof options !== 'object')
-  ) {
-    if (__DEV__) {
+  if (__DEV__) {
+    let encountered = '';
+    if (typeof href !== 'string' || !href) {
+      encountered += ` The \`href\` argument encountered was ${describeValueForWarning(
+        href
+      )}.`;
+    }
+    if (options !== undefined && typeof options !== 'object') {
+      encountered += ` The \`options\` argument encountered was ${describeValueForWarning(
+        options
+      )}.`;
+    } else if (
+      options &&
+      typeof options === 'object' &&
+      'as' in options &&
+      options.as !== 'script'
+    ) {
+      encountered += ` The \`as\` option encountered was ${describeValueForEnumWarning(
+        options.as
+      )}.`;
+    }
+    if (encountered) {
       console.error(
-        'ReactDOM.preinitModule(): Expected the `options` argument (second) to be an object.'
+        'ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` ' +
+          'string and, optionally, an `options` object with a valid `as` property.' +
+          encountered
       );
     }
-    return;
   }
-  const as = options?.as ?? 'script';
-  if (as !== 'script' && as !== 'style') {
-    if (__DEV__) {
-      console.error(
-        'ReactDOM.preinitModule(): Expected the `as` property in the `options` argument (second) ' +
-          'to contain a valid value.'
-      );
-    }
+  if (typeof href !== 'string' || !href) {
     return;
   }
   const doc = getOwnerDocument();
   if (!doc) {
     return;
   }
-  if (as === 'style') {
-    appendLink(doc, {
-      rel: 'stylesheet',
-      href,
-      'data-precedence': 'default',
-      crossorigin:
-        normalizeCrossOriginValue(
-          'ReactDOM.preinitModule',
-          options?.crossOrigin
-        ) ?? null,
-      integrity:
-        typeof options?.integrity === 'string' ? options.integrity : null,
-      nonce: typeof options?.nonce === 'string' ? options.nonce : null,
-      media: typeof options?.media === 'string' ? options.media : null,
-    });
-    return;
+  if (options !== undefined && options !== null) {
+    if (typeof options !== 'object') {
+      return;
+    }
+    if (options.as != null && options.as !== 'script') {
+      return;
+    }
   }
-
+  const optionRecord =
+    options && typeof options === 'object' ? options : undefined;
+  const crossOrigin = optionRecord
+    ? normalizeCrossOriginAs(optionRecord.as, optionRecord.crossOrigin)
+    : undefined;
   const container = getContainer(doc);
   if (!container || hasScript(doc, href, true)) {
     return;
@@ -473,13 +586,9 @@ export function preinitModule(href: string, options?: ResourceOptions) {
   script.setAttribute('type', 'module');
   script.setAttribute('src', href);
   script.setAttribute('async', '');
-  setOptionalAttribute(
-    script,
-    'crossorigin',
-    normalizeCrossOriginValue('ReactDOM.preinitModule', options?.crossOrigin)
-  );
-  setOptionalAttribute(script, 'integrity', options?.integrity);
-  setOptionalAttribute(script, 'nonce', options?.nonce);
-  setOptionalAttribute(script, 'fetchpriority', options?.fetchPriority);
+  setOptionalAttribute(script, 'crossorigin', crossOrigin);
+  setOptionalAttribute(script, 'integrity', optionRecord?.integrity);
+  setOptionalAttribute(script, 'nonce', optionRecord?.nonce);
+  setOptionalAttribute(script, 'fetchpriority', optionRecord?.fetchPriority);
   container.appendChild(script);
 }
