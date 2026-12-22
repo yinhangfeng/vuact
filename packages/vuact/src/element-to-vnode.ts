@@ -8,11 +8,17 @@ import {
 import { reactStyleToVueStyle } from './style';
 import { reactToVue } from './react-to-vue';
 import { isRawSlots } from './utils/vue';
-import { REACT_PORTAL_TYPE, getIteratorFn } from './symbols';
+import {
+  REACT_ACTIVITY_TYPE,
+  REACT_LEGACY_HIDDEN_TYPE,
+  REACT_PORTAL_TYPE,
+  getIteratorFn,
+} from './symbols';
 import { isOn, processEventProp } from './event';
 import { reactRefToVueRef } from './ref';
 import type { RenderContext } from './render-context';
 import { Fragment } from './fragment';
+import { VuactActivity, VuactLegacyHidden } from './activity';
 import getAttributeAlias from './get-attribute-alias';
 import { REACT_VNODE_PROPS_PROTO, SLOT_PROP_PREFIX } from './constants';
 import type {
@@ -103,6 +109,24 @@ export function elementToVNode(
 
     if (type === Fragment) {
       return fragmentElementToVNode(element, renderContext, config);
+    }
+
+    if (type === REACT_ACTIVITY_TYPE) {
+      return vueComponentElementToVNode(
+        element,
+        VuactActivity,
+        renderContext,
+        config
+      );
+    }
+
+    if (type === REACT_LEGACY_HIDDEN_TYPE) {
+      return vueComponentElementToVNode(
+        element,
+        VuactLegacyHidden,
+        renderContext,
+        config
+      );
     }
 
     if (element.$$typeof === REACT_PORTAL_TYPE) {

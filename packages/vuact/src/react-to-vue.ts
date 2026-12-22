@@ -46,6 +46,7 @@ import { setupFunctionInternalInstance } from './function-internal-instance';
 import { fixExternalDomModification } from './fix-external-dom-modification';
 import { useConfig as _useConfig, type VuactConfig } from './config';
 import { EMPTY_OBJ } from './constants';
+import { injectActivityHidden } from './activity';
 import {
   getComponentStackFromVueInstance,
   getRootOptionsFromVueInstance,
@@ -134,6 +135,7 @@ export function reactToVue<C extends VuactReactComponentType>(
       const vInstance = getCurrentInstance() as VuactComponentInternalInstance;
       const renderContext = useRenderContext();
       const config = useConfig();
+      const activityHidden = injectActivityHidden();
 
       const updateRef = shallowRef(0);
       function enqueueUpdate() {
@@ -170,6 +172,7 @@ export function reactToVue<C extends VuactReactComponentType>(
         mounted: false,
         vInstance: vInstance,
         globalContext: useGlobalContext(),
+        activityHidden,
         renderEffect,
         renderContext,
       } as unknown as VuactInternalClassInstance &
@@ -293,6 +296,9 @@ export function reactToVue<C extends VuactReactComponentType>(
         // 按 react 规范，provider context 改变需要跳过 scu，所以放在这里 track
         if (componentTypeExtra.contextType) {
           internalInstance.contextRef.value;
+        }
+        if (activityHidden) {
+          activityHidden.value;
         }
         return internalInstance.render();
       }

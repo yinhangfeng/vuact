@@ -113,6 +113,8 @@ export interface VuactInternalInstance extends VuactOwner {
   globalContext: GlobalContext;
   // 当前组件消费的 context ref
   contextRef: { value: any };
+  // 当前组件所处的 Activity 隐藏状态
+  activityHidden?: { readonly value: boolean } | null;
   // 是否跳过本次渲染 (scu 返回 false)
   renderSkipped?: boolean;
 
