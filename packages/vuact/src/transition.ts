@@ -6,6 +6,7 @@ import { reportGlobalError } from './utils/utils';
 export let _isInTransition = false;
 let runningCount = 0;
 let activeTransitionTypes: Set<string> | null = null;
+let lastTransitionTypes: string[] | null = null;
 let transitionCallbacks: (() => void)[] = [];
 
 function onTransitionFinish() {
@@ -52,6 +53,9 @@ export function startTransitionWithCallback(
 
   try {
     const scopeResult = scope();
+    if (activeTransitionTypes) {
+      lastTransitionTypes = Array.from(activeTransitionTypes);
+    }
     activeTransitionTypes = previousTransitionTypes;
     _isInTransition = false;
     if (isThenable(scopeResult)) {
@@ -90,6 +94,13 @@ export function isInTransition() {
   return _isInTransition;
 }
 
+export function getActiveTransitionTypes(): string[] | null {
+  if (activeTransitionTypes) {
+    return Array.from(activeTransitionTypes);
+  }
+  return lastTransitionTypes;
+}
+
 export function getTransitionRunningCount() {
   return runningCount;
 }
@@ -98,8 +109,10 @@ export function resetTransitionsForTests() {
   _isInTransition = false;
   runningCount = 0;
   activeTransitionTypes = null;
+  lastTransitionTypes = null;
   transitionCallbacks = [];
   transitionUpdateCounts.clear();
+  viewTransitionUpdateCounts.clear();
   transitionUpdateVersion = 0;
   pendingTransitionSuspenseThenables.clear();
   transitionSuspenseSettledCallbacks.length = 0;
@@ -132,6 +145,39 @@ let transitionUpdateVersion = 0;
  * Transition. Suspense uses this to retain already-committed content instead
  * of switching to the fallback while the transition is suspended.
  */
+const viewTransitionUpdateCounts = new Map<object, number>();
+
+/**
+ * Marks instances whose pending Vue flush came from a Transition for
+ * ViewTransition lifecycle eligibility. Kept separate from
+ * transitionUpdateCounts, which also controls Suspense retention semantics.
+ */
+export function markViewTransitionUpdate(
+  instance: ComponentInternalInstance | null | undefined
+) {
+  if (!instance) {
+    return;
+  }
+  viewTransitionUpdateCounts.set(
+    instance,
+    (viewTransitionUpdateCounts.get(instance) ?? 0) + 1
+  );
+  queueMicrotask(() => {
+    queueMicrotask(() => {
+      const count = viewTransitionUpdateCounts.get(instance) ?? 0;
+      if (count <= 1) {
+        viewTransitionUpdateCounts.delete(instance);
+      } else {
+        viewTransitionUpdateCounts.set(instance, count - 1);
+      }
+    });
+  });
+}
+
+export function isViewTransitionUpdateInstance(instance: any): boolean {
+  return !!instance && viewTransitionUpdateCounts.has(instance);
+}
+
 export function markTransitionUpdate(
   instance: ComponentInternalInstance | null | undefined
 ) {
@@ -143,6 +189,7 @@ export function markTransitionUpdate(
     instance,
     (transitionUpdateCounts.get(instance) ?? 0) + 1
   );
+  markViewTransitionUpdate(instance);
   // Two microtasks ensure cleanup runs after Vue's queued flush (which is
   // itself a microtask), even when markTransitionUpdate runs before enqueue.
   queueMicrotask(() => {
