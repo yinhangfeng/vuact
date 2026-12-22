@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { ServerOptions } from 'react-dom/server';
 import {
   appendBootstrapScripts,
+  createServerStreamSession,
   renderServerAsync,
   renderServerSync,
 } from './server-render';
@@ -32,13 +33,13 @@ export async function renderToReadableStream(
   options: RenderToReadableStreamOptions = {}
 ): Promise<ReactDOMServerReadableStream> {
   const signal = options.signal;
-  const abortedReason = () =>
+  const getReason = () =>
     signal && signal.reason !== undefined
       ? signal.reason
       : new DOMException('The render was aborted.', 'AbortError');
 
   if (signal?.aborted) {
-    const reason = abortedReason();
+    const reason = getReason();
     if (typeof options.onError === 'function') {
       options.onError(reason, { componentStack: '' });
     }
@@ -67,56 +68,110 @@ export async function renderToReadableStream(
     }
   };
 
+  const session = createServerStreamSession(element, {
+    identifierPrefix: options.identifierPrefix,
+    signal: lifetimeController?.signal,
+    onError: options.onError,
+  });
+
   let resolveAllReady!: () => void;
   const allReady = new Promise<void>((resolve) => {
     resolveAllReady = resolve;
   });
 
-  let html = '';
+  let finalHTML: string | null = null;
+  let finalError: unknown = null;
+  let hasFinalError = false;
+  let notifyFinal: (() => void) | null = null;
+
+  session.final.then(
+    (html) => {
+      finalHTML = appendBootstrapScripts(html, options);
+      resolveAllReady();
+      notifyFinal?.();
+    },
+    (error) => {
+      finalError = error;
+      hasFinalError = true;
+      resolveAllReady();
+      notifyFinal?.();
+    }
+  );
+
+  let shellHTML: string;
   try {
-    if (lifetimeController?.signal.aborted) {
-      throw abortedReason();
-    }
-    html = await renderServerAsync(element, {
-      identifierPrefix: options.identifierPrefix,
-    });
-    if (lifetimeController?.signal.aborted) {
-      throw abortedReason();
-    }
+    shellHTML = await session.shell;
   } catch (error) {
     releaseLifetime();
-    const normalized =
-      error instanceof Error ? error : new Error(String(error));
-    if (typeof options.onError === 'function') {
-      options.onError(error, { componentStack: '' });
-    }
-    resolveAllReady();
-    throw normalized;
+    throw error;
   }
+  // Allow an already-resolved final promise to settle before deciding whether
+  // the stream should be emitted as one unit.
+  await Promise.resolve();
 
-  const bytes = new TextEncoder().encode(appendBootstrapScripts(html, options));
-  let streamReleased = false;
-  const releaseOnce = () => {
-    if (!streamReleased) {
-      streamReleased = true;
-      releaseLifetime();
+  let streamCanceled = false;
+  let sentShell = false;
+  let pendingController: ReadableStreamDefaultController<Uint8Array> | null =
+    null;
+  let pendingResolve: (() => void) | null = null;
+  const encoder = new TextEncoder();
+
+  const flushFinal = (
+    controller: ReadableStreamDefaultController<Uint8Array>
+  ) => {
+    if (streamCanceled) {
+      return;
     }
+    if (hasFinalError) {
+      try {
+        controller.error(finalError);
+      } catch {}
+      releaseLifetime();
+      return;
+    }
+    const html = finalHTML ?? '';
+    try {
+      controller.enqueue(encoder.encode(html));
+      controller.close();
+    } catch {}
+    releaseLifetime();
   };
+
   const stream = new ReadableStream<Uint8Array>(
     {
       pull(controller) {
-        controller.enqueue(bytes);
-        controller.close();
-        releaseOnce();
+        if (finalHTML !== null || hasFinalError) {
+          flushFinal(controller);
+          return;
+        }
+        if (!sentShell) {
+          sentShell = true;
+          controller.enqueue(encoder.encode(shellHTML));
+        }
+        pendingController = controller;
+        return new Promise<void>((resolve) => {
+          pendingResolve = resolve;
+          notifyFinal = () => {
+            if (pendingController && !streamCanceled) {
+              flushFinal(pendingController);
+            }
+            pendingResolve?.();
+            pendingResolve = null;
+            notifyFinal = null;
+          };
+        });
       },
       cancel() {
-        releaseOnce();
+        streamCanceled = true;
+        session.cancel();
+        releaseLifetime();
+        pendingResolve?.();
+        pendingResolve = null;
       },
     },
     { highWaterMark: 0 }
   ) as ReactDOMServerReadableStream;
   stream.allReady = allReady;
-  resolveAllReady();
   return stream;
 }
 
