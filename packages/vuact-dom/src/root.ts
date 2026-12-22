@@ -20,6 +20,7 @@ import {
   type VuactConfig,
   type VuactComponentInternalInstance,
 } from 'vuact';
+import { createDOMFragmentInstance } from './fragment-instance';
 import {
   _render,
   resolveRootNamespace,
@@ -73,6 +74,7 @@ export function createRoot(
 
   let vuactConfig: VuactConfig = {
     asyncMode: true,
+    createFragmentInstance: createDOMFragmentInstance,
     ...rawConfig,
   };
 

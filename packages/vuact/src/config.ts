@@ -30,6 +30,10 @@ export interface VuactConfig {
    * 是否将 ref 作为 props 传递
    */
   refAsProp?: boolean;
+  /**
+   * 创建 FragmentInstance 的渲染器实现
+   */
+  createFragmentInstance?: (host: any) => any;
 }
 
 export const globalConfig: VuactConfig = {

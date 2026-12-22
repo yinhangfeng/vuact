@@ -17,7 +17,7 @@ import {
 import { isOn, processEventProp } from './event';
 import { reactRefToVueRef } from './ref';
 import type { RenderContext } from './render-context';
-import { Fragment } from './fragment';
+import { Fragment, VuactFragment } from './fragment';
 import { VuactActivity, VuactLegacyHidden } from './activity';
 import getAttributeAlias from './get-attribute-alias';
 import { REACT_VNODE_PROPS_PROTO, SLOT_PROP_PREFIX } from './constants';
@@ -131,7 +131,11 @@ export function elementToVNode(
 
     if (element.$$typeof === REACT_PORTAL_TYPE) {
       // react portal
-      return portalElementToVNode(element as VuactPortal);
+      return portalElementToVNode(
+        element as VuactPortal,
+        renderContext,
+        config
+      );
     }
 
     if (type == null) {
@@ -258,11 +262,9 @@ function fragmentElementToVNode(
   renderContext?: RenderContext,
   config?: VuactConfig
 ) {
-  let props: VNodeProps | undefined;
+  const props: Record<string, any> = {};
   if (element.key != null) {
-    props = {
-      key: element.key,
-    };
+    props.key = element.key;
   }
   let children: any;
   const elementProps = element.props;
@@ -272,7 +274,22 @@ function fragmentElementToVNode(
       children = [children];
     }
   }
-  return createVNode(VFragment, props, children);
+
+  if (element.ref) {
+    props.fragmentRef = element.ref;
+    if (config?.createFragmentInstance) {
+      props.createFragmentInstance = config.createFragmentInstance;
+    }
+    const slotChildren = children ?? [];
+    return createVNode(VuactFragment, props, {
+      default: () => slotChildren,
+    });
+  }
+
+  if (Object.keys(props).length === 0) {
+    return createVNode(VFragment, null, children);
+  }
+  return createVNode(VFragment, props as VNodeProps, children);
 }
 
 function portalElementToVNode(

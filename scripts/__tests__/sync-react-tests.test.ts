@@ -89,6 +89,11 @@ describe('React 19 upstream test synchronization', () => {
     writeUpstreamTest(reactRootDir, 'react-dom', 'refs-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMBrowser-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMActivity-test.js');
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
+      'ReactDOMFragmentRefs-test.js'
+    );
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
 
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
@@ -97,6 +102,7 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom/ReactDOMActivity-test.ts',
       'react-dom/ReactDOMBrowser-test.ts',
       'react-dom/ReactDOMForm-test.ts',
+      'react-dom/ReactDOMFragmentRefs-test.ts',
       'react-dom/refs-test.ts',
       'react-reconciler/ReactAsyncActions-test.ts',
       'react-reconciler/ReactDeferredValue-test.ts',

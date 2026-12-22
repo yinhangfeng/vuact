@@ -13,6 +13,11 @@ export { isVuactComponentInstance } from './utils/vuact';
 export { useRenderContext, provideRendereContext } from './render-context';
 export { nextTick };
 export { VuactSuspense } from './suspense';
+export {
+  VuactFragment,
+  type VuactFragmentHost,
+  type CreateFragmentInstance,
+} from './fragment';
 export * from './scheduler';
 export {
   type VuactConfig,
