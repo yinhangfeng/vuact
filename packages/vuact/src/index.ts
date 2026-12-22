@@ -27,11 +27,16 @@ export {
   startTransitionWithCallback,
   addTransitionEndCallback,
   deferInTransition,
+  addTransitionType,
 } from './transition';
 export { provideContext, injectContext, VueContextProvider } from './context';
 export { lazyReactToVue } from './lazy';
 export * from './use-vue-effect-scope';
 export { domComponentsRegistry } from './dom-components';
+export {
+  getComponentStackFromVueInstance,
+  getRootOptionsFromVueInstance,
+} from './error-info';
 export * from './vue-interop';
 export type {
   ReactComponentRefType,

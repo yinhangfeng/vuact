@@ -4,6 +4,7 @@ import {
   useDebugValue,
   useDeferredValue,
   useEffect,
+  useEffectEvent,
   useId,
   useImperativeHandle,
   useInsertionEffect,
@@ -14,6 +15,7 @@ import {
   useState,
   useSyncExternalStore,
   useTransition,
+  useMemoCache,
 } from './hooks';
 import { readContext } from './context';
 
@@ -25,6 +27,7 @@ export const currentDispatcher = {
     useDebugValue,
     useDeferredValue,
     useEffect,
+    useEffectEvent,
     useId,
     useImperativeHandle,
     useInsertionEffect,
@@ -36,5 +39,6 @@ export const currentDispatcher = {
     useState,
     useSyncExternalStore,
     useTransition,
+    useMemoCache,
   },
 };

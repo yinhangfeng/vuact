@@ -3,17 +3,78 @@ import {
   hydrate as vHydrate,
   setIsHydratingEnabled,
   createVNode,
+  createApp,
   getCurrentInstance,
+  type AppContext,
 } from 'vue';
-import { reactToVue, useConfigProvider, type VuactConfig } from 'vuact';
+import {
+  reactToVue,
+  useConfigProvider,
+  getComponentStackFromVueInstance,
+  getRootOptionsFromVueInstance,
+  type VuactConfig,
+} from 'vuact';
 import type { Container, Renderer } from 'react-dom';
 import type ReactDOM from 'react-dom';
 
 let globalIdPrefix = 0;
 
 export function setupIdPrefix(prefix?: string) {
-  const ids = (getCurrentInstance() as any).ids;
+  const instance = getCurrentInstance() as any;
+  if (!instance) {
+    return;
+  }
+  const ids = instance.ids;
   ids[0] = `${prefix ? prefix + '_' : ''}${globalIdPrefix++}_${ids[0]}`;
+  instance._$vuactIdentifierPrefix = prefix ?? '';
+  if (instance.root) {
+    instance.root._$vuactIdentifierPrefix = prefix ?? '';
+  }
+}
+
+export interface VuactRootErrorOptions {
+  onCaughtError?: (
+    error: unknown,
+    errorInfo: { componentStack: string }
+  ) => void;
+  onUncaughtError?: (
+    error: unknown,
+    errorInfo: { componentStack: string }
+  ) => void;
+  onRecoverableError?: (
+    error: unknown,
+    errorInfo: { componentStack: string }
+  ) => void;
+}
+
+export function installRootErrorHandler(appContext: AppContext) {
+  const config = appContext.config as any;
+  if (config.__vuactErrorHandlerInstalled) {
+    return;
+  }
+  config.__vuactErrorHandlerInstalled = true;
+  const previousErrorHandler = config.errorHandler;
+  config.errorHandler = (
+    error: unknown,
+    exposedInstance: any,
+    info: string
+  ) => {
+    const rootOptions =
+      getRootOptionsFromVueInstance(exposedInstance) ||
+      config.__vuactRootOptions;
+    const errorInfo = {
+      componentStack: getComponentStackFromVueInstance(exposedInstance),
+    };
+    if (rootOptions?.onUncaughtError) {
+      rootOptions.onUncaughtError(error, errorInfo);
+      return;
+    }
+    if (previousErrorHandler) {
+      previousErrorHandler(error, exposedInstance, info);
+      return;
+    }
+    console.error(error);
+  };
 }
 
 export function VuactRootComponent(props: { children?: any }) {
@@ -22,17 +83,32 @@ export function VuactRootComponent(props: { children?: any }) {
 
 const VuactSyncRoot = reactToVue(VuactRootComponent, {
   useConfig: () => {
-    setupIdPrefix();
-    return useConfigProvider((getCurrentInstance()!.props as any).config);
+    const current = getCurrentInstance() as any;
+    setupIdPrefix(current?.props?.identifierPrefix);
+    return useConfigProvider(current?.props?.config);
   },
 });
 
 VuactSyncRoot.props = {
   config: Object,
+  identifierPrefix: String,
 };
 
-export function createRootNode(element: any, config?: VuactConfig) {
-  return createVNode(VuactSyncRoot, { children: element, config });
+export function createRootNode(
+  element: any,
+  config?: VuactConfig,
+  identifierPrefix?: string,
+  rootErrorOptions?: VuactRootErrorOptions
+) {
+  const vnode = createVNode(VuactSyncRoot, {
+    children: element,
+    config,
+    identifierPrefix,
+  });
+  if (rootErrorOptions) {
+    (vnode as any).__vuactRootOptions = rootErrorOptions;
+  }
+  return vnode;
 }
 
 export function resolveRootNamespace(container: Container | null) {
@@ -49,18 +125,39 @@ export function _render(
   options?: {
     isHydrate?: boolean;
     config?: VuactConfig;
+    identifierPrefix?: string;
+    vAppContext?: AppContext;
+    rootErrorOptions?: VuactRootErrorOptions;
   }
 ) {
-  const root = createRootNode(element, {
-    asyncMode: false,
-    ...options?.config,
-  });
+  const root = createRootNode(
+    element,
+    {
+      asyncMode: false,
+      ...options?.config,
+    },
+    options?.identifierPrefix,
+    options?.rootErrorOptions
+  );
+  const appContext =
+    options?.vAppContext ?? createApp({ render: () => null })._context;
+  installRootErrorHandler(appContext);
+  root.appContext = appContext;
   const namespace = resolveRootNamespace(container);
-  // TODO vue app 处理
   if (options?.isHydrate) {
     // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
-    setIsHydratingEnabled(true);
-    vHydrate(root as any, container as any);
+    try {
+      setIsHydratingEnabled(true);
+      vHydrate(root as any, container as any);
+    } catch (err) {
+      options?.rootErrorOptions?.onRecoverableError?.(err, {
+        componentStack: '',
+      });
+      (vRender as any)(root, container, namespace);
+    }
+    if (root.component) {
+      (root.component as any).__vuactRootOptions = options?.rootErrorOptions;
+    }
   } else {
     if (container && !(container as any)._vnode) {
       (container as any).innerHTML = '';

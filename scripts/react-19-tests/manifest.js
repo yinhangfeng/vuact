@@ -27,6 +27,20 @@ export const REACT_19_SUITES = Object.freeze([
     capabilities: ['useDeferredValue initialValue'],
   },
   {
+    packageName: 'react-reconciler',
+    sourceFile: 'useEffectEvent-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/useEffectEvent-test.tsx',
+    capabilities: ['useEffectEvent'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'useMemoCache-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/useMemoCache-test.tsx',
+    capabilities: ['useMemoCache', 'react/compiler-runtime'],
+  },
+  {
     packageName: 'react-dom',
     sourceFile: 'ReactDOMForm-test.js',
     destination:
@@ -72,6 +86,18 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact/src/__tests__/react-reconciler-19/ReactDeferredValue-test.tsx',
     capability: 'useDeferredValue initialValue',
+  },
+  {
+    upstream: 'packages/react-reconciler/src/__tests__/useEffectEvent-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/useEffectEvent-test.tsx',
+    capability: 'useEffectEvent',
+  },
+  {
+    upstream: 'packages/react-reconciler/src/__tests__/useMemoCache-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/useMemoCache-test.tsx',
+    capability: 'useMemoCache, react/compiler-runtime',
   },
   {
     upstream: 'packages/react-dom/src/__tests__/ReactDOMForm-test.js',
@@ -125,17 +151,13 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
     local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMForm-test.tsx',
     caseNames: [
-      'can read the clicked button in the formdata event',
-      'allows a non-react html formaction to be invoked',
       'multiple form actions',
       'form actions can be asynchronous',
       'useActionState does not wrap action in a transition unless dispatch is in a transition',
-      "regression: submitter's formAction prop is coerced correctly before checking if it exists",
-      'useFormStatus is not activated if event is not preventDefault-ed',
       'should submit once if a portal is nested inside its own root',
     ],
     reason:
-      'The imported case requires browser or React internal form scheduling behavior that the local harness cannot drive reliably.',
+      'Remaining cases depend on React Suspense transition retention (keeping previous content during a transition while fallback scheduling is observed) or portal-mounted nested form event propagation semantics that differ in the Vue-based harness.',
   },
   {
     local:
@@ -152,6 +174,13 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
     ],
     reason:
       'These cases assert root onUncaughtError, componentStack, and captureOwnerStack output; the local noop harness does not implement those diagnostics yet. The runtime error message itself is covered by the local unit tests.',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/useEffectEvent-test.tsx',
+    caseNames: ['throws when called in render'],
+    reason:
+      'Vue handles render errors internally; the local noop harness cannot observe the thrown render error with waitForThrow. The runtime error message itself is covered by the local unit tests.',
   },
 ]);
 
@@ -198,6 +227,27 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
   },
   {
     local:
+      'packages/vuact/src/__tests__/react-reconciler-19/useEffectEvent-test.tsx',
+    caseNames: [
+      'fires all (interleaved) effects with useEffectEvent in correct order',
+      'correctly mutates effect event with Activity',
+      'effect events are fresh inside Activity',
+    ],
+    reason:
+      'useInsertionEffect 复用 layout 队列，且 Vue 没有 Fiber 的 insertion/layout 交错执行与 Activity hidden subtree 语义。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/useMemoCache-test.tsx',
+    caseNames: [
+      'update component using cache with throw during render',
+      'reuses computations from suspended/interrupted render attempts during an update',
+    ],
+    reason:
+      'Vue 错误边界只渲染一次、不会重放，且没有 Fiber 的 Suspense interrupted render retry 机制。',
+  },
+  {
+    local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMForm-test.tsx',
     caseNames: [
       'sync errors in form actions can be captured by an error boundary',
@@ -213,42 +263,23 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
 
 export const REACT_19_EXCLUSIONS = Object.freeze([
   {
-    capability: 'requestFormReset',
-    upstream: 'packages/react-dom/src/__tests__/ReactDOMForm-test.js',
-    reason: 'Vuact currently exports an empty placeholder.',
-  },
-  {
-    capability: 'automatic uncontrolled form reset',
-    upstream: 'packages/react-dom/src/__tests__/ReactDOMForm-test.js',
-    reason:
-      'Automatic reset and onReset after automatic reset use the same unimplemented form reset infrastructure.',
-  },
-  {
-    capability: 'resource hints',
+    capability: 'document metadata/resources SSR/Float semantics',
     upstream: 'packages/react-dom/src/__tests__/ReactDOMFloat-test.js',
     reason:
-      'prefetchDNS, preconnect, preload, preloadModule, preinit, and preinitModule are placeholders.',
+      'Client-side resource hints (including imageSrcSet/dedupe parity and stylesheet/script/modulepreload short-circuiting) and document metadata hoisting (title, meta, link, style resources, stylesheet precedence/retention) are implemented for common client paths. Fizz/SSR hoisting, hydration preload/mismatch matching, stylesheet load-blocking Suspense integration, shadowRoot/svg/noscript hoist exceptions, and full upstream warning parity remain out of scope.',
   },
   {
-    capability: 'captureOwnerStack',
+    capability: 'captureOwnerStack Fizz server stacks and cross-task reset',
     upstream:
       'packages/react-reconciler/src/__tests__/ReactOwnerStacks-test.js',
-    reason: 'Vuact currently always returns null.',
-  },
-  {
-    capability: 'ref as prop',
-    upstream: 'packages/react/src/__tests__/ReactCreateElement-test.js',
-    reason: 'The enableRefAsProp feature flag is currently false.',
-  },
-  {
-    capability: 'Context as Provider',
-    upstream: 'packages/react-reconciler/src/__tests__/ReactNewContext-test.js',
-    reason: 'Vuact currently exposes Context.Provider as a separate value.',
+    reason:
+      'Client development owner chains via element._owner are implemented. Fizz server task stacks, cross-task owner-stack limit reset, and upstream production bundle shape remain out of scope.',
   },
   {
     capability:
-      'RSC, Activity, Fragment refs, View Transition, and static Fizz streaming',
+      'RSC, Activity runtime, Fragment refs, View Transition runtime, and static Fizz streaming',
     upstream: 'multiple React 19.3.1 suites',
-    reason: 'Vuact has no corresponding public runtime semantics.',
+    reason:
+      'React 19 public export symbols are aligned and client root error callbacks/useId format are implemented; Activity, FragmentInstance refs, ViewTransition handlers, RSC/Flight, and static Fizz streaming runtime semantics remain out of scope.',
   },
 ]);

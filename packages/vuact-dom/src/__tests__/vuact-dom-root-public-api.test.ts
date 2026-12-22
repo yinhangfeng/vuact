@@ -31,8 +31,8 @@ describe('vuact-dom root public api', () => {
 
     expect(firstVueIds[0]).toContain('first_');
     expect(secondVueIds[0]).toContain('second_');
-    expect(firstId).toContain('first_');
-    expect(secondId).toContain('second_');
+    expect(firstId).toMatch(/^_firstr_[0-9a-z]+_$/);
+    expect(secondId).toMatch(/^_secondr_[0-9a-z]+_$/);
     expect(firstId).not.toBe(secondId);
 
     firstRoot.unmount();

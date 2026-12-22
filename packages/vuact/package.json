@@ -24,6 +24,9 @@
     "./jsx-dev-runtime": {
       "import": "./src/jsx-dev-runtime.ts"
     },
+    "./compiler-runtime": {
+      "import": "./src/compiler-runtime.ts"
+    },
     "./setup-renderer": {
       "import": "./src/setup-renderer.ts"
     },
@@ -35,6 +38,7 @@
   "files": [
     "dist",
     "jsx-dev-runtime.js",
+    "compiler-runtime.js",
     "jsx-runtime.js",
     "setup-renderer.js",
     "setup-scheduler.js",
@@ -79,6 +83,11 @@
         "types": "./dist/jsx-dev-runtime.d.ts",
         "import": "./dist/jsx-dev-runtime.js",
         "module": "./dist/jsx-dev-runtime.js"
+      },
+      "./compiler-runtime": {
+        "types": "./dist/compiler-runtime.d.ts",
+        "import": "./dist/compiler-runtime.js",
+        "module": "./dist/compiler-runtime.js"
       },
       "./setup-renderer": {
         "types": "./dist/setup-renderer.d.ts",

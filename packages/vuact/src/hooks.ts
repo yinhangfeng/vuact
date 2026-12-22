@@ -1,6 +1,5 @@
-import { REACT_RECOVERABLE_TYPE } from './symbols';
+import { REACT_MEMO_CACHE_SENTINEL, REACT_RECOVERABLE_TYPE } from './symbols';
 import {
-  useId as vUseId,
   callWithErrorHandling,
   ErrorCodes,
   callWithAsyncErrorHandling,
@@ -47,6 +46,8 @@ export enum HookType {
   Transition,
   Optimistic,
   ActionState,
+  EffectEvent,
+  MemoCache,
 }
 
 export type Hook =
@@ -61,7 +62,9 @@ export type Hook =
   | DeferredValueHook
   | TransitionHook
   | OptimisticHook
-  | ActionStateHook;
+  | ActionStateHook
+  | EffectEventHook
+  | MemoCacheHook;
 
 export interface BaseHook<T extends HookType = HookType> {
   type: T;
@@ -168,6 +171,14 @@ export interface ActionStateHook<
   ];
   action: (state: State, action: Action) => any;
   pendingState?: [State];
+}
+
+export interface EffectEventHook extends BaseHook<HookType.EffectEvent> {
+  value?: { impl: Function };
+}
+
+export interface MemoCacheHook extends BaseHook<HookType.MemoCache> {
+  value?: Array<any>;
 }
 
 function nextHook<T extends HookType>(
@@ -510,11 +521,22 @@ export const useDebugValue: typeof React.useDebugValue = function useDebugValue<
   // TODO
 };
 
+let globalClientIdCounter = 0;
+
 export const useId: typeof React.useId = function useId() {
   const hook = nextHook(HookType.Id, true)!;
   let value = hook.value;
   if (value === undefined) {
-    value = hook.value = vUseId();
+    const vInstance = (
+      currentRenderingInstance as VuactInternalFunctionInstance
+    ).vInstance as any;
+    const identifierPrefix =
+      vInstance?.root?._$vuactIdentifierPrefix ??
+      vInstance?._$vuactIdentifierPrefix ??
+      '';
+    const globalClientId = globalClientIdCounter++;
+    value = hook.value =
+      '_' + identifierPrefix + 'r_' + globalClientId.toString(32) + '_';
   }
   return value;
 };
@@ -876,6 +898,42 @@ export const useActionState: typeof React.useActionState =
 
     return hook.value;
   };
+
+export const useEffectEvent: typeof React.useEffectEvent =
+  function useEffectEvent<T extends Function>(callback: T): T {
+    const hook = nextHook(HookType.EffectEvent, true)!;
+    if (!hook.value) {
+      hook.value = { impl: callback };
+    } else {
+      hook.value.impl = callback;
+    }
+    const ref = hook.value;
+    return function eventFn(this: unknown) {
+      if (currentRenderingInstance) {
+        throw new Error(
+          "A function wrapped in useEffectEvent can't be called during rendering."
+        );
+      }
+      return ref.impl.apply(undefined, arguments);
+    } as any;
+  };
+
+export function useMemoCache(size: number): Array<any> {
+  const hook = nextHook(HookType.MemoCache, true)!;
+  if (!hook.value) {
+    const data = new Array(size);
+    for (let i = 0; i < size; ++i) {
+      data[i] = REACT_MEMO_CACHE_SENTINEL;
+    }
+    hook.value = data;
+  } else if (__DEV__ && hook.value.length !== size) {
+    console.error(
+      'Expected a constant size argument for each invocation of useMemoCache. ' +
+        `The previous cache was allocated with size ${hook.value.length} but size ${size} was requested.`
+    );
+  }
+  return hook.value;
+}
 
 function depsChanged(
   oldDeps: DependencyList | undefined,

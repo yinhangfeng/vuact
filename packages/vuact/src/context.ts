@@ -19,7 +19,7 @@ import type {
   VuactComponentInternalInstance,
   VuactContext,
 } from './types';
-import { REACT_CONTEXT_TYPE, REACT_PROVIDER_TYPE } from './symbols';
+import { REACT_CONSUMER_TYPE, REACT_CONTEXT_TYPE } from './symbols';
 import { vueToReact } from './vue-to-react';
 import { currentRenderingInstance } from './render-context';
 
@@ -58,6 +58,7 @@ export function useGlobalChildContext(
 }
 
 let contextIndex = 0;
+let hasWarnedAboutUsingNoValuePropOnContextProvider = false;
 
 export function createContext<T>(defaultValue: T): Context<T> {
   const contextId = '$c_' + contextIndex++;
@@ -72,6 +73,17 @@ export function createContext<T>(defaultValue: T): Context<T> {
         },
       },
       setup: (props, { slots }) => {
+        if (
+          __DEV__ &&
+          !('value' in props) &&
+          !hasWarnedAboutUsingNoValuePropOnContextProvider
+        ) {
+          hasWarnedAboutUsingNoValuePropOnContextProvider = true;
+          console.error(
+            'The `value` prop is required for the `<Context.Provider>`. ' +
+              'Did you misspell it or forget to pass it?'
+          );
+        }
         provideContext(context, () => props.value);
 
         return () => {
@@ -83,10 +95,9 @@ export function createContext<T>(defaultValue: T): Context<T> {
 
   const Consumer: any = class Consumer {
     render(this: VuactComponent<React.ConsumerProps<T>>) {
-      return this.props.children?.(
-        this._$internalInstance!.globalContext.providers[contextId]?.value ??
-          defaultValue
-      );
+      const provider =
+        this._$internalInstance!.globalContext.providers[contextId];
+      return this.props.children?.(provider ? provider.value : defaultValue);
     }
   };
 
@@ -98,11 +109,9 @@ export function createContext<T>(defaultValue: T): Context<T> {
     value: defaultValue,
   };
   context.Consumer = Consumer;
-  context.Provider = Provider;
+  context.Provider = context as unknown as Context<T>['Provider'];
 
-  Provider.$$typeof = REACT_PROVIDER_TYPE;
-  Provider._context = context;
-  Consumer.$$typeof = REACT_CONTEXT_TYPE;
+  Consumer.$$typeof = REACT_CONSUMER_TYPE;
   Consumer._context = context;
   return context;
 }
@@ -114,10 +123,8 @@ export function readContext<T = any>(context: VuactContext<T>) {
     instance = (getCurrentInstance() as VuactComponentInternalInstance)
       ._$vuactInternalInstance;
   }
-  return (
-    instance!.globalContext.providers[context._id]?.value ??
-    context._defaultValue
-  );
+  const provider = instance!.globalContext.providers[context._id];
+  return provider ? provider.value : context._defaultValue;
 }
 
 export function isContext(obj: any): obj is VuactContext<any> {

@@ -24,12 +24,15 @@ export const REACT_SUSPENSE_LIST_TYPE = Symbol.for('react.suspense_list');
 export const REACT_MEMO_TYPE = Symbol.for('react.memo');
 export const REACT_LAZY_TYPE = Symbol.for('react.lazy');
 export const REACT_SCOPE_TYPE = Symbol.for('react.scope');
+export const REACT_ACTIVITY_TYPE = Symbol.for('react.activity');
 export const REACT_DEBUG_TRACING_MODE_TYPE = Symbol.for(
   'react.debug_trace_mode'
 );
 export const REACT_OFFSCREEN_TYPE = Symbol.for('react.offscreen');
 export const REACT_LEGACY_HIDDEN_TYPE = Symbol.for('react.legacy_hidden');
 export const REACT_TRACING_MARKER_TYPE = Symbol.for('react.tracing_marker');
+export const REACT_VIEW_TRANSITION_TYPE = Symbol.for('react.view_transition');
+export const REACT_OPTIMISTIC_KEY = Symbol.for('react.optimistic_key');
 
 export const REACT_MEMO_CACHE_SENTINEL = Symbol.for(
   'react.memo_cache_sentinel'

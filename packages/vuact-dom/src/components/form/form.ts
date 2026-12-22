@@ -6,6 +6,7 @@ import {
   getCurrentInstance,
   callWithErrorHandling,
   ErrorCodes,
+  onBeforeUnmount,
 } from 'vue';
 import { enableTrustedTypesIntegration } from 'vuact-shared/src/ReactFeatureFlags';
 import {
@@ -15,8 +16,11 @@ import {
   startTransitionWithCallback,
 } from 'vuact';
 import {
-  useProvideFormStatus,
+  registerManagedForm,
+  requestFormReset,
   sharedNotPendingObject,
+  unregisterManagedForm,
+  useProvideFormStatus,
 } from './use-form-status';
 
 type FormAction = string | ((data: FormData) => any) | null;
@@ -64,16 +68,28 @@ export default defineComponent({
     const formStatusContext = useProvideFormStatus();
 
     function handleSubmit(event: SubmitEvent) {
+      const form = event.target as HTMLFormElement;
+      // Ignore submit events bubbled from a nested root/portal's own form.
+      if (managedFormEl && form !== managedFormEl) {
+        return;
+      }
+
       if (attrs.onSubmit) {
         (attrs.onSubmit as any)(event);
       }
 
       let action = normalizeFormAction(props.action);
-      const submitter = event.submitter;
-      if (submitter && (submitter as any)._$formAction) {
-        action = normalizeFormAction((submitter as any)._$formAction);
+      const submitter = event.submitter as HTMLElement | null;
+      if (submitter) {
+        const submitterAction =
+          '_$formAction' in submitter
+            ? (submitter as any)._$formAction
+            : submitter.getAttribute?.('formaction');
+        const normalizedSubmitterAction = normalizeFormAction(submitterAction);
+        if (normalizedSubmitterAction) {
+          action = normalizedSubmitterAction;
+        }
       }
-      const form = event.target as HTMLFormElement;
 
       if (event.defaultPrevented) {
         if (getTransitionRunningCount() > 0) {
@@ -91,7 +107,14 @@ export default defineComponent({
       } else if (typeof action === 'function') {
         event.preventDefault();
 
-        const formData = new FormData(form);
+        // A function formAction on the submitter cannot encode its name/value
+        // into FormData, so React excludes the submitter in that case.
+        const excludeSubmitter =
+          submitter != null &&
+          typeof (submitter as any)._$formAction === 'function';
+        const formData = excludeSubmitter
+          ? new FormData(form)
+          : new FormData(form, submitter ?? undefined);
         formStatusContext.value = {
           pending: true,
           data: formData,
@@ -101,6 +124,7 @@ export default defineComponent({
 
         startTransitionWithCallback(
           () => {
+            requestFormReset(form);
             try {
               return action(formData);
             } finally {
@@ -123,10 +147,26 @@ export default defineComponent({
       }
     }
 
+    let managedFormEl: HTMLFormElement | null = null;
+
     function formRef(el: any) {
+      if (managedFormEl) {
+        unregisterManagedForm(managedFormEl);
+      }
+      managedFormEl = el || null;
+      if (managedFormEl) {
+        registerManagedForm(managedFormEl);
+      }
       // @private
       instance.exposeProxy = instance.exposed = el || {};
     }
+
+    onBeforeUnmount(() => {
+      if (managedFormEl) {
+        unregisterManagedForm(managedFormEl);
+        managedFormEl = null;
+      }
+    });
 
     return () => {
       return h(
