@@ -148,6 +148,12 @@ describe('React 19 upstream test synchronization', () => {
     writeUpstreamTest(
       reactRootDir,
       'react-dom',
+      'ReactDOMFizzDeferredValue-test.js'
+    );
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMFizzForm-test.js');
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
       'ReactDOMFizzSuppressHydrationWarning-test.js'
     );
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
@@ -157,6 +163,8 @@ describe('React 19 upstream test synchronization', () => {
     expect(listRelativeFiles(stagingRoot).sort()).toEqual([
       'react-dom/ReactDOMActivity-test.ts',
       'react-dom/ReactDOMBrowser-test.ts',
+      'react-dom/ReactDOMFizzDeferredValue-test.ts',
+      'react-dom/ReactDOMFizzForm-test.ts',
       'react-dom/ReactDOMFizzServerBrowser-test.ts',
       'react-dom/ReactDOMFizzServerNode-test.ts',
       'react-dom/ReactDOMFizzStatic-test.ts',

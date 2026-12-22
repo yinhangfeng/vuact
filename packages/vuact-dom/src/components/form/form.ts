@@ -42,6 +42,39 @@ export function normalizeFormAction(action: unknown): FormAction {
   return (enableTrustedTypesIntegration ? action : String(action)) as any;
 }
 
+function getCustomActionFields(action: unknown): any {
+  if (
+    typeof action === 'function' &&
+    typeof (action as any).$$FORM_ACTION === 'function'
+  ) {
+    try {
+      const fields = (action as any).$$FORM_ACTION('F');
+      if (fields) {
+        return fields;
+      }
+    } catch {
+      // Fall through to client replay.
+    }
+  }
+  return null;
+}
+
+function buildHiddenInputs(data: any): any[] {
+  const inputs: any[] = [];
+  if (data && typeof data.forEach === 'function') {
+    data.forEach((value: any, key: any) => {
+      inputs.push(
+        h('input', {
+          type: 'hidden',
+          name: String(key),
+          value: String(value),
+        })
+      );
+    });
+  }
+  return inputs;
+}
+
 function hasSuspenseBoundary(vnode: any): boolean {
   if (!vnode || typeof vnode !== 'object') {
     return false;
@@ -94,6 +127,13 @@ export default defineComponent({
       }
       return action;
     });
+    const customActionFields = computed(() => {
+      if (typeof props.action !== 'function') {
+        return null;
+      }
+      return getCustomActionFields(props.action);
+    });
+
     const formStatusContext = useProvideFormStatus();
 
     function handleSubmit(event: SubmitEvent) {
@@ -222,16 +262,50 @@ export default defineComponent({
     });
 
     return () => {
-      return h(
-        'form',
-        {
-          ref: formRef,
-          action: actionProp.value,
-          ...attrs,
-          onSubmit: handleSubmit,
-        },
-        slots.default?.()
-      );
+      const customFields = customActionFields.value;
+      const formProps: Record<string, any> = {
+        ref: formRef,
+        action: actionProp.value,
+        ...attrs,
+        onSubmit: handleSubmit,
+      };
+      let hiddenInputs: any[] = [];
+      if (customFields) {
+        formProps.action = customFields.action || '';
+        if (customFields.method != null) {
+          formProps.method = customFields.method;
+        }
+        if (customFields.encType != null) {
+          formProps.encType = customFields.encType;
+        }
+        if (customFields.target != null) {
+          formProps.target = customFields.target;
+        }
+        if (customFields.name != null) {
+          hiddenInputs.push(
+            h('input', {
+              type: 'hidden',
+              name: customFields.name,
+            })
+          );
+        }
+        hiddenInputs = hiddenInputs.concat(
+          buildHiddenInputs(customFields.data)
+        );
+      }
+      const slotChildren = slots.default?.();
+      const children =
+        hiddenInputs.length > 0
+          ? [
+              ...hiddenInputs,
+              ...(Array.isArray(slotChildren)
+                ? slotChildren
+                : slotChildren == null
+                  ? []
+                  : [slotChildren]),
+            ]
+          : slotChildren;
+      return h('form', formProps, children);
     };
   },
 });
