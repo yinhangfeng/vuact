@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import React, { act } from 'vuact';
-import { hydrateRoot } from '../root';
+import { createRoot, hydrateRoot } from '../root';
 
 describe('client hydration diagnostics', () => {
   const roots: Array<{ unmount(): void }> = [];
@@ -64,21 +64,14 @@ describe('client hydration diagnostics', () => {
       }
     );
     await act(async () => {});
-    expect(
-      errors.some((line) =>
-        line.includes(
-          'Text content did not match. Server: "server" Client: "client"'
-        )
-      )
-    ).toBe(true);
-    expect(
-      errors.some((line) =>
-        line.includes('An error occurred during hydration.')
-      )
-    ).toBe(true);
+    expect(errors).toEqual([]);
     expect(recoverable).toHaveLength(1);
+    expect(recoverable[0].error).toBeInstanceOf(Error);
     expect(recoverable[0].error.message).toContain(
-      'Text content does not match'
+      "Hydration failed because the server rendered text didn't match the client."
+    );
+    expect(recoverable[0].error.message).toContain(
+      'Text content did not match. Server: "server" Client: "client"'
     );
     expect(recoverable[0].info.componentStack).toContain('in main');
     container.remove();
@@ -94,7 +87,6 @@ describe('client hydration diagnostics', () => {
         errors.push(args.map(String).join(' '));
         ownerStacks.push(React.captureOwnerStack());
       });
-      let recoverableStack = '';
       const container = document.createElement('div');
       container.innerHTML =
         '<div class="parent"><main class="child">server</main></div>';
@@ -110,11 +102,7 @@ describe('client hydration diagnostics', () => {
           )
         );
       }
-      hydrate(container, React.createElement(Mismatch, { isClient: true }), {
-        onRecoverableError(_error: any, info: any) {
-          recoverableStack = info.componentStack;
-        },
-      });
+      hydrate(container, React.createElement(Mismatch, { isClient: true }));
       await act(async () => {});
       const consolidatedIndex = errors.findIndex((line) =>
         line.includes(
@@ -125,10 +113,27 @@ describe('client hydration diagnostics', () => {
       expect(ownerStacks[consolidatedIndex]).toBe(
         '\n    in main (at **)\n    in Mismatch (at **)'
       );
+      container.remove();
+
+      let recoverableStack = '';
+      const containerWithCallback = document.createElement('div');
+      containerWithCallback.innerHTML =
+        '<div class="parent"><main class="child">server</main></div>';
+      document.body.appendChild(containerWithCallback);
+      hydrate(
+        containerWithCallback,
+        React.createElement(Mismatch, { isClient: true }),
+        {
+          onRecoverableError(_error: any, info: any) {
+            recoverableStack = info.componentStack;
+          },
+        }
+      );
+      await act(async () => {});
       expect(recoverableStack).toBe(
         '\n    in main (at **)\n    in Mismatch (at **)'
       );
-      container.remove();
+      containerWithCallback.remove();
     } finally {
       (globalThis as any).__DEV__ = originalDev;
     }
@@ -160,8 +165,10 @@ describe('client hydration diagnostics', () => {
     expect(consolidated).toBeDefined();
     expect(consolidated).toContain('- A server/client branch');
     expect(consolidated).toContain('https://react.dev/link/hydration-mismatch');
-    expect(consolidated).toContain('+ client');
-    expect(consolidated).toContain('- server');
+    expect(consolidated).toMatch(/^\+\s+client$/m);
+    expect(consolidated).toMatch(/^-\s+server$/m);
+    expect(consolidated).toContain('  <div className="parent">');
+    expect(consolidated).toContain('    <main className="child">');
     expect(consolidated).toContain(
       'Warning: Text content did not match. Server: "server" Client: "client"'
     );
@@ -195,8 +202,88 @@ describe('client hydration diagnostics', () => {
       )
     );
     expect(consolidated).toBeDefined();
-    expect(consolidated).toContain('+ __html: "<span>client</span>"');
-    expect(consolidated).toContain('- __html: "<span>server</span>"');
+    expect(consolidated).toMatch(/^\+\s+__html: "<span>client<\/span>"$/m);
+    expect(consolidated).toMatch(/^-\s+__html: "<span>server<\/span>"$/m);
+    expect(consolidated).toContain('dangerouslySetInnerHTML={{');
+    container.remove();
+  });
+
+  it('formats component and prop trees in the React 19 hydration diff style', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => {
+      errors.push(args.map(String).join(' '));
+    });
+    function Mismatch({ isClient }: any) {
+      return React.createElement(
+        'div',
+        { className: 'parent' },
+        React.createElement(
+          'main',
+          {
+            className: 'child',
+            dir: isClient ? 'ltr' : 'rtl',
+            style: { opacity: isClient ? 1 : 0 },
+          },
+          isClient ? 'client' : 'server'
+        )
+      );
+    }
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<div class="parent"><main class="child" dir="rtl" style="opacity:0">server</main></div>';
+    document.body.appendChild(container);
+    hydrate(container, React.createElement(Mismatch, { isClient: true }));
+    await act(async () => {});
+    const consolidated = errors.find((line) =>
+      line.includes(
+        "Hydration failed because the server rendered text didn't match the client."
+      )
+    ) as string;
+    const lines = consolidated.split('\n');
+    expect(lines).toContain('  <Mismatch isClient={true}>');
+    expect(lines).toContain('    <div className="parent">');
+    expect(lines).toContain('      <main');
+    expect(lines).toContain('        className="child"');
+    expect(lines).toContain('+       dir="ltr"');
+    expect(lines).toContain('-       dir="rtl"');
+    expect(lines).toContain('+       style={{opacity:1}}');
+    expect(lines).toContain('-       style={{opacity:"0"}}');
+    expect(lines).toContain('+       client');
+    expect(lines).toContain('-       server');
+    expect(lines).toContain('      >');
+    container.remove();
+  });
+
+  it('collapses matched sibling context and elides trailing client siblings in diff trees', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => {
+      errors.push(args.map(String).join(' '));
+    });
+    function Extra({ isClient }: any) {
+      return React.createElement(
+        'div',
+        { className: 'parent' },
+        React.createElement('header'),
+        isClient && React.createElement('main', { className: 'only' }),
+        React.createElement('aside')
+      );
+    }
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<div class="parent"><header></header><aside></aside></div>';
+    document.body.appendChild(container);
+    hydrate(container, React.createElement(Extra, { isClient: true }));
+    await act(async () => {});
+    const consolidated = errors.find((line) =>
+      line.includes(
+        "Hydration failed because the server rendered HTML didn't match the client."
+      )
+    ) as string;
+    const lines = consolidated.split('\n');
+    expect(lines).toContain('  <Extra isClient={true}>');
+    expect(lines).toContain('      <header>');
+    expect(lines).toContain('+     <main className="only">');
+    expect(lines).toContain('      ...');
     container.remove();
   });
 
@@ -322,6 +409,118 @@ describe('client hydration diagnostics', () => {
     );
     expect(removedMessage).not.toContain('Text content did not match.');
     removedContainer.remove();
+  });
+
+  it('strips suppressHydrationWarning and suppressContentEditableWarning from DOM props', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const clientRoot = createRoot(container);
+    roots.push(clientRoot);
+    clientRoot.render(
+      React.createElement(
+        'div',
+        {
+          suppressHydrationWarning: true,
+          suppressContentEditableWarning: true,
+        },
+        'x'
+      )
+    );
+    await act(async () => {});
+    const div = container.firstElementChild as HTMLElement;
+    expect(div.hasAttribute('suppressHydrationWarning')).toBe(false);
+    expect(div.hasAttribute('suppresshydrationwarning')).toBe(false);
+    expect(div.hasAttribute('suppressContentEditableWarning')).toBe(false);
+    expect(div.hasAttribute('suppresscontenteditablewarning')).toBe(false);
+    container.remove();
+  });
+
+  it('suppresses attribute and direct text mismatch diagnostics with suppressHydrationWarning', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => {
+      errors.push(args.map(String).join(' '));
+    });
+    const recoverable: unknown[] = [];
+    const container = document.createElement('div');
+    container.innerHTML = '<div class="server" data-x="server">server</div>';
+    document.body.appendChild(container);
+    hydrate(
+      container,
+      React.createElement(
+        'div',
+        {
+          className: 'client',
+          'data-x': 'client',
+          suppressHydrationWarning: true,
+        } as any,
+        'client'
+      ),
+      {
+        onRecoverableError(error: unknown) {
+          recoverable.push(error);
+        },
+      }
+    );
+    await act(async () => {});
+    expect(errors).toEqual([]);
+    expect(recoverable).toEqual([]);
+    container.remove();
+  });
+
+  it('suppresses a client-only single text child with suppressHydrationWarning', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => {
+      errors.push(args.map(String).join(' '));
+    });
+    const recoverable: unknown[] = [];
+    const container = document.createElement('div');
+    container.innerHTML = '<div></div>';
+    document.body.appendChild(container);
+    hydrate(
+      container,
+      React.createElement('div', { suppressHydrationWarning: true }, 'only'),
+      {
+        onRecoverableError(error: unknown) {
+          recoverable.push(error);
+        },
+      }
+    );
+    await act(async () => {});
+    expect(errors).toEqual([]);
+    expect(recoverable).toEqual([]);
+    container.remove();
+  });
+
+  it('keeps structural, server-only text and descendant attribute mismatches under suppressHydrationWarning', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => {
+      errors.push(args.map(String).join(' '));
+    });
+    const recoverable: unknown[] = [];
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<div class="server"><span data-x="server">server</span></div>';
+    document.body.appendChild(container);
+    hydrate(
+      container,
+      React.createElement(
+        'div',
+        { className: 'client', suppressHydrationWarning: true },
+        React.createElement('span', { 'data-x': 'client' } as any, 'client')
+      ),
+      {
+        onRecoverableError(error: unknown) {
+          recoverable.push(error);
+        },
+      }
+    );
+    await act(async () => {});
+    expect(recoverable).toHaveLength(1);
+    const message = (recoverable[0] as Error).message;
+    expect(message).toContain('Prop `data-x` did not match');
+    expect(message).not.toContain('Prop `className` did not match');
+    expect(errors).toEqual([]);
+    container.remove();
   });
 
   it('reports extra server nodes inside document roots', async () => {

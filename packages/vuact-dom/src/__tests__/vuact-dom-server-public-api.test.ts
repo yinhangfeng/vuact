@@ -23,6 +23,17 @@ describe('vuact-dom server public api', () => {
     ).resolves.toBe('<section class="hero" style="height:10px;"></section>');
   });
 
+  it('strips suppressHydrationWarning and suppressContentEditableWarning props', async () => {
+    await expect(
+      renderToString(
+        createElement('span', {
+          suppressHydrationWarning: true,
+          suppressContentEditableWarning: true,
+        })
+      )
+    ).resolves.toBe('<span></span>');
+  });
+
   it('omits the style attribute when every React style value is nullish', async () => {
     await expect(
       renderToString(
