@@ -53,7 +53,7 @@ describe('vuact-dom server public api', () => {
       })
     );
     expect(typeof html).toBe('string');
-    expect(html).toBe('<section class="hero" style="height:10px;"></section>');
+    expect(html).toBe('<section class="hero" style="height:10px"></section>');
   });
 
   it('renders stateful function and class components on the server', () => {

@@ -24,6 +24,7 @@ import {
   captureHydrationSnapshot,
   captureVNodeHydrationArtifacts,
   reportHydrationMismatches,
+  type SuppressedHostArtifact,
 } from './hydration-diagnostics';
 import {
   clearDocumentSingletonInitialContent,
@@ -132,6 +133,93 @@ export function resolveRootNamespace(container: Container | null) {
   return undefined;
 }
 
+type ServerTextLayoutEntry = { nodeType: 3 | 8; data: string };
+
+function captureServerTextLayouts(
+  root: Element,
+  layouts: Map<Element, ServerTextLayoutEntry[]>
+) {
+  const stack: Element[] = [root];
+  while (stack.length > 0) {
+    const element = stack.pop()!;
+    let onlyTextLike = true;
+    const layout: ServerTextLayoutEntry[] = [];
+    for (const child of Array.from(element.childNodes)) {
+      if (child.nodeType === 3 || child.nodeType === 8) {
+        layout.push({
+          nodeType: child.nodeType as 3 | 8,
+          data:
+            child.nodeType === 3
+              ? (child as Text).data
+              : (child as Comment).data,
+        });
+      } else {
+        onlyTextLike = false;
+        break;
+      }
+    }
+    if (onlyTextLike) {
+      layouts.set(element, layout);
+    }
+    for (const child of Array.from(element.children)) {
+      stack.push(child);
+    }
+  }
+}
+
+function restoreServerTextLayout(
+  element: Element,
+  layout: ServerTextLayoutEntry[]
+) {
+  const doc = element.ownerDocument;
+  while (element.firstChild) {
+    element.removeChild(element.firstChild);
+  }
+  for (const entry of layout) {
+    if (entry.nodeType === 3) {
+      element.appendChild(doc.createTextNode(entry.data));
+    } else {
+      element.appendChild(doc.createComment(entry.data));
+    }
+  }
+}
+
+function restoreSuppressedHydrationDoms(
+  suppressedHosts: SuppressedHostArtifact[],
+  layouts: Map<Element, ServerTextLayoutEntry[]>
+) {
+  for (const host of suppressedHosts) {
+    const el = host.el;
+    if (!el) {
+      continue;
+    }
+    const originalLayout = layouts.get(el);
+    if (originalLayout === undefined) {
+      continue;
+    }
+    if (host.snapshot.html !== undefined) {
+      continue;
+    }
+    const clientChildren = host.snapshot.children;
+    if (!clientChildren.every((child) => child.kind === 'text')) {
+      continue;
+    }
+    const clientHasText = clientChildren.length > 0;
+    const serverHasText = originalLayout.some(
+      (entry) => entry.nodeType === 3 && entry.data !== ''
+    );
+    if (clientHasText) {
+      // React 19 suppresses and does not patch text mismatches on
+      // suppressHydrationWarning hosts. Restore the server text nodes.
+      restoreServerTextLayout(el, originalLayout);
+    } else if (serverHasText) {
+      // A server-only text node is not suppressible; React discards the
+      // server tree and renders the client (empty) children.
+      el.textContent = '';
+    }
+  }
+}
+
 export function _render(
   element: any,
   container: Container | null,
@@ -205,6 +293,10 @@ export function _render(
     const serverSnapshot = container
       ? captureHydrationSnapshot(container as Node)
       : null;
+    const serverTextLayouts = new Map<Element, ServerTextLayoutEntry[]>();
+    if (container && (container as Node).nodeType === 1) {
+      captureServerTextLayouts(container as Element, serverTextLayouts);
+    }
     // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
     try {
       setIsHydratingEnabled(true);
@@ -227,7 +319,9 @@ export function _render(
         console.error = originalConsoleError;
       }
       if (container) {
-        const artifacts = captureVNodeHydrationArtifacts(root);
+        const suppressedHosts: SuppressedHostArtifact[] = [];
+        const artifacts = captureVNodeHydrationArtifacts(root, suppressedHosts);
+        restoreSuppressedHydrationDoms(suppressedHosts, serverTextLayouts);
         reportHydrationMismatches(
           serverSnapshot,
           container as Node,

@@ -335,10 +335,15 @@ export function finalizeServerHTML(
       if (match) {
         const name = match[1].toLowerCase();
         const selfClosing = /\/>$/.test(tag);
+        const styleNormalizedTag = tag.replace(
+          /(\sstyle=")([^"]*)(")/g,
+          (_match, prefix: string, value: string, suffix: string) =>
+            prefix + (value.endsWith(';') ? value.slice(0, -1) : value) + suffix
+        );
         out +=
           VOID_ELEMENTS.has(name) && !selfClosing
-            ? tag.slice(0, -1) + '/>'
-            : tag;
+            ? styleNormalizedTag.slice(0, -1) + '/>'
+            : styleNormalizedTag;
         i = gt + 1;
         lastWasText = false;
         if (RAW_TEXT_ELEMENTS.has(name) && !selfClosing) {
