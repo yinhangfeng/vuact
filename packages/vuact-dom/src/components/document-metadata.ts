@@ -99,7 +99,13 @@ function isEventProp(name: string) {
 function normalizeProps(rawAttrs: Record<string, any>) {
   const props: Record<string, any> = {};
   for (const key of Object.keys(rawAttrs)) {
-    if (key === 'children' || key === 'key' || key === 'ref') {
+    if (
+      key === 'children' ||
+      key === 'key' ||
+      key === 'ref' ||
+      key === 'suppressHydrationWarning' ||
+      key === 'suppressContentEditableWarning'
+    ) {
       continue;
     }
     if (key === 'innerHTML' || key === 'style') {

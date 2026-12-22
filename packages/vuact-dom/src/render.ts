@@ -22,7 +22,7 @@ import {
 } from './fragment-instance';
 import {
   captureHydrationSnapshot,
-  captureVNodeHydrationSnapshots,
+  captureVNodeHydrationArtifacts,
   reportHydrationMismatches,
 } from './hydration-diagnostics';
 import {
@@ -208,13 +208,33 @@ export function _render(
     // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
     try {
       setIsHydratingEnabled(true);
-      vHydrate(root as any, container as any);
+      // Vue emits a generic dev warning when hydration patches mismatches.
+      // React reports those through the structured diagnostics below, and
+      // suppressHydrationWarning intentionally silences them altogether.
+      const originalConsoleError = console.error;
+      console.error = (...args: unknown[]) => {
+        if (
+          args.length === 1 &&
+          args[0] === 'Hydration completed but contains mismatches.'
+        ) {
+          return;
+        }
+        originalConsoleError.apply(console, args as any);
+      };
+      try {
+        vHydrate(root as any, container as any);
+      } finally {
+        console.error = originalConsoleError;
+      }
       if (container) {
+        const artifacts = captureVNodeHydrationArtifacts(root);
         reportHydrationMismatches(
           serverSnapshot,
           container as Node,
           options?.rootErrorOptions,
-          captureVNodeHydrationSnapshots(root)
+          artifacts.snapshots,
+          false,
+          artifacts.display
         );
       }
     } catch (err) {

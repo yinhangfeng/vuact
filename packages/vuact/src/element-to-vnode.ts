@@ -219,6 +219,8 @@ function nativeElementToVNode(
         switch (key) {
           case 'children':
           case 'ref':
+          case 'suppressHydrationWarning':
+          case 'suppressContentEditableWarning':
             break;
           case 'dangerouslySetInnerHTML':
             // dangerouslySetInnerHTML 必须在这里处理，因为 innerHTML 清除是在 patchElement 处理的
@@ -237,6 +239,8 @@ function nativeElementToVNode(
         switch (key) {
           case 'children':
           case 'ref':
+          case 'suppressHydrationWarning':
+          case 'suppressContentEditableWarning':
             break;
           case 'className':
             vnodeProps.class = prop;
@@ -304,7 +308,12 @@ function nativeElementToVNode(
     ? reactRefToVueRef(element.ref, renderContext)
     : undefined;
 
-  return _createVNode(element.type, vnodeProps, children, ref);
+  const vnode = _createVNode(element.type, vnodeProps, children, ref);
+  Object.defineProperty(vnode, '__vuactReactProps', {
+    value: props,
+    configurable: true,
+  });
+  return vnode;
 }
 
 function fragmentElementToVNode(
@@ -454,7 +463,12 @@ function vueComponentElementToVNode(
     }
   }
 
-  return createVNode(type, vnodeProps, slots);
+  const vnode = createVNode(type, vnodeProps, slots);
+  Object.defineProperty(vnode, '__vuactReactProps', {
+    value: props,
+    configurable: true,
+  });
+  return vnode;
 }
 
 function reactComponentElementToVNode(element: any) {

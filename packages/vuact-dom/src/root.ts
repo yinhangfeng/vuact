@@ -35,7 +35,7 @@ import {
 } from './components/document-metadata';
 import {
   captureHydrationSnapshot,
-  captureVNodeHydrationSnapshots,
+  captureVNodeHydrationArtifacts,
   reportHydrationMismatches,
 } from './hydration-diagnostics';
 import {
@@ -224,6 +224,9 @@ export function hydrateRoot(
     const root = createRoot(container as any, options as RootOptionsWithVuact);
     root.render(initialChildren);
     void nextTick(() => {
+      const artifacts = captureVNodeHydrationArtifacts(
+        (root as any).__vuactRootVNode
+      );
       reportHydrationMismatches(
         serverSnapshot,
         documentContainer.documentElement ?? (documentContainer as Node),
@@ -234,8 +237,9 @@ export function hydrateRoot(
               onRecoverableError: options.onRecoverableError,
             }
           : undefined,
-        captureVNodeHydrationSnapshots((root as any).__vuactRootVNode),
-        true
+        artifacts.snapshots,
+        true,
+        artifacts.display
       );
     });
     return root;
