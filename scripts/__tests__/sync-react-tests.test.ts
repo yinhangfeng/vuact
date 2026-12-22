@@ -79,6 +79,12 @@ describe('React 19 upstream test synchronization', () => {
       'react-reconciler',
       'ReactDeferredValue-test.js'
     );
+    writeUpstreamTest(
+      reactRootDir,
+      'react-reconciler',
+      'useEffectEvent-test.js'
+    );
+    writeUpstreamTest(reactRootDir, 'react-reconciler', 'useMemoCache-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMForm-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'refs-test.js');
     writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMBrowser-test.js');
@@ -93,6 +99,8 @@ describe('React 19 upstream test synchronization', () => {
       'react-reconciler/ReactAsyncActions-test.ts',
       'react-reconciler/ReactDeferredValue-test.ts',
       'react-reconciler/ReactUse-test.ts',
+      'react-reconciler/useEffectEvent-test.ts',
+      'react-reconciler/useMemoCache-test.ts',
     ]);
     expect(existsSync(join(stagingRoot, 'react-dom/Unsupported-test.ts'))).toBe(
       false

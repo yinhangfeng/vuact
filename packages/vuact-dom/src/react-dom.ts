@@ -1,5 +1,10 @@
 import type ReactDOM from 'react-dom';
-import { flushAll, flushJobs, REACT_RECOVERABLE_TYPE } from 'vuact';
+import {
+  flushAll,
+  flushJobs,
+  REACT_RECOVERABLE_TYPE,
+  useActionState,
+} from 'vuact';
 import version from 'vuact-shared/src/ReactVersion';
 import type { PreloadOptions } from 'react-dom';
 import { createRoot, hydrateRoot } from './root';
@@ -7,7 +12,10 @@ import { createPortal } from './portal';
 import { findDOMNode } from './find-dom-node';
 import { render, hydrate, unmountComponentAtNode } from './render';
 import { Internals } from './internals';
-import { useFormStatus } from './components/form/use-form-status';
+import {
+  requestFormReset as requestFormResetImpl,
+  useFormStatus,
+} from './components/form/use-form-status';
 
 const flushSync: typeof ReactDOM.flushSync = function flushSync<R>(
   fn?: () => R
@@ -25,37 +33,14 @@ const unstable_batchedUpdates: typeof ReactDOM.unstable_batchedUpdates =
     return result;
   };
 
-const prefetchDNS: typeof ReactDOM.prefetchDNS = function prefetchDNS(
-  href: string
-) {
-  // TODO
-};
-
-const preconnect: typeof ReactDOM.preconnect = function preconnect(
-  href: string,
-  options?: ReactDOM.PreconnectOptions
-) {
-  // TODO
-};
-
-const preload: typeof ReactDOM.preload = function preload(
-  href: string,
-  options?: PreloadOptions
-) {
-  // TODO
-};
-
-const preloadModule: typeof ReactDOM.preloadModule = function preloadModule() {
-  // TODO
-};
-
-const preinit: typeof ReactDOM.preinit = function preinit() {
-  // TODO
-};
-
-const preinitModule: typeof ReactDOM.preinitModule = function preinitModule() {
-  // TODO
-};
+import {
+  prefetchDNS,
+  preconnect,
+  preload,
+  preloadModule,
+  preinit,
+  preinitModule,
+} from './resource-hints';
 
 const browser = function browser(reason?: unknown) {
   return {
@@ -65,8 +50,8 @@ const browser = function browser(reason?: unknown) {
 };
 
 const requestFormReset: typeof ReactDOM.requestFormReset =
-  function requestFormReset() {
-    // TODO
+  function requestFormReset(form: HTMLFormElement) {
+    requestFormResetImpl(form);
   };
 
 function unstable_createEventHandle() {
@@ -75,6 +60,7 @@ function unstable_createEventHandle() {
 
 export {
   Internals as __SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED,
+  Internals as __DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,
   browser,
   createPortal,
   createRoot,
@@ -94,5 +80,6 @@ export {
   unstable_batchedUpdates,
   unstable_createEventHandle,
   useFormStatus,
+  useActionState as useFormState,
   version,
 };

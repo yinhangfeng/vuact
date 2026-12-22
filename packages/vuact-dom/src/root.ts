@@ -1,4 +1,9 @@
-import { createVNode, render as vRender, type AppContext } from 'vue';
+import {
+  createApp,
+  createVNode,
+  render as vRender,
+  type AppContext,
+} from 'vue';
 import type {
   Container,
   RootOptions,
@@ -20,25 +25,43 @@ import {
   resolveRootNamespace,
   setupIdPrefix,
   unmountComponentAtNode,
+  installRootErrorHandler,
+  type VuactRootErrorOptions,
 } from './render';
 
-export const createRoot: typeof ReactDOMClient.createRoot = function createRoot(
+export type RootOptionsWithVuact = RootOptions & {
+  config?: VuactConfig;
+  vAppContext?: AppContext;
+  onCaughtError?: (
+    error: unknown,
+    errorInfo: { componentStack: string }
+  ) => void;
+  onUncaughtError?: (
+    error: unknown,
+    errorInfo: { componentStack: string }
+  ) => void;
+  onRecoverableError?: (
+    error: unknown,
+    errorInfo: { componentStack: string }
+  ) => void;
+};
+
+export function createRoot(
   container: Container,
-  {
-    config,
+  options: RootOptionsWithVuact = {}
+): Root {
+  const {
+    config: rawConfig,
     identifierPrefix,
     vAppContext,
-  }: RootOptions & {
-    config?: VuactConfig;
-    vAppContext?: AppContext;
-  } = {}
-): Root {
-  // TODO options
-
-  config = {
-    asyncMode: true,
-    ...config,
+    ...errorOptions
+  } = options;
+  const rootErrorOptions: VuactRootErrorOptions = {
+    onCaughtError: errorOptions.onCaughtError,
+    onUncaughtError: errorOptions.onUncaughtError,
+    onRecoverableError: errorOptions.onRecoverableError,
   };
+
   let element: any;
 
   function VuactRootComponent() {
@@ -48,15 +71,23 @@ export const createRoot: typeof ReactDOMClient.createRoot = function createRoot(
     } as any);
   }
 
+  let vuactConfig: VuactConfig = {
+    asyncMode: true,
+    ...rawConfig,
+  };
+
   const VuactAsyncRoot = reactToVue(VuactRootComponent, {
     useConfig: () => {
       setupIdPrefix(identifierPrefix);
-      return useConfigProvider(config);
+      return useConfigProvider(vuactConfig);
     },
   });
 
   const rootVNode = createVNode(VuactAsyncRoot);
-  rootVNode.appContext = vAppContext ?? null;
+  const appContext = vAppContext ?? createApp({ render: () => null })._context;
+  installRootErrorHandler(appContext);
+  rootVNode.appContext = appContext;
+  (rootVNode as any).__vuactRootOptions = rootErrorOptions;
   const namespace = resolveRootNamespace(container);
 
   return {
@@ -68,6 +99,7 @@ export const createRoot: typeof ReactDOMClient.createRoot = function createRoot(
         // Vue supports a root namespace argument at runtime, but does not
         // expose it in the public render type.
         (vRender as any)(rootVNode, container, namespace);
+        (rootVNode.component as any).__vuactRootOptions = rootErrorOptions;
       }
       element = children;
       deferInTransition(() => {
@@ -83,23 +115,48 @@ export const createRoot: typeof ReactDOMClient.createRoot = function createRoot(
       containerInfo: container,
     },
   } as Root & { _internalRoot: any };
-};
+}
 
-export const hydrateRoot: typeof ReactDOMClient.hydrateRoot =
-  function hydrateRoot(
-    container: Element | Document,
-    initialChildren: React.ReactNode,
-    options?: HydrationOptions & {
-      config?: VuactConfig;
-    }
-  ): Root {
-    // TODO
-    return {
-      render: (children) => {
-        _render(children as any, container, undefined, { isHydrate: true });
-      },
-      unmount: () => {
-        unmountComponentAtNode(container as any);
-      },
-    };
+export function hydrateRoot(
+  container: Element | Document,
+  initialChildren: React.ReactNode,
+  options?: HydrationOptions & {
+    config?: VuactConfig;
+    vAppContext?: AppContext;
+    onCaughtError?: (
+      error: unknown,
+      errorInfo: { componentStack: string }
+    ) => void;
+    onUncaughtError?: (
+      error: unknown,
+      errorInfo: { componentStack: string }
+    ) => void;
+    onRecoverableError?: (
+      error: unknown,
+      errorInfo: { componentStack: string }
+    ) => void;
+  }
+): Root {
+  const rootOptions = options as RootOptionsWithVuact | undefined;
+  const rootErrorOptions: VuactRootErrorOptions = {
+    onCaughtError: rootOptions?.onCaughtError,
+    onUncaughtError: rootOptions?.onUncaughtError,
+    onRecoverableError: rootOptions?.onRecoverableError,
   };
+  let firstRender = true;
+  return {
+    render: (children) => {
+      _render(children as any, container, undefined, {
+        isHydrate: firstRender,
+        config: rootOptions?.config,
+        identifierPrefix: rootOptions?.identifierPrefix,
+        vAppContext: rootOptions?.vAppContext,
+        rootErrorOptions,
+      });
+      firstRender = false;
+    },
+    unmount: () => {
+      unmountComponentAtNode(container as any);
+    },
+  };
+}

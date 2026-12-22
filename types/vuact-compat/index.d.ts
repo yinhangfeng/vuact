@@ -10,6 +10,29 @@ declare global {
 
     function use<T>(usable: Usable<T>): T;
 
+    function useEffectEvent<T extends Function>(callback: T): T;
+
+    function cache<CachedFunction extends Function>(
+      fn: CachedFunction
+    ): CachedFunction;
+
+    function cacheSignal(): null;
+
+    function addTransitionType(type: string): void;
+
+    function captureOwnerStack(): string | null;
+
+    const Activity: any;
+    const ViewTransition: any;
+    const unstable_SuspenseList: any;
+    const unstable_LegacyHidden: any;
+    const unstable_Scope: any;
+    const unstable_TracingMarker: any;
+    const optimisticKey: symbol;
+    const __COMPILER_RUNTIME: { c: Function };
+    const __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE: any;
+    function unstable_startGestureTransition(...args: any[]): never;
+
     function useOptimistic<State>(passthrough: State): [State, Dispatch<State>];
     function useOptimistic<State, Action>(
       passthrough: State,
@@ -44,6 +67,7 @@ declare global {
       fetchPriority?: 'high' | 'low' | 'auto';
       imageSrcSet?: string;
       imageSizes?: string;
+      media?: string;
       integrity?: string;
       nonce?: string;
       referrerPolicy?: ReferrerPolicy;
@@ -61,5 +85,37 @@ declare global {
     function preinit(href: string, options?: object): void;
     function preinitModule(href: string, options?: object): void;
     function requestFormReset(form: HTMLFormElement): void;
+  }
+}
+
+declare module 'react-dom/client' {
+  interface RootOptions {
+    onCaughtError?: (
+      error: unknown,
+      errorInfo: { componentStack?: string | null }
+    ) => void;
+    onUncaughtError?: (
+      error: unknown,
+      errorInfo: { componentStack?: string | null }
+    ) => void;
+    onRecoverableError?: (
+      error: unknown,
+      errorInfo: { componentStack?: string | null }
+    ) => void;
+  }
+
+  interface HydrationOptions {
+    onCaughtError?: (
+      error: unknown,
+      errorInfo: { componentStack?: string | null }
+    ) => void;
+    onUncaughtError?: (
+      error: unknown,
+      errorInfo: { componentStack?: string | null }
+    ) => void;
+    onRecoverableError?: (
+      error: unknown,
+      errorInfo: { componentStack?: string | null }
+    ) => void;
   }
 }

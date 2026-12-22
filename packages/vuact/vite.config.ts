@@ -10,6 +10,7 @@ export default defineLibConfig({
         index: './src/index.ts',
         'jsx-runtime': './src/jsx-runtime.ts',
         'jsx-dev-runtime': './src/jsx-dev-runtime.ts',
+        'compiler-runtime': './src/compiler-runtime.ts',
         'setup-renderer': './src/setup-renderer.ts',
         'setup-scheduler': './src/setup-scheduler.ts',
       },

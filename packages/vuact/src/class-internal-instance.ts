@@ -12,6 +12,7 @@ import { propsWithoutRef } from './utils/props-without-ref';
 import { EMPTY_FUNC } from './constants';
 import { useGlobalChildContext } from './context';
 import { isThenable } from './thenable';
+import { getComponentStackFromVueInstance } from './error-info';
 
 function enqueueUpdateState(
   this: VuactInternalClassInstance,
@@ -104,7 +105,10 @@ export function setupClassInternalInstance(
     );
 
     if (instance.componentDidCatch || componentType.getDerivedStateFromError) {
-      internalInstance.errorCaptured = function errorCaptured(error: any) {
+      internalInstance.errorCaptured = function errorCaptured(
+        error: any,
+        vInstance?: any
+      ) {
         if (!internalInstance.element) {
           // 已经 unmouted 的组件不能作为 error boundary
           return;
@@ -117,8 +121,9 @@ export function setupClassInternalInstance(
         }
         if (instance.componentDidCatch) {
           try {
-            // TODO error info
-            instance.componentDidCatch(error, {});
+            instance.componentDidCatch(error, {
+              componentStack: getComponentStackFromVueInstance(vInstance),
+            });
             return false;
           } catch (err) {
             if (err !== error) {

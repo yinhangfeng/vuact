@@ -141,9 +141,9 @@ export interface VuactInternalInstance extends VuactOwner {
   beforeUnmount(): void;
   errorCaptured?(
     error: any,
-    vInstance: ComponentPublicInstance | null,
-    info: string
-  ): void;
+    vInstance?: ComponentPublicInstance | any,
+    info?: string
+  ): boolean | void;
 
   imperativeHandleRef?(ref: any): void;
   // vue 直接调用的 function react 组件的 handle

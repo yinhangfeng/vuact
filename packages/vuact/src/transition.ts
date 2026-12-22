@@ -4,6 +4,7 @@ import { reportGlobalError } from './utils/utils';
 
 export let _isInTransition = false;
 let runningCount = 0;
+let activeTransitionTypes: Set<string> | null = null;
 let transitionCallbacks: (() => void)[] = [];
 
 function onTransitionFinish() {
@@ -25,6 +26,8 @@ export function startTransitionWithCallback(
   scope: React.TransitionFunction,
   callback?: (error?: any) => void
 ) {
+  const previousTransitionTypes = activeTransitionTypes;
+  activeTransitionTypes = new Set();
   _isInTransition = true;
   ++runningCount;
 
@@ -48,6 +51,7 @@ export function startTransitionWithCallback(
 
   try {
     const scopeResult = scope();
+    activeTransitionTypes = previousTransitionTypes;
     _isInTransition = false;
     if (isThenable(scopeResult)) {
       scopeResult.then(_onTransitionFinish, _onTransitionError);
@@ -55,6 +59,7 @@ export function startTransitionWithCallback(
       _onTransitionFinish();
     }
   } catch (err: any) {
+    activeTransitionTypes = previousTransitionTypes;
     _isInTransition = false;
     _onTransitionError(err);
   }
@@ -62,6 +67,22 @@ export function startTransitionWithCallback(
 
 export function startTransition(scope: React.TransitionFunction) {
   startTransitionWithCallback(scope);
+}
+
+export function addTransitionType(type: string): void {
+  if (activeTransitionTypes) {
+    activeTransitionTypes.add(type);
+    return;
+  }
+  if (__DEV__) {
+    console.error(
+      'addTransitionType can only be called inside a `startTransition()` ' +
+        'callback. It must be associated with a specific Transition.'
+    );
+  }
+  startTransition(() => {
+    addTransitionType(type);
+  });
 }
 
 export function isInTransition() {
@@ -75,6 +96,7 @@ export function getTransitionRunningCount() {
 export function resetTransitionsForTests() {
   _isInTransition = false;
   runningCount = 0;
+  activeTransitionTypes = null;
   transitionCallbacks = [];
 }
 

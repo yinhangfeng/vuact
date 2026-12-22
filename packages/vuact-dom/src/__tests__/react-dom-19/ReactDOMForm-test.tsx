@@ -476,7 +476,7 @@ describe('ReactDOMForm', () => {
     expect(innerCalled).toBe(1);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__)('can read the clicked button in the formdata event', async () => {
+  it('can read the clicked button in the formdata event', async () => {
     const inputRef = React.createRef();
     const buttonRef = React.createRef();
     const outsideButtonRef = React.createRef();
@@ -639,7 +639,7 @@ describe('ReactDOMForm', () => {
     expect(actionCalled).toBe(false);
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__)('allows a non-react html formaction to be invoked', async () => {
+  it('allows a non-react html formaction to be invoked', async () => {
     let actionCalled = false;
 
     function action(formData) {
@@ -1525,7 +1525,7 @@ describe('ReactDOMForm', () => {
     expect(container.textContent).toBe('Count: 0');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__)("regression: submitter's formAction prop is coerced correctly before checking if it exists", async () => {
+  it("regression: submitter's formAction prop is coerced correctly before checking if it exists", async () => {
     function App({submitterAction}) {
       return (
         <form action={() => Scheduler.log('Form action')}>
@@ -1713,7 +1713,7 @@ describe('ReactDOMForm', () => {
     expect(inputRef.current.value).toBe('Updated again after submission');
   });
 
-  it.skipIf(__VUACT_SKIP_TEST__)('useFormStatus is not activated if event is not preventDefault-ed', async () => {
+  it('useFormStatus is not activated if event is not preventDefault-ed', async () => {
     function Output({value}) {
       const {pending} = useFormStatus();
       return <Text text={pending ? `${value} (pending...)` : value} />;
@@ -1759,8 +1759,9 @@ describe('ReactDOMForm', () => {
     inputRef.current.value = 'Updated';
 
     // Submitting the form should trigger the default navigation behavior
+    // Vuact: jsdom runs with a non-default origin in this repo.
     await expect(submit(formRef.current)).rejects.toThrow(
-      'Navigate to: http://localhost/',
+      'Navigate to: ' + window.location.origin + '/',
     );
 
     // The useFormStatus hook was not activated

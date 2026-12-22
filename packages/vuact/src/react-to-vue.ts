@@ -46,6 +46,10 @@ import { setupFunctionInternalInstance } from './function-internal-instance';
 import { fixExternalDomModification } from './fix-external-dom-modification';
 import { useConfig as _useConfig, type VuactConfig } from './config';
 import { EMPTY_OBJ } from './constants';
+import {
+  getComponentStackFromVueInstance,
+  getRootOptionsFromVueInstance,
+} from './error-info';
 import { isThenable } from './thenable';
 import { REACT_FORWARD_REF_TYPE } from './symbols';
 
@@ -380,7 +384,20 @@ export function reactToVue<C extends VuactReactComponentType>(
       onBeforeUpdate(beforeUpdate);
       onBeforeUnmount(unmount);
       if (internalInstance.errorCaptured) {
-        onErrorCaptured(internalInstance.errorCaptured);
+        onErrorCaptured((error, exposedInstance, info) => {
+          const result = internalInstance.errorCaptured!(
+            error,
+            exposedInstance,
+            info
+          );
+          if (result === false) {
+            const rootOptions = getRootOptionsFromVueInstance(vInstance);
+            rootOptions?.onCaughtError?.(error, {
+              componentStack: getComponentStackFromVueInstance(exposedInstance),
+            });
+          }
+          return result;
+        });
       }
 
       if (config.enableSyncUpdated) {

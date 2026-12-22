@@ -214,7 +214,7 @@ export const enableInfiniteRenderLoopDetection = true;
 
 // Passes `ref` as a normal prop instead of stripping it from the props object
 // during element creation.
-export const enableRefAsProp = false;
+export const enableRefAsProp = true;
 export const disableStringRefs = true;
 
 // Warn on any usage of ReactTestRenderer

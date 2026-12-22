@@ -182,6 +182,10 @@ function testAliasPlugin() {
       __dirname,
       'packages/vuact/src/jsx-dev-runtime.ts'
     ),
+    'react/compiler-runtime': resolve(
+      __dirname,
+      'packages/vuact/src/compiler-runtime.ts'
+    ),
     react: resolve(__dirname, 'packages/vuact/src/index.ts'),
     'react-dom/test-utils': resolve(
       __dirname,

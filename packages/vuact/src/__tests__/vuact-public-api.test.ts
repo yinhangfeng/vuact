@@ -16,7 +16,7 @@ import React, {
 } from 'vuact';
 
 describe('vuact public api', () => {
-  it('keeps key and ref outside props when creating and cloning elements', () => {
+  it('keeps key outside props and exposes ref as a prop when creating and cloning elements', () => {
     const ref = { current: null };
     const element = createElement('button', {
       key: 1,
@@ -27,7 +27,7 @@ describe('vuact public api', () => {
     expect(isValidElement(element)).toBe(true);
     expect(element.key).toBe('1');
     expect(element.ref).toBe(ref);
-    expect(element.props).toEqual({ className: 'primary' });
+    expect(element.props).toEqual({ className: 'primary', ref });
 
     const nextRef = { current: null };
     const cloned = cloneElement(
@@ -44,6 +44,7 @@ describe('vuact public api', () => {
     expect(cloned.props).toEqual({
       className: 'primary',
       disabled: true,
+      ref: nextRef,
     });
   });
 

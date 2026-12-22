@@ -1,0 +1,216 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import React, { act } from 'vuact';
+import type { ReactElement } from 'react';
+import { createRoot } from '../root';
+
+function headElements(selector: string) {
+  return [...document.head.querySelectorAll(selector)];
+}
+
+describe('React 19 document metadata hoisting', () => {
+  const roots: Array<{ unmount(): void }> = [];
+
+  beforeEach(() => {
+    document.head.innerHTML = '';
+  });
+
+  afterEach(() => {
+    for (const root of roots.splice(0)) {
+      root.unmount();
+    }
+    document.head.innerHTML = '';
+  });
+
+  async function mount(element: ReactElement) {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    roots.push(root);
+    await act(() => root.render(element));
+    return {
+      container,
+      root,
+      render(next: ReactElement) {
+        return act(() => root.render(next));
+      },
+    };
+  }
+
+  it('hoists title, meta, and non-stylesheet link then cleans them on unmount', async () => {
+    const { container, root, render } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('title', { 'data-foo': 'foo' }, 'a title'),
+        React.createElement('meta', {
+          name: 'description',
+          content: 'desc',
+        }),
+        React.createElement('link', { rel: 'canonical', href: '/foo' })
+      )
+    );
+
+    expect(container.querySelector('title, meta, link')).toBeNull();
+    expect(headElements('title')).toHaveLength(1);
+    expect(headElements('title')[0].textContent).toBe('a title');
+    expect(headElements('title')[0].getAttribute('data-foo')).toBe('foo');
+    expect(
+      headElements('meta[name="description"]')[0].getAttribute('content')
+    ).toBe('desc');
+    expect(headElements('link[rel="canonical"]')[0].getAttribute('href')).toBe(
+      '/foo'
+    );
+
+    await render(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('title', { 'data-foo': 'bar' }, 'another title')
+      )
+    );
+    expect(headElements('title')).toHaveLength(1);
+    expect(headElements('title')[0].textContent).toBe('another title');
+    expect(headElements('title')[0].getAttribute('data-foo')).toBe('bar');
+    expect(headElements('meta')).toHaveLength(0);
+    expect(headElements('link')).toHaveLength(0);
+
+    await act(() => root.render(React.createElement('div')));
+    expect(headElements('title')).toHaveLength(0);
+  });
+
+  it('dedupes identical meta/link while mounted and cleans after the last unmount', async () => {
+    function Meta({ show }: { show: boolean }) {
+      return show
+        ? React.createElement('meta', { name: 'robots', content: 'noindex' })
+        : null;
+    }
+
+    const { render } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement(Meta, { show: true }),
+        React.createElement(Meta, { show: true })
+      )
+    );
+    expect(headElements('meta[name="robots"]')).toHaveLength(1);
+
+    await render(
+      React.createElement(
+        'div',
+        null,
+        React.createElement(Meta, { show: true }),
+        React.createElement(Meta, { show: false })
+      )
+    );
+    expect(headElements('meta[name="robots"]')).toHaveLength(1);
+
+    await render(
+      React.createElement(
+        'div',
+        null,
+        React.createElement(Meta, { show: false }),
+        React.createElement(Meta, { show: false })
+      )
+    );
+    expect(headElements('meta[name="robots"]')).toHaveLength(0);
+  });
+
+  it('keeps styles inline without href+precedence and hoists style resources', async () => {
+    const css = 'body{color:red}';
+    const { container, root, render } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('style', null, 'div{color:blue}'),
+        React.createElement('style', { href: 'theme', precedence: 'foo' }, css)
+      )
+    );
+
+    expect(container.querySelector('style')?.textContent).toBe(
+      'div{color:blue}'
+    );
+    const resource = headElements('style[data-href="theme"]');
+    expect(resource).toHaveLength(1);
+    expect(resource[0].textContent).toBe(css);
+    expect(resource[0].getAttribute('data-precedence')).toBe('foo');
+
+    await act(() => root.render(React.createElement('div', null, 'done')));
+    // Style resources are retained after unmount.
+    expect(headElements('style[data-href="theme"]')).toHaveLength(1);
+    await render(React.createElement('div', null, 'done'));
+    expect(container.textContent).toBe('done');
+  });
+
+  it('hoists stylesheet links with precedence and orders precedence groups', async () => {
+    const { container, root, render } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('link', {
+          rel: 'stylesheet',
+          href: '/foo1.css',
+          precedence: 'foo',
+        }),
+        React.createElement('link', {
+          rel: 'stylesheet',
+          href: '/default.css',
+          precedence: 'default',
+        }),
+        React.createElement('link', {
+          rel: 'stylesheet',
+          href: '/foo2.css',
+          precedence: 'foo',
+        }),
+        React.createElement('link', {
+          rel: 'stylesheet',
+          href: '/plain.css',
+        })
+      )
+    );
+
+    const stylesheets = headElements('link[rel="stylesheet"]');
+    expect(stylesheets.map((el) => el.getAttribute('href'))).toEqual([
+      '/foo1.css',
+      '/foo2.css',
+      '/default.css',
+    ]);
+    expect(stylesheets[0].getAttribute('data-precedence')).toBe('foo');
+    expect(stylesheets[0].hasAttribute('precedence')).toBe(false);
+    expect(
+      container.querySelector('link[rel="stylesheet"]')?.getAttribute('href')
+    ).toBe('/plain.css');
+
+    await act(() => root.render(React.createElement('div')));
+    // Stylesheet resources retain after unmount.
+    expect(headElements('link[rel="stylesheet"]')).toHaveLength(3);
+    await render(React.createElement('div'));
+  });
+
+  it('does not hoist itemProp metadata', async () => {
+    const { container, render } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('meta', {
+          itemProp: 'name',
+          content: 'value',
+        })
+      )
+    );
+    expect(headElements('meta')).toHaveLength(0);
+    expect(container.querySelector('meta')?.getAttribute('itemprop')).toBe(
+      'name'
+    );
+    await render(React.createElement('div'));
+  });
+
+  it('supports dangerouslySetInnerHTML for title', async () => {
+    await mount(
+      React.createElement('title', {
+        dangerouslySetInnerHTML: { __html: '<b>title</b>' },
+      })
+    );
+    expect(headElements('title')[0].textContent).toBe('<b>title</b>');
+  });
+});
