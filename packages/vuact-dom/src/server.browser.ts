@@ -27,70 +27,97 @@ export function renderToStaticMarkup(
   return renderServerSync(element, options, true);
 }
 
-export function renderToReadableStream(
+export async function renderToReadableStream(
   element: ReactNode,
   options: RenderToReadableStreamOptions = {}
 ): Promise<ReactDOMServerReadableStream> {
+  const signal = options.signal;
+  const abortedReason = () =>
+    signal && signal.reason !== undefined
+      ? signal.reason
+      : new DOMException('The render was aborted.', 'AbortError');
+
+  if (signal?.aborted) {
+    const reason = abortedReason();
+    if (typeof options.onError === 'function') {
+      options.onError(reason, { componentStack: '' });
+    }
+    throw reason;
+  }
+
+  let lifetimeController: AbortController | undefined;
+  if (signal) {
+    lifetimeController = new AbortController();
+    const lifetimeSignal = lifetimeController.signal;
+    signal.addEventListener(
+      'abort',
+      () => {
+        if (!lifetimeController!.signal.aborted) {
+          lifetimeController!.abort(signal.reason);
+        }
+      },
+      { signal: lifetimeSignal }
+    );
+  }
+  let released = false;
+  const releaseLifetime = () => {
+    if (!released) {
+      released = true;
+      lifetimeController?.abort();
+    }
+  };
+
   let resolveAllReady!: () => void;
   const allReady = new Promise<void>((resolve) => {
     resolveAllReady = resolve;
   });
-  let settled = false;
-  const aborted = () => !!options.signal?.aborted;
 
-  return new Promise((resolve) => {
-    const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        const fail = (error: unknown) => {
-          if (settled) {
-            return;
-          }
-          settled = true;
-          const normalized =
-            error instanceof Error ? error : new Error(String(error));
-          if (typeof options.onError === 'function') {
-            options.onError(normalized, { componentStack: '' });
-          }
-          controller.error(normalized);
-          resolveAllReady();
-        };
-
-        Promise.resolve()
-          .then(() => {
-            if (aborted()) {
-              throw (
-                options.signal?.reason ??
-                new DOMException('The render was aborted.', 'AbortError')
-              );
-            }
-            return renderServerAsync(element, {
-              identifierPrefix: options.identifierPrefix,
-            });
-          })
-          .then((html) => {
-            if (settled) {
-              return;
-            }
-            if (aborted()) {
-              throw (
-                options.signal?.reason ??
-                new DOMException('The render was aborted.', 'AbortError')
-              );
-            }
-            settled = true;
-            controller.enqueue(
-              new TextEncoder().encode(appendBootstrapScripts(html, options))
-            );
-            controller.close();
-            resolveAllReady();
-          })
-          .catch(fail);
-      },
+  let html = '';
+  try {
+    if (lifetimeController?.signal.aborted) {
+      throw abortedReason();
+    }
+    html = await renderServerAsync(element, {
+      identifierPrefix: options.identifierPrefix,
     });
+    if (lifetimeController?.signal.aborted) {
+      throw abortedReason();
+    }
+  } catch (error) {
+    releaseLifetime();
+    const normalized =
+      error instanceof Error ? error : new Error(String(error));
+    if (typeof options.onError === 'function') {
+      options.onError(error, { componentStack: '' });
+    }
+    resolveAllReady();
+    throw normalized;
+  }
 
-    (stream as ReactDOMServerReadableStream).allReady = allReady;
-    resolve(stream as ReactDOMServerReadableStream);
-  });
+  const bytes = new TextEncoder().encode(appendBootstrapScripts(html, options));
+  let streamReleased = false;
+  const releaseOnce = () => {
+    if (!streamReleased) {
+      streamReleased = true;
+      releaseLifetime();
+    }
+  };
+  const stream = new ReadableStream<Uint8Array>(
+    {
+      pull(controller) {
+        controller.enqueue(bytes);
+        controller.close();
+        releaseOnce();
+      },
+      cancel() {
+        releaseOnce();
+      },
+    },
+    { highWaterMark: 0 }
+  ) as ReactDOMServerReadableStream;
+  stream.allReady = allReady;
+  resolveAllReady();
+  return stream;
 }
 
 export default {

@@ -120,3 +120,42 @@ export function assertConsoleWarnDev(..._arguments: unknown[]) {
     );
   }
 }
+
+export async function serverAct<T>(scope: () => T | Promise<T>): Promise<T> {
+  const result = scope();
+  if (result && typeof (result as any).then === 'function') {
+    let settled = false;
+    let failed: unknown;
+    let hasError = false;
+    (result as Promise<T>).then(
+      () => {
+        settled = true;
+      },
+      (error) => {
+        settled = true;
+        hasError = true;
+        failed = error;
+      }
+    );
+    for (let i = 0; i < 40 && !settled; i++) {
+      await Promise.resolve();
+      try {
+        (globalThis as any).jest?.runAllTimers?.();
+      } catch {}
+    }
+    if (settled) {
+      if (hasError) {
+        throw failed;
+      }
+      return result as Promise<T>;
+    }
+    return result as Promise<T>;
+  }
+  for (let i = 0; i < 4; i++) {
+    await Promise.resolve();
+    try {
+      (globalThis as any).jest?.runAllTimers?.();
+    } catch {}
+  }
+  return result as T;
+}

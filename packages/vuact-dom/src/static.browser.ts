@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   createStaticReadableStream,
-  renderStaticHTML,
+  renderStaticHTMLWithLifetime,
   type StaticRenderOptions,
   type StaticResult,
 } from './static-core';
@@ -12,8 +12,14 @@ export async function prerender(
   element: ReactNode,
   options?: StaticRenderOptions
 ): Promise<StaticResult> {
-  const html = await renderStaticHTML(element, options);
-  return { prelude: createStaticReadableStream(html) };
+  const { html, releaseLifetime } = await renderStaticHTMLWithLifetime(
+    element,
+    options
+  );
+  return {
+    postponed: null,
+    prelude: createStaticReadableStream(html, releaseLifetime),
+  };
 }
 
 export default {

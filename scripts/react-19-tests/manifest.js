@@ -140,6 +140,17 @@ export const REACT_19_SUITES = Object.freeze([
       'prerender abort',
     ],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzStaticBrowser-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStaticBrowser-test.tsx',
+    capabilities: [
+      'browser static prerender',
+      'abort signal lifetime',
+      'onHeaders',
+    ],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -251,6 +262,13 @@ export const REACT_19_CASES = Object.freeze([
     capability:
       'prerender, prerenderToNodeStream, static Suspense, prerender abort',
   },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMFizzStaticBrowser-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStaticBrowser-test.tsx',
+    capability: 'browser static prerender, abort signal lifetime, onHeaders',
+  },
 ]);
 
 export const REACT_19_HARNESS_BLOCKED = Object.freeze([
@@ -327,6 +345,24 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
     caseNames: ['Fizz: resets the owner stack limit periodically'],
     reason:
       'The local noop renderer does not ship a Fizz server entry, so server task owner stack capture cannot be exercised here.',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStaticBrowser-test.tsx',
+    caseNames: [
+      'can resume render of a prerender',
+      'can abort while replaying a prerendered tree',
+      'can abort and suspend while replaying a prerendered tree',
+      'can abort while rendering a resumed segment',
+      'can prerender a preamble',
+      'will render fallback Document when erroring a boundary above the body',
+      'reveals a resumed boundary even when the shell outlined a completed boundary',
+      'can omit a preamble with an empty shell if no preamble is ready when prerendering finishes',
+      'can resume a partially prerendered SuspenseList',
+      'can resume an optimistic keyed slot',
+    ],
+    reason:
+      'Static Fizz resume/postponed state serialization, preamble streaming, SuspenseList and optimistic key resume semantics are not implemented yet; the prerender, abort, onHeaders, lifetime and error paths are covered.',
   },
 ]);
 
@@ -457,9 +493,9 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
   },
   {
     capability:
-      'RSC, ViewTransition server/Fizz semantics, and browser Fizz streaming',
+      'RSC, ViewTransition server/Fizz semantics, and Fizz streaming resume',
     upstream: 'multiple React 19.3.1 suites',
     reason:
-      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, ViewTransition client callbacks/classes/startViewTransition integration, and Node static Fizz prerender/abort semantics are implemented with documented exceptions. ViewTransition SSR/Fizz/gesture semantics, RSC/Flight, and browser Fizz streaming runtime semantics remain out of scope.',
+      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, ViewTransition client callbacks/classes/startViewTransition integration, and Node static Fizz prerender/abort semantics are implemented with documented exceptions. ViewTransition SSR/Fizz/gesture semantics, RSC/Flight, and Fizz streaming incremental output and resume/postponed runtime semantics remain out of scope.',
   },
 ]);
