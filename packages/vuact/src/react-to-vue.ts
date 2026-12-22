@@ -149,7 +149,15 @@ export function reactToVue<C extends VuactReactComponentType>(
 
       const renderEffect = new ReactiveEffect(render);
       // @private 依赖 vue 3.5+  ReactiveEffect 是内部 api 可能会变?
-      renderEffect.scheduler = enqueueUpdate;
+      // vue 3.5 通过 scheduler 调度；vue 3.6 改为覆盖 notify 调度
+      (renderEffect as unknown as { scheduler?: () => void }).scheduler =
+        enqueueUpdate;
+      renderEffect.notify = () => {
+        // vue 3.6 中 256=PAUSED，1024=STOP，暂停/停止的 effect 不应调度更新
+        if (!(renderEffect.flags & (256 | 1024))) {
+          enqueueUpdate();
+        }
+      };
 
       const internalInstance = {
         componentType,
@@ -160,7 +168,8 @@ export function reactToVue<C extends VuactReactComponentType>(
         globalContext: useGlobalContext(),
         renderEffect,
         renderContext,
-      } as VuactInternalClassInstance & VuactInternalFunctionInstance;
+      } as unknown as VuactInternalClassInstance &
+        VuactInternalFunctionInstance;
       vInstance._$vuactInternalInstance = internalInstance;
       let lastRenderError = false;
 
@@ -381,12 +390,12 @@ export function reactToVue<C extends VuactReactComponentType>(
             // 在 compoinentUpdateFn 执行结束时同步执行 updated 代替 onMounted onUpdated
             // @private vInstance.effect effect.fn 为内部 api，可能有兼容性问题
             const originComponentUpdateFn = effect.fn;
-            effect.fn = function vuactComponentUpdateFn() {
+            effect.fn = function vuactComponentUpdateFn(this: ReactiveEffect) {
               if (!renderContext.currentUpdateRootInstance) {
                 renderContext.currentUpdateRootInstance = internalInstance;
               }
               try {
-                originComponentUpdateFn();
+                originComponentUpdateFn.call(this);
                 if (!lastRenderError) {
                   syncUpdated();
                   if (
