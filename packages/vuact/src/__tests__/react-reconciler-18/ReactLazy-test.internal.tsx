@@ -1067,6 +1067,9 @@ describe('ReactLazy', () => {
     expect(ref.current).toBe(null);
 
     await Promise.resolve();
+    // vue 3.6 的 flushOnAppMount 会同步刷新首次 mount 的 post jobs，
+    // concurrent React 的 lazy retry 会比 vue 3.5 晚一个微任务完成
+    await Promise.resolve();
 
     // expect(Scheduler).toFlushAndYield(['Foo', 'forwardRef', 'Bar']);
     expect(root).toMatchRenderedOutput('FooBar');

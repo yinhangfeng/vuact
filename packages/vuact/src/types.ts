@@ -216,6 +216,8 @@ export type VuactRef<T> = (RefCallback<T> | MutableRefObject<T>) & {
 };
 
 export interface VuactComponentInternalInstance extends ComponentInternalInstance {
+  parent: VuactComponentInternalInstance | null;
+  root: VuactComponentInternalInstance;
   _$vuactInternalInstance?: VuactInternalInstance;
   _$shouldDestroy?: boolean;
 }

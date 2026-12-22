@@ -28,8 +28,11 @@ describe('vue private api', () => {
     };
     const renderEffect = new ReactiveEffect(fn);
     let schedulerCalledCount = 0;
-    renderEffect.scheduler = () => {
-      ++schedulerCalledCount;
+    renderEffect.notify = () => {
+      // vue 3.6 中 256=PAUSED，1024=STOP
+      if (!(renderEffect.flags & (256 | 1024))) {
+        ++schedulerCalledCount;
+      }
     };
     expect(renderEffect.fn).toBe(fn);
     expect(renderEffect.run()).toBe(0);
@@ -54,9 +57,9 @@ describe('vue private api', () => {
           set(effect: ReactiveEffect) {
             ++setEffectCalledCount;
             const originComponentUpdateFn = effect.fn;
-            effect.fn = function componentUpdateFn() {
+            effect.fn = function componentUpdateFn(this: ReactiveEffect) {
               ++componentUpdateCalledCount;
-              originComponentUpdateFn();
+              originComponentUpdateFn.call(this);
             };
             Object.defineProperty(instance, 'effect', {
               configurable: true,

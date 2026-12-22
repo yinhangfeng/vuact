@@ -1,6 +1,7 @@
 import {
   render as vRender,
   hydrate as vHydrate,
+  setIsHydratingEnabled,
   createVNode,
   getCurrentInstance,
 } from 'vue';
@@ -57,6 +58,8 @@ export function _render(
   const namespace = resolveRootNamespace(container);
   // TODO vue app 处理
   if (options?.isHydrate) {
+    // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
+    setIsHydratingEnabled(true);
     vHydrate(root as any, container as any);
   } else {
     if (container && !(container as any)._vnode) {

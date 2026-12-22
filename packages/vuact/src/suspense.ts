@@ -71,7 +71,8 @@ const VSuspense = defineComponent({
         (error as ThenableErrorExtra)._$vInstance ??
         (instance?.$ as VuactComponentInternalInstance);
       if (errorInstance) {
-        let updateInstance: ComponentInternalInstance | null = errorInstance;
+        let updateInstance: VuactComponentInternalInstance | null =
+          errorInstance;
         if (errorInstance._$shouldDestroy) {
           updateInstance = errorInstance.parent;
         }
