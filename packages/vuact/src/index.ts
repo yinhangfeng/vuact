@@ -13,6 +13,7 @@ export { isVuactComponentInstance } from './utils/vuact';
 export { useRenderContext, provideRendereContext } from './render-context';
 export { nextTick };
 export { VuactSuspense } from './suspense';
+export { VuactViewTransition } from './view-transition';
 export {
   VuactFragment,
   type VuactFragmentHost,
@@ -36,6 +37,8 @@ export {
   whenTransitionSuspenseSettled,
   hasPendingTransitionSuspense,
   getTransitionUpdateVersion,
+  markTransitionUpdate,
+  markViewTransitionUpdate,
 } from './transition';
 export { provideContext, injectContext, VueContextProvider } from './context';
 export { lazyReactToVue } from './lazy';

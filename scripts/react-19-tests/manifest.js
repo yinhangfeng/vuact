@@ -79,6 +79,13 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFragmentRefs-test.tsx',
     capabilities: ['Fragment refs', 'FragmentInstance'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMViewTransition-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMViewTransition-test.tsx',
+    capabilities: ['ViewTransition'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -142,6 +149,12 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFragmentRefs-test.tsx',
     capability: 'Fragment refs, FragmentInstance',
   },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMViewTransition-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMViewTransition-test.tsx',
+    capability: 'ViewTransition',
+  },
 ]);
 
 export const REACT_19_HARNESS_BLOCKED = Object.freeze([
@@ -195,6 +208,13 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
     caseNames: ['throws when called in render'],
     reason:
       'Vue handles render errors internally; the local noop harness cannot observe the thrown render error with waitForThrow. The runtime error message itself is covered by the local unit tests.',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMViewTransition-test.tsx',
+    caseNames: ['handles ViewTransition wrapping Suspense inside SuspenseList'],
+    reason:
+      'Upstream case is gated behind enableSuspenseList, which is disabled in stable React 19.3.1.',
   },
 ]);
 
@@ -309,9 +329,10 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
       'Client development owner chains via element._owner are implemented. Fizz server task stacks, cross-task owner-stack limit reset, and upstream production bundle shape remain out of scope.',
   },
   {
-    capability: 'RSC, View Transition runtime, and static Fizz streaming',
+    capability:
+      'RSC, ViewTransition server/Fizz semantics, and static Fizz streaming',
     upstream: 'multiple React 19.3.1 suites',
     reason:
-      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, and Fragment refs/FragmentInstance client DOM semantics are implemented with documented portal-order exceptions. ViewTransition handlers, RSC/Flight, and static Fizz streaming runtime semantics remain out of scope.',
+      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, Fragment refs/FragmentInstance client DOM semantics, and ViewTransition client callbacks/classes/startViewTransition integration are implemented with documented exceptions. ViewTransition SSR/Fizz/gesture semantics, RSC/Flight, and static Fizz streaming runtime semantics remain out of scope.',
   },
 ]);

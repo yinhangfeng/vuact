@@ -12,6 +12,7 @@ import {
   REACT_ACTIVITY_TYPE,
   REACT_LEGACY_HIDDEN_TYPE,
   REACT_PORTAL_TYPE,
+  REACT_VIEW_TRANSITION_TYPE,
   getIteratorFn,
 } from './symbols';
 import { isOn, processEventProp } from './event';
@@ -19,6 +20,7 @@ import { reactRefToVueRef } from './ref';
 import type { RenderContext } from './render-context';
 import { Fragment, VuactFragment } from './fragment';
 import { VuactActivity, VuactLegacyHidden } from './activity';
+import { VuactViewTransition } from './view-transition';
 import getAttributeAlias from './get-attribute-alias';
 import { REACT_VNODE_PROPS_PROTO, SLOT_PROP_PREFIX } from './constants';
 import type {
@@ -124,6 +126,15 @@ export function elementToVNode(
       return vueComponentElementToVNode(
         element,
         VuactLegacyHidden,
+        renderContext,
+        config
+      );
+    }
+
+    if (type === REACT_VIEW_TRANSITION_TYPE) {
+      return vueComponentElementToVNode(
+        element,
+        VuactViewTransition,
         renderContext,
         config
       );

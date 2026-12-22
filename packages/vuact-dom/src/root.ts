@@ -13,6 +13,8 @@ import type {
 import type ReactDOMClient from 'react-dom/client';
 import {
   deferInTransition,
+  isInTransition,
+  markViewTransitionUpdate,
   reactToVue,
   useConfigProvider,
   Suspense,
@@ -104,7 +106,11 @@ export function createRoot(
         (rootVNode.component as any).__vuactRootOptions = rootErrorOptions;
       }
       element = children;
+      const inTransition = isInTransition();
       deferInTransition(() => {
+        if (inTransition && rootVNode.component) {
+          markViewTransitionUpdate(rootVNode.component);
+        }
         (
           rootVNode.component as VuactComponentInternalInstance
         )._$vuactInternalInstance!.enqueueUpdate();
