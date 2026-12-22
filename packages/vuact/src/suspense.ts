@@ -5,6 +5,7 @@ import {
   KeepAlive,
   onErrorCaptured,
   onMounted,
+  onUpdated,
   shallowRef,
   type PropType,
   type ComponentInternalInstance,
@@ -28,6 +29,37 @@ import {
   markTransitionSuspensePending,
   markTransitionSuspenseResolved,
 } from './transition';
+
+function vnodeHasRenderableContent(node: any): boolean {
+  if (node == null || typeof node === 'boolean') {
+    return false;
+  }
+  if (typeof node === 'string' || typeof node === 'number') {
+    return String(node).length > 0;
+  }
+  if (Array.isArray(node)) {
+    return node.some(vnodeHasRenderableContent);
+  }
+  if (typeof node !== 'object') {
+    return false;
+  }
+  const typeDesc = typeof node.type === 'symbol' ? String(node.type) : '';
+  if (typeDesc.includes('Comment') || typeDesc.includes('v-cmt')) {
+    return false;
+  }
+  if (typeDesc.includes('Text') || typeDesc.includes('v-txt')) {
+    return String(node.children ?? '').length > 0;
+  }
+  if (
+    node.type === Fragment ||
+    typeDesc.includes('Fragment') ||
+    typeDesc.includes('v-fgt') ||
+    Array.isArray(node.children)
+  ) {
+    return vnodeHasRenderableContent(node.children);
+  }
+  return true;
+}
 
 const VSuspense = defineComponent({
   name: 'Suspense',
@@ -55,6 +87,85 @@ const VSuspense = defineComponent({
     let finishCallbacks: (() => void)[] = [];
     let hasContent = false;
     let preserveSuspension = false;
+    let committedChildren: any = undefined;
+    let pendingCommittedChildren: any = undefined;
+    const resourceChecker = (config as any)?.checkSuspenseResource as
+      | ((vnode: any) => PromiseLike<void> | null)
+      | undefined;
+
+    function normalizeSuspenseChildren(children: any): any {
+      return children;
+    }
+
+    function handleResourceSuspension(thenable: PromiseLike<void>): void {
+      if (thenableSet.has(thenable)) {
+        return;
+      }
+      const preserve =
+        hasContent &&
+        !suspended.value &&
+        (!resourceChecker ||
+          vnodeHasRenderableContent(
+            committedChildren !== undefined
+              ? committedChildren
+              : pendingCommittedChildren
+          )) &&
+        isInTransitionUpdateTree(suspenseInstance, suspenseInstance);
+      thenableSet.add(thenable);
+      if (preserve) {
+        preserveSuspension = true;
+        markTransitionSuspensePending(thenable);
+      } else if (thenableSet.size === 1) {
+        queuePostFlushCb(() => {
+          if (thenableSet.has(thenable) && !preserveSuspension) {
+            suspended.value = true;
+          }
+        });
+      }
+      if (props.suspenseCallback) {
+        props.suspenseCallback(thenableSet);
+      }
+      const onFinish = () => {
+        markTransitionSuspenseResolved(thenable);
+        thenableSet.delete(thenable);
+        if (thenableSet.size === 0) {
+          preserveSuspension = false;
+          suspended.value = false;
+          const proxy = (suspenseInstance as any)?.proxy;
+          if (proxy && typeof proxy.$forceUpdate === 'function') {
+            proxy.$forceUpdate();
+          }
+        }
+      };
+      thenable.then(onFinish, onFinish);
+    }
+
+    function checkPendingResource(children: any): PromiseLike<void> | null {
+      if (!resourceChecker) {
+        return null;
+      }
+      if (Array.isArray(children)) {
+        for (const child of children) {
+          const pending = resourceChecker(child);
+          if (pending) {
+            return pending;
+          }
+        }
+        return null;
+      }
+      return resourceChecker(children);
+    }
+
+    onMounted(() => {
+      if (pendingCommittedChildren !== undefined) {
+        committedChildren = pendingCommittedChildren;
+      }
+    });
+    onUpdated(() => {
+      if (pendingCommittedChildren !== undefined) {
+        committedChildren = pendingCommittedChildren;
+      }
+    });
 
     function onError(error: any, instance?: ComponentPublicInstance | null) {
       if (!isThenable(error)) {
@@ -76,6 +187,12 @@ const VSuspense = defineComponent({
           hasContent &&
           !suspended.value &&
           !!errorInstance &&
+          (!resourceChecker ||
+            vnodeHasRenderableContent(
+              committedChildren !== undefined
+                ? committedChildren
+                : pendingCommittedChildren
+            )) &&
           isInTransitionUpdateTree(errorInstance, suspenseInstance);
         if (preserveSuspension) {
           markTransitionSuspensePending(error);
@@ -173,20 +290,55 @@ const VSuspense = defineComponent({
           }
         }
       }
+      if (!resourceChecker) {
+        return [
+          createVNode(
+            KeepAlive,
+            null,
+            suspended.value
+              ? undefined
+              : () =>
+                  createVNode(
+                    KeepAliveRoot,
+                    { onReady: () => (hasContent = true) },
+                    slots.default
+                  )
+          ),
+          suspended.value
+            ? elementToVNode(props.fallback, renderContext, config)
+            : undefined,
+        ];
+      }
+      const rawChildren = slots.default?.();
+      const children = normalizeSuspenseChildren(rawChildren);
+      const pendingResource = checkPendingResource(children);
+      let blockingResource = false;
+      if (pendingResource) {
+        handleResourceSuspension(pendingResource);
+        blockingResource = !preserveSuspension;
+      }
+      if (!blockingResource && !suspended.value) {
+        pendingCommittedChildren = children;
+      }
+      const contentChildren = preserveSuspension
+        ? committedChildren !== undefined
+          ? committedChildren
+          : children
+        : children;
       return [
         createVNode(
           KeepAlive,
           null,
-          suspended.value
+          suspended.value || blockingResource
             ? undefined
             : () =>
                 createVNode(
                   KeepAliveRoot,
                   { onReady: () => (hasContent = true) },
-                  slots.default
+                  () => contentChildren
                 )
         ),
-        suspended.value
+        suspended.value || blockingResource
           ? elementToVNode(props.fallback, renderContext, config)
           : undefined,
       ];

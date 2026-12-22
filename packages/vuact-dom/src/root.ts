@@ -1,6 +1,7 @@
 import {
   createApp,
   createVNode,
+  nextTick,
   render as vRender,
   type AppContext,
 } from 'vue';
@@ -15,6 +16,7 @@ import {
   deferInTransition,
   isInTransition,
   markViewTransitionUpdate,
+  markTransitionUpdate,
   reactToVue,
   useConfigProvider,
   Suspense,
@@ -23,6 +25,16 @@ import {
   type VuactComponentInternalInstance,
 } from 'vuact';
 import { createDOMFragmentInstance } from './fragment-instance';
+import {
+  clearDocumentSingletonInitialContent,
+  resetDocumentSingletonState,
+} from './components/document-singletons';
+import { checkDocumentResourceSuspense } from './components/document-metadata';
+import {
+  captureHydrationSnapshot,
+  captureVNodeHydrationSnapshots,
+  reportHydrationMismatches,
+} from './hydration-diagnostics';
 import {
   _render,
   resolveRootNamespace,
@@ -74,10 +86,49 @@ export function createRoot(
     } as any);
   }
 
+  const isDocumentContainer = container.nodeType === 9;
+  const containerDocument = isDocumentContainer
+    ? (container as unknown as Document)
+    : null;
+  const ownerDocument = containerDocument ?? (container as Node).ownerDocument;
+  const isDocumentElementContainer =
+    container.nodeType === 1 && container === ownerDocument?.documentElement;
+  const isDocumentHeadContainer =
+    container.nodeType === 1 && container === ownerDocument?.head;
+  const isDocumentBodyContainer =
+    container.nodeType === 1 && container === ownerDocument?.body;
+  const isDocumentRootContainer =
+    isDocumentContainer ||
+    isDocumentElementContainer ||
+    isDocumentHeadContainer ||
+    isDocumentBodyContainer;
+
+  let renderContainer: any = container;
+  if (isDocumentContainer) {
+    renderContainer = containerDocument!.createElement('div');
+    (renderContainer as any).__vuactDocumentContainer = container;
+  }
+  if (isDocumentRootContainer && ownerDocument) {
+    resetDocumentSingletonState(ownerDocument);
+    if (isDocumentHeadContainer) {
+      clearDocumentSingletonInitialContent(ownerDocument, 'head');
+    } else if (isDocumentBodyContainer) {
+      clearDocumentSingletonInitialContent(ownerDocument, 'body');
+    }
+  }
+
   let vuactConfig: VuactConfig = {
     asyncMode: true,
     createFragmentInstance: createDOMFragmentInstance,
+    checkSuspenseResource: (vnode) =>
+      checkDocumentResourceSuspense(vnode, vuactConfig),
     ...rawConfig,
+    ...(isDocumentRootContainer && ownerDocument
+      ? {
+          documentRoot: true,
+          documentContainer: ownerDocument,
+        }
+      : null),
   };
 
   const VuactAsyncRoot = reactToVue(VuactRootComponent, {
@@ -97,19 +148,27 @@ export function createRoot(
   return {
     render: (children) => {
       if (!rootVNode.component) {
-        if (!(container as any)._vnode) {
-          (container as any).innerHTML = '';
+        if (isDocumentContainer) {
+          (vRender as any)(rootVNode, renderContainer, namespace);
+        } else {
+          if (!isDocumentRootContainer && !(container as any)._vnode) {
+            (container as any).innerHTML = '';
+          }
+          // Vue supports a root namespace argument at runtime, but does not
+          // expose it in the public render type.
+          (vRender as any)(rootVNode, container, namespace);
         }
-        // Vue supports a root namespace argument at runtime, but does not
-        // expose it in the public render type.
-        (vRender as any)(rootVNode, container, namespace);
         (rootVNode.component as any).__vuactRootOptions = rootErrorOptions;
       }
+      const hadRenderedElement = element !== undefined;
       element = children;
       const inTransition = isInTransition();
       deferInTransition(() => {
         if (inTransition && rootVNode.component) {
           markViewTransitionUpdate(rootVNode.component);
+          if (hadRenderedElement) {
+            markTransitionUpdate(rootVNode.component);
+          }
         }
         (
           rootVNode.component as VuactComponentInternalInstance
@@ -117,11 +176,16 @@ export function createRoot(
       });
     },
     unmount: () => {
-      unmountComponentAtNode(container);
+      if (isDocumentContainer) {
+        (vRender as any)(null, renderContainer);
+      } else {
+        unmountComponentAtNode(container);
+      }
     },
     _internalRoot: {
       containerInfo: container,
     },
+    __vuactRootVNode: rootVNode,
   } as Root & { _internalRoot: any };
 }
 
@@ -145,6 +209,33 @@ export function hydrateRoot(
     ) => void;
   }
 ): Root {
+  if (container.nodeType === 9) {
+    // Document roots follow the client root controller so updates and unmount
+    // reuse the same Vue root; hydration mismatch reporting is layered on the
+    // root error options.
+    const documentContainer = container as unknown as Document;
+    const serverRootNode =
+      documentContainer.documentElement ?? (documentContainer as Node);
+    const serverSnapshot = captureHydrationSnapshot(serverRootNode);
+    const root = createRoot(container as any, options as RootOptionsWithVuact);
+    root.render(initialChildren);
+    void nextTick(() => {
+      reportHydrationMismatches(
+        serverSnapshot,
+        documentContainer.documentElement ?? (documentContainer as Node),
+        options
+          ? {
+              onCaughtError: options.onCaughtError,
+              onUncaughtError: options.onUncaughtError,
+              onRecoverableError: options.onRecoverableError,
+            }
+          : undefined,
+        captureVNodeHydrationSnapshots((root as any).__vuactRootVNode),
+        true
+      );
+    });
+    return root;
+  }
   const rootOptions = options as RootOptionsWithVuact | undefined;
   const rootErrorOptions: VuactRootErrorOptions = {
     onCaughtError: rootOptions?.onCaughtError,
@@ -152,7 +243,7 @@ export function hydrateRoot(
     onRecoverableError: rootOptions?.onRecoverableError,
   };
   let firstRender = true;
-  return {
+  const root: Root = {
     render: (children) => {
       _render(children as any, container, undefined, {
         isHydrate: firstRender,
@@ -167,4 +258,6 @@ export function hydrateRoot(
       unmountComponentAtNode(container as any);
     },
   };
+  root.render(initialChildren);
+  return root;
 }

@@ -16,7 +16,19 @@ import {
 } from 'vuact';
 import type { Container, Renderer } from 'react-dom';
 import type ReactDOM from 'react-dom';
-import { createDOMFragmentInstance } from './fragment-instance';
+import {
+  createDOMFragmentInstance,
+  getDocumentSingletonElement,
+} from './fragment-instance';
+import {
+  captureHydrationSnapshot,
+  captureVNodeHydrationSnapshots,
+  reportHydrationMismatches,
+} from './hydration-diagnostics';
+import {
+  clearDocumentSingletonInitialContent,
+  resetDocumentSingletonState,
+} from './components/document-singletons';
 
 let globalIdPrefix = 0;
 
@@ -131,12 +143,51 @@ export function _render(
     rootErrorOptions?: VuactRootErrorOptions;
   }
 ) {
+  const isDocumentContainer = container?.nodeType === 9;
+  const ownerDocument =
+    container?.nodeType === 9
+      ? (container as Document)
+      : (container?.ownerDocument ?? null);
+  const isDocumentElementContainer =
+    container?.nodeType === 1 && container === ownerDocument?.documentElement;
+  const isDocumentHeadContainer =
+    container?.nodeType === 1 && container === ownerDocument?.head;
+  const isDocumentBodyContainer =
+    container?.nodeType === 1 && container === ownerDocument?.body;
+  const isDocumentRootContainer =
+    isDocumentContainer ||
+    isDocumentElementContainer ||
+    isDocumentHeadContainer ||
+    isDocumentBodyContainer;
+  let renderContainer: any = container;
+  if (isDocumentContainer) {
+    renderContainer =
+      (container as any).__vuactDocumentRenderContainer ??
+      (container as Document).createElement('div');
+    (renderContainer as any).__vuactDocumentContainer = container;
+    (container as any).__vuactDocumentRenderContainer = renderContainer;
+  }
+  const firstContainerRender = !(renderContainer as any)?._vnode;
+  if (isDocumentRootContainer && ownerDocument && firstContainerRender) {
+    resetDocumentSingletonState(ownerDocument);
+    if (isDocumentHeadContainer) {
+      clearDocumentSingletonInitialContent(ownerDocument, 'head');
+    } else if (isDocumentBodyContainer) {
+      clearDocumentSingletonInitialContent(ownerDocument, 'body');
+    }
+  }
   const root = createRootNode(
     element,
     {
       asyncMode: false,
       createFragmentInstance: createDOMFragmentInstance,
       ...options?.config,
+      ...(isDocumentRootContainer && ownerDocument
+        ? {
+            documentRoot: true,
+            documentContainer: ownerDocument,
+          }
+        : null),
     },
     options?.identifierPrefix,
     options?.rootErrorOptions
@@ -146,11 +197,24 @@ export function _render(
   installRootErrorHandler(appContext);
   root.appContext = appContext;
   const namespace = resolveRootNamespace(container);
-  if (options?.isHydrate) {
+  if (options?.isHydrate && !isDocumentContainer) {
+    // Capture the server markup before Vue starts patching so client mismatch
+    // diagnostics can report what was actually rendered on the server.
+    const serverSnapshot = container
+      ? captureHydrationSnapshot(container as Node)
+      : null;
     // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
     try {
       setIsHydratingEnabled(true);
       vHydrate(root as any, container as any);
+      if (container) {
+        reportHydrationMismatches(
+          serverSnapshot,
+          container as Node,
+          options?.rootErrorOptions,
+          captureVNodeHydrationSnapshots(root)
+        );
+      }
     } catch (err) {
       options?.rootErrorOptions?.onRecoverableError?.(err, {
         componentStack: '',
@@ -161,10 +225,18 @@ export function _render(
       (root.component as any).__vuactRootOptions = options?.rootErrorOptions;
     }
   } else {
-    if (container && !(container as any)._vnode) {
-      (container as any).innerHTML = '';
+    if (isDocumentContainer) {
+      (vRender as any)(root, renderContainer, namespace);
+    } else {
+      if (container && !isDocumentRootContainer && !(container as any)._vnode) {
+        (container as any).innerHTML = '';
+      }
+      (vRender as any)(root, container, namespace);
     }
-    (vRender as any)(root, container, namespace);
+  }
+
+  if (isDocumentContainer) {
+    (container as any).__vuactDocumentRenderContainer = renderContainer;
   }
 
   const vnode = root.component?.subTree;
@@ -173,6 +245,9 @@ export function _render(
   if (vnode) {
     if (vnode.component) {
       instance = vnode.component.exposed?.instance ?? null;
+      if (!instance && isDocumentRootContainer) {
+        instance = getDocumentSingletonElement(vnode) ?? vnode.el ?? null;
+      }
     } else {
       instance = vnode.el ?? null;
     }
@@ -205,9 +280,21 @@ export const hydrate: Renderer = function hydrate(
 
 export const unmountComponentAtNode: typeof ReactDOM.unmountComponentAtNode =
   function unmountComponentAtNode(container: Element | DocumentFragment) {
-    if (!(container as any)?._vnode) {
+    const renderContainer =
+      (container as any)?.__vuactDocumentRenderContainer ?? container;
+    if (!(renderContainer as any)?._vnode) {
       return false;
     }
-    vRender(null, container as any);
+    const documentContainer =
+      container?.nodeType === 9 ? (container as unknown as Document) : null;
+    vRender(null, renderContainer as any);
+    if (documentContainer) {
+      resetDocumentSingletonState(documentContainer);
+      (documentContainer as any).__vuactDocumentRenderContainer = undefined;
+      const documentElement = documentContainer.documentElement;
+      if (documentElement && documentElement.parentNode === documentContainer) {
+        documentContainer.removeChild(documentElement);
+      }
+    }
     return true;
   };

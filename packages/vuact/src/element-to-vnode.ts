@@ -32,7 +32,10 @@ import type {
 import type { VuactConfig } from './config';
 import { isThenable, resolveThenable } from './thenable';
 import { readContext, isContext } from './context';
-import { domComponentsRegistry } from './dom-components';
+import {
+  domComponentsRegistry,
+  documentSingletonComponents,
+} from './dom-components';
 
 /**
  * react element 转为 vue vnode
@@ -105,6 +108,20 @@ export function elementToVNode(
           renderContext,
           config
         );
+      }
+      if (config?.documentRoot && documentSingletonComponents[type]) {
+        const vnode = vueComponentElementToVNode(
+          element,
+          documentSingletonComponents[type],
+          renderContext,
+          config
+        );
+        vnode.props = {
+          ...(vnode.props || {}),
+          __vuactDocumentContainer: config.documentContainer,
+          __vuactReactProps: element.props,
+        };
+        return vnode;
       }
       return nativeElementToVNode(element, renderContext, config);
     }

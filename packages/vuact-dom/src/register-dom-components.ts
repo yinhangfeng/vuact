@@ -1,4 +1,4 @@
-import { domComponentsRegistry } from 'vuact';
+import { domComponentsRegistry, documentSingletonComponents } from 'vuact';
 import { form } from './components/form';
 import {
   hoistableLink,
@@ -6,6 +6,11 @@ import {
   hoistableStyle,
   hoistableTitle,
 } from './components/document-metadata';
+import {
+  documentSingletonHtml,
+  documentSingletonHead,
+  documentSingletonBody,
+} from './components/document-singletons';
 
 domComponentsRegistry['form'] = form;
 
@@ -13,3 +18,7 @@ domComponentsRegistry['title'] = hoistableTitle;
 domComponentsRegistry['meta'] = hoistableMeta;
 domComponentsRegistry['link'] = hoistableLink;
 domComponentsRegistry['style'] = hoistableStyle;
+
+documentSingletonComponents['html'] = documentSingletonHtml;
+documentSingletonComponents['head'] = documentSingletonHead;
+documentSingletonComponents['body'] = documentSingletonBody;

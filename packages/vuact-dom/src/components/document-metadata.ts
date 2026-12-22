@@ -7,7 +7,7 @@ import {
   onUpdated,
   type ComponentInternalInstance,
 } from 'vue';
-import { useConfig } from 'vuact';
+import { getRootOptionsFromVueInstance, useConfig } from 'vuact';
 
 type MetadataTag = 'title' | 'meta' | 'link' | 'style';
 
@@ -31,6 +31,10 @@ interface NormalEntry {
 interface ResourceEntry {
   element: HTMLElement;
   refs: number;
+  loaded: boolean;
+  adopted?: boolean;
+  loadPromise?: PromiseLike<void> & { status?: 'pending' | 'resolved' };
+  resolveLoad?: () => void;
 }
 
 interface DocumentState {
@@ -385,6 +389,13 @@ function updateHoistedElement(
 function acquireNormal(doc: Document, snap: Snapshot): NormalEntry {
   const state = getDocumentState(doc);
   let entry = state.normal.get(snap.key);
+  if (
+    entry &&
+    (entry.element.ownerDocument !== doc || !entry.element.isConnected)
+  ) {
+    state.normal.delete(snap.key);
+    entry = undefined;
+  }
   if (entry) {
     entry.refs++;
     return entry;
@@ -422,12 +433,50 @@ function releaseNormal(doc: Document, key: string) {
   }
 }
 
-function acquireResource(doc: Document, snap: Snapshot) {
+function findExistingResourceElement(
+  doc: Document,
+  snap: Snapshot
+): HTMLElement | null {
+  if (snap.href == null) {
+    return null;
+  }
+  if (snap.tag === 'link') {
+    const links = doc.querySelectorAll('link');
+    for (const link of links) {
+      if (
+        (link.getAttribute('rel') || '').toLowerCase() === 'stylesheet' &&
+        link.getAttribute('href') === snap.href
+      ) {
+        return link as HTMLElement;
+      }
+    }
+    return null;
+  }
+  if (snap.tag === 'style') {
+    const styles = doc.querySelectorAll('style[data-href]');
+    for (const style of styles) {
+      const value = style.getAttribute('data-href') || '';
+      if (value.split(/\s+/).includes(snap.href)) {
+        return style as HTMLElement;
+      }
+    }
+  }
+  return null;
+}
+
+function ensureResourceEntry(doc: Document, snap: Snapshot): ResourceEntry {
   const state = getDocumentState(doc);
   let entry = state.resources.get(snap.key);
+  if (
+    entry &&
+    (entry.element.ownerDocument !== doc || !entry.element.isConnected)
+  ) {
+    state.resources.delete(snap.key);
+    entry = undefined;
+  }
   if (entry) {
-    entry.refs++;
-    if (entry.element.parentNode !== (doc.head || doc.documentElement)) {
+    const head = doc.head || doc.documentElement;
+    if (head && entry.element.parentNode !== head) {
       insertResourceByPrecedence(
         doc,
         state,
@@ -435,17 +484,90 @@ function acquireResource(doc: Document, snap: Snapshot) {
         snap.precedence ?? 'default'
       );
     }
-    const listeners: Map<string, EventListener> =
-      (entry.element as any).__vuactListeners || new Map();
-    (entry.element as any).__vuactListeners = listeners;
-    updateHoistedElement(entry.element, snap, listeners, doc);
     return entry;
   }
+
+  const existing = findExistingResourceElement(doc, snap);
+  if (existing) {
+    if (snap.resource) {
+      const precedence = snap.precedence ?? 'default';
+      if (existing.getAttribute('data-precedence') == null) {
+        existing.setAttribute('data-precedence', precedence);
+      }
+      if (!state.precedenceOrder.includes(precedence)) {
+        state.precedenceOrder.push(precedence);
+      }
+    }
+    entry = {
+      element: existing,
+      refs: 0,
+      loaded: true,
+      adopted: true,
+    };
+    const listeners: Map<string, EventListener> =
+      (existing as any).__vuactListeners || new Map();
+    (existing as any).__vuactListeners = listeners;
+    state.resources.set(snap.key, entry);
+    return entry;
+  }
+
   const { element, listeners } = createHoistedElement(doc, snap);
-  entry = { element, refs: 1 };
+  entry = {
+    element,
+    refs: 0,
+    loaded: snap.tag !== 'link',
+  };
   (element as any).__vuactListeners = listeners;
   state.resources.set(snap.key, entry);
   insertResourceByPrecedence(doc, state, element, snap.precedence ?? 'default');
+
+  if (snap.tag === 'link' && snap.href != null) {
+    let resolveLoad!: () => void;
+    const loadPromise = new Promise<void>((resolve) => {
+      resolveLoad = resolve;
+    }) as Promise<void> & { status?: 'pending' | 'resolved' };
+    loadPromise.status = 'pending';
+    entry.loadPromise = loadPromise;
+    entry.resolveLoad = () => {
+      if (entry!.loaded) {
+        return;
+      }
+      entry!.loaded = true;
+      loadPromise.status = 'resolved';
+      const resolve = resolveLoad;
+      entry!.resolveLoad = undefined;
+      resolve();
+    };
+    element.addEventListener('load', entry.resolveLoad, { once: true });
+    element.addEventListener('error', entry.resolveLoad, { once: true });
+  }
+  return entry;
+}
+
+function hasSuspenseBoundaryAncestor(instance: any): boolean {
+  let current = instance?.parent;
+  while (current) {
+    const type = current.type;
+    if (type && type.__vuactSuspense) {
+      const props = current.props || {};
+      if (!props.noFallback) {
+        return true;
+      }
+    }
+    current = current.parent;
+  }
+  return false;
+}
+
+function acquireResource(doc: Document, snap: Snapshot) {
+  const entry = ensureResourceEntry(doc, snap);
+  entry.refs++;
+  const listeners: Map<string, EventListener> =
+    (entry.element as any).__vuactListeners || new Map();
+  (entry.element as any).__vuactListeners = listeners;
+  if (!entry.adopted || snap.tag === 'link') {
+    updateHoistedElement(entry.element, snap, listeners, doc);
+  }
   return entry;
 }
 
@@ -456,6 +578,48 @@ function releaseResource(doc: Document, key: string) {
     entry.refs = Math.max(0, entry.refs - 1);
     // React retains style resources after the last referring component unmounts.
   }
+}
+
+export function checkDocumentResourceSuspense(
+  vnode: any,
+  config?: any
+): PromiseLike<void> | null {
+  if (!vnode || typeof vnode !== 'object') {
+    return null;
+  }
+  if (vnode.type === hoistableLink) {
+    const props = vnode.props || {};
+    const rel =
+      typeof props.rel === 'string' ? props.rel.toLowerCase() : undefined;
+    if (
+      rel === 'stylesheet' &&
+      props.precedence != null &&
+      props.href != null
+    ) {
+      const snap = classifySnapshot('link', props, {
+        default: () => [],
+      });
+      const doc =
+        config?.documentContainer ||
+        (typeof document !== 'undefined' ? document : null);
+      if (doc && doc.head) {
+        const entry = ensureResourceEntry(doc, snap);
+        if (!entry.loaded && entry.loadPromise) {
+          return entry.loadPromise;
+        }
+      }
+    }
+  }
+  const children = vnode.children;
+  if (Array.isArray(children)) {
+    for (const child of children) {
+      const pending = checkDocumentResourceSuspense(child, config);
+      if (pending) {
+        return pending;
+      }
+    }
+  }
+  return null;
 }
 
 function createMetadataComponent(tag: MetadataTag) {
@@ -469,6 +633,7 @@ function createMetadataComponent(tag: MetadataTag) {
       // parity; createRoot/hydrateRoot use async mode and hoist them to head.
       const hoistEnabled = config?.asyncMode !== false;
       let latest: Snapshot | null = null;
+      let committed: Snapshot | null = null;
       let registered: {
         doc: Document;
         kind: 'normal' | 'resource';
@@ -490,8 +655,34 @@ function createMetadataComponent(tag: MetadataTag) {
         }
       }
 
+      function reportLinkTransition(previous: Snapshot, next: Snapshot) {
+        if (tag !== 'link' || previous.resource === next.resource) {
+          return;
+        }
+        if (previous.href !== next.href) {
+          return;
+        }
+        const message = previous.resource
+          ? 'Expected stylesheet with precedence to not be updated to a different kind of <link>. Check the `rel`, `href`, and `precedence` props of this component. Alternatively, check whether two different <link> components render in the same slot or share the same key.'
+          : 'Expected <link> not to update to be updated to a stylesheet with precedence. Check the `rel`, `href`, and `precedence` props of this component. Alternatively, check whether two different <link> components render in the same slot or share the same key.';
+        const error = new Error(message);
+        const rootOptions = getRootOptionsFromVueInstance(instance);
+        if (rootOptions?.onUncaughtError) {
+          rootOptions.onUncaughtError(error, { componentStack: '' });
+        } else {
+          console.error(error);
+        }
+      }
+
       function reconcile() {
-        if (!latest || latest.inline || !hoistEnabled) {
+        if (!latest) {
+          return;
+        }
+        if (committed) {
+          reportLinkTransition(committed, latest);
+        }
+        committed = latest;
+        if (latest.inline || !hoistEnabled) {
           cleanup();
           return;
         }
@@ -541,6 +732,22 @@ function createMetadataComponent(tag: MetadataTag) {
       return () => {
         const snap = classifySnapshot(tag, attrs as any, slots);
         latest = snap;
+        if (snap.resource && hoistEnabled && snap.tag === 'link') {
+          const doc =
+            (config as any)?.documentContainer ||
+            (typeof document !== 'undefined' ? document : null);
+          if (doc && doc.head) {
+            const entry = ensureResourceEntry(doc, snap);
+            if (
+              !entry.loaded &&
+              entry.loadPromise &&
+              hasSuspenseBoundaryAncestor(instance)
+            ) {
+              (entry.loadPromise as any)._$vInstance = instance;
+              throw entry.loadPromise;
+            }
+          }
+        }
         if (snap.inline || !hoistEnabled) {
           cleanup();
           const inlineProps = { ...snap.attrs } as Record<string, any>;
