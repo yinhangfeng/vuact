@@ -16,6 +16,7 @@ import {
 } from 'vuact';
 import type { Container, Renderer } from 'react-dom';
 import type ReactDOM from 'react-dom';
+import { createDOMFragmentInstance } from './fragment-instance';
 
 let globalIdPrefix = 0;
 
@@ -134,6 +135,7 @@ export function _render(
     element,
     {
       asyncMode: false,
+      createFragmentInstance: createDOMFragmentInstance,
       ...options?.config,
     },
     options?.identifierPrefix,

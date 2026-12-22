@@ -72,6 +72,13 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMActivity-test.tsx',
     capabilities: ['Activity', 'unstable_LegacyHidden'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFragmentRefs-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFragmentRefs-test.tsx',
+    capabilities: ['Fragment refs', 'FragmentInstance'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -128,6 +135,12 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMActivity-test.tsx',
     capability: 'Activity, unstable_LegacyHidden',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMFragmentRefs-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFragmentRefs-test.tsx',
+    capability: 'Fragment refs, FragmentInstance',
   },
 ]);
 
@@ -258,6 +271,16 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
   },
   {
     local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFragmentRefs-test.tsx',
+    caseNames: [
+      'handles multiple portals to the same element',
+      'handles empty fragments',
+    ],
+    reason:
+      'Vue Teleport 与 Fiber portal 的挂载/更新顺序不同，且 Vue 没有 Fiber sibling 树；空 Fragment 的 compareDocumentPosition 以真实 DOM 锚点为准，不复刻 React portal sibling 的 fiber 顺序。',
+  },
+  {
+    local:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMForm-test.tsx',
     caseNames: [
       'sync errors in form actions can be captured by an error boundary',
@@ -286,10 +309,9 @@ export const REACT_19_EXCLUSIONS = Object.freeze([
       'Client development owner chains via element._owner are implemented. Fizz server task stacks, cross-task owner-stack limit reset, and upstream production bundle shape remain out of scope.',
   },
   {
-    capability:
-      'RSC, Fragment refs, View Transition runtime, and static Fizz streaming',
+    capability: 'RSC, View Transition runtime, and static Fizz streaming',
     upstream: 'multiple React 19.3.1 suites',
     reason:
-      'React 19 public export symbols are aligned and client root error callbacks/useId format are implemented; Activity DOM visibility/hidden effects are implemented for client DOM, while FragmentInstance refs, ViewTransition handlers, RSC/Flight, and static Fizz streaming runtime semantics remain out of scope.',
+      'React 19 public export symbols are aligned; client root error callbacks/useId format, Activity DOM visibility/hidden effects, and Fragment refs/FragmentInstance client DOM semantics are implemented with documented portal-order exceptions. ViewTransition handlers, RSC/Flight, and static Fizz streaming runtime semantics remain out of scope.',
   },
 ]);

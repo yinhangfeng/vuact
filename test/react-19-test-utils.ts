@@ -112,3 +112,11 @@ export function assertConsoleErrorDev(..._arguments: unknown[]) {
     );
   }
 }
+
+export function assertConsoleWarnDev(..._arguments: unknown[]) {
+  if (__DEV__) {
+    throw new Error(
+      'React 19 compatibility warning assertions require a development harness'
+    );
+  }
+}

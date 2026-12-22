@@ -123,7 +123,7 @@ function syncActivityVisibility(
   }
 }
 
-export const VuactActivity = defineComponent({
+const VuactActivityComponent = defineComponent({
   name: 'Activity',
   props: {
     mode: {
@@ -160,6 +160,10 @@ export const VuactActivity = defineComponent({
     };
   },
 });
+
+(VuactActivityComponent as any).__vuactActivity = true;
+
+export const VuactActivity = VuactActivityComponent;
 
 export const VuactLegacyHidden = defineComponent({
   name: 'LegacyHidden',
