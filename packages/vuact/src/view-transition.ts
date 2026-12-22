@@ -1,6 +1,7 @@
 import {
   defineComponent,
   getCurrentInstance,
+  inject,
   onBeforeUnmount,
   onMounted,
   onUpdated,
@@ -11,6 +12,16 @@ import {
   isViewTransitionUpdateInstance,
   getActiveTransitionTypes,
 } from './transition';
+import { useConfig } from './config';
+import {
+  SSRViewTransitionContextKey,
+  createEmptySSRVTState,
+  createViewTransitionSSRState,
+  getVNodeSSRVTState,
+  provideSSRVTState,
+  withActiveSSRVTState,
+  type SSRViewTransitionState,
+} from './ssr-view-transition';
 
 type ViewTransitionClassValue =
   | string
@@ -459,6 +470,32 @@ const VuactViewTransitionComponent = defineComponent({
   },
   setup(props, { slots }) {
     const vInstance = getCurrentInstance()!;
+    const config = useConfig();
+    const injectedVTState = inject(SSRViewTransitionContextKey, undefined);
+    let ssrNextState: SSRViewTransitionState | undefined;
+    if (config.isSSR) {
+      const parentVTState =
+        getVNodeSSRVTState(vInstance.vnode) ??
+        injectedVTState ??
+        createEmptySSRVTState();
+      const explicitName =
+        props.name != null && props.name !== 'auto' ? props.name : null;
+      let autoName: string;
+      if (explicitName) {
+        autoName = explicitName;
+      } else {
+        const configAny = config as any;
+        const id = configAny.__vuactVTId ?? 0;
+        configAny.__vuactVTId = id + 1;
+        autoName = `_R_${id}_`;
+      }
+      ssrNextState = createViewTransitionSSRState(
+        parentVTState,
+        props as any,
+        autoName
+      );
+      provideSSRVTState(ssrNextState);
+    }
     const handle: ViewTransitionHandle = {
       vInstance,
       parentHandle: null,
@@ -497,6 +534,9 @@ const VuactViewTransitionComponent = defineComponent({
       scheduleFlush();
     });
 
+    if (config.isSSR) {
+      return () => withActiveSSRVTState(ssrNextState, () => slots.default?.());
+    }
     return () => slots.default?.();
   },
 });

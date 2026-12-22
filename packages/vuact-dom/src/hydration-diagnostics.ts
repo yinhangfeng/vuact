@@ -703,6 +703,13 @@ function compareAttributes(
     if (serverValue === clientValue) {
       continue;
     }
+    if (
+      clientValue === undefined &&
+      serverValue !== undefined &&
+      rawName.startsWith('vt-')
+    ) {
+      continue;
+    }
     const propName = ATTR_PROP_NAMES[rawName] ?? rawName;
     const displayServer = formatPropValue(serverValue);
     const displayClient = formatPropValue(clientValue);

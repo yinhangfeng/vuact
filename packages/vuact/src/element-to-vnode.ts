@@ -22,6 +22,13 @@ import type { RenderContext } from './render-context';
 import { Fragment, VuactFragment } from './fragment';
 import { VuactActivity, VuactLegacyHidden } from './activity';
 import { VuactViewTransition } from './view-transition';
+import {
+  applyViewTransitionAttrs,
+  attachVNodeSSRVTState,
+  getActiveSSRVTState,
+  getClearedHostSSRVTState,
+  type SSRViewTransitionState,
+} from './ssr-view-transition';
 import getAttributeAlias from './get-attribute-alias';
 import { REACT_VNODE_PROPS_PROTO, SLOT_PROP_PREFIX } from './constants';
 import type {
@@ -49,8 +56,12 @@ import {
 export function elementToVNode(
   element: MaybeElements,
   renderContext?: RenderContext,
-  config?: VuactConfig
+  config?: VuactConfig,
+  ssrVTState?: SSRViewTransitionState
 ): any {
+  const activeVTState = config?.isSSR
+    ? (ssrVTState ?? getActiveSSRVTState())
+    : undefined;
   if (__DEV__) {
     (globalThis as any).__VUACT_BENCH_RECORD__?.('elementToVNode.total');
   }
@@ -71,7 +82,7 @@ export function elementToVNode(
         (globalThis as any).__VUACT_BENCH_RECORD__?.('elementToVNode.array');
       }
       const mapped = element.map((ele) =>
-        elementToVNode(ele, renderContext, config)
+        elementToVNode(ele, renderContext, config, activeVTState)
       );
       return config?.isSSR ? insertSSRTextSeparators(mapped) : mapped;
     }
@@ -85,17 +96,29 @@ export function elementToVNode(
       let step;
       const result: any[] = [];
       while (!(step = iterator.next()).done) {
-        result.push(elementToVNode(step.value, renderContext, config));
+        result.push(
+          elementToVNode(step.value, renderContext, config, activeVTState)
+        );
       }
       return config?.isSSR ? insertSSRTextSeparators(result) : result;
     }
 
     if (isThenable(element)) {
-      return elementToVNode(resolveThenable(element), renderContext, config);
+      return elementToVNode(
+        resolveThenable(element),
+        renderContext,
+        config,
+        activeVTState
+      );
     }
 
     if (isContext(element)) {
-      return elementToVNode(readContext(element), renderContext, config);
+      return elementToVNode(
+        readContext(element),
+        renderContext,
+        config,
+        activeVTState
+      );
     }
 
     if (typeof (element as any).$$typeof === 'undefined') {
@@ -118,7 +141,8 @@ export function elementToVNode(
           element,
           domComponent,
           renderContext,
-          config
+          config,
+          activeVTState
         );
       }
       if (config?.documentRoot && documentSingletonComponents[type]) {
@@ -126,7 +150,8 @@ export function elementToVNode(
           element,
           documentSingletonComponents[type],
           renderContext,
-          config
+          config,
+          activeVTState
         );
         vnode.props = {
           ...(vnode.props || {}),
@@ -135,11 +160,21 @@ export function elementToVNode(
         };
         return vnode;
       }
-      return nativeElementToVNode(element, renderContext, config);
+      return nativeElementToVNode(
+        element,
+        renderContext,
+        config,
+        activeVTState
+      );
     }
 
     if (type === Fragment) {
-      return fragmentElementToVNode(element, renderContext, config);
+      return fragmentElementToVNode(
+        element,
+        renderContext,
+        config,
+        activeVTState
+      );
     }
 
     if (type === REACT_ACTIVITY_TYPE) {
@@ -147,7 +182,8 @@ export function elementToVNode(
         element,
         VuactActivity,
         renderContext,
-        config
+        config,
+        activeVTState
       );
     }
 
@@ -156,7 +192,8 @@ export function elementToVNode(
         element,
         VuactLegacyHidden,
         renderContext,
-        config
+        config,
+        activeVTState
       );
     }
 
@@ -165,7 +202,8 @@ export function elementToVNode(
         element,
         VuactViewTransition,
         renderContext,
-        config
+        config,
+        activeVTState
       );
     }
 
@@ -174,7 +212,8 @@ export function elementToVNode(
       return portalElementToVNode(
         element as VuactPortal,
         renderContext,
-        config
+        config,
+        activeVTState
       );
     }
 
@@ -192,7 +231,8 @@ export function elementToVNode(
         element,
         element.type,
         renderContext,
-        config
+        config,
+        activeVTState
       );
       if (
         (type as VuactComponentTypeInner)._$origin_vue_component
@@ -210,7 +250,7 @@ export function elementToVNode(
         'elementToVNode.reactComponent'
       );
     }
-    return reactComponentElementToVNode(element);
+    return reactComponentElementToVNode(element, activeVTState);
   }
 
   if (typeof element === 'boolean') {
@@ -396,7 +436,8 @@ function buildFormActionHiddenInputs(data: any): any[] {
 function nativeElementToVNode(
   element: VuactElement,
   renderContext?: RenderContext,
-  config?: VuactConfig
+  config?: VuactConfig,
+  ssrVTState?: SSRViewTransitionState
 ) {
   const props = element.props;
   if (
@@ -597,8 +638,23 @@ function nativeElementToVNode(
     }
   }
 
+  if (config?.isSSR && ssrVTState && ssrVTState.viewTransition !== null) {
+    const vtAttrs: Record<string, any> = {};
+    applyViewTransitionAttrs(vtAttrs, ssrVTState.viewTransition);
+    vnodeProps = { ...vnodeProps, ...vtAttrs };
+  }
+  const childVTState =
+    config?.isSSR && ssrVTState
+      ? getClearedHostSSRVTState(ssrVTState)
+      : undefined;
+
   if (hasChildrenSource) {
-    children = elementToVNode(childrenSource, renderContext, config);
+    children = elementToVNode(
+      childrenSource,
+      renderContext,
+      config,
+      childVTState
+    );
     if (isVNode(children)) {
       children = [children];
     }
@@ -635,7 +691,8 @@ function nativeElementToVNode(
 function fragmentElementToVNode(
   element: VuactElement,
   renderContext?: RenderContext,
-  config?: VuactConfig
+  config?: VuactConfig,
+  ssrVTState?: SSRViewTransitionState
 ) {
   const props: Record<string, any> = {};
   if (element.key != null) {
@@ -644,7 +701,12 @@ function fragmentElementToVNode(
   let children: any;
   const elementProps = element.props;
   if (elementProps.children != null) {
-    children = elementToVNode(elementProps.children, renderContext, config);
+    children = elementToVNode(
+      elementProps.children,
+      renderContext,
+      config,
+      ssrVTState
+    );
     if (!Array.isArray(children)) {
       children = [children];
     }
@@ -670,9 +732,15 @@ function fragmentElementToVNode(
 function portalElementToVNode(
   element: VuactPortal,
   renderContext?: RenderContext,
-  config?: VuactConfig
+  config?: VuactConfig,
+  ssrVTState?: SSRViewTransitionState
 ) {
-  const children = elementToVNode(element.children, renderContext, config);
+  const children = elementToVNode(
+    element.children,
+    renderContext,
+    config,
+    ssrVTState
+  );
   return createVNode(
     Teleport,
     {
@@ -711,7 +779,8 @@ function vueComponentElementToVNode(
   element: VuactElement,
   type: any,
   renderContext?: RenderContext,
-  config?: VuactConfig
+  config?: VuactConfig,
+  ssrVTState?: SSRViewTransitionState
 ) {
   const props = element.props;
   const vnodeProps: Record<string, any> = {};
@@ -784,10 +853,16 @@ function vueComponentElementToVNode(
     value: props,
     configurable: true,
   });
+  if (config?.isSSR) {
+    attachVNodeSSRVTState(vnode, ssrVTState);
+  }
   return vnode;
 }
 
-function reactComponentElementToVNode(element: any) {
+function reactComponentElementToVNode(
+  element: any,
+  ssrVTState?: SSRViewTransitionState
+) {
   const cachedComponent = (element.type as VuactComponentTypeInner)
     ._$vue_component;
   if (__DEV__) {
@@ -805,7 +880,7 @@ function reactComponentElementToVNode(element: any) {
         : 'reactComponentElementToVNode.cacheMiss'
     );
   }
-  return createVNode(
+  const vnode = createVNode(
     reactToVue(element.type),
     element.key != null
       ? {
@@ -814,6 +889,10 @@ function reactComponentElementToVNode(element: any) {
         }
       : { $element: element }
   );
+  if (ssrVTState !== undefined) {
+    attachVNodeSSRVTState(vnode, ssrVTState);
+  }
+  return vnode;
 }
 
 function _createVNode(type: any, props: any, children: any, ref: any) {

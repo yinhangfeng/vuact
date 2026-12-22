@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import type { ServerOptions } from 'react-dom/server';
 import {
   appendBootstrapScripts,
+  buildStreamingUpdateHTML,
+  splitStreamingBoundaryHTML,
   createServerStreamSession,
   renderServerAsync,
   renderServerSync,
@@ -80,13 +82,16 @@ export async function renderToReadableStream(
   });
 
   let finalHTML: string | null = null;
+  let finalUpdateHTML = '';
   let finalError: unknown = null;
   let hasFinalError = false;
   let notifyFinal: (() => void) | null = null;
 
   session.final.then(
     (html) => {
-      finalHTML = appendBootstrapScripts(html, options);
+      const { cleanHTML, updates } = splitStreamingBoundaryHTML(html);
+      finalUpdateHTML = buildStreamingUpdateHTML(updates);
+      finalHTML = cleanHTML;
       resolveAllReady();
       notifyFinal?.();
     },
@@ -129,9 +134,13 @@ export async function renderToReadableStream(
       releaseLifetime();
       return;
     }
-    const html = finalHTML ?? '';
+    const html = sentShell
+      ? appendBootstrapScripts(finalUpdateHTML, options)
+      : appendBootstrapScripts(finalHTML ?? '', options);
     try {
-      controller.enqueue(encoder.encode(html));
+      if (html) {
+        controller.enqueue(encoder.encode(html));
+      }
       controller.close();
     } catch {}
     releaseLifetime();

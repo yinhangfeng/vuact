@@ -5,6 +5,7 @@ import {
   defineComponent,
   ErrorCodes,
   getCurrentInstance,
+  inject,
   onBeforeMount,
   onBeforeUnmount,
   onBeforeUpdate,
@@ -47,6 +48,11 @@ import { fixExternalDomModification } from './fix-external-dom-modification';
 import { useConfig as _useConfig, type VuactConfig } from './config';
 import { EMPTY_OBJ } from './constants';
 import { injectActivityHidden } from './activity';
+import {
+  SSRViewTransitionContextKey,
+  getVNodeSSRVTState,
+  withActiveSSRVTState,
+} from './ssr-view-transition';
 import {
   getComponentStackFromVueInstance,
   getRootOptionsFromVueInstance,
@@ -139,6 +145,10 @@ export function reactToVue<C extends VuactReactComponentType>(
       const vInstance = getCurrentInstance() as VuactComponentInternalInstance;
       const renderContext = useRenderContext();
       const config = useConfig();
+      const injectedVTState = inject(SSRViewTransitionContextKey, undefined);
+      const ssrVTState = config.isSSR
+        ? (getVNodeSSRVTState(vInstance.vnode) ?? injectedVTState)
+        : undefined;
       if (config.isSSR && isClassComponent && !extendsReactComponent) {
         const componentName =
           componentTypeExtra.displayName ??
@@ -543,7 +553,13 @@ export function reactToVue<C extends VuactReactComponentType>(
         setCurrentRenderingInstance(internalInstance);
         let result: any;
         try {
-          result = elementToVNode(renderEffect.run(), renderContext, config);
+          if (config.isSSR) {
+            result = withActiveSSRVTState(ssrVTState, () =>
+              elementToVNode(renderEffect.run(), renderContext, config)
+            );
+          } else {
+            result = elementToVNode(renderEffect.run(), renderContext, config);
+          }
         } catch (err) {
           lastRenderError = true;
           internalInstance.renderError();

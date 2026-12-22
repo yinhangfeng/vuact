@@ -156,6 +156,11 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom',
       'ReactDOMFizzSuppressHydrationWarning-test.js'
     );
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
+      'ReactDOMFizzViewTransition-test.js'
+    );
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
 
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
@@ -171,6 +176,7 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom/ReactDOMFizzStaticBrowser-test.ts',
       'react-dom/ReactDOMFizzStaticNode-test.ts',
       'react-dom/ReactDOMFizzSuppressHydrationWarning-test.ts',
+      'react-dom/ReactDOMFizzViewTransition-test.ts',
       'react-dom/ReactDOMForm-test.ts',
       'react-dom/ReactDOMFragmentRefs-test.ts',
       'react-dom/ReactDOMFragmentRefsDocument-test.ts',

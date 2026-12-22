@@ -54,6 +54,10 @@ export interface VuactConfig {
     props: Record<string, any>,
     element: Element
   ) => void;
+  /**
+   * SSR ViewTransition auto name allocator, reset for each render pass.
+   */
+  __vuactVTId?: number;
 }
 
 export const globalConfig: VuactConfig = {
