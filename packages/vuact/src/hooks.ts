@@ -17,6 +17,7 @@ import type {
 } from 'react';
 import type React from 'react';
 import type { VuactContext, VuactInternalFunctionInstance } from './types';
+import { generateUseId, recordUseIdHook } from './id-context';
 import {
   currentRenderingInstance,
   setCurrentRenderingInstance,
@@ -596,8 +597,6 @@ export const useDebugValue: typeof React.useDebugValue = function useDebugValue<
   // TODO
 };
 
-let globalClientIdCounter = 0;
-
 export const useId: typeof React.useId = function useId() {
   const hook = nextHook(HookType.Id, true)!;
   let value = hook.value;
@@ -609,9 +608,12 @@ export const useId: typeof React.useId = function useId() {
       vInstance?.root?._$vuactIdentifierPrefix ??
       vInstance?._$vuactIdentifierPrefix ??
       '';
-    const globalClientId = globalClientIdCounter++;
-    value = hook.value =
-      '_' + identifierPrefix + 'r_' + globalClientId.toString(32) + '_';
+    value = hook.value = generateUseId(identifierPrefix);
+  } else {
+    // Keep the per-component hook count in sync so SSR/hydration knows this
+    // component materializes a tree-id level even when its hook value is
+    // replayed from cache.
+    recordUseIdHook();
   }
   return value;
 };

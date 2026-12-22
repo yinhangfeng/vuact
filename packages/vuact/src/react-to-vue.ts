@@ -37,6 +37,7 @@ import {
 } from './vnode-to-element';
 import type { VueInteropConfig } from './vue-interop';
 import { elementToVNode } from './element-to-vnode';
+import { createAnchorlessFragment } from './anchorless-fragment';
 import {
   useRenderContext,
   currentRenderingInstance,
@@ -59,6 +60,15 @@ import {
 } from './error-info';
 import { isThenable } from './thenable';
 import { REACT_CONSUMER_TYPE, REACT_FORWARD_REF_TYPE } from './symbols';
+import {
+  beginComponentIdRender,
+  emptyTreeContext,
+  endComponentIdRender,
+  getComponentIdRenderState,
+  isHydratingIds,
+  pushTreeContext,
+  withTreeContext,
+} from './id-context';
 
 const normalizedForwardRefCache = new WeakMap<
   object,
@@ -550,15 +560,37 @@ export function reactToVue<C extends VuactReactComponentType>(
           return vInstance.subTree;
         }
 
+        const componentTreeContext =
+          (vInstance.vnode as any).__vuactTreeContext ?? emptyTreeContext;
+        const idScope = beginComponentIdRender(
+          config.isSSR ? 'server' : isHydratingIds() ? 'hydrate' : 'client',
+          componentTreeContext
+        );
         setCurrentRenderingInstance(internalInstance);
         let result: any;
         try {
+          const renderComponentAndChildren = () => {
+            const rendered = renderEffect.run();
+            const idState = getComponentIdRenderState(idScope);
+            const childTreeContext =
+              idState.localIdCounter > 0
+                ? pushTreeContext(componentTreeContext, 1, 0)
+                : componentTreeContext;
+            return withTreeContext(childTreeContext, () => {
+              const converted = elementToVNode(rendered, renderContext, config);
+              if (!config.isSSR && Array.isArray(converted)) {
+                return createAnchorlessFragment(converted);
+              }
+              return converted;
+            });
+          };
           if (config.isSSR) {
-            result = withActiveSSRVTState(ssrVTState, () =>
-              elementToVNode(renderEffect.run(), renderContext, config)
+            result = withActiveSSRVTState(
+              ssrVTState,
+              renderComponentAndChildren
             );
           } else {
-            result = elementToVNode(renderEffect.run(), renderContext, config);
+            result = renderComponentAndChildren();
           }
         } catch (err) {
           lastRenderError = true;
@@ -578,6 +610,7 @@ export function reactToVue<C extends VuactReactComponentType>(
           throw err;
         } finally {
           setCurrentRenderingInstance(undefined);
+          endComponentIdRender(idScope);
         }
 
         internalInstance.afterRender();

@@ -1,5 +1,11 @@
 import { Fragment as VFragment, Teleport } from 'vue';
-import type { CreateFragmentInstance, VuactFragmentHost } from 'vuact';
+import {
+  getFirstDomNode,
+  getLastDomNode,
+  isAnchorlessFragmentVNode,
+  type CreateFragmentInstance,
+  type VuactFragmentHost,
+} from 'vuact';
 
 type StoredEventListener = {
   type: string;
@@ -143,6 +149,18 @@ function collectBoundaryNodes(
     return;
   }
 
+  if (isAnchorlessFragmentVNode(vnode)) {
+    const children = vnode.children;
+    if (Array.isArray(children)) {
+      for (const child of children) {
+        collectBoundaryNodes(child, result, hiddenByParent);
+      }
+    } else if (children && typeof children === 'object') {
+      collectBoundaryNodes(children, result, hiddenByParent);
+    }
+    return;
+  }
+
   if (vnode.type === VFragment) {
     const children = vnode.children;
     if (Array.isArray(children)) {
@@ -224,6 +242,18 @@ function collectDeepElements(
     return;
   }
 
+  if (isAnchorlessFragmentVNode(vnode)) {
+    const children = vnode.children;
+    if (Array.isArray(children)) {
+      for (const child of children) {
+        collectDeepElements(child, result, hiddenByParent);
+      }
+    } else if (children && typeof children === 'object') {
+      collectDeepElements(children, result, hiddenByParent);
+    }
+    return;
+  }
+
   if (vnode.type === VFragment) {
     const children = vnode.children;
     if (Array.isArray(children)) {
@@ -276,6 +306,59 @@ function collectDeepElements(
   }
 }
 
+function findFragmentBoundaryDomNode(
+  vnode: any,
+  fromEnd: boolean
+): Node | null {
+  if (!vnode || typeof vnode !== 'object') {
+    return null;
+  }
+  if (Array.isArray(vnode)) {
+    if (fromEnd) {
+      for (let i = vnode.length - 1; i >= 0; i--) {
+        const node = findFragmentBoundaryDomNode(vnode[i], fromEnd);
+        if (node) {
+          return node;
+        }
+      }
+    } else {
+      for (const child of vnode) {
+        const node = findFragmentBoundaryDomNode(child, fromEnd);
+        if (node) {
+          return node;
+        }
+      }
+    }
+    return null;
+  }
+  if (vnode.type === Teleport) {
+    return null;
+  }
+  if (vnode.component?.subTree) {
+    const node = findFragmentBoundaryDomNode(vnode.component.subTree, fromEnd);
+    if (node) {
+      return node;
+    }
+  }
+  if (
+    isAnchorlessFragmentVNode(vnode) ||
+    vnode.type === VFragment ||
+    Array.isArray(vnode.children)
+  ) {
+    const children = vnode.children;
+    if (children && typeof children === 'object') {
+      const node = findFragmentBoundaryDomNode(children, fromEnd);
+      if (node) {
+        return node;
+      }
+    }
+  }
+  if (vnode.el && vnode.el.nodeType) {
+    return vnode.el;
+  }
+  return null;
+}
+
 function findFragmentAnchors(vnode: any): { start: Node; end: Node } | null {
   if (!vnode || typeof vnode !== 'object') {
     return null;
@@ -286,6 +369,24 @@ function findFragmentAnchors(vnode: any): { start: Node; end: Node } | null {
       if (anchors) {
         return anchors;
       }
+    }
+    return null;
+  }
+  if (isAnchorlessFragmentVNode(vnode)) {
+    if (vnode.__placeholder && vnode.__placeholder.nodeType) {
+      return { start: vnode.__placeholder, end: vnode.__placeholder };
+    }
+    const start =
+      vnode.__startMarker ||
+      findFragmentBoundaryDomNode(vnode, false) ||
+      getFirstDomNode(vnode);
+    const end =
+      vnode.__closingMarker ||
+      findFragmentBoundaryDomNode(vnode, true) ||
+      getLastDomNode(vnode) ||
+      vnode.__startMarker;
+    if (start?.nodeType && end?.nodeType) {
+      return { start, end };
     }
     return null;
   }

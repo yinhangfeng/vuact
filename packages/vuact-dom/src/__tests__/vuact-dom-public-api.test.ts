@@ -107,7 +107,7 @@ describe('vuact-dom public api', () => {
     );
   });
 
-  it('returns the fragment anchor node for legacy Fragment render', () => {
+  it('returns the first rendered DOM node for legacy Fragment render', () => {
     const container = document.createElement('div');
 
     const instance = render(
@@ -120,7 +120,8 @@ describe('vuact-dom public api', () => {
       container
     );
 
-    expect(instance).toBeInstanceOf(Text);
+    const first = container.querySelector('span');
+    expect(instance).toBe(first);
     expect((container as any)._vnode.component.subTree.el).toBe(instance);
     expect(container.innerHTML).toBe('<span>A</span><b>B</b>');
   });

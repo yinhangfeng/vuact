@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { flushAll } from 'vuact';
 import { resetTransitionsForTests } from '../packages/vuact/src/transition';
+import { resetUseIdStateForTests } from '../packages/vuact/src/id-context';
 import 'vuact/setup-scheduler';
 import 'vuact/setup-renderer';
 import 'vuact-dom/register-dom-components';
@@ -44,6 +45,7 @@ expect.extend({
 
 beforeEach(() => {
   resetTransitionsForTests();
+  resetUseIdStateForTests();
   vi.resetModules();
   RectNoop._reset();
   Scheduler.unstable_clearYields();

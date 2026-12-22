@@ -122,6 +122,12 @@ describe('React 19 upstream test synchronization', () => {
     writeUpstreamTest(
       reactRootDir,
       'react-dom',
+      'ReactClassComponentPropResolutionFizz-test.js'
+    );
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMUseId-test.js');
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
       'ReactServerRendering-test.js'
     );
     writeUpstreamTest(
@@ -176,6 +182,7 @@ describe('React 19 upstream test synchronization', () => {
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
 
     expect(listRelativeFiles(stagingRoot).sort()).toEqual([
+      'react-dom/ReactClassComponentPropResolutionFizz-test.ts',
       'react-dom/ReactDOMActivity-test.ts',
       'react-dom/ReactDOMBrowser-test.ts',
       'react-dom/ReactDOMFizzDeferredValue-test.ts',
@@ -194,6 +201,7 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom/ReactDOMFragmentRefsDocument-test.ts',
       'react-dom/ReactDOMHostComponentTransitions-test.ts',
       'react-dom/ReactDOMSingletonComponents-test.ts',
+      'react-dom/ReactDOMUseId-test.ts',
       'react-dom/ReactDOMViewTransition-test.ts',
       'react-dom/ReactServerRendering-test.ts',
       'react-dom/refs-test.ts',

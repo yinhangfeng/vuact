@@ -1766,19 +1766,29 @@ export function createServerStreamSession(
       initialDiscovery.errors.length === 0 &&
       initialDiscovery.pending.length === 0
     ) {
-      const revealed = computeRevealedBoundaries(state);
-      state.revealedBoundaries = revealed;
-      const shellPass = runOutputSync('shell');
       if (
-        !signal.aborted &&
-        !shellPass.hasAsyncChunks &&
-        shellPass.errors.length === 0 &&
-        (state.pendingEntries?.length || 0) === 0
+        state.boundaryCache!.size === 0 &&
+        (state.rootSuspenseLists?.length || 0) === 0
       ) {
-        const html = finalizeStreamHTML(shellPass.raw);
+        const html = finalizeStreamHTML(initialDiscovery.raw);
         resolveShellOnce(html);
         resolveFinalOnce(html);
         queuedDiscovery = null;
+      } else {
+        const revealed = computeRevealedBoundaries(state);
+        state.revealedBoundaries = revealed;
+        const shellPass = runOutputSync('shell');
+        if (
+          !signal.aborted &&
+          !shellPass.hasAsyncChunks &&
+          shellPass.errors.length === 0 &&
+          (state.pendingEntries?.length || 0) === 0
+        ) {
+          const html = finalizeStreamHTML(shellPass.raw);
+          resolveShellOnce(html);
+          resolveFinalOnce(html);
+          queuedDiscovery = null;
+        }
       }
     }
   } catch (error) {

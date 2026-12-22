@@ -86,7 +86,7 @@ describe('vuact-dom server public api', () => {
     }
     expect(
       renderToString(createElement(Id), { identifierPrefix: 'app-' })
-    ).toBe('<div id="_app-r_0_"></div>');
+    ).toBe('<div id="_app-R_0_"></div>');
   });
 
   it('strips suppressHydrationWarning and suppressContentEditableWarning props', () => {
