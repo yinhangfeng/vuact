@@ -52,7 +52,7 @@ import {
   getRootOptionsFromVueInstance,
 } from './error-info';
 import { isThenable } from './thenable';
-import { REACT_FORWARD_REF_TYPE } from './symbols';
+import { REACT_CONSUMER_TYPE, REACT_FORWARD_REF_TYPE } from './symbols';
 
 const normalizedForwardRefCache = new WeakMap<
   object,
@@ -123,6 +123,10 @@ export function reactToVue<C extends VuactReactComponentType>(
   }
 
   const isClassComponent = isReactClassComponent(componentType);
+  const extendsReactComponent =
+    isClassComponent &&
+    (!!(componentType as any).prototype?.isReactComponent ||
+      (componentType as any).$$typeof === REACT_CONSUMER_TYPE);
   const setupInternalInstance = isClassComponent
     ? setupClassInternalInstance
     : setupFunctionInternalInstance;
@@ -135,6 +139,22 @@ export function reactToVue<C extends VuactReactComponentType>(
       const vInstance = getCurrentInstance() as VuactComponentInternalInstance;
       const renderContext = useRenderContext();
       const config = useConfig();
+      if (config.isSSR && isClassComponent && !extendsReactComponent) {
+        const componentName =
+          componentTypeExtra.displayName ??
+          componentTypeExtra.name ??
+          'Unknown';
+        if (__DEV__) {
+          console.error(
+            `The <${componentName} /> component appears to have a render method, ` +
+              "but doesn't extend React.Component. This is likely to cause errors. " +
+              `Change ${componentName} to extend React.Component instead.`
+          );
+        }
+        throw new TypeError(
+          `Class constructor ${componentName} cannot be invoked without 'new'`
+        );
+      }
       const activityHidden = injectActivityHidden();
 
       const updateRef = shallowRef(0);
@@ -185,6 +205,11 @@ export function reactToVue<C extends VuactReactComponentType>(
           internalInstance.globalContext.providers[
             componentTypeExtra.contextType._id
           ] ?? componentTypeExtra.contextType._defaultValueProvider;
+      } else if (
+        componentTypeExtra.contextType != null &&
+        typeof componentTypeExtra.contextType === 'object'
+      ) {
+        internalInstance.contextRef = { value: undefined };
       } else if (componentTypeExtra.contextTypes) {
         internalInstance.contextRef = computed(() => {
           const context = internalInstance.globalContext.context?.value;

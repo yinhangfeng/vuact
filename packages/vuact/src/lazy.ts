@@ -28,10 +28,31 @@ export const lazy: typeof React.lazy = function lazy(load) {
     _result: null,
     setup(_, { attrs }) {
       if (!thenable || thenable.status === 'rejected') {
-        thenable = load();
-        thenable.then((res) => {
-          Lazy._result = res?.default;
-        });
+        const loaded = load();
+        thenable = loaded;
+        if ((thenable as any).status === undefined) {
+          (thenable as any).status = 'pending';
+        }
+        try {
+          thenable.then(
+            (res) => {
+              if (thenable!.status === 'pending') {
+                thenable!.status = 'fulfilled';
+                thenable!.value = res;
+              }
+              Lazy._result = res?.default;
+            },
+            (reason) => {
+              if (thenable!.status === 'pending') {
+                thenable!.status = 'rejected';
+                thenable!.reason = reason;
+              }
+            }
+          );
+        } catch (reason) {
+          thenable.status = 'rejected';
+          thenable.reason = reason;
+        }
       }
       const instance = getCurrentInstance()!;
       const updateRef = shallowRef(0);

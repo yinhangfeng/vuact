@@ -1,6 +1,7 @@
 import {
   isVNode,
   createVNode,
+  createCommentVNode,
   Fragment as VFragment,
   Teleport,
   type VNodeProps,
@@ -69,7 +70,10 @@ export function elementToVNode(
       if (__DEV__) {
         (globalThis as any).__VUACT_BENCH_RECORD__?.('elementToVNode.array');
       }
-      return element.map((ele) => elementToVNode(ele, renderContext, config));
+      const mapped = element.map((ele) =>
+        elementToVNode(ele, renderContext, config)
+      );
+      return config?.isSSR ? insertSSRTextSeparators(mapped) : mapped;
     }
 
     const iteratorFn = getIteratorFn(element);
@@ -83,7 +87,7 @@ export function elementToVNode(
       while (!(step = iterator.next()).done) {
         result.push(elementToVNode(step.value, renderContext, config));
       }
-      return result;
+      return config?.isSSR ? insertSSRTextSeparators(result) : result;
     }
 
     if (isThenable(element)) {
@@ -92,6 +96,14 @@ export function elementToVNode(
 
     if (isContext(element)) {
       return elementToVNode(readContext(element), renderContext, config);
+    }
+
+    if (typeof (element as any).$$typeof === 'undefined') {
+      const keys = Object.keys(element);
+      throw new Error(
+        `Objects are not valid as a React child (found: object with keys {${keys.join(', ')}}). ` +
+          'If you meant to render a collection of children, use an array instead.'
+      );
     }
 
     const type = element.type;
@@ -202,14 +214,157 @@ export function elementToVNode(
   return element;
 }
 
+function isReactElementLike(node: any): boolean {
+  return (
+    node != null &&
+    typeof node === 'object' &&
+    typeof node.type !== 'undefined' &&
+    node.props != null &&
+    typeof node.props === 'object' &&
+    !isVNode(node)
+  );
+}
+
+function isSSRTextChild(node: any): boolean {
+  return (
+    (typeof node === 'string' && node.length > 0) || typeof node === 'number'
+  );
+}
+
+export function insertSSRTextSeparators(children: any): any {
+  if (!Array.isArray(children)) {
+    return children;
+  }
+  const out: any[] = [];
+  let previousWasText = false;
+  for (const child of children) {
+    if (child == null || typeof child === 'boolean') {
+      continue;
+    }
+    if (Array.isArray(child)) {
+      const nested = insertSSRTextSeparators(child);
+      let nestedPreviousWasText: boolean = previousWasText;
+      for (const nestedChild of nested) {
+        if (isSSRTextChild(nestedChild)) {
+          if (nestedPreviousWasText) {
+            out.push(createCommentVNode('__vuact_text_sep__'));
+          }
+          nestedPreviousWasText = true;
+        } else if (nestedChild !== '') {
+          nestedPreviousWasText = false;
+        }
+        out.push(nestedChild);
+      }
+      previousWasText = nestedPreviousWasText;
+      continue;
+    }
+    if (isSSRTextChild(child)) {
+      if (previousWasText) {
+        out.push(createCommentVNode('__vuact_text_sep__'));
+      }
+      previousWasText = true;
+      out.push(child);
+      continue;
+    }
+    if (child === '') {
+      continue;
+    }
+    previousWasText = false;
+    out.push(child);
+  }
+  return out;
+}
+
+function getReactTextContent(node: any): string {
+  if (node == null || typeof node === 'boolean') {
+    return '';
+  }
+  if (typeof node === 'string' || typeof node === 'number') {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(getReactTextContent).join('');
+  }
+  if (isReactElementLike(node)) {
+    if (node.type === Fragment) {
+      return getReactTextContent(node.props.children);
+    }
+    return getReactTextContent(node.props.children);
+  }
+  return '';
+}
+
+function cloneWithProps(element: any, props: Record<string, any>) {
+  return {
+    ...element,
+    props,
+  };
+}
+
+function applySelectValueToChildren(
+  node: any,
+  selectedValues: string[],
+  controlled: boolean
+): any {
+  if (node == null || typeof node === 'boolean') {
+    return node;
+  }
+  if (Array.isArray(node)) {
+    return node.map((child) =>
+      applySelectValueToChildren(child, selectedValues, controlled)
+    );
+  }
+  if (!isReactElementLike(node)) {
+    return node;
+  }
+  if (node.type === 'option') {
+    const rawValue = node.props.value;
+    const value =
+      rawValue !== undefined && rawValue !== null
+        ? String(rawValue)
+        : getReactTextContent(node.props.children);
+    const nextProps = { ...node.props };
+    if (controlled) {
+      delete nextProps.selected;
+      if (selectedValues.includes(value)) {
+        nextProps.selected = true;
+      }
+    }
+    return cloneWithProps(node, nextProps);
+  }
+  if (node.type === 'optgroup' || node.type === Fragment) {
+    const nextChildren = applySelectValueToChildren(
+      node.props.children,
+      selectedValues,
+      controlled
+    );
+    if (nextChildren !== node.props.children) {
+      return cloneWithProps(node, { ...node.props, children: nextChildren });
+    }
+  }
+  return node;
+}
+
 function nativeElementToVNode(
   element: VuactElement,
   renderContext?: RenderContext,
   config?: VuactConfig
 ) {
   const props = element.props;
+  if (
+    config?.isSSR &&
+    element.type === 'iframe' &&
+    typeof props.style === 'string'
+  ) {
+    throw new Error(
+      'The `style` prop expects a mapping from style properties to values, not ' +
+        "a string. For example, style={{marginRight: spacing + 'em'}} when using JSX."
+    );
+  }
   let vnodeProps: Record<string, any> = element._$vnode_props;
   let children: any;
+  let hasChildrenSource = 'children' in props;
+  let childrenSource = props.children;
 
   if (!vnodeProps) {
     if (config && !config.transformVNodeProps) {
@@ -229,6 +384,9 @@ function nativeElementToVNode(
             }
             break;
           default:
+            if (config?.isSSR && isOn(key)) {
+              break;
+            }
             vnodeProps[key] = prop;
         }
       }
@@ -258,6 +416,9 @@ function nativeElementToVNode(
             break;
           default:
             if (isOn(key)) {
+              if (config?.isSSR) {
+                break;
+              }
               processEventProp(key, prop, vnodeProps, element.type as string);
             } else {
               vnodeProps[getAttributeAlias(key)] = prop;
@@ -294,8 +455,61 @@ function nativeElementToVNode(
     });
   }
 
-  if ('children' in props) {
-    children = elementToVNode(props.children, renderContext, config);
+  // React SSR form semantics: select value/defaultValue controls option
+  // selection and is not emitted as an attribute; defaultValue/defaultChecked
+  // are mapped to initial value/checked attributes.
+  if (config?.isSSR && typeof element.type === 'string') {
+    const tag = element.type;
+    if (tag === 'select') {
+      const hasControlled =
+        props.value !== undefined || 'defaultValue' in props;
+      if (hasControlled) {
+        vnodeProps = { ...vnodeProps };
+        delete vnodeProps.value;
+        delete vnodeProps.defaultValue;
+      }
+      const selectedValue =
+        props.value !== undefined ? props.value : props.defaultValue;
+      if (selectedValue !== undefined && selectedValue !== null) {
+        const selectedValues = (
+          Array.isArray(selectedValue) ? selectedValue : [selectedValue]
+        ).map((value) => String(value));
+        childrenSource = applySelectValueToChildren(
+          childrenSource,
+          selectedValues,
+          true
+        );
+        hasChildrenSource = true;
+      }
+    } else if (tag === 'textarea') {
+      const textValue =
+        props.value !== undefined ? props.value : props.defaultValue;
+      if (textValue !== undefined || 'defaultValue' in props) {
+        vnodeProps = { ...vnodeProps };
+        delete vnodeProps.value;
+        delete vnodeProps.defaultValue;
+        if (textValue != null) {
+          childrenSource = String(textValue);
+          hasChildrenSource = true;
+        }
+      }
+    } else if (tag === 'input') {
+      if ('defaultValue' in props || 'defaultChecked' in props) {
+        vnodeProps = { ...vnodeProps };
+        if (props.value == null && props.defaultValue != null) {
+          vnodeProps.value = props.defaultValue;
+        }
+        if (props.checked == null && props.defaultChecked != null) {
+          vnodeProps.checked = props.defaultChecked;
+        }
+        delete vnodeProps.defaultValue;
+        delete vnodeProps.defaultChecked;
+      }
+    }
+  }
+
+  if (hasChildrenSource) {
+    children = elementToVNode(childrenSource, renderContext, config);
     if (isVNode(children)) {
       children = [children];
     }

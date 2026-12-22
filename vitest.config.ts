@@ -193,6 +193,23 @@ function testAliasPlugin() {
     ),
     'react-dom/client': resolve(__dirname, 'packages/vuact-dom/src/client.ts'),
     'react-dom/server': resolve(__dirname, 'packages/vuact-dom/src/server.ts'),
+    'react-dom/server.browser': resolve(
+      __dirname,
+      'packages/vuact-dom/src/server.browser.ts'
+    ),
+    'react-dom/server.edge': resolve(
+      __dirname,
+      'packages/vuact-dom/src/server.browser.ts'
+    ),
+    'react-dom/static': resolve(__dirname, 'packages/vuact-dom/src/static.ts'),
+    'react-dom/static.browser': resolve(
+      __dirname,
+      'packages/vuact-dom/src/static.browser.ts'
+    ),
+    'react-dom/static.edge': resolve(
+      __dirname,
+      'packages/vuact-dom/src/static.browser.ts'
+    ),
     'react-dom': resolve(__dirname, 'packages/vuact-dom/src/index.ts'),
     'shared/ReactFeatureFlags': resolve(
       __dirname,
