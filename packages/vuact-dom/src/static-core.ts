@@ -1,16 +1,24 @@
 import type { ReactNode } from 'react';
 import {
   appendBootstrapScripts,
+  escapeHtmlAttribute,
   renderServerStaticPrerender,
   type BootstrapStreamOptions,
 } from './server-render';
+import {
+  buildSSRResourceHeaders,
+  createSSRResourceState,
+  enterSSRResourceState,
+  renderSSRResourcePreloadTags,
+} from './resource-hints';
 
 export interface StaticRenderOptions extends BootstrapStreamOptions {
   identifierPrefix?: string;
   namespaceURI?: string;
   progressiveChunkSize?: number;
   signal?: AbortSignal;
-  onHeaders?: (headers: Headers) => void;
+  onHeaders?: (headers: Record<string, string>) => void;
+  importMap?: Record<string, unknown>;
   onError?: (
     error: unknown,
     errorInfo: { componentStack?: string }
@@ -25,6 +33,27 @@ export interface StaticResult {
 export interface StaticRenderOutput {
   html: string;
   releaseLifetime: () => void;
+}
+
+function injectPreamble(html: string, preamble: string): string {
+  if (!preamble) {
+    return html;
+  }
+  const headOpen = /<head(?:\s[^>]*)?>/i.exec(html);
+  if (headOpen) {
+    const insertAt = headOpen.index + headOpen[0].length;
+    return html.slice(0, insertAt) + preamble + html.slice(insertAt);
+  }
+  const htmlOpen = /<html(?:\s[^>]*)?>/i.exec(html);
+  if (htmlOpen) {
+    const insertAt = htmlOpen.index + htmlOpen[0].length;
+    return (
+      html.slice(0, insertAt) +
+      `<head>${preamble}</head>` +
+      html.slice(insertAt)
+    );
+  }
+  return preamble + html;
 }
 
 export async function renderStaticHTMLWithLifetime(
@@ -67,14 +96,23 @@ export async function renderStaticHTMLWithLifetime(
   const renderSignal = lifetimeController?.signal;
 
   try {
-    const html = await renderServerStaticPrerender(
-      element,
-      { identifierPrefix: options.identifierPrefix },
-      { signal: renderSignal, onError: options.onError }
+    const resources = createSSRResourceState(
+      typeof options.onHeaders === 'function'
     );
+    const restoreResources = enterSSRResourceState(resources);
+    let html: string;
+    try {
+      html = await renderServerStaticPrerender(
+        element,
+        { identifierPrefix: options.identifierPrefix },
+        { signal: renderSignal, onError: options.onError }
+      );
+    } finally {
+      restoreResources();
+    }
     if (typeof options.onHeaders === 'function') {
       try {
-        options.onHeaders(new Headers());
+        options.onHeaders(buildSSRResourceHeaders(resources));
       } catch (error) {
         if (typeof options.onError === 'function') {
           options.onError(error, { componentStack: '' });
@@ -83,6 +121,22 @@ export async function renderStaticHTMLWithLifetime(
     }
     if (html === '') {
       return { html: '', releaseLifetime };
+    }
+    const preambleParts: string[] = [];
+    const preloadTags = renderSSRResourcePreloadTags(resources);
+    if (preloadTags) {
+      preambleParts.push(preloadTags);
+    }
+    if (options.importMap !== undefined) {
+      const nonce = options.nonce
+        ? ` nonce="${escapeHtmlAttribute(options.nonce)}"`
+        : '';
+      preambleParts.push(
+        `<script type="importmap"${nonce}>${JSON.stringify(options.importMap)}</script>`
+      );
+    }
+    if (preambleParts.length > 0) {
+      html = injectPreamble(html, preambleParts.join(''));
     }
     return {
       html: appendBootstrapScripts(html, options),

@@ -165,6 +165,13 @@ export interface SSRSuspenseState {
   errored?: Set<number>;
   wasPending?: Set<number>;
   pendingEntries?: SSRPendingEntry[];
+  prewarmFallbacks?: boolean;
+  prewarmedBoundaries?: Set<number>;
+  prewarmTraversal?: boolean;
+  prewarming?: boolean;
+  prewarmFallback?: (fallbackVNode: any, parent: any) => void;
+  prewarmNested?: (children: any, parent: any) => void;
+  prewarmError?: unknown;
   onError?: (
     error: unknown,
     errorInfo: { componentStack?: string }
@@ -485,6 +492,10 @@ export async function renderServerAsync(
     state.changed = false;
     const { app, errors } = createServerRoot(element, options, state);
     html = await vRenderToString(app as any);
+    await Promise.resolve();
+    if (state.prewarmError !== undefined) {
+      throw state.prewarmError;
+    }
     if (errors.length > 0) {
       throw errors[0];
     }
@@ -573,6 +584,20 @@ function waitForPendingAndAbort(
   });
 }
 
+function capturePrewarmChunks(chunks: unknown[], state: SSRSuspenseState) {
+  for (const chunk of chunks) {
+    if (Array.isArray(chunk)) {
+      capturePrewarmChunks(chunk, state);
+    } else if (chunk && typeof (chunk as any).then === 'function') {
+      Promise.resolve(chunk as any).catch((error) => {
+        if (state.prewarmError === undefined) {
+          state.prewarmError = error;
+        }
+      });
+    }
+  }
+}
+
 export async function renderServerStaticPrerender(
   element: ReactNode,
   options?: ServerOptions,
@@ -587,6 +612,71 @@ export async function renderServerStaticPrerender(
   state.pendingEntries = [];
   state.onError = staticOptions?.onError;
   state.signal = signal;
+  state.prewarmFallbacks = true;
+  state.prewarmedBoundaries = new Set();
+  state.prewarmFallback = (fallbackVNode: any, parent: any) => {
+    const chunks: unknown[] = [];
+    const previousPrewarming = state.prewarming;
+    state.prewarming = true;
+    try {
+      (ssrRenderVNode as any)(
+        (item: unknown) => chunks.push(item),
+        fallbackVNode,
+        parent,
+        ''
+      );
+    } finally {
+      state.prewarming = previousPrewarming;
+    }
+    capturePrewarmChunks(chunks, state);
+  };
+  state.prewarmNested = (children: any, parent: any) => {
+    const renderSuspenseNode = (node: any) => {
+      if (Array.isArray(node)) {
+        for (const child of node) {
+          renderSuspenseNode(child);
+        }
+        return;
+      }
+      if (!node || typeof node !== 'object') {
+        return;
+      }
+      if (node.__vuactSuspense) {
+        const chunks: unknown[] = [];
+        const previousPrewarming = state.prewarming;
+        state.prewarming = true;
+        try {
+          (ssrRenderVNode as any)(
+            (item: unknown) => chunks.push(item),
+            node,
+            parent,
+            ''
+          );
+        } finally {
+          state.prewarming = previousPrewarming;
+        }
+        capturePrewarmChunks(chunks, state);
+        return;
+      }
+      const nodeChildren = node.children;
+      if (Array.isArray(nodeChildren)) {
+        renderSuspenseNode(nodeChildren);
+      } else if (
+        nodeChildren &&
+        typeof nodeChildren === 'object' &&
+        typeof nodeChildren.default === 'function'
+      ) {
+        let renderedChildren: unknown;
+        try {
+          renderedChildren = nodeChildren.default();
+        } catch {
+          return;
+        }
+        renderSuspenseNode(renderedChildren);
+      }
+    };
+    renderSuspenseNode(children);
+  };
 
   if (signal?.aborted) {
     const reason = getAbortReason(signal);
@@ -601,6 +691,10 @@ export async function renderServerStaticPrerender(
     state.pendingEntries = [];
     const { app, errors } = createServerRoot(element, options, state);
     html = await vRenderToString(app as any);
+    await Promise.resolve();
+    if (state.prewarmError !== undefined) {
+      throw state.prewarmError;
+    }
     if (errors.length > 0) {
       throw errors[0];
     }
@@ -640,6 +734,10 @@ export async function renderServerStaticPrerender(
       state.pendingEntries = [];
       const probe = createServerRoot(element, options, state);
       await vRenderToString(probe.app as any);
+      await Promise.resolve();
+      if (state.prewarmError !== undefined) {
+        throw state.prewarmError;
+      }
       if (probe.errors.length > 0) {
         throw probe.errors[0];
       }
@@ -685,6 +783,10 @@ export async function renderServerStaticPrerender(
       state.pendingEntries = [];
       const fallbackPass = createServerRoot(element, options, state);
       html = await vRenderToString(fallbackPass.app as any);
+      await Promise.resolve();
+      if (state.prewarmError !== undefined) {
+        throw state.prewarmError;
+      }
       if (fallbackPass.errors.length > 0) {
         throw fallbackPass.errors[0];
       }

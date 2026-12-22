@@ -142,6 +142,19 @@ export const REACT_19_SUITES = Object.freeze([
   },
   {
     packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzStatic-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStatic-test.tsx',
+    capabilities: [
+      'prerenderToNodeStream',
+      'static hydration',
+      'importMap',
+      'onHeaders Link',
+      'fallback prewarming',
+    ],
+  },
+  {
+    packageName: 'react-dom',
     sourceFile: 'ReactDOMFizzStaticBrowser-test.js',
     destination:
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStaticBrowser-test.tsx',
@@ -286,6 +299,13 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStaticNode-test.tsx',
     capability:
       'prerender, prerenderToNodeStream, static Suspense, prerender abort',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMFizzStatic-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzStatic-test.tsx',
+    capability:
+      'prerenderToNodeStream, static hydration, importMap, onHeaders Link, fallback prewarming',
   },
   {
     upstream:
