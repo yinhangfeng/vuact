@@ -3,6 +3,7 @@ import { form } from './components/form';
 import {
   hoistableLink,
   hoistableMeta,
+  hoistableScript,
   hoistableStyle,
   hoistableTitle,
 } from './components/document-metadata';
@@ -18,6 +19,7 @@ domComponentsRegistry['title'] = hoistableTitle;
 domComponentsRegistry['meta'] = hoistableMeta;
 domComponentsRegistry['link'] = hoistableLink;
 domComponentsRegistry['style'] = hoistableStyle;
+domComponentsRegistry['script'] = hoistableScript;
 
 documentSingletonComponents['html'] = documentSingletonHtml;
 documentSingletonComponents['head'] = documentSingletonHead;

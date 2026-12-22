@@ -213,4 +213,117 @@ describe('React 19 document metadata hoisting', () => {
     );
     expect(headElements('title')[0].textContent).toBe('<b>title</b>');
   });
+  it('hoists async external scripts as deduplicated retained resources', async () => {
+    const { container, root, render } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('script', {
+          async: true,
+          src: '/app.js',
+          'data-first': 'yes',
+        }),
+        React.createElement('script', {
+          async: true,
+          src: '/app.js',
+          'data-second': 'yes',
+        }),
+        React.createElement('script', {
+          async: true,
+          src: '/handler.js',
+          onLoad: () => {},
+        }),
+        React.createElement('script', {
+          src: '/sync.js',
+          defer: true,
+        })
+      )
+    );
+
+    expect(headElements('script')).toHaveLength(1);
+    const resource = headElements('script')[0];
+    expect(resource.getAttribute('src')).toBe('/app.js');
+    expect(resource.getAttribute('async')).toBe('');
+    expect(resource.getAttribute('data-first')).toBe('yes');
+    expect(resource.hasAttribute('data-second')).toBe(false);
+
+    const inlineScripts = [...container.querySelectorAll('script')];
+    expect(inlineScripts.map((el) => el.getAttribute('src'))).toEqual([
+      '/handler.js',
+      '/sync.js',
+    ]);
+    expect(inlineScripts[0].hasAttribute('async')).toBe(true);
+    expect(inlineScripts[1].hasAttribute('defer')).toBe(true);
+
+    await render(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('script', {
+          async: true,
+          src: '/app.js',
+          'data-new': 'new',
+        })
+      )
+    );
+    expect(headElements('script')).toHaveLength(1);
+    expect(headElements('script')[0].getAttribute('data-new')).toBeNull();
+    expect(headElements('script')[0].getAttribute('data-first')).toBe('yes');
+
+    await act(() => root.render(React.createElement('div')));
+    // Script resources are retained after the last component unmounts.
+    expect(headElements('script')).toHaveLength(1);
+  });
+
+  it('hoists async module scripts and adopts existing SSR script resources', async () => {
+    const existing = document.createElement('script');
+    existing.setAttribute('async', '');
+    existing.setAttribute('src', '/ssr.js');
+    existing.setAttribute('data-ssr', '1');
+    document.head.appendChild(existing);
+
+    const { container } = await mount(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('script', {
+          async: true,
+          type: 'module',
+          src: '/ssr.js',
+          'data-client': '1',
+        }),
+        React.createElement('script', {
+          async: true,
+          type: 'module',
+          src: '/module.js',
+          crossOrigin: 'anonymous',
+        })
+      )
+    );
+
+    expect(container.querySelector('script')).toBeNull();
+    const scripts = headElements('script');
+    expect(scripts).toHaveLength(2);
+    expect(scripts[0]).toBe(existing);
+    expect(scripts[0].getAttribute('data-client')).toBeNull();
+    expect(scripts[0].getAttribute('data-ssr')).toBe('1');
+    expect(scripts[1].getAttribute('src')).toBe('/module.js');
+    expect(scripts[1].getAttribute('type')).toBe('module');
+    expect(scripts[1].getAttribute('crossorigin')).toBe('anonymous');
+    expect(scripts[1].hasAttribute('data-precedence')).toBe(false);
+  });
+  it('hoists script resources into the document root ownerDocument', async () => {
+    const doc = document.implementation.createHTMLDocument('');
+    const root = createRoot(doc as any);
+    roots.push(root);
+    await act(() =>
+      root.render(
+        React.createElement('script', { async: true, src: '/doc-root.js' })
+      )
+    );
+    expect(doc.head.querySelector('script[src="/doc-root.js"]')).not.toBeNull();
+    expect(
+      document.head.querySelector('script[src="/doc-root.js"]')
+    ).toBeNull();
+  });
 });
