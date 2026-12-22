@@ -130,17 +130,14 @@ describe('vuact-dom static and browser server public api', () => {
     );
   });
 
-  it('reports browser readable stream errors through onError', async () => {
+  it('rejects browser readable streams and reports errors through onError', async () => {
     function Broken(): never {
       throw new Error('browser stream boom');
     }
     const onError = vi.fn();
-    const stream = await renderToReadableStream(createElement(Broken), {
-      onError,
-    });
-    await expect(readReadableStream(stream)).rejects.toThrow(
-      'browser stream boom'
-    );
+    await expect(
+      renderToReadableStream(createElement(Broken), { onError })
+    ).rejects.toThrow('browser stream boom');
     expect(onError).toHaveBeenCalledTimes(1);
   });
 });
