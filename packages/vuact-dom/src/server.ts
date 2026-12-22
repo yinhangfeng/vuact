@@ -5,9 +5,11 @@ import type { ServerOptions } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import {
   appendBootstrapScripts,
+  createServerStreamSession,
   renderServerAsync,
   renderServerSync,
 } from './server-render';
+import { renderToReadableStream as renderToReadableStreamBrowser } from './server.browser';
 
 export interface BootstrapScriptDescriptor {
   src: string;
@@ -128,93 +130,155 @@ export function renderToPipeableStream(
   element: ReactNode,
   options: RenderToPipeableStreamOptions = {}
 ): PipeableStream {
+  const session = createServerStreamSession(element, {
+    identifierPrefix: options.identifierPrefix,
+    onError: options.onError,
+  });
+
   let destination: NodeJS.WritableStream | null = null;
-  let html: string | null = null;
-  let completed = false;
-  let flushed = false;
-  let aborted = false;
-  let shellReady = false;
-
-  const flush = () => {
-    if (!destination || !completed || flushed || html === null) {
-      return;
-    }
-    flushed = true;
-    destination.write(html);
-    destination.end();
-  };
-
+  let shellHTML: string | null = null;
+  let finalHTML: string | null = null;
+  let wroteAnything = false;
+  let shellWritten = false;
+  let finalWritten = false;
+  let finished = false;
+  let shellFailed = false;
+  let destinationEnded = false;
+  let shellReadyNotified = false;
+  let allReadyNotified = false;
+  let writeScheduled = false;
   const errorInfo = { componentStack: '' };
 
-  const fail = (error: unknown) => {
-    const normalized =
-      error instanceof Error ? error : new Error(String(error));
-    if (typeof options.onError === 'function') {
-      options.onError(normalized, errorInfo);
-    }
-    if (!shellReady) {
-      if (typeof options.onShellError === 'function') {
-        options.onShellError(normalized);
-      } else if (typeof options.onFatalError === 'function') {
-        options.onFatalError(normalized);
-      }
-    } else {
-      if (typeof options.onFatalError === 'function') {
-        options.onFatalError(normalized);
-      }
-      if (destination) {
-        destination.end();
+  const notifyAllReady = () => {
+    if (!allReadyNotified && !shellFailed) {
+      allReadyNotified = true;
+      if (typeof options.onAllReady === 'function') {
+        options.onAllReady();
       }
     }
   };
 
-  Promise.resolve()
-    .then(() => renderToNodeStreamHTML(element, options))
-    .then((result) => {
-      if (aborted) {
-        return;
-      }
-      html = appendBootstrapScripts(result, options);
-      completed = true;
-      shellReady = true;
+  const notifyShellReady = () => {
+    if (!shellReadyNotified && !shellFailed) {
+      shellReadyNotified = true;
       if (typeof options.onShellReady === 'function') {
         options.onShellReady();
       }
-      if (!aborted && typeof options.onAllReady === 'function') {
-        options.onAllReady();
+    }
+  };
+
+  const maybeWrite = () => {
+    writeScheduled = false;
+    if (!destination || finished || destinationEnded) {
+      return;
+    }
+    if (finalHTML !== null && !wroteAnything) {
+      wroteAnything = true;
+      finalWritten = true;
+      shellWritten = true;
+      finished = true;
+      destination.end(appendBootstrapScripts(finalHTML, options));
+      return;
+    }
+    if (shellHTML !== null && !shellWritten) {
+      shellWritten = true;
+      wroteAnything = true;
+      destination.write(shellHTML);
+    }
+    if (finalHTML !== null && !finalWritten) {
+      const finalOutput = appendBootstrapScripts(finalHTML, options);
+      if (wroteAnything && finalOutput === shellHTML) {
+        finalWritten = true;
+        finished = true;
+        destination.end();
+        return;
       }
-      flush();
-    })
-    .catch(fail);
+      finalWritten = true;
+      finished = true;
+      destination.write(finalOutput);
+      destination.end();
+    }
+  };
+
+  const scheduleWrite = () => {
+    if (writeScheduled) {
+      return;
+    }
+    writeScheduled = true;
+    Promise.resolve().then(maybeWrite);
+  };
+
+  session.shell.then(
+    (html) => {
+      shellHTML = html;
+      notifyShellReady();
+      scheduleWrite();
+    },
+    (error) => {
+      if (shellFailed) {
+        return;
+      }
+      shellFailed = true;
+      if (typeof options.onShellError === 'function') {
+        options.onShellError(error);
+      }
+      if (destination) {
+        const normalized =
+          error instanceof Error ? error : new Error(String(error));
+        (destination as any).destroy(normalized);
+      }
+    }
+  );
+  session.final.then(
+    (html) => {
+      finalHTML = html;
+      notifyAllReady();
+      scheduleWrite();
+    },
+    () => {
+      // Shell failure is reported through onShellError.
+    }
+  );
 
   return {
     pipe<Writable extends NodeJS.WritableStream>(dest: Writable): Writable {
       destination = dest;
-      flush();
+      const onDestinationDone = () => {
+        if (finished || shellFailed || destinationEnded) {
+          return;
+        }
+        destinationEnded = true;
+        const destError = new Error(
+          'The destination stream errored while writing data.'
+        );
+        if (typeof options.onError === 'function') {
+          options.onError(destError, errorInfo);
+        }
+        session.cancelSilently();
+      };
+      if (typeof (dest as any).on === 'function') {
+        (dest as any).once('finish', onDestinationDone);
+        (dest as any).once('close', onDestinationDone);
+        (dest as any).once('error', () => {
+          // Writing errors are surfaced by the destination stream itself.
+        });
+      }
+      if (finalHTML !== null) {
+        maybeWrite();
+      } else {
+        scheduleWrite();
+      }
       return dest;
     },
     abort(reason?: unknown) {
-      if (completed || aborted) {
+      if (finished || shellFailed) {
         return;
       }
-      aborted = true;
-      const error =
-        reason instanceof Error
-          ? reason
-          : new Error(
-              reason === undefined
-                ? 'The render was aborted by the server without a reason.'
-                : String(reason)
-            );
-      if (typeof options.onError === 'function') {
-        options.onError(error, errorInfo);
-      }
-      if (!shellReady && typeof options.onShellError === 'function') {
-        options.onShellError(error);
-      }
-      if (destination) {
-        destination.end();
-      }
+      const abortReason =
+        reason === undefined
+          ? new Error('The render was aborted by the server without a reason.')
+          : reason;
+      session.abort(abortReason);
     },
   };
 }
@@ -223,63 +287,7 @@ export function renderToReadableStream(
   element: ReactNode,
   options: RenderToReadableStreamOptions = {}
 ): Promise<ReactDOMServerReadableStream> {
-  let resolveAllReady!: () => void;
-  const allReady = new Promise<void>((resolve) => {
-    resolveAllReady = resolve;
-  });
-
-  let settled = false;
-  const aborted = () => !!options.signal?.aborted;
-
-  return new Promise((resolve, reject) => {
-    const stream = new ReadableStream({
-      start(controller) {
-        const fail = (error: unknown) => {
-          if (settled) {
-            return;
-          }
-          settled = true;
-          const normalized =
-            error instanceof Error ? error : new Error(String(error));
-          if (typeof options.onError === 'function') {
-            options.onError(normalized, { componentStack: '' });
-          }
-          controller.error(normalized);
-          resolveAllReady();
-        };
-
-        Promise.resolve()
-          .then(() => {
-            if (aborted()) {
-              throw (
-                options.signal?.reason ?? new Error('The render was aborted.')
-              );
-            }
-            return renderToNodeStreamHTML(element, options);
-          })
-          .then((html) => {
-            if (settled) {
-              return;
-            }
-            if (aborted()) {
-              throw (
-                options.signal?.reason ?? new Error('The render was aborted.')
-              );
-            }
-            settled = true;
-            controller.enqueue(
-              new TextEncoder().encode(appendBootstrapScripts(html, options))
-            );
-            controller.close();
-            resolveAllReady();
-          })
-          .catch(fail);
-      },
-    } as UnderlyingSource<Uint8Array>);
-
-    (stream as ReactDOMServerReadableStream).allReady = allReady;
-    resolve(stream as ReactDOMServerReadableStream);
-  });
+  return renderToReadableStreamBrowser(element, options);
 }
 
 export { version };

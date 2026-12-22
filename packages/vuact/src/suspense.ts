@@ -197,6 +197,16 @@ const VSuspense = defineComponent({
     function onError(error: any, instance?: ComponentPublicInstance | null) {
       if (config?.isSSR && ssrSuspenseState?.staticPrerender) {
         if (isThenable(error)) {
+          const inFallback =
+            ssrBoundaryId >= 0 &&
+            (ssrSuspenseState.tempSuspended?.has(ssrBoundaryId) ||
+              ssrSuspenseState.errored?.has(ssrBoundaryId) ||
+              ssrSuspenseState.suspended.has(ssrBoundaryId));
+          if (inFallback) {
+            // The fallback of an already suspended boundary suspended too.
+            // Let an ancestor boundary handle it (or fail the root shell).
+            return;
+          }
           if (ssrBoundaryId >= 0 && ssrSuspenseState.pendingEntries) {
             if (ssrSuspenseState.signal?.aborted) {
               ssrSuspenseState.abortedBeforeSuspend = true;
