@@ -54,9 +54,7 @@ describe('CSSPropertyOperations', () => {
     };
     const div = <div style={styles} />;
     const html = await ReactDOMServer.renderToString(div);
-    // expect(html).toContain('"-ms-transition:none;-moz-transition:none');
-    // TODO vuact3
-    expect(html).toContain('"ms-transition:none;moz-transition:none');
+    expect(html).toContain('"-ms-transition:none;-moz-transition:none');
   });
 
   it('should not hyphenate custom CSS property', async () => {
