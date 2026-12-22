@@ -188,12 +188,19 @@ export function elementToVNode(
 
     if ((type as VuactComponentTypeInner)._$origin_vue_component) {
       // vue component vueToReact 转换过来的
-      return vueComponentElementToVNode(
+      const vnode = vueComponentElementToVNode(
         element,
         element.type,
         renderContext,
         config
       );
+      if (
+        (type as VuactComponentTypeInner)._$origin_vue_component
+          ?.__vuactSuspense
+      ) {
+        (vnode as any).__vuactSuspense = true;
+      }
+      return vnode;
     }
 
     // react component

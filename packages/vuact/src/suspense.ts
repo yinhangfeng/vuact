@@ -99,6 +99,13 @@ const VSuspense = defineComponent({
             rejected: boolean;
             reason?: unknown;
           }>;
+          prewarmFallbacks?: boolean;
+          prewarmedBoundaries?: Set<number>;
+          prewarmTraversal?: boolean;
+          prewarming?: boolean;
+          prewarmError?: unknown;
+          prewarmFallback?: (fallbackVNode: any, parent: any) => void;
+          prewarmNested?: (children: any, parent: any) => void;
           onError?: (
             error: unknown,
             errorInfo: { componentStack?: string }
@@ -195,6 +202,16 @@ const VSuspense = defineComponent({
     });
 
     function onError(error: any, instance?: ComponentPublicInstance | null) {
+      if (
+        config?.isSSR &&
+        ssrSuspenseState?.staticPrerender &&
+        ssrSuspenseState.prewarming
+      ) {
+        if (ssrSuspenseState.prewarmError === undefined) {
+          ssrSuspenseState.prewarmError = error;
+        }
+        return false;
+      }
       if (config?.isSSR && ssrSuspenseState?.staticPrerender) {
         if (isThenable(error)) {
           const inFallback =
@@ -368,9 +385,40 @@ const VSuspense = defineComponent({
           ) {
             return elementToVNode(props.fallback, renderContext, config);
           }
-          const res = slots.default?.();
-          const children =
-            Array.isArray(res) && res.length === 1 ? res[0] : res;
+          let children: any;
+          const shouldPrewarm =
+            id >= 0 &&
+            ssrSuspenseState.prewarmFallbacks &&
+            !!ssrSuspenseState.prewarmFallback &&
+            !ssrSuspenseState.prewarmedBoundaries?.has(id);
+          if (shouldPrewarm) {
+            ssrSuspenseState.prewarmedBoundaries?.add(id);
+            const fallbackVNode = elementToVNode(
+              props.fallback,
+              renderContext,
+              config
+            );
+            ssrSuspenseState.prewarmFallback!(fallbackVNode, suspenseInstance);
+            if (ssrSuspenseState.prewarmTraversal) {
+              return null;
+            }
+            const res = slots.default?.();
+            children = Array.isArray(res) && res.length === 1 ? res[0] : res;
+            if (children != null && ssrSuspenseState.prewarmNested) {
+              const previousTraversal = ssrSuspenseState.prewarmTraversal;
+              const previousCounter = ssrSuspenseState.counter;
+              ssrSuspenseState.prewarmTraversal = true;
+              try {
+                ssrSuspenseState.prewarmNested(children, suspenseInstance);
+              } finally {
+                ssrSuspenseState.prewarmTraversal = previousTraversal;
+                ssrSuspenseState.counter = previousCounter;
+              }
+            }
+          } else {
+            const res = slots.default?.();
+            children = Array.isArray(res) && res.length === 1 ? res[0] : res;
+          }
           if (id >= 0 && ssrSuspenseState.wasPending?.has(id)) {
             return [
               createCommentVNode('$'),

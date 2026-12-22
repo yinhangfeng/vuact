@@ -129,6 +129,7 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom',
       'ReactDOMFizzStaticNode-test.js'
     );
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMFizzStatic-test.js');
     writeUpstreamTest(
       reactRootDir,
       'react-dom',
@@ -153,6 +154,7 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom/ReactDOMBrowser-test.ts',
       'react-dom/ReactDOMFizzServerBrowser-test.ts',
       'react-dom/ReactDOMFizzServerNode-test.ts',
+      'react-dom/ReactDOMFizzStatic-test.ts',
       'react-dom/ReactDOMFizzStaticBrowser-test.ts',
       'react-dom/ReactDOMFizzStaticNode-test.ts',
       'react-dom/ReactDOMForm-test.ts',

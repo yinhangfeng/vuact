@@ -1,4 +1,144 @@
 type ResourceOptions = Record<string, any>;
+export interface SSRResourceState {
+  headersMode: boolean;
+  seen: Set<string>;
+  preconnects: string[];
+  fontPreloads: string[];
+  highImagePreloads: string[];
+  preloadTags: Array<{ href: string; as: string; options: ResourceOptions }>;
+}
+
+export function createSSRResourceState(headersMode = false): SSRResourceState {
+  return {
+    headersMode,
+    seen: new Set(),
+    preconnects: [],
+    fontPreloads: [],
+    highImagePreloads: [],
+    preloadTags: [],
+  };
+}
+
+let activeSSRResourceState: SSRResourceState | null = null;
+
+export function enterSSRResourceState(state: SSRResourceState): () => void {
+  const previous = activeSSRResourceState;
+  activeSSRResourceState = state;
+  return () => {
+    activeSSRResourceState = previous;
+  };
+}
+
+function escapeHeaderValue(value: unknown): string {
+  return String(value)
+    .replace(/"/g, '\\"')
+    .replace(/\r/g, ' ')
+    .replace(/\n/g, ' ');
+}
+
+function escapeHeaderHref(value: string): string {
+  return value.replace(/[<>\r\n]/g, (char) =>
+    char === '<' ? '%3C' : char === '>' ? '%3E' : ' '
+  );
+}
+
+function buildPreloadHeader(
+  href: string,
+  as: string,
+  options: ResourceOptions
+): string {
+  let header = `<${escapeHeaderHref(href)}>; rel=preload; as="${escapeHeaderValue(as)}"`;
+  if (typeof options.crossOrigin === 'string' || as === 'font') {
+    const crossOrigin =
+      typeof options.crossOrigin === 'string' ? options.crossOrigin : '';
+    header += `; crossorigin="${escapeHeaderValue(crossOrigin)}"`;
+  }
+  if (typeof options.integrity === 'string') {
+    header += `; integrity="${escapeHeaderValue(options.integrity)}"`;
+  }
+  if (typeof options.type === 'string') {
+    header += `; type="${escapeHeaderValue(options.type)}"`;
+  }
+  if (typeof options.media === 'string') {
+    header += `; media="${escapeHeaderValue(options.media)}"`;
+  }
+  if (typeof options.fetchPriority === 'string') {
+    header += `; fetchpriority="${escapeHeaderValue(options.fetchPriority)}"`;
+  }
+  if (typeof options.referrerPolicy === 'string') {
+    header += `; referrerpolicy="${escapeHeaderValue(options.referrerPolicy)}"`;
+  }
+  if (typeof options.nonce === 'string') {
+    header += `; nonce="${escapeHeaderValue(options.nonce)}"`;
+  }
+  return header;
+}
+
+function escapeHtmlAttribute(value: unknown): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function renderPreloadTag(resource: {
+  href: string;
+  as: string;
+  options: ResourceOptions;
+}): string {
+  const { href, as, options } = resource;
+  let attrs = ` rel="preload" as="${escapeHtmlAttribute(as)}"`;
+  const hasSrcSet = as === 'image' && typeof options.imageSrcSet === 'string';
+  if (!hasSrcSet) {
+    attrs += ` href="${escapeHtmlAttribute(href)}"`;
+  }
+  if (typeof options.crossOrigin === 'string' || as === 'font') {
+    const crossOrigin =
+      typeof options.crossOrigin === 'string' ? options.crossOrigin : '';
+    attrs += ` crossorigin="${escapeHtmlAttribute(crossOrigin)}"`;
+  }
+  if (typeof options.integrity === 'string') {
+    attrs += ` integrity="${escapeHtmlAttribute(options.integrity)}"`;
+  }
+  if (typeof options.type === 'string') {
+    attrs += ` type="${escapeHtmlAttribute(options.type)}"`;
+  }
+  if (typeof options.media === 'string') {
+    attrs += ` media="${escapeHtmlAttribute(options.media)}"`;
+  }
+  if (typeof options.fetchPriority === 'string') {
+    attrs += ` fetchpriority="${escapeHtmlAttribute(options.fetchPriority)}"`;
+  }
+  if (typeof options.referrerPolicy === 'string') {
+    attrs += ` referrerpolicy="${escapeHtmlAttribute(options.referrerPolicy)}"`;
+  }
+  if (typeof options.nonce === 'string') {
+    attrs += ` nonce="${escapeHtmlAttribute(options.nonce)}"`;
+  }
+  if (hasSrcSet) {
+    attrs += ` imagesrcset="${escapeHtmlAttribute(options.imageSrcSet)}"`;
+    if (typeof options.imageSizes === 'string') {
+      attrs += ` imagesizes="${escapeHtmlAttribute(options.imageSizes)}"`;
+    }
+  }
+  return `<link${attrs}/>`;
+}
+
+export function buildSSRResourceHeaders(
+  state: SSRResourceState
+): Record<string, string> {
+  const parts = [
+    ...state.preconnects,
+    ...state.fontPreloads,
+    ...state.highImagePreloads,
+  ];
+  return parts.length > 0 ? { Link: parts.join(', ') } : {};
+}
+
+export function renderSSRResourcePreloadTags(state: SSRResourceState): string {
+  return state.preloadTags.map(renderPreloadTag).join('');
+}
 
 function getOwnerDocument(): Document | null {
   return typeof document === 'undefined' ? null : document;
@@ -318,10 +458,6 @@ export function preload(href: string, options: ResourceOptions) {
     return;
   }
   const as = options.as;
-  const doc = getOwnerDocument();
-  if (!doc) {
-    return;
-  }
 
   const imageSrcSet =
     as === 'image' && typeof options.imageSrcSet === 'string'
@@ -335,6 +471,36 @@ export function preload(href: string, options: ResourceOptions) {
     return;
   }
 
+  const ssrResources = activeSSRResourceState;
+  if (ssrResources) {
+    const dedupeKey = `preload|${as}|${href}|${imageSrcSet || ''}`;
+    if (ssrResources.seen.has(dedupeKey)) {
+      return;
+    }
+    ssrResources.seen.add(dedupeKey);
+    if (ssrResources.headersMode) {
+      const header = buildPreloadHeader(href, as, options);
+      if (as === 'font') {
+        ssrResources.fontPreloads.push(header);
+        return;
+      }
+      if (
+        as === 'image' &&
+        options.fetchPriority === 'high' &&
+        imageSrcSet === null
+      ) {
+        ssrResources.highImagePreloads.push(header);
+        return;
+      }
+    }
+    ssrResources.preloadTags.push({ href, as, options });
+    return;
+  }
+
+  const doc = getOwnerDocument();
+  if (!doc) {
+    return;
+  }
   const crossOrigin = normalizeCrossOriginAs(as, options.crossOrigin);
   if (as === 'style' && hasStylesheet(doc, href)) {
     return;
