@@ -159,6 +159,11 @@ describe('React 19 upstream test synchronization', () => {
     writeUpstreamTest(
       reactRootDir,
       'react-dom',
+      'ReactDOMFizzServerEdge-test.js'
+    );
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
       'ReactDOMFizzViewTransition-test.js'
     );
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
@@ -171,6 +176,7 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom/ReactDOMFizzDeferredValue-test.ts',
       'react-dom/ReactDOMFizzForm-test.ts',
       'react-dom/ReactDOMFizzServerBrowser-test.ts',
+      'react-dom/ReactDOMFizzServerEdge-test.ts',
       'react-dom/ReactDOMFizzServerNode-test.ts',
       'react-dom/ReactDOMFizzStatic-test.ts',
       'react-dom/ReactDOMFizzStaticBrowser-test.ts',
