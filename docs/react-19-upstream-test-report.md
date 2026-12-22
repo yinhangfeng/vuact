@@ -4,8 +4,8 @@
 - 上游版本：v19.3.1
 - 上游 commit：61aa00df822d0eb76d0362eb8b6fdd3527693efe
 - 运行命令：`pnpm test:react19`
-- Vitest 执行结果：passed: 424；failed: 0；skipped: 71
-- 汇总：pass: 406；architecture-divergence: 40；fail: 0；harness-blocked: 40；excluded: 3
+- Vitest 执行结果：passed: 426；failed: 0；skipped: 71
+- 汇总：pass: 408；architecture-divergence: 40；fail: 0；harness-blocked: 40；excluded: 3
 
 > `architecture-divergence` 表示用例依赖 Fiber 调度、重放或遍历细节；Vuact 基于 Vue 递归渲染，不以复刻这些内部行为为目标。`fail` 表示公开行为仍未对齐；`harness-blocked` 表示测试环境尚不能可靠执行目标断言。
 > Vitest 执行结果只统计当前实际运行的用例；兼容性分类还包含主动跳过和未导入但需要记录的上游用例，因此两组数字的总数不同。
@@ -70,6 +70,8 @@
 | pass | `packages/react-dom/src/__tests__/ReactDOMFizzServerBrowser-test.js` | `should support nonce attribute for bootstrap scripts` | `renderToReadableStream, streaming Suspense, stream abort, reader cancellation` | `packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerBrowser-test.tsx` |  | Keep as a compatibility regression test. |
 | pass | `packages/react-dom/src/__tests__/ReactDOMFizzServerBrowser-test.js` | `supports custom abort reasons with a string` | `renderToReadableStream, streaming Suspense, stream abort, reader cancellation` | `packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerBrowser-test.tsx` |  | Keep as a compatibility regression test. |
 | pass | `packages/react-dom/src/__tests__/ReactDOMFizzServerBrowser-test.js` | `supports custom abort reasons with an Error` | `renderToReadableStream, streaming Suspense, stream abort, reader cancellation` | `packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerBrowser-test.tsx` |  | Keep as a compatibility regression test. |
+| pass | `packages/react-dom/src/__tests__/ReactDOMFizzServerEdge-test.js` | `does not try to write to the stream after it has been closed` | `renderToReadableStream edge, stream-close resource hints, large shell error recovery` | `packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerEdge-test.tsx` |  | Keep as a compatibility regression test. |
+| pass | `packages/react-dom/src/__tests__/ReactDOMFizzServerEdge-test.js` | `recoverably errors and does not add rel="expect" for large shells` | `renderToReadableStream edge, stream-close resource hints, large shell error recovery` | `packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerEdge-test.tsx` |  | Keep as a compatibility regression test. |
 | pass | `packages/react-dom/src/__tests__/ReactDOMFizzServerNode-test.js` | `emits all HTML as one unit if we wait until the end to start` | `renderToPipeableStream, Node renderToReadableStream, streaming Suspense, pipeable abort, destination stream errors` | `packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx` |  | Keep as a compatibility regression test. |
 | pass | `packages/react-dom/src/__tests__/ReactDOMFizzServerNode-test.js` | `flush fully if piping in on onShellReady` | `renderToPipeableStream, Node renderToReadableStream, streaming Suspense, pipeable abort, destination stream errors` | `packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx` |  | Keep as a compatibility regression test. |
 | pass | `packages/react-dom/src/__tests__/ReactDOMFizzServerNode-test.js` | `should be able to complete by abort when the fallback is also suspended` | `renderToPipeableStream, Node renderToReadableStream, streaming Suspense, pipeable abort, destination stream errors` | `packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServerNode-test.tsx` |  | Keep as a compatibility regression test. |
