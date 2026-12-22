@@ -80,8 +80,58 @@ describe('client hydration diagnostics', () => {
     expect(recoverable[0].error.message).toContain(
       'Text content does not match'
     );
-    expect(recoverable[0].info.componentStack).toBe('');
+    expect(recoverable[0].info.componentStack).toContain('in main');
     container.remove();
+  });
+
+  it('captures owner stack during hydration console errors', async () => {
+    const originalDev = (globalThis as any).__DEV__;
+    (globalThis as any).__DEV__ = true;
+    try {
+      const errors: string[] = [];
+      const ownerStacks: Array<string | null> = [];
+      vi.spyOn(console, 'error').mockImplementation((...args) => {
+        errors.push(args.map(String).join(' '));
+        ownerStacks.push(React.captureOwnerStack());
+      });
+      let recoverableStack = '';
+      const container = document.createElement('div');
+      container.innerHTML =
+        '<div class="parent"><main class="child">server</main></div>';
+      document.body.appendChild(container);
+      function Mismatch({ isClient }: any) {
+        return React.createElement(
+          'div',
+          { className: 'parent' },
+          React.createElement(
+            'main',
+            { className: 'child' },
+            isClient ? 'client' : 'server'
+          )
+        );
+      }
+      hydrate(container, React.createElement(Mismatch, { isClient: true }), {
+        onRecoverableError(_error: any, info: any) {
+          recoverableStack = info.componentStack;
+        },
+      });
+      await act(async () => {});
+      const consolidatedIndex = errors.findIndex((line) =>
+        line.includes(
+          "Hydration failed because the server rendered text didn't match the client."
+        )
+      );
+      expect(consolidatedIndex).toBeGreaterThanOrEqual(0);
+      expect(ownerStacks[consolidatedIndex]).toBe(
+        '\n    in main (at **)\n    in Mismatch (at **)'
+      );
+      expect(recoverableStack).toBe(
+        '\n    in main (at **)\n    in Mismatch (at **)'
+      );
+      container.remove();
+    } finally {
+      (globalThis as any).__DEV__ = originalDev;
+    }
   });
 
   it('emits consolidated text mismatch diagnosis with tree snapshot', async () => {

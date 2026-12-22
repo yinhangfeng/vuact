@@ -158,4 +158,111 @@ describe('React 19 document metadata dev warnings', () => {
       'remove the `onLoad`, `onError`, and `disabled` props, otherwise remove the `precedence` prop.'
     );
   });
+  it('warns for script, noscript and template outside main document', async () => {
+    await renderIntoDocumentRoot(
+      React.createElement('script', { src: '/sync.js' })
+    );
+    expect(messages()[0]).toContain(
+      'Cannot render a sync or defer <script> outside the main document without knowing its order. Try adding async="" or moving it into the root <head> tag.'
+    );
+    errorSpy.mockClear();
+
+    await renderIntoDocumentRoot(
+      React.createElement('script', {
+        async: true,
+        src: '/async.js',
+        onLoad: () => {},
+        onError: () => {},
+      })
+    );
+    expect(messages()[0]).toContain(
+      'Cannot render a <script> with onLoad or onError listeners outside the main document. Try removing onLoad={...} and onError={...} or moving it into the root <head> tag or somewhere in the <body>.'
+    );
+    errorSpy.mockClear();
+
+    await renderIntoDocumentRoot(
+      React.createElement('script', { async: true })
+    );
+    expect(messages()[0]).toContain(
+      'Cannot render a <script> outside the main document without `async={true}` and a non-empty `src` prop. Ensure there is a valid `src` and either make the script async or move it into the root <head> tag or somewhere in the <body>.'
+    );
+    errorSpy.mockClear();
+
+    await renderIntoDocumentRoot(
+      React.createElement('script', {
+        async: true,
+        src: '/valid.js',
+      })
+    );
+    expect(messages()).toEqual([]);
+    errorSpy.mockClear();
+
+    await renderIntoDocumentRoot(React.createElement('noscript', null, 'x'));
+    expect(messages()[0]).toContain(
+      'Cannot render <noscript> outside the main document. Try moving it into the root <head> tag.'
+    );
+    errorSpy.mockClear();
+
+    await renderIntoDocumentRoot(React.createElement('template', null));
+    expect(messages()[0]).toContain(
+      'Cannot render <template> outside the main document. Try moving it into the root <head> tag.'
+    );
+    errorSpy.mockClear();
+
+    await mountInBody(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('script', { src: '/inline.js' }),
+        React.createElement('noscript', null, 'x'),
+        React.createElement('template', null)
+      )
+    );
+    expect(messages()).toEqual([]);
+  });
+
+  it('warns for itemProp script outside main document', async () => {
+    await renderIntoDocumentRoot(
+      React.createElement('script', { itemProp: 'foo', src: '/x.js' })
+    );
+    expect(messages()[0]).toContain(
+      'Cannot render a <script> outside the main document if it has an `itemProp` prop.'
+    );
+    expect(messages()[0]).toContain(
+      'If you were intending for React to hoist this <script> remove the `itemProp` prop.'
+    );
+  });
+  it('keeps DOM refs and attributes for script, noscript and template', async () => {
+    const scriptRef = React.createRef<HTMLScriptElement>();
+    const noscriptRef = React.createRef<HTMLElement>();
+    const templateRef = React.createRef<HTMLTemplateElement>();
+    await mountInBody(
+      React.createElement(
+        'div',
+        null,
+        React.createElement('script', {
+          ref: scriptRef,
+          async: true,
+          src: '/x.js',
+          'data-test': 'script',
+        }),
+        React.createElement('noscript', {
+          ref: noscriptRef,
+          id: 'ns',
+        }),
+        React.createElement('template', {
+          ref: templateRef,
+          id: 'tpl',
+        })
+      )
+    );
+    expect(scriptRef.current).toBeInstanceOf(HTMLScriptElement);
+    expect(scriptRef.current?.getAttribute('data-test')).toBe('script');
+    expect(scriptRef.current?.getAttribute('async')).not.toBeNull();
+    expect(scriptRef.current?.getAttribute('src')).toBe('/x.js');
+    expect(noscriptRef.current).toBeInstanceOf(HTMLElement);
+    expect(noscriptRef.current?.id).toBe('ns');
+    expect(templateRef.current).toBeInstanceOf(HTMLTemplateElement);
+    expect(templateRef.current?.id).toBe('tpl');
+  });
 });

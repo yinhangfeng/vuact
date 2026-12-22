@@ -3,6 +3,21 @@ import type { VuactInternalInstance, VuactOwner } from './types';
 
 const OWNER_STACK_LIMIT = 500;
 
+let capturedOwnerStackOverride: string | null | undefined;
+
+export function withCapturedOwnerStack<T>(
+  stack: string | null,
+  fn: () => T
+): T {
+  const previous = capturedOwnerStackOverride;
+  capturedOwnerStackOverride = stack;
+  try {
+    return fn();
+  } finally {
+    capturedOwnerStackOverride = previous;
+  }
+}
+
 function getComponentName(owner: VuactOwner): string | null {
   const componentType = (owner as VuactInternalInstance).componentType;
   if (!componentType) {
@@ -14,6 +29,9 @@ function getComponentName(owner: VuactOwner): string | null {
 export function captureOwnerStack(): string | null {
   if (!__DEV__) {
     return null;
+  }
+  if (capturedOwnerStackOverride !== undefined) {
+    return capturedOwnerStackOverride;
   }
 
   const current = currentRenderingInstance;

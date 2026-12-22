@@ -29,7 +29,10 @@ import {
   clearDocumentSingletonInitialContent,
   resetDocumentSingletonState,
 } from './components/document-singletons';
-import { checkDocumentResourceSuspense } from './components/document-metadata';
+import {
+  checkDocumentResourceSuspense,
+  warnHoistableNativeElement,
+} from './components/document-metadata';
 import {
   captureHydrationSnapshot,
   captureVNodeHydrationSnapshots,
@@ -122,6 +125,7 @@ export function createRoot(
     createFragmentInstance: createDOMFragmentInstance,
     checkSuspenseResource: (vnode) =>
       checkDocumentResourceSuspense(vnode, vuactConfig),
+    validateHostElement: warnHoistableNativeElement,
     ...rawConfig,
     ...(isDocumentRootContainer && ownerDocument
       ? {

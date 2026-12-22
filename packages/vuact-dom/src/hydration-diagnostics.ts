@@ -1,7 +1,8 @@
+import { withCapturedOwnerStack } from 'vuact';
 import type { VuactRootErrorOptions } from './render';
 
 type SnapshotNode =
-  | { kind: 'text'; text: string }
+  | { kind: 'text'; text: string; owners?: string[] }
   | {
       kind: 'element';
       tag: string;
@@ -9,6 +10,7 @@ type SnapshotNode =
       children: SnapshotNode[];
       html?: string;
       rawHtml?: string;
+      owners?: string[];
     };
 
 const ATTR_PROP_NAMES: Record<string, string> = {
@@ -207,21 +209,41 @@ function getVNodeInnerHTML(props: any): string | undefined {
   return undefined;
 }
 
+function getVNodeComponentName(vnode: any): string | null {
+  const type = vnode?.type;
+  if (!type || typeof type === 'string' || typeof type === 'symbol') {
+    return null;
+  }
+  const name = type.displayName || type.name;
+  if (
+    typeof name !== 'string' ||
+    name === '' ||
+    name === 'VuactRootComponent' ||
+    name === 'VuactSyncRoot' ||
+    name.startsWith('Vuact')
+  ) {
+    return null;
+  }
+  return name;
+}
+
 function collectVNodeSnapshots(
   vnode: any,
   out: SnapshotNode[],
-  seen: WeakSet<object>
+  seen: WeakSet<object>,
+  owners: string[] = []
 ): void {
   if (vnode == null || typeof vnode === 'boolean') {
     return;
   }
+  const ownerSnapshot = owners.length > 0 ? [...owners] : undefined;
   if (typeof vnode === 'string' || typeof vnode === 'number') {
-    out.push({ kind: 'text', text: String(vnode) });
+    out.push({ kind: 'text', text: String(vnode), owners: ownerSnapshot });
     return;
   }
   if (Array.isArray(vnode)) {
     for (const child of vnode) {
-      collectVNodeSnapshots(child, out, seen);
+      collectVNodeSnapshots(child, out, seen, owners);
     }
     return;
   }
@@ -238,7 +260,11 @@ function collectVNodeSnapshots(
     return;
   }
   if (typeDesc.includes('Text') || typeDesc.includes('v-txt')) {
-    out.push({ kind: 'text', text: String(vnode.children ?? '') });
+    out.push({
+      kind: 'text',
+      text: String(vnode.children ?? ''),
+      owners: ownerSnapshot,
+    });
     return;
   }
   if (typeof type === 'string') {
@@ -252,10 +278,14 @@ function collectVNodeSnapshots(
       typeof rawChildren === 'number'
     ) {
       if (rawChildren !== '') {
-        children.push({ kind: 'text', text: String(rawChildren) });
+        children.push({
+          kind: 'text',
+          text: String(rawChildren),
+          owners: ownerSnapshot,
+        });
       }
     } else if (rawChildren != null) {
-      collectVNodeSnapshots(rawChildren, children, seen);
+      collectVNodeSnapshots(rawChildren, children, seen, owners);
     }
     out.push({
       kind: 'element',
@@ -263,20 +293,27 @@ function collectVNodeSnapshots(
       attrs: vnodePropsToAttrs(vnode.props),
       children,
       html: rawHtml,
+      owners: ownerSnapshot,
     });
     return;
   }
   if (typeDesc.includes('Fragment') || typeDesc.includes('v-fgt')) {
-    collectVNodeSnapshots(vnode.children, out, seen);
+    collectVNodeSnapshots(vnode.children, out, seen, owners);
     return;
   }
   if (typeDesc.includes('Teleport')) {
-    collectVNodeSnapshots(vnode.children, out, seen);
+    collectVNodeSnapshots(vnode.children, out, seen, owners);
     return;
   }
   // Component vnode: descend into the rendered subtree.
   if (vnode.component) {
-    collectVNodeSnapshots(vnode.component.subTree, out, seen);
+    const componentName = getVNodeComponentName(vnode);
+    collectVNodeSnapshots(
+      vnode.component.subTree,
+      out,
+      seen,
+      componentName ? [...owners, componentName] : owners
+    );
   }
 }
 
@@ -292,12 +329,13 @@ function formatPropValue(value: string | undefined): string {
 
 function reportRecoverable(
   message: string,
-  rootErrorOptions?: VuactRootErrorOptions
+  rootErrorOptions?: VuactRootErrorOptions,
+  componentStack = ''
 ): void {
   const error = new Error(message);
   if (rootErrorOptions?.onRecoverableError) {
     try {
-      rootErrorOptions.onRecoverableError(error, { componentStack: '' });
+      rootErrorOptions.onRecoverableError(error, { componentStack });
     } catch (callbackError) {
       console.error(callbackError);
     }
@@ -311,10 +349,52 @@ interface CompareState {
   kinds: Set<MismatchKind>;
   details: string[];
   treeLines: string[];
+  ownerStack?: string;
 }
 
 function recordDetail(state: CompareState, message: string): void {
   state.details.push(message);
+}
+
+function formatOwnerStack(
+  hostTag: string | undefined,
+  owners: string[] | undefined
+): string | undefined {
+  const names: string[] = [];
+  if (hostTag) {
+    names.push(hostTag);
+  }
+  if (owners) {
+    for (let index = owners.length - 1; index >= 0; index--) {
+      const owner = owners[index];
+      if (owner && owner !== names[names.length - 1]) {
+        names.push(owner);
+      }
+    }
+  }
+  if (names.length === 0) {
+    return undefined;
+  }
+  return names.map((name) => `\n    in ${name} (at **)`).join('');
+}
+
+function recordOwnerStack(
+  state: CompareState,
+  hostTag: string | undefined,
+  clientNode?: SnapshotNode | null,
+  fallbackOwners?: string[]
+): void {
+  if (state.ownerStack !== undefined) {
+    return;
+  }
+  const owners =
+    clientNode && 'owners' in clientNode && clientNode.owners
+      ? clientNode.owners
+      : fallbackOwners;
+  const stack = formatOwnerStack(hostTag, owners);
+  if (stack) {
+    state.ownerStack = stack;
+  }
 }
 
 function elementAttrsText(
@@ -532,10 +612,11 @@ function compareChildLists(
   clientChildren: SnapshotNode[],
   parentTag: string,
   state: CompareState,
-  depth: number
+  depth: number,
+  parentOwners?: string[]
 ) {
   for (const op of alignChildren(serverChildren, clientChildren)) {
-    compareNodes(op.server, op.client, parentTag, state, depth);
+    compareNodes(op.server, op.client, parentTag, state, depth, parentOwners);
   }
 }
 
@@ -544,13 +625,15 @@ function compareNodes(
   client: SnapshotNode | null,
   parentTag: string,
   state: CompareState,
-  depth: number
+  depth: number,
+  parentOwners?: string[]
 ): void {
   if (!server && !client) {
     return;
   }
   if (server && !client) {
     state.kinds.add('structure');
+    recordOwnerStack(state, parentTag, null, parentOwners);
     if (server.kind === 'element') {
       recordDetail(
         state,
@@ -575,6 +658,12 @@ function compareNodes(
   }
   if (!server && client) {
     state.kinds.add('structure');
+    recordOwnerStack(
+      state,
+      client.kind === 'element' ? client.tag : parentTag,
+      client,
+      parentOwners
+    );
     if (client.kind === 'element') {
       recordDetail(
         state,
@@ -602,6 +691,12 @@ function compareNodes(
   }
   if (server.kind !== client.kind) {
     state.kinds.add('structure');
+    recordOwnerStack(
+      state,
+      client.kind === 'element' ? client.tag : parentTag,
+      client,
+      parentOwners
+    );
     if (client.kind === 'element') {
       recordDetail(
         state,
@@ -644,6 +739,7 @@ function compareNodes(
   }
   if (server.kind === 'text' && client.kind === 'text') {
     if (server.text !== client.text) {
+      recordOwnerStack(state, parentTag, client, parentOwners);
       recordDetail(
         state,
         `Text content did not match. Server: ${JSON.stringify(
@@ -662,6 +758,7 @@ function compareNodes(
   }
   if (server.tag !== client.tag) {
     state.kinds.add('structure');
+    recordOwnerStack(state, client.tag, client, parentOwners);
     const hasMatchingServerChild = server.children.some(
       (child) => child.kind === 'element' && child.tag === client.tag
     );
@@ -694,13 +791,17 @@ function compareNodes(
   const openIndex = state.treeLines.length;
   pushTreeLine(state, depth, openLine);
   compareAttributes(server, client, state, depth);
+  if (state.mismatch && state.ownerStack === undefined) {
+    recordOwnerStack(state, client.tag, client, parentOwners);
+  }
   if (client.html === undefined) {
     compareChildLists(
       server.children,
       client.children,
       client.tag,
       state,
-      depth + 1
+      depth + 1,
+      client.owners ?? parentOwners
     );
   }
   if (state.treeLines.length === openIndex + 1 && openLine.endsWith('>')) {
@@ -808,11 +909,14 @@ export function reportHydrationMismatches(
       serverSnapshot.kind === 'element' ? `<${serverSnapshot.tag}>` : 'root';
     const errorMessage =
       "Hydration failed because the server rendered HTML didn't match the client. (Text content does not match server-rendered HTML.)";
-    console.error(buildConsolidatedMessage(state));
-    console.error(
-      `Warning: An error occurred during hydration. The server HTML was replaced with client content in ${rootName}.`
-    );
-    reportRecoverable(errorMessage, options);
+    const ownerStack = state.ownerStack ?? null;
+    withCapturedOwnerStack(ownerStack, () => {
+      console.error(buildConsolidatedMessage(state));
+      console.error(
+        `Warning: An error occurred during hydration. The server HTML was replaced with client content in ${rootName}.`
+      );
+    });
+    reportRecoverable(errorMessage, options, ownerStack ?? '');
   }
   return state.mismatch;
 }

@@ -46,6 +46,14 @@ export interface VuactConfig {
    * 供 Suspense 在提交前检查宿主资源是否仍在加载（如客户端 stylesheet resource）
    */
   checkSuspenseResource?: (vnode: any) => PromiseLike<void> | null;
+  /**
+   * dev 下校验特定原生宿主元素的放置语义（如 script/noscript/template）
+   */
+  validateHostElement?: (
+    tag: string,
+    props: Record<string, any>,
+    element: Element
+  ) => void;
 }
 
 export const globalConfig: VuactConfig = {

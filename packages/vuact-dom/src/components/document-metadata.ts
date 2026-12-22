@@ -913,6 +913,61 @@ function createMetadataComponent(tag: MetadataTag) {
   });
 }
 
+type HoistableWarningTag = 'script' | 'noscript' | 'template';
+
+export function warnHoistableNativeElement(
+  tag: string,
+  props: Record<string, any>,
+  element: Element
+) {
+  if (
+    !__DEV__ ||
+    (tag !== 'script' && tag !== 'noscript' && tag !== 'template') ||
+    !isOutsideMainDocument(element)
+  ) {
+    return;
+  }
+  if (props.itemProp != null || props.itemprop != null) {
+    if (tag === 'script') {
+      console.error(
+        `Cannot render a <${tag}> outside the main document if it has an \`itemProp\` prop. ` +
+          '`itemProp` suggests the tag belongs to an `itemScope` which can appear anywhere in the DOM. ' +
+          `If you were intending for React to hoist this <${tag}> remove the \`itemProp\` prop. ` +
+          'Otherwise, try moving this tag into the <head> or <body> of the Document.'
+      );
+    }
+    return;
+  }
+  if (tag === 'noscript' || tag === 'template') {
+    console.error(
+      `Cannot render <${tag}> outside the main document. Try moving it into the root <head> tag.`
+    );
+    return;
+  }
+  const isAsync =
+    props.async &&
+    typeof props.async !== 'function' &&
+    typeof props.async !== 'symbol';
+  if (!isAsync) {
+    console.error(
+      'Cannot render a sync or defer <script> outside the main document without knowing its order.' +
+        ' Try adding async="" or moving it into the root <head> tag.'
+    );
+  } else if (props.onLoad || props.onError) {
+    console.error(
+      'Cannot render a <script> with onLoad or onError listeners outside the main document.' +
+        ' Try removing onLoad={...} and onError={...} or moving it into the root <head> tag or' +
+        ' somewhere in the <body>.'
+    );
+  } else if (!props.src || typeof props.src !== 'string') {
+    console.error(
+      'Cannot render a <script> outside the main document without `async={true}` and a non-empty `src` prop.' +
+        ' Ensure there is a valid `src` and either make the script async or move it into the root <head> tag or' +
+        ' somewhere in the <body>.'
+    );
+  }
+}
+
 export const hoistableTitle = createMetadataComponent('title');
 export const hoistableMeta = createMetadataComponent('meta');
 export const hoistableLink = createMetadataComponent('link');
