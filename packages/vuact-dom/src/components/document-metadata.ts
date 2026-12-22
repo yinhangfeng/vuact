@@ -9,7 +9,7 @@ import {
 } from 'vue';
 import { getRootOptionsFromVueInstance, useConfig } from 'vuact';
 
-type MetadataTag = 'title' | 'meta' | 'link' | 'style';
+type MetadataTag = 'title' | 'meta' | 'link' | 'style' | 'script';
 
 interface Snapshot {
   tag: MetadataTag;
@@ -156,7 +156,15 @@ function classifySnapshot(
   const precedence = hasPrecedence ? rawAttrs.precedence : undefined;
   const hasValidHref =
     typeof rawAttrs.href === 'string' && rawAttrs.href !== '';
-  const href = typeof rawAttrs.href === 'string' ? rawAttrs.href : undefined;
+  const validSrc = typeof rawAttrs.src === 'string' && rawAttrs.src !== '';
+  const href =
+    tag === 'script'
+      ? typeof rawAttrs.src === 'string'
+        ? rawAttrs.src
+        : undefined
+      : typeof rawAttrs.href === 'string'
+        ? rawAttrs.href
+        : undefined;
   const hasValidRel = typeof rawAttrs.rel === 'string' && rawAttrs.rel !== '';
   const rel =
     typeof rawAttrs.rel === 'string' ? rawAttrs.rel.toLowerCase() : undefined;
@@ -188,6 +196,17 @@ function classifySnapshot(
     if (hasItemProp) {
       inline = true;
     } else if (hasValidHref && hasPrecedence) {
+      inline = false;
+      resource = true;
+    } else {
+      inline = true;
+    }
+  } else if (tag === 'script') {
+    const isAsync =
+      rawAttrs.async &&
+      typeof rawAttrs.async !== 'function' &&
+      typeof rawAttrs.async !== 'symbol';
+    if (!hasItemProp && isAsync && validSrc && !hasOnLoad && !hasOnError) {
       inline = false;
       resource = true;
     } else {
@@ -313,6 +332,10 @@ function warnInlineMetadataOutsideDocument(
   }
   const element = getInlineMetadataElement(instance);
   if (!element || !isOutsideMainDocument(element)) {
+    return;
+  }
+  if (snap.tag === 'script') {
+    warnHoistableNativeElement('script', snap.attrs, element);
     return;
   }
   if (snap.hasItemProp) {
@@ -467,6 +490,9 @@ function setElementContent(
   if (snap.tag === 'meta' || snap.tag === 'link') {
     return;
   }
+  if (snap.tag === 'script' && snap.resource) {
+    return;
+  }
   if (snap.innerHTML !== undefined) {
     element.innerHTML = snap.innerHTML;
   } else {
@@ -511,7 +537,7 @@ function createHoistedElement(doc: Document, snap: Snapshot) {
   if (snap.tag === 'style' && snap.resource) {
     element.setAttribute('data-href', snap.href ?? snap.attrs.href ?? '');
   }
-  if (snap.resource) {
+  if (snap.resource && snap.tag !== 'script') {
     element.setAttribute('data-precedence', snap.precedence ?? 'default');
   }
   const listeners = new Map<string, EventListener>();
@@ -604,6 +630,15 @@ function findExistingResourceElement(
         return style as HTMLElement;
       }
     }
+    return null;
+  }
+  if (snap.tag === 'script') {
+    const scripts = doc.querySelectorAll('script[async]');
+    for (const script of scripts) {
+      if (script.getAttribute('src') === snap.href) {
+        return script as HTMLElement;
+      }
+    }
   }
   return null;
 }
@@ -621,19 +656,23 @@ function ensureResourceEntry(doc: Document, snap: Snapshot): ResourceEntry {
   if (entry) {
     const head = doc.head || doc.documentElement;
     if (head && entry.element.parentNode !== head) {
-      insertResourceByPrecedence(
-        doc,
-        state,
-        entry.element,
-        snap.precedence ?? 'default'
-      );
+      if (snap.tag === 'script') {
+        head.appendChild(entry.element);
+      } else {
+        insertResourceByPrecedence(
+          doc,
+          state,
+          entry.element,
+          snap.precedence ?? 'default'
+        );
+      }
     }
     return entry;
   }
 
   const existing = findExistingResourceElement(doc, snap);
   if (existing) {
-    if (snap.resource) {
+    if (snap.resource && snap.tag !== 'script') {
       const precedence = snap.precedence ?? 'default';
       if (existing.getAttribute('data-precedence') == null) {
         existing.setAttribute('data-precedence', precedence);
@@ -663,7 +702,19 @@ function ensureResourceEntry(doc: Document, snap: Snapshot): ResourceEntry {
   };
   (element as any).__vuactListeners = listeners;
   state.resources.set(snap.key, entry);
-  insertResourceByPrecedence(doc, state, element, snap.precedence ?? 'default');
+  if (snap.tag === 'script') {
+    const head = doc.head || doc.documentElement;
+    if (head) {
+      head.appendChild(element);
+    }
+  } else {
+    insertResourceByPrecedence(
+      doc,
+      state,
+      element,
+      snap.precedence ?? 'default'
+    );
+  }
 
   if (snap.tag === 'link' && snap.href != null) {
     let resolveLoad!: () => void;
@@ -709,7 +760,9 @@ function acquireResource(doc: Document, snap: Snapshot) {
   const listeners: Map<string, EventListener> =
     (entry.element as any).__vuactListeners || new Map();
   (entry.element as any).__vuactListeners = listeners;
-  if (!entry.adopted || snap.tag === 'link') {
+  // Script resources retain their original DOM attributes once created; React
+  // does not mutate an existing script resource on re-render.
+  if (snap.tag !== 'script' && (!entry.adopted || snap.tag === 'link')) {
     updateHoistedElement(entry.element, snap, listeners, doc);
   }
   return entry;
@@ -764,6 +817,19 @@ export function checkDocumentResourceSuspense(
     }
   }
   return null;
+}
+
+function exposeElement(instance: ComponentInternalInstance, element: Element) {
+  // Let React refs attached to metadata/script components receive the actual
+  // DOM node rather than Vue's component public instance.
+  try {
+    if (!(instance as any).exposed) {
+      (instance as any).exposed = {};
+    }
+    (instance as any).exposeProxy = element;
+  } catch {
+    // exposeProxy is an internal Vue field.
+  }
 }
 
 function createMetadataComponent(tag: MetadataTag) {
@@ -837,10 +903,12 @@ function createMetadataComponent(tag: MetadataTag) {
         if (!latest.inline && __DEV__) {
           validateLinkPropsForStyleResource(latest);
         }
-        if (!document || !document.head) {
+        const doc =
+          (config as any)?.documentContainer ||
+          (typeof document !== 'undefined' ? document : null);
+        if (!doc || !doc.head) {
           return;
         }
-        const doc = document;
         if (
           registered &&
           registered.doc === doc &&
@@ -852,7 +920,9 @@ function createMetadataComponent(tag: MetadataTag) {
             (registered.element as any).__vuactListeners ||
             new Map<string, EventListener>();
           registered.listeners = listeners;
-          updateHoistedElement(registered.element, latest, listeners, doc);
+          if (latest.tag !== 'script') {
+            updateHoistedElement(registered.element, latest, listeners, doc);
+          }
           return;
         }
         cleanup();
@@ -867,13 +937,7 @@ function createMetadataComponent(tag: MetadataTag) {
           element: entry.element,
           listeners: (entry.element as any).__vuactListeners,
         };
-        // Let refs attached to metadata elements receive the actual DOM node.
-        try {
-          (instance as any).exposed = entry.element;
-          (instance as any).exposeProxy = entry.element;
-        } catch {
-          // exposeProxy is an internal Vue field.
-        }
+        exposeElement(instance, entry.element);
       }
 
       onMounted(reconcile);
@@ -905,6 +969,11 @@ function createMetadataComponent(tag: MetadataTag) {
           if (snap.innerHTML !== undefined) {
             inlineProps.innerHTML = snap.innerHTML;
           }
+          inlineProps.ref = (element: any) => {
+            if (element && element.nodeType === 1) {
+              exposeElement(instance, element);
+            }
+          };
           return h(tag, inlineProps, slots.default?.());
         }
         return null;
@@ -915,6 +984,21 @@ function createMetadataComponent(tag: MetadataTag) {
 
 type HoistableWarningTag = 'script' | 'noscript' | 'template';
 
+function isInSvgContext(element: Element): boolean {
+  let current: Element | null = element.parentElement;
+  while (current) {
+    const tag = current.tagName.toLowerCase();
+    if (tag === 'foreignobject') {
+      return false;
+    }
+    if (tag === 'svg') {
+      return true;
+    }
+    current = current.parentElement;
+  }
+  return false;
+}
+
 export function warnHoistableNativeElement(
   tag: string,
   props: Record<string, any>,
@@ -923,6 +1007,7 @@ export function warnHoistableNativeElement(
   if (
     !__DEV__ ||
     (tag !== 'script' && tag !== 'noscript' && tag !== 'template') ||
+    isInSvgContext(element) ||
     !isOutsideMainDocument(element)
   ) {
     return;
@@ -972,3 +1057,4 @@ export const hoistableTitle = createMetadataComponent('title');
 export const hoistableMeta = createMetadataComponent('meta');
 export const hoistableLink = createMetadataComponent('link');
 export const hoistableStyle = createMetadataComponent('style');
+export const hoistableScript = createMetadataComponent('script');

@@ -244,6 +244,7 @@ describe('React 19 document metadata dev warnings', () => {
           ref: scriptRef,
           async: true,
           src: '/x.js',
+          onLoad: () => {},
           'data-test': 'script',
         }),
         React.createElement('noscript', {
