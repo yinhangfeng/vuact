@@ -1,4 +1,5 @@
 import {
+  createCommentVNode,
   createVNode,
   defineComponent,
   getCurrentInstance,
@@ -87,6 +88,23 @@ const VSuspense = defineComponent({
           counter: number;
           suspended: Set<number>;
           changed: boolean;
+          staticPrerender?: boolean;
+          tempSuspended?: Set<number>;
+          errored?: Set<number>;
+          wasPending?: Set<number>;
+          pendingEntries?: Array<{
+            thenable: PromiseLike<unknown>;
+            boundaryId: number;
+            settled: boolean;
+            rejected: boolean;
+            reason?: unknown;
+          }>;
+          onError?: (
+            error: unknown,
+            errorInfo: { componentStack?: string }
+          ) => string | void;
+          signal?: AbortSignal;
+          abortedBeforeSuspend?: boolean;
         }
       | undefined;
     const ssrBoundaryId =
@@ -177,6 +195,41 @@ const VSuspense = defineComponent({
     });
 
     function onError(error: any, instance?: ComponentPublicInstance | null) {
+      if (config?.isSSR && ssrSuspenseState?.staticPrerender) {
+        if (isThenable(error)) {
+          if (ssrBoundaryId >= 0 && ssrSuspenseState.pendingEntries) {
+            if (ssrSuspenseState.signal?.aborted) {
+              ssrSuspenseState.abortedBeforeSuspend = true;
+            }
+            ssrSuspenseState.wasPending?.add(ssrBoundaryId);
+            ssrSuspenseState.pendingEntries.push({
+              thenable: error,
+              boundaryId: ssrBoundaryId,
+              settled: false,
+              rejected: false,
+            });
+            return false;
+          }
+          return;
+        }
+        if (ssrBoundaryId >= 0) {
+          const alreadyFallback =
+            ssrSuspenseState.errored?.has(ssrBoundaryId) ||
+            ssrSuspenseState.suspended.has(ssrBoundaryId) ||
+            ssrSuspenseState.tempSuspended?.has(ssrBoundaryId);
+          if (alreadyFallback) {
+            return;
+          }
+          ssrSuspenseState.errored?.add(ssrBoundaryId);
+          ssrSuspenseState.changed = true;
+          if (typeof ssrSuspenseState.onError === 'function') {
+            ssrSuspenseState.onError(error, { componentStack: '' });
+          }
+          return false;
+        }
+        return;
+      }
+
       if (!isThenable(error)) {
         return;
       }
@@ -295,6 +348,28 @@ const VSuspense = defineComponent({
     onErrorCaptured(onError);
     return () => {
       if (config?.isSSR) {
+        if (ssrSuspenseState?.staticPrerender) {
+          const id = ssrBoundaryId;
+          if (
+            id >= 0 &&
+            (ssrSuspenseState.errored?.has(id) ||
+              ssrSuspenseState.suspended.has(id) ||
+              ssrSuspenseState.tempSuspended?.has(id))
+          ) {
+            return elementToVNode(props.fallback, renderContext, config);
+          }
+          const res = slots.default?.();
+          const children =
+            Array.isArray(res) && res.length === 1 ? res[0] : res;
+          if (id >= 0 && ssrSuspenseState.wasPending?.has(id)) {
+            return [
+              createCommentVNode('$'),
+              children,
+              createCommentVNode('/$'),
+            ];
+          }
+          return children;
+        }
         if (
           ssrSuspenseState &&
           ssrBoundaryId >= 0 &&

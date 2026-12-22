@@ -132,6 +132,7 @@ export const enableUseEffectEventHook = false;
 // Enables DOM-server to stream its instruction set as data-attributes
 // (handled with an MutationObserver) instead of inline-scripts
 export const enableFizzExternalRuntime = false;
+export const enableFizzBlockingRender = false;
 
 export const alwaysThrottleRetries = true;
 
