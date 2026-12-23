@@ -22,7 +22,7 @@ Vuact 是面向 Vue 3 的 React 运行时兼容层，用 Vue 运行时模拟 Rea
 - `port-tools/`：port 生成和验收工具链，包含 `scaffold`、`codegen`、`test` 和 `shared` 共享逻辑，`port-tools/` 是 toolchain 唯一持有方。
 - `fixtures/`：工具链和测试使用的夹具包，例如 `fixtures/react-ui`。
 - `playground/`：本地实验项目，用于快速验证运行时和生态库集成。
-- `examples/`：示例站点；`scripts/build-pages-site.mjs` 会把 examples 与 `ports/*` 文档站组装到 `pages-dist/`（首页为站点列表），推送到 `main` / `next` 后经 `.github/workflows/examples-pages.yaml` 部署到 GitHub Pages。
+- `examples/`：示例站点；`ports/antd`、`ports/mui` 的 Storybook 会与 examples 一起经 `scripts/build-pages-site.mjs` 组装到 `pages-dist/`（首页为站点列表），推送到 `main` / `next` 后经 `.github/workflows/examples-pages.yaml` 部署到 GitHub Pages。
 - `test/`：根 Vitest 配置使用的测试辅助、环境初始化和 mock。
 - `docs/`：设计文档、port 生成计划、迁移说明和复杂任务审计记录。
 - `skills/`：AI skill（`vuact`、`vuact-port`）。
