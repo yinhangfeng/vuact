@@ -3,7 +3,10 @@ import { tmpdir } from 'os';
 import { join, relative } from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { REACT_18_BASELINE } from '../react-18-tests/manifest.js';
-import { REACT_19_BASELINE } from '../react-19-tests/manifest.js';
+import {
+  REACT_19_BASELINE,
+  REACT_19_SUITES,
+} from '../react-19-tests/manifest.js';
 import {
   assertReact18Commit,
   assertReact19Commit,
@@ -68,190 +71,19 @@ describe('React 19 upstream test synchronization', () => {
     const reactRootDir = createTemporaryDirectory('react-upstream');
     const stagingRoot = createTemporaryDirectory('react-staging');
 
-    writeUpstreamTest(reactRootDir, 'react-reconciler', 'ReactUse-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-reconciler',
-      'ReactAsyncActions-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-reconciler',
-      'ReactDeferredValue-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-reconciler',
-      'useEffectEvent-test.js'
-    );
-    writeUpstreamTest(reactRootDir, 'react-reconciler', 'useMemoCache-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-reconciler',
-      'ReactOwnerStacks-test.js'
-    );
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMForm-test.js');
-    writeUpstreamTest(reactRootDir, 'react-dom', 'refs-test.js');
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMBrowser-test.js');
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMActivity-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFragmentRefs-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMViewTransition-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMSingletonComponents-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFragmentRefsDocument-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMHostComponentTransitions-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactClassComponentPropResolutionFizz-test.js'
-    );
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMUseId-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactServerRendering-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzStaticNode-test.js'
-    );
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMFizzStatic-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzStaticBrowser-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzServerBrowser-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzServerNode-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzDeferredValue-test.js'
-    );
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMFizzForm-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzSuppressHydrationWarning-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzSuspenseList-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzServerEdge-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMFizzViewTransition-test.js'
-    );
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMRoot-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactServerRenderingHydration-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-dom',
-      'ReactDOMComponentTree-test.js'
-    );
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMOption-test.js');
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMSVG-test.js');
-    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMHooks-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-reconciler',
-      'ReactFragment-test.js'
-    );
-    writeUpstreamTest(reactRootDir, 'react-reconciler', 'ReactMemo-test.js');
-    writeUpstreamTest(
-      reactRootDir,
-      'react-reconciler',
-      'ReactTopLevelText-test.js'
-    );
-    writeUpstreamTest(
-      reactRootDir,
-      'react-reconciler',
-      'ReactTopLevelFragment-test.js'
-    );
+    for (const suite of REACT_19_SUITES) {
+      writeUpstreamTest(reactRootDir, suite.packageName, suite.sourceFile);
+    }
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
 
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
 
-    expect(listRelativeFiles(stagingRoot).sort()).toEqual([
-      'react-dom/ReactClassComponentPropResolutionFizz-test.ts',
-      'react-dom/ReactDOMActivity-test.ts',
-      'react-dom/ReactDOMBrowser-test.ts',
-      'react-dom/ReactDOMComponentTree-test.ts',
-      'react-dom/ReactDOMFizzDeferredValue-test.ts',
-      'react-dom/ReactDOMFizzForm-test.ts',
-      'react-dom/ReactDOMFizzServerBrowser-test.ts',
-      'react-dom/ReactDOMFizzServerEdge-test.ts',
-      'react-dom/ReactDOMFizzServerNode-test.ts',
-      'react-dom/ReactDOMFizzStatic-test.ts',
-      'react-dom/ReactDOMFizzStaticBrowser-test.ts',
-      'react-dom/ReactDOMFizzStaticNode-test.ts',
-      'react-dom/ReactDOMFizzSuppressHydrationWarning-test.ts',
-      'react-dom/ReactDOMFizzSuspenseList-test.ts',
-      'react-dom/ReactDOMFizzViewTransition-test.ts',
-      'react-dom/ReactDOMForm-test.ts',
-      'react-dom/ReactDOMFragmentRefs-test.ts',
-      'react-dom/ReactDOMFragmentRefsDocument-test.ts',
-      'react-dom/ReactDOMHooks-test.ts',
-      'react-dom/ReactDOMHostComponentTransitions-test.ts',
-      'react-dom/ReactDOMOption-test.ts',
-      'react-dom/ReactDOMRoot-test.ts',
-      'react-dom/ReactDOMSVG-test.ts',
-      'react-dom/ReactDOMSingletonComponents-test.ts',
-      'react-dom/ReactDOMUseId-test.ts',
-      'react-dom/ReactDOMViewTransition-test.ts',
-      'react-dom/ReactServerRendering-test.ts',
-      'react-dom/ReactServerRenderingHydration-test.ts',
-      'react-dom/refs-test.ts',
-      'react-reconciler/ReactAsyncActions-test.ts',
-      'react-reconciler/ReactDeferredValue-test.ts',
-      'react-reconciler/ReactFragment-test.ts',
-      'react-reconciler/ReactMemo-test.ts',
-      'react-reconciler/ReactOwnerStacks-test.ts',
-      'react-reconciler/ReactTopLevelFragment-test.ts',
-      'react-reconciler/ReactTopLevelText-test.ts',
-      'react-reconciler/ReactUse-test.ts',
-      'react-reconciler/useEffectEvent-test.ts',
-      'react-reconciler/useMemoCache-test.ts',
-    ]);
+    expect(listRelativeFiles(stagingRoot).sort()).toEqual(
+      REACT_19_SUITES.map(
+        (suite) =>
+          `${suite.packageName}/${suite.sourceFile.replace(/\.js$/, '.ts')}`
+      ).sort()
+    );
     expect(existsSync(join(stagingRoot, 'react-dom/Unsupported-test.ts'))).toBe(
       false
     );
