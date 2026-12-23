@@ -1077,6 +1077,106 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseList-test.tsx',
     capabilities: ['SuspenseList reveal ordering'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzServer-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServer-test.tsx',
+    capabilities: [
+      'Fizz server rendering',
+      'renderToPipeableStream',
+      'error escaping',
+      'inline script escaping',
+    ],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFizzShellHydration-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzShellHydration-test.tsx',
+    capabilities: [
+      'Fizz shell hydration',
+      'client render fallback',
+      'hydration errors',
+    ],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMSuspensePlaceholder-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSuspensePlaceholder-test.tsx',
+    capabilities: ['Suspense placeholder fallback'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactEventIndependence-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactEventIndependence-test.tsx',
+    capabilities: ['event handler independence'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactConfigurableErrorLogging-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactConfigurableErrorLogging-test.tsx',
+    capabilities: ['configurable error logging'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactFlushSync-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFlushSync-test.tsx',
+    capabilities: ['flushSync'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactSuspenseEffectsSemanticsDOM-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseEffectsSemanticsDOM-test.tsx',
+    capabilities: ['Suspense DOM effects semantics'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactSuspenseWithNoopRenderer-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseWithNoopRenderer-test.tsx',
+    capabilities: ['Suspense noop renderer'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'Activity-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/Activity-test.tsx',
+    capabilities: ['Activity visibility', 'hidden effects'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ActivityLegacySuspense-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivityLegacySuspense-test.tsx',
+    capabilities: ['Activity legacy Suspense'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ActivityStrictMode-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivityStrictMode-test.tsx',
+    capabilities: ['Activity StrictMode'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ActivitySuspense-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivitySuspense-test.tsx',
+    capabilities: ['Activity Suspense'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'useSyncExternalStore-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/useSyncExternalStore-test.tsx',
+    capabilities: ['useSyncExternalStore'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -2011,6 +2111,94 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseList-test.tsx',
     capability: 'SuspenseList reveal ordering',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMFizzServer-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServer-test.tsx',
+    capability:
+      'Fizz server rendering, renderToPipeableStream, error escaping, inline script escaping',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMFizzShellHydration-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzShellHydration-test.tsx',
+    capability:
+      'Fizz shell hydration, client render fallback, hydration errors',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMSuspensePlaceholder-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSuspensePlaceholder-test.tsx',
+    capability: 'Suspense placeholder fallback',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactEventIndependence-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactEventIndependence-test.tsx',
+    capability: 'event handler independence',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactConfigurableErrorLogging-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactConfigurableErrorLogging-test.tsx',
+    capability: 'configurable error logging',
+  },
+  {
+    upstream: 'packages/react-reconciler/src/__tests__/ReactFlushSync-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFlushSync-test.tsx',
+    capability: 'flushSync',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactSuspenseEffectsSemanticsDOM-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseEffectsSemanticsDOM-test.tsx',
+    capability: 'Suspense DOM effects semantics',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactSuspenseWithNoopRenderer-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseWithNoopRenderer-test.tsx',
+    capability: 'Suspense noop renderer',
+  },
+  {
+    upstream: 'packages/react-reconciler/src/__tests__/Activity-test.js',
+    local: 'packages/vuact/src/__tests__/react-reconciler-19/Activity-test.tsx',
+    capability: 'Activity visibility, hidden effects',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ActivityLegacySuspense-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivityLegacySuspense-test.tsx',
+    capability: 'Activity legacy Suspense',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ActivityStrictMode-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivityStrictMode-test.tsx',
+    capability: 'Activity StrictMode',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ActivitySuspense-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivitySuspense-test.tsx',
+    capability: 'Activity Suspense',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/useSyncExternalStore-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/useSyncExternalStore-test.tsx',
+    capability: 'useSyncExternalStore',
   },
 ]);
 
@@ -3657,6 +3845,402 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
     ],
     reason:
       'SuspenseList 的 revealOrder、tail 折叠与两阶段渐进渲染依赖 Fiber SuspenseList 状态机；Vuact 仅保留基础占位兼容，不模拟列表调度。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzServer-test.tsx',
+    caseNames: [
+      'can opt a component into browser-only rendering',
+      'can opt a component into browser-only rendering after streaming the fallback',
+      'supports omitted and direct string browser reasons',
+      'supports any value returned by a browser reason initializer',
+      'initializes a shared browser reason at each use site',
+      'uses a fallback if a browser reason initializer throws',
+      'errors if browser-only content is rendered outside Suspense',
+      'can abort all pending boundaries into browser-only rendering',
+      'errors if aborted with browser() before the shell completes',
+      'reports nested browser bailouts if aborting fatals the shell',
+      'uses a fallback if a browser reason initializer throws during abort',
+      'reports the browser value if it is thrown instead of passed to use',
+      'does not reserve the "" user error digest for browser rendering',
+      'does not reserve the "BROWSER" user error digest for browser rendering',
+      'should asynchronously load a lazy component',
+      '#23331: does not warn about hydration mismatches if something suspended in an earlier sibling',
+      'should support nonce for bootstrap and runtime scripts',
+      'should not automatically add nonce to rendered scripts',
+      'should client render a boundary if a lazy component rejects',
+      'should have special stacks if Suspense fallback',
+      'should asynchronously load a lazy element',
+      'should client render a boundary if a lazy element rejects',
+      'Errors in boundaries should be sent to the client and reported on client render - Error before flushing',
+      'Errors in boundaries should be sent to the client and reported on client render - Error after flushing',
+      'should asynchronously load the suspense boundary',
+      'waits for pending content to come in from the server and then hydrates it',
+      'handles an error on the client if the server ends up erroring',
+      'shows inserted items before pending in a SuspenseList as fallbacks while hydrating',
+      'client renders a boundary if it does not resolve before aborting',
+      'should allow for two containers to be written to the same document',
+      'can resolve async content in esoteric parents',
+      'can resolve async content in table parents',
+      'can stream into an SVG container',
+      'should include a component stack across suspended boundaries',
+      'should can suspend in a class component with legacy context',
+      'should resume the context from where it left off',
+      'should recover the outer context when an error happens inside a provider',
+      'client renders a boundary if it errors before finishing the fallback',
+      'should be able to abort the fallback if the main content finishes first',
+      'calls getServerSnapshot instead of getSnapshot',
+      'calls getServerSnapshot instead of getSnapshot (with selector and isEqual)',
+      'errors during hydration in the shell force a client render at the root, and during the client render it recovers',
+      'can hydrate uSES in StrictMode with different client and server snapshot (sync)',
+      'can hydrate uSES in StrictMode with different client and server snapshot (concurrent)',
+      'errors during hydration force a client render at the nearest Suspense boundary, and during the client render it recovers',
+      'errors during hydration force a client render at the nearest Suspense boundary, and during the client render it fails again',
+      'does not recreate the fallback if server errors and hydration suspends',
+      'does not recreate the fallback if server errors and hydration suspends and root receives a transition',
+      'recreates the fallback if server errors and hydration suspends but client receives new props',
+      'errors during hydration force a client render at the nearest Suspense boundary, and during the client render it recovers, then a deeper child suspends',
+      'logs regular (non-hydration) errors when the UI recovers',
+      'logs multiple hydration errors in the same render',
+      'supports iterable',
+      'supports async generator component',
+      'supports async iterable children',
+      'supports bigint',
+      'Supports custom abort reasons with a string',
+      'Supports custom abort reasons with an Error',
+      'uses a rejection reason from a lazy component before the abort finishes',
+      'warns in dev if you access digest from errorInfo in onRecoverableError',
+      'takes an importMap option which emits an "importmap" script in the head',
+      'applies the nonce option to the importmap script',
+      'can render custom elements with children on ther server',
+      'does not try to write to the stream after it has been closed',
+      'provides headers after initial work if onHeaders option used',
+      'omits images from preload headers if they contain srcset and sizes',
+      'preserves referrerPolicy for image preload headers',
+      'emits nothing for headers if you pipe before work begins',
+      'stops accumulating new headers once the maxHeadersLength limit is satisifed',
+      'logs an error if onHeaders throws but continues the render',
+      'accounts for the length of the interstitial between links when computing the headers length',
+      'escapes such that attributes cannot be masked',
+      'accepts an integrity property for bootstrapScripts and bootstrapModules',
+      'accepts a crossOrigin property for bootstrapScripts and bootstrapModules',
+      'the "S" in "</?[Ss]cript" strings are replaced with unicode escaped lowercase s or S depending on case, preserving case sensitivity of nearby characters',
+      'escapes </[sS]cirpt> in inline scripts',
+      'supports option to load runtime as an external script',
+      'does not send script tags for SSR instructions when using the external runtime',
+      'does (unfortunately) send the external runtime for static pages',
+      '#24384: Suspending should halt hydration warnings and not emit any if hydration completes successfully after unsuspending',
+      '#24384: Suspending should halt hydration warnings but still emit hydration warnings after unsuspending if mismatches are genuine',
+      'only warns once on hydration mismatch while within a suspense boundary',
+      'supresses hydration warnings when an error occurs within a Suspense boundary',
+      'does not log for errors after the first hydration error',
+      'does not log for errors after a preceding fiber suspends',
+      '(outdated behavior) suspending after erroring will cause errors previously queued to be silenced until the boundary resolves',
+      '#24578 Hydration errors caused by a suspending component should not become recoverable when nested in an ancestor Suspense that is showing primary content',
+      'hydration warnings for mismatched text with multiple text nodes caused by suspending should be suppressed',
+      'can emit the preamble even if the head renders asynchronously',
+      'holds back body and html closing tags (the postamble) until all pending tasks are completed',
+      'only includes separators between adjacent text nodes',
+      'does not insert text separators even when adjacent text is in a delayed segment',
+      'works with multiple adjacent segments',
+      'works when some segments are flushed and others are patched',
+      'does not prepend a text separators if the segment follows a non-Text Node',
+      'does not prepend a text separators if the segments first emission is a non-Text Node',
+      'should not insert separators for text inside Suspense boundaries even if they would otherwise be considered text-embedded',
+      '(only) includes extraneous text separators in segments that complete before flushing, followed by nothing or a non-Text node',
+      'should accept a single string child',
+      'should accept a single number child',
+      'should accept a single bigint child',
+      'should accept children array of length 1 containing a string',
+      'should warn in dev when given an array of length 2 or more',
+      'should warn in dev if you pass a React Component as a child to <title>',
+      'should warn in dev if you pass an object that does not implement toString as a child to <title>',
+      'basic use(promise)',
+      'basic use(context)',
+      'use(promise) in multiple components',
+      'using a rejected promise will throw',
+      'promise as node',
+      'recursive Usable as node',
+      'should correctly handle different promises in React.use() across lazy components',
+      'useActionState hydrates without a mismatch',
+      "useActionState hydrates without a mismatch if there's a render phase update",
+      'can server render a component with useEffectEvent',
+      'does not guarantee useEffectEvent return values during server rendering are distinct',
+      'a transition that flows into a dehydrated boundary should not suspend if the boundary is showing a fallback',
+      'can resume a prerender that was aborted',
+      'can abort synchronously during render',
+      'reports an in-flight root task after another root task fatals while aborting',
+      'reports an in-flight browser bailout after another root task fatals while aborting',
+      'reports a root task before rendering a suspended child returned after aborting',
+      'reports a root task that suspends directly after aborting during render',
+      'can abort during render in a lazy initializer for a component',
+      'can abort during render in a lazy initializer for an element',
+      'can abort during a synchronous thenable resolution',
+      'can support throwing after aborting during a render',
+      'can get the component owner stacks during rendering in dev',
+      'can get the component owner stacks for onError in dev',
+      'can recover from very deep trees to avoid stack overflow',
+      'can recover from very deep trees during resume to avoid stack overflow',
+      'client renders incomplete Suspense boundaries when the document is no longer loading when hydration begins',
+      'client renders incomplete Suspense boundaries when the document stops loading during hydration',
+      'can suspend inside the <head /> tag',
+      'can render Suspense before, after, and around <html>',
+      'can render Suspense before, after, and around <body>',
+      'can render Suspense before, after, and around <head>',
+      'will render fallback Document when erroring a boundary above the body and recover on the client',
+      'will hoist resources and hositables from a primary tree into the <head> of a client rendered fallback',
+      'will attempt to render the preamble inline to allow rendering before a later abort in the same task',
+      'Will wait to flush Document chunks until all boundaries which might contain a preamble are errored or resolved',
+      'Can render a fallback <head> alongside a non-fallback body',
+      'Can render a fallback <body> alongside a non-fallback head',
+      'Can render a <head> outside of a containing <html>',
+      'can render preamble tags in deeply nested indirect component trees',
+      'will flush the preamble as soon as a complete preamble is available',
+      'will clean up the head when a hydration mismatch causes a boundary to recover on the client',
+      'can render styles with nonce',
+      "shouldn't render styles with mismatched nonce",
+      "should render styles without nonce when render call doesn't receive nonce",
+      'should render styles without nonce when render call receives a string nonce dedicated to scripts',
+      'should allow for different script and style nonces',
+      'should not error when discarding deeply nested Suspense boundaries in a parent fallback partially complete before the parent boundary resolves',
+      'should not error when discarding deeply nested Suspense boundaries in a parent fallback partially complete before the parent boundary resolves with empty segments',
+      'should be able to Suspend after aborting in the same component without hanging the render',
+      'not error when a suspended fallback segment directly inside another Suspense is abandoned',
+      'outlines deferred Suspense boundaries',
+      'outlines boundaries based on UTF-8 byte size, not code unit count',
+      'useId is consistent for siblings when component suspends with nested lazy',
+    ],
+    reason:
+      'Fizz 流式 SSR、脚本转义和 hydration 恢复用例依赖 React Fizz shell/streaming 内部重试与 DOM 水合细节；Vuact 仅覆盖基础服务端输出与错误路径。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzShellHydration-test.tsx',
+    caseNames: [
+      'suspending in the shell during hydration',
+      'updating the root while the shell is suspended forces a client render',
+      'recovers from a large component stack during SSR',
+      'client renders when an error is thrown in an error boundary',
+      'client renders when a client error is thrown in an error boundary',
+      'client renders when a hydration pass error is thrown in an error boundary',
+      'handles suspending while recovering from a hydration error (in the shell, no Suspense boundary)',
+      'does not corrupt hooks during hydration when conditional use suspends after a cascading update (#33580)',
+      'preserves hooks when suspension happens before the first tracked hook',
+    ],
+    reason:
+      'shell hydration 失败后的 client render/retry 时序依赖 React 水合调度与 error boundary 重放；Vue 客户端渲染路径不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSuspensePlaceholder-test.tsx',
+    caseNames: [
+      'hides and unhides timed out DOM elements in legacy roots',
+      'hides and unhides timed out text nodes',
+      'in legacy roots, re-hides children if their display is updated but the boundary is still showing the fallback',
+    ],
+    reason:
+      '旧版 Suspense placeholder 的 fallback 展示/隐藏时序依赖 Fiber legacy 模式占位状态；Vuact 占位语义不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactEventIndependence-test.tsx',
+    caseNames: ['does not when event fired on unmounted tree'],
+    reason:
+      '事件独立性依赖 React 合成事件优先级与 root 调度；Vue 使用自身 DOM 事件绑定，仅覆盖基础事件路径。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactConfigurableErrorLogging-test.tsx',
+    caseNames: [
+      'should log errors that occur during the begin phase',
+      'should log errors that occur during the commit phase',
+      'should ignore errors thrown in log method to prevent cycle',
+    ],
+    reason: '可配置错误日志的节流/聚合依赖 React 内部错误日志生命周期。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFlushSync-test.tsx',
+    caseNames: [
+      'changes priority of updates in useEffect',
+      'supports nested flushSync with startTransition',
+      'does not flush passive effects synchronously after render in legacy mode',
+      'flushes pending passive effects before scope is called in legacy mode',
+      'does not flush pending passive effects',
+      'completely exhausts synchronous work queue even if something throws',
+    ],
+    reason:
+      'flushSync 的同步 lane 与 passive effects 刷新顺序基于 Fiber 调度；Vuact 渲染器同步调度行为不同。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseEffectsSemanticsDOM-test.tsx',
+    caseNames: [
+      'does not destroy ref cleanup twice when hidden child is removed',
+      'does not call componentWillUnmount twice when hidden child is removed',
+      'does not destroy layout effects twice when parent suspense is removed',
+      'does not destroy ref cleanup twice when parent suspense is removed',
+      'does not call componentWillUnmount twice when parent suspense is removed',
+      'regression: unmount hidden tree, in legacy mode',
+      'does not call cleanup effects twice after a bailout',
+    ],
+    reason:
+      'Suspense 子树 effect commit/uncommit 顺序依赖 Fiber Suspense 删除与重试语义。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseWithNoopRenderer-test.tsx',
+    caseNames: [
+      "does not restart if there's a ping during initial render",
+      'suspends rendering and continues later',
+      'suspends siblings and later recovers each independently',
+      'when something suspends, unwinds immediately without rendering siblings',
+      'retries on error',
+      'retries on error after falling back to a placeholder',
+      'can update at a higher priority while in a suspended state',
+      'keeps working on lower priority work after being pinged',
+      'tries rendering a lower priority pending update even if a higher priority one suspends',
+      'tries each subsequent level after suspending',
+      'switches to an inner fallback after suspending for a while',
+      'renders an Suspense boundary synchronously',
+      'suspending inside an expired expiration boundary will bubble to the next one',
+      'resolves successfully even if fallback render is pending',
+      'in legacy mode, errors when an update suspends without a Suspense boundary during a sync update',
+      'a Suspense component correctly handles more than one suspended child',
+      'can resume rendering earlier than a timeout',
+      'starts working on an update even if its priority falls between two suspended levels',
+      'a suspended update that expires',
+      'times out immediately',
+      'times out immediately when Suspense is in legacy mode',
+      'does not re-render siblings in loose mode',
+      'suspends inside constructor',
+      'does not infinite loop if fallback contains lifecycle method',
+      'hides/unhides suspended children before layout effects fire (mutation)',
+      'handles errors in the return path of a component that suspends',
+      'does not call lifecycles of a suspended component',
+      'does not call lifecycles of a suspended component (hooks)',
+      'does not suspends if a fallback has been shown for a long time',
+      'throttles content from appearing if a fallback was shown recently',
+      'throttles content from appearing if a fallback was filled in recently',
+      'does not warn about wrong Suspense priority if no new fallbacks are shown',
+      'normal priority updates suspending do not warn for class components',
+      'normal priority updates suspending do not warn for functional components',
+      'shows the parent fallback if the inner fallback should be avoided',
+      'does not show the parent fallback if the inner fallback is not defined',
+      'favors showing the inner fallback for nested top level avoided fallback',
+      'keeps showing an avoided parent fallback if it is already showing',
+      'keeps showing an undefined fallback if it is already showing',
+      'top level render',
+      'hooks',
+      'classes',
+      'do not show placeholder when updating an avoided boundary with startTransition',
+      'do not show placeholder when mounting an avoided boundary with startTransition',
+      'regression test: resets current "debug phase" after suspending',
+      'should not render hidden content while suspended on higher pri',
+      'should be able to unblock higher pri content before suspended hidden',
+      'multiple updates originating inside a Suspense boundary at different priority levels are not dropped',
+      'fallback component can update itself even after a high pri update to the primary tree suspends',
+      'regression: primary fragment fiber is not always part of setState return path',
+      'regression: primary fragment fiber is not always part of setState return path (another case)',
+      'after showing fallback, should not flip back to primary content until the update that suspended finishes',
+      'a high pri update can unhide a boundary that suspended at a different level',
+      'regression: ping at high priority causes update to be dropped',
+      'does not get stuck in pending state with render phase updates',
+      'retries have lower priority than normal updates',
+      'should fire effect clean-up when deleting suspended tree',
+      'should fire effect clean-up when deleting suspended tree (legacy)',
+      'regression test: pinging synchronously within the render phase does not unwind the stack',
+      'recurring updates in siblings should not block expensive content in suspense boundary from committing',
+    ],
+    reason:
+      'noop rendererSuspense 用例断言 Fiber 调度日志、hook replay、优先级与超时切换；Vuact noop renderer 基于 Vue 调度。',
+  },
+  {
+    local: 'packages/vuact/src/__tests__/react-reconciler-19/Activity-test.tsx',
+    caseNames: [
+      'unstable-defer-without-hiding should never toggle the visibility of its children',
+      'does not defer in legacy mode',
+      'does defer in concurrent mode',
+      'mounts without layout effects when hidden',
+      'mounts/unmounts layout effects when visibility changes (starting visible)',
+      'nested offscreen does not call componentWillUnmount when hidden',
+      'mounts/unmounts layout effects when visibility changes (starting hidden)',
+      'hides children of offscreen after layout effects are destroyed',
+      'hides new insertions into an already hidden tree',
+      'hides updated nodes inside an already hidden tree',
+      'revealing a hidden tree at high priority does not cause tearing',
+      'regression: Activity instance is sometimes null during setState',
+      'class component setState callbacks do not fire until tree is visible',
+      'does not call componentDidUpdate when reappearing a hidden class component',
+      'when reusing old components (hidden -> visible), layout effects fire with same timing as if it were brand new',
+      'when reusing old components (hidden -> visible), layout effects fire with same timing as if it were brand new (includes setState callback)',
+      'defer passive effects when prerendering a new Activity tree',
+      'do not defer passive effects when prerendering a new LegacyHidden tree',
+      'passive effects are connected and disconnected when the visibility changes',
+      "don't defer passive effects when prerendering in a tree whose effects are already connected",
+      'does not mount effects when prerendering a nested Activity boundary',
+      'reveal an outer Activity boundary without revealing an inner one',
+      'reveal an inner Activity boundary without revealing an outer one on the same host child',
+      'reveal an inner Suspense boundary without revealing an outer Activity on the same host child',
+      'insertion effects are not disconnected when the visibility changes',
+      'getSnapshotBeforeUpdate does not run in hidden trees',
+    ],
+    reason:
+      'Activity 隐藏/显示、effect 时序和更新保留依赖 Fiber Activity 状态机；Vuact 采用可见性与 effect 近似实现。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivityLegacySuspense-test.tsx',
+    caseNames: [
+      'basic example of suspending inside hidden tree',
+      'LegacyHidden does not handle suspense',
+      'Regression: Suspending on hide should not infinite loop.',
+      "suspending inside currently hidden tree that's switching to visible",
+      "suspending inside currently visible tree that's switching to hidden",
+      'updates at multiple priorities that suspend inside hidden tree',
+      'detect updates to a hidden tree during a concurrent event',
+    ],
+    reason:
+      'Activity 与旧版 Suspense 组合的显示/隐藏时序依赖 Fiber Activity 与 legacy Suspense 状态机。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivityStrictMode-test.tsx',
+    caseNames: [
+      'should trigger strict effects when offscreen is visible',
+      'should not trigger strict effects when offscreen is hidden',
+      'should double invoke effects on unsuspended child',
+      'should double invoke effects on newly inserted children while Activity becomes visible',
+    ],
+    reason:
+      'Activity 在 StrictMode 下的 effect 重放与隐藏子树行为依赖 Fiber 双调用/Activity 语义。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ActivitySuspense-test.tsx',
+    caseNames: [
+      'basic example of suspending inside hidden tree',
+      'LegacyHidden does not handle suspense',
+      'Regression: Suspending on hide should not infinite loop.',
+      "suspending inside currently hidden tree that's switching to visible",
+      "suspending inside currently visible tree that's switching to hidden",
+      'updates at multiple priorities that suspend inside hidden tree',
+      'detect updates to a hidden tree during a concurrent event',
+    ],
+    reason:
+      'Activity 与 Suspense 边界的打断/恢复和 effect 顺序依赖 Fiber Suspense 调度。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/useSyncExternalStore-test.tsx',
+    caseNames: [
+      'detects interleaved mutations during a concurrent read before layout effects fire',
+      'regression: suspending in shell after synchronously patching up store mutation',
+      'detects store mutations that happened while an Activity subtree was hidden, even if the subtree bails out of rendering when revealed',
+      'regression: does not infinite loop for only changing store reference in render',
+    ],
+    reason:
+      '并发读取期间的 store mutation、tearing 与 Activity 隐藏快照语义依赖 React 并发渲染及 layout effect 交错时序。',
   },
 ]);
 
