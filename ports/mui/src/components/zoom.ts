@@ -1,6 +1,12 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { Zoom as ReactZoom } from '@mui/material';
 
-export const Zoom: DefineComponent<any, any> = r2v(ReactZoom);
+export const Zoom = r2v(ReactZoom, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+      unwrapSingle: true,
+    },
+  },
+});

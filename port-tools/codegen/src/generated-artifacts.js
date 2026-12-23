@@ -58,6 +58,31 @@ function toCaseKey(value) {
     .toLowerCase();
 }
 
+function getSmokePropsJsx(component) {
+  return component.smoke?.props
+    ? `{...(${component.smoke.props} as any)}`
+    : '{...({} as any)}';
+}
+
+function getSmokePropsObjectEntries(component) {
+  return component.smoke?.props ? `...(${component.smoke.props} as any),` : '';
+}
+
+function getSmokeChildren(component) {
+  return component.smoke?.children ?? '';
+}
+
+function renderGeneratedComponent(component, propsSpread, children = '') {
+  const tag = `portExports.${component.name}`;
+  let result = children
+    ? `<${tag} ${propsSpread}>${children}</${tag}>`
+    : `<${tag} ${propsSpread} />`;
+  for (const wrapper of [...(component.smoke?.wrap ?? [])].reverse()) {
+    result = `<portExports.${wrapper}>${result}</portExports.${wrapper}>`;
+  }
+  return result;
+}
+
 async function replaceGeneratedStory(filePath, source) {
   await rm(filePath.replace(/\.stories\.tsx$/, '.stories.ts'), {
     force: true,
@@ -124,6 +149,7 @@ export function createCaseManifest({
       return {
         name: spec.componentName,
         configSource: spec.configSource ?? 'none',
+        ...(spec.smoke ? { smoke: spec.smoke } : {}),
         cases,
       };
     }),
@@ -204,12 +230,42 @@ function getInteractionStories(component) {
       if (item.kind === 'model') {
         // 布尔受控 prop（如 open）必须用布尔值驱动组件，避免 overlay 类组件
         // 收到字符串 'before:xxx' 这种 truthy 值后初始就被打开，遮挡触发器。
+        const overrideModelValues = component.smoke?.modelValues?.[item.name];
+        const overrideModelExpression =
+          component.smoke?.modelExpressions?.[item.name];
         const isBooleanProp = item.name === 'open';
-        const initialState = isBooleanProp ? 'false' : `'before:${item.name}'`;
-        const updatedState = isBooleanProp ? 'true' : `'after:${item.name}'`;
-        const stateText = isBooleanProp
-          ? `value.value ? 'after:${item.name}' : 'before:${item.name}'`
-          : 'value.value';
+        const initialState = overrideModelExpression
+          ? overrideModelExpression.initial
+          : overrideModelValues
+            ? JSON.stringify(overrideModelValues[0])
+            : isBooleanProp
+              ? 'false'
+              : `'before:${item.name}'`;
+        const updatedState = overrideModelExpression
+          ? overrideModelExpression.updated
+          : overrideModelValues
+            ? JSON.stringify(overrideModelValues[1])
+            : isBooleanProp
+              ? 'true'
+              : `'after:${item.name}'`;
+        const stateText = overrideModelExpression
+          ? (overrideModelExpression.stateText ?? 'String(value.value)')
+          : overrideModelValues
+            ? 'String(value.value)'
+            : isBooleanProp
+              ? `value.value ? 'after:${item.name}' : 'before:${item.name}'`
+              : 'value.value';
+        const expectedText = overrideModelExpression
+          ? overrideModelExpression.expectedText
+          : overrideModelValues
+            ? String(overrideModelValues[1])
+            : `after:${item.name}`;
+        const generatedComponent = renderGeneratedComponent(
+          component,
+          '{...(componentProps as any)}',
+          getSmokeChildren(component)
+        );
+        const refCall = overrideModelValues ? 'ref<any>' : 'ref';
         return {
           ...item,
           storyName,
@@ -218,13 +274,14 @@ function getInteractionStories(component) {
           caseKey,
           stateTestId,
           triggerTestId,
-          expectedText: `after:${item.name}`,
+          expectedText,
           source: `export const ${storyName} = {
   render: () => ({
     setup() {
-      const value = ref(${initialState});
+      const value = ${refCall}(${initialState});
       return () => {
         const componentProps = {
+          ${getSmokePropsObjectEntries(component)}
           ${JSON.stringify(item.name)}: value.value,
         };
         return (
@@ -239,7 +296,7 @@ function getInteractionStories(component) {
               update ${item.name}
             </button>
             <output data-testid="${stateTestId}">{${stateText}}</output>
-            <portExports.${component.name} {...(componentProps as any)} />
+            ${generatedComponent}
           </section>
         );
       };
@@ -251,6 +308,11 @@ function getInteractionStories(component) {
       }
 
       if (item.kind === 'event') {
+        const eventComponent = renderGeneratedComponent(
+          component,
+          '{...(props as any)}',
+          getSmokeChildren(component)
+        );
         return {
           ...item,
           storyName,
@@ -265,6 +327,7 @@ function getInteractionStories(component) {
     setup() {
       const count = ref(0);
       const props = {
+        ${getSmokePropsObjectEntries(component)}
         ${JSON.stringify(item.name)}: (..._args: unknown[]) => {
           count.value += 1;
         },
@@ -281,7 +344,7 @@ function getInteractionStories(component) {
             trigger ${item.name}
           </button>
           <output data-testid="${stateTestId}">{String(count.value)}</output>
-          <portExports.${component.name} {...(props as any)} />
+          ${eventComponent}
         </section>
       );
     },
@@ -292,6 +355,8 @@ function getInteractionStories(component) {
       }
 
       if (item.kind === 'slot') {
+        const slotTag = `portExports.${component.name}`;
+        const slotPropsSpread = getSmokePropsJsx(component);
         return {
           ...item,
           storyName,
@@ -315,7 +380,7 @@ function getInteractionStories(component) {
           <output data-testid="${stateTestId}">
             ${`slot:${item.name}`}
           </output>
-          <portExports.${component.name} {...({} as any)}>{slots}</portExports.${component.name}>
+          <${slotTag} ${slotPropsSpread}>{slots}</${slotTag}>
         </section>
       );
     },
@@ -326,6 +391,11 @@ function getInteractionStories(component) {
       }
 
       const directExportName = String(item.exportName ?? '').replace(/\./g, '');
+      const namespaceComponent = renderGeneratedComponent(
+        component,
+        getSmokePropsJsx(component),
+        getSmokeChildren(component)
+      );
       return {
         ...item,
         storyName,
@@ -346,7 +416,7 @@ function getInteractionStories(component) {
           <output data-testid="${stateTestId}">
             {String(namespaceValue === directValue)}
           </output>
-          <portExports.${component.name} {...({} as any)} />
+          ${namespaceComponent}
         </section>
       );
     },
@@ -364,18 +434,29 @@ function createGeneratedStory(component) {
   )
     ? `import { ref } from 'vue';`
     : '';
+  const smokeExtraImport = component.smoke?.imports
+    ? `${component.smoke.imports}\n`
+    : '';
+  const smokeComponent = renderGeneratedComponent(
+    component,
+    getSmokePropsJsx(component),
+    getSmokeChildren(component)
+  );
 
-  return `${imports ? `${imports}\n` : ''}import * as portExports from '../../src';
+  return `${imports ? `${imports}\n` : ''}${smokeExtraImport}import type { Meta } from '@storybook/vue3-vite';
+import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/${component.name}',
   component: portExports.${component.name},
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => <portExports.${component.name} {...({} as any)} />;
+      return () => ${smokeComponent};
     },
   }),
 };
@@ -385,9 +466,13 @@ ${interactionStories.map((item) => item.source).join('\n')}
 }
 
 function createReviewStory(reviewCase) {
-  return `export default {
+  return `import type { Meta } from '@storybook/vue3-vite';
+
+const meta: Meta = {
   title: 'Generated/Review/${reviewCase.componentName}',
 };
+
+export default meta;
 
 export const NeedsReview = {
   render: () => ({

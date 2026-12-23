@@ -32,6 +32,11 @@ export default {
       action: { elementProp: true, transformVNode: true },
     },
   },
+  AvatarGroup: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
   App: {
     slotsTransformConfig: {
       default: { transformVNode: true },
@@ -107,6 +112,17 @@ export default {
     },
   },
   DatePicker: {
+    smoke: {
+      imports: `import dayjs from 'dayjs';`,
+      modelExpressions: {
+        modelValue: {
+          initial: `dayjs('2026-01-01')`,
+          updated: `dayjs('2026-02-02')`,
+          stateText: `value.value?.format('YYYY-MM')`,
+          expectedText: '2026-02',
+        },
+      },
+    },
     vuePropsTransformConfig: {
       modelValue: 'value',
       'onUpdate:modelValue': {
@@ -179,6 +195,26 @@ export default {
     },
   },
   Layout: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  LayoutFooter: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  LayoutContent: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  LayoutHeader: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
+  },
+  LayoutSider: {
     slotsTransformConfig: {
       default: { transformVNode: true },
     },
@@ -322,6 +358,17 @@ export default {
     },
   },
   TimePicker: {
+    smoke: {
+      imports: `import dayjs from 'dayjs';`,
+      modelExpressions: {
+        modelValue: {
+          initial: `dayjs('2026-01-01 08:00:00')`,
+          updated: `dayjs('2026-01-01 09:00:00')`,
+          stateText: `value.value?.format('HH:mm')`,
+          expectedText: '09:00',
+        },
+      },
+    },
     vuePropsTransformConfig: {
       modelValue: 'value',
       'onUpdate:modelValue': {
@@ -380,6 +427,11 @@ export default {
     },
   },
   Upload: {
+    smoke: {
+      modelValues: {
+        fileList: [[], [{ uid: '1', name: 'a.txt' }]],
+      },
+    },
     vuePropsTransformConfig: {
       fileList: 'fileList',
       'onUpdate:fileList': {

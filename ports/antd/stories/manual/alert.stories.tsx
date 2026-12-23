@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { Alert } from '../../src';
+import { Alert, Button, Flex } from '../../src';
 
 const meta: Meta = {
   title: 'Manual/Alert',
@@ -110,4 +110,47 @@ export const ActionList: Story = {
       </section>
     ),
   }),
+};
+
+// CustomTitleAlignment 复刻 upstream demo/custom-title-alignment.tsx
+export const CustomTitleAlignment: Story = {
+  render: () => {
+    const title =
+      'Long alert title wraps to multiple lines when the alert container is narrow enough.';
+    const styles = {
+      root: { alignItems: 'flex-start' },
+      icon: { marginBlockStart: 4 },
+      actions: { marginBlockStart: 0 },
+      close: { marginBlockStart: 5 },
+    };
+    return {
+      setup: () => () => (
+        <section data-testid="alert-custom-alignment-story">
+          <div style={{ width: '360px' }}>
+            <Flex vertical gap="middle">
+              <Alert
+                title={title}
+                type="info"
+                showIcon
+                closable
+                styles={styles}
+              />
+              <Alert
+                title={title}
+                type="success"
+                showIcon
+                closable
+                styles={styles}
+                action={
+                  <Button size="small" type="text">
+                    Action
+                  </Button>
+                }
+              />
+            </Flex>
+          </div>
+        </section>
+      ),
+    };
+  },
 };

@@ -1,15 +1,17 @@
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Skeleton',
   component: portExports.Skeleton,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Skeleton);
+      return () => <portExports.Skeleton {...({} as any)} />;
     },
   }),
 };

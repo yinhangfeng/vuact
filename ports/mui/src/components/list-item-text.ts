@@ -1,6 +1,11 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { ListItemText as ReactListItemText } from '@mui/material';
 
-export const ListItemText: DefineComponent<any, any> = r2v(ReactListItemText);
+export const ListItemText = r2v(ReactListItemText, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+    },
+  },
+});

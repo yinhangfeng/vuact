@@ -122,16 +122,18 @@ export const Controlled: Story = {
             autoExpandParent={autoExpandParent.value}
             checkedKeys={checkedKeys.value}
             selectedKeys={selectedKeys.value}
-            onExpand={(next: Key[]) => {
-              expandedKeys.value = next.map(String);
+            onExpand={(next: any) => {
+              expandedKeys.value = (Array.isArray(next) ? next : []).map(
+                String
+              );
               autoExpandParent.value = false;
             }}
-            onCheck={(next: Key[] | { checked: Key[]; halfChecked: Key[] }) => {
+            onCheck={(next: any) => {
               checkedKeys.value = (
                 Array.isArray(next) ? next : next.checked
               ).map(String);
             }}
-            onSelect={(next: Key[]) => {
+            onSelect={(next: any) => {
               selectedKeys.value = next.map(String);
             }}
           />

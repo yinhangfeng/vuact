@@ -13,7 +13,7 @@ describe('Transfer', () => {
       props: {
         dataSource: [{ key: '1', title: '任务 A' }],
         targetKeys: [],
-        render: (item) => item.title,
+        render: (item) => item.title ?? '',
       },
     });
 

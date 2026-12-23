@@ -1,10 +1,10 @@
 # Vuact Port 覆盖率报告
 
-- 总公开入口数：155
+- 总公开入口数：156
 - 已支持入口数：1
-- unsupported 项数：154
+- unsupported 项数：155
 - known-diff 项数：1
-- temporary 阻塞项数：155
+- temporary 阻塞项数：156
 
 ## Unsupported
 
@@ -146,6 +146,7 @@
 - ./TextareaAutosize: 当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。
 - ./TextField: 当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。
 - ./themeCssVarsAugmentation: 当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。
+- ./themeDensityAugmentation: 当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。
 - ./ToggleButton: 当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。
 - ./ToggleButtonGroup: 当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。
 - ./Toolbar: 当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。

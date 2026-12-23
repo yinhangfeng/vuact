@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { vNodeToElement } from 'vuact';
 import { ref } from 'vue';
 import { Divider, Table } from '../../src';
 
@@ -177,4 +178,66 @@ export const RowSelection: Story = {
       );
     },
   }),
+};
+
+// ExpandAll 复刻 upstream demo/expand-all.tsx
+export const ExpandAll: Story = {
+  render: () => {
+    const columns = [
+      { title: 'Name', dataIndex: 'name', key: 'name' },
+      { title: 'Age', dataIndex: 'age', key: 'age' },
+      { title: 'Address', dataIndex: 'address', key: 'address' },
+    ];
+    const data = [
+      {
+        key: 1,
+        name: 'John Brown',
+        age: 32,
+        address: 'New York No. 1 Lake Park',
+        description:
+          'My name is John Brown, I am 32 years old, living in New York.',
+      },
+      {
+        key: 2,
+        name: 'Jim Green',
+        age: 42,
+        address: 'London No. 1 Lake Park',
+        description:
+          'My name is Jim Green, I am 42 years old, living in London.',
+      },
+      {
+        key: 3,
+        name: 'Not Expandable',
+        age: 29,
+        address: 'Jiangsu No. 1 Lake Park',
+        description: 'This row is not expandable.',
+      },
+      {
+        key: 4,
+        name: 'Joe Black',
+        age: 32,
+        address: 'Sydney No. 1 Lake Park',
+        description:
+          'My name is Joe Black, I am 32 years old, living in Sydney.',
+      },
+    ];
+    return {
+      setup: () => () => (
+        <section data-testid="table-expand-all-story">
+          <Table
+            columns={columns}
+            dataSource={data}
+            expandable={{
+              expandedRowRender: (record: any) =>
+                vNodeToElement(
+                  <p style={{ margin: 0 }}>{record.description}</p>
+                ),
+              rowExpandable: (record: any) => record.name !== 'Not Expandable',
+              showExpandAll: true,
+            }}
+          />
+        </section>
+      ),
+    };
+  },
 };

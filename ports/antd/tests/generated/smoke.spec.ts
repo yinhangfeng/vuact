@@ -20,6 +20,9 @@ describe('@vuact/antd generated smoke', () => {
   it('Avatar 可以从 port 入口导入', () => {
     expect(portExports.Avatar).toBeDefined();
   });
+  it('AvatarGroup 可以从 port 入口导入', () => {
+    expect(portExports.AvatarGroup).toBeDefined();
+  });
   it('BackTop 可以从 port 入口导入', () => {
     expect(portExports.BackTop).toBeDefined();
   });
@@ -86,6 +89,9 @@ describe('@vuact/antd generated smoke', () => {
   it('FloatButton 可以从 port 入口导入', () => {
     expect(portExports.FloatButton).toBeDefined();
   });
+  it('FloatButtonBackTop 可以从 port 入口导入', () => {
+    expect(portExports.FloatButtonBackTop).toBeDefined();
+  });
   it('Form 可以从 port 入口导入', () => {
     expect(portExports.Form).toBeDefined();
   });
@@ -101,8 +107,23 @@ describe('@vuact/antd generated smoke', () => {
   it('Layout 可以从 port 入口导入', () => {
     expect(portExports.Layout).toBeDefined();
   });
+  it('LayoutSider 可以从 port 入口导入', () => {
+    expect(portExports.LayoutSider).toBeDefined();
+  });
+  it('LayoutHeader 可以从 port 入口导入', () => {
+    expect(portExports.LayoutHeader).toBeDefined();
+  });
+  it('LayoutContent 可以从 port 入口导入', () => {
+    expect(portExports.LayoutContent).toBeDefined();
+  });
+  it('LayoutFooter 可以从 port 入口导入', () => {
+    expect(portExports.LayoutFooter).toBeDefined();
+  });
   it('List 可以从 port 入口导入', () => {
     expect(portExports.List).toBeDefined();
+  });
+  it('Listy 可以从 port 入口导入', () => {
+    expect(portExports.Listy).toBeDefined();
   });
   it('Masonry 可以从 port 入口导入', () => {
     expect(portExports.Masonry).toBeDefined();

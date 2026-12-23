@@ -89,8 +89,13 @@ export async function createExportManifest({
     packageRoot,
   });
   const sourcePaths = sourceEntries.map((entry) => entry.sourcePath);
+  const matchedViaPatterns = new Set(
+    sourceEntries.flatMap((entry) =>
+      (entry.source ?? []).map((item) => item.viaPattern).filter(Boolean)
+    )
+  );
   const hintedOnlyEntries = Object.keys(hintEntries).filter(
-    (entry) => !sourcePaths.includes(entry)
+    (entry) => !sourcePaths.includes(entry) && !matchedViaPatterns.has(entry)
   );
 
   function findHint(entry) {

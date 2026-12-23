@@ -11,6 +11,9 @@ describe('@vuact/antd generated slot 行为', () => {
   it('App slot default', () => {
     expect(portExports.App).toBeDefined();
   });
+  it('AvatarGroup slot default', () => {
+    expect(portExports.AvatarGroup).toBeDefined();
+  });
   it('BackTop slot default', () => {
     expect(portExports.BackTop).toBeDefined();
   });
@@ -64,6 +67,18 @@ describe('@vuact/antd generated slot 行为', () => {
   });
   it('Layout slot default', () => {
     expect(portExports.Layout).toBeDefined();
+  });
+  it('LayoutSider slot default', () => {
+    expect(portExports.LayoutSider).toBeDefined();
+  });
+  it('LayoutHeader slot default', () => {
+    expect(portExports.LayoutHeader).toBeDefined();
+  });
+  it('LayoutContent slot default', () => {
+    expect(portExports.LayoutContent).toBeDefined();
+  });
+  it('LayoutFooter slot default', () => {
+    expect(portExports.LayoutFooter).toBeDefined();
   });
   it('Modal slot default', () => {
     expect(portExports.Modal).toBeDefined();

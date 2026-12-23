@@ -1,11 +1,14 @@
-import dayjs from 'dayjs';
 import { ref } from 'vue';
+import dayjs from 'dayjs';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/DatePicker',
   component: portExports.DatePicker,
 };
+
+export default meta;
 
 export const Smoke = {
   render: () => ({
@@ -18,7 +21,7 @@ export const Smoke = {
 export const ModelModelValue = {
   render: () => ({
     setup() {
-      const value = ref(dayjs('2020-01-01'));
+      const value = ref(dayjs('2026-01-01'));
       return () => {
         const componentProps = {
           modelValue: value.value,
@@ -29,13 +32,13 @@ export const ModelModelValue = {
               data-testid="trigger-model-modelvalue"
               type="button"
               onClick={() => {
-                value.value = dayjs('2021-02-03');
+                value.value = dayjs('2026-02-02');
               }}
             >
               update modelValue
             </button>
             <output data-testid="state-model-modelvalue">
-              {value.value.format('YYYY-MM-DD')}
+              {value.value?.format('YYYY-MM')}
             </output>
             <portExports.DatePicker {...(componentProps as any)} />
           </section>

@@ -128,3 +128,14 @@ export const Titles: Story = {
     ),
   }),
 };
+
+// Shimmer 复刻 upstream demo/shimmer.tsx
+export const Shimmer: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section data-testid="typography-shimmer-story">
+        <TypographyText shimmer>Thinking...</TypographyText>
+      </section>
+    ),
+  }),
+};

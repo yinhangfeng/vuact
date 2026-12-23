@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
+import { vNodeToElement } from 'vuact';
 import { Collapse } from '../../src';
 
 const meta: Meta = {
@@ -134,4 +135,52 @@ export const ExpandIconPlacement: Story = {
       );
     },
   }),
+};
+
+// CustomIcons 复刻 upstream demo/icon.tsx（使用内联 SVG 避免额外图标依赖）
+export const CustomIcons: Story = {
+  render: () => {
+    const labelWithIcon = (kind: string) =>
+      vNodeToElement(
+        <span
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="1em"
+            height="1em"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            {kind === 'smile' ? (
+              <>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 14c1.2 1.3 2.6 2 4 2s2.8-.7 4-2" />
+                <path d="M9 9h.01M15 9h.01" />
+              </>
+            ) : (
+              <>
+                <path d="M3 3v18h18" />
+                <path d="M7 14l4-4 3 3 5-6" />
+              </>
+            )}
+          </svg>
+          {kind === 'smile'
+            ? 'Panel with an Ant Design style icon'
+            : 'Panel with a third-party SVG icon'}
+        </span>
+      );
+    const items = [
+      { key: '1', label: labelWithIcon('smile'), children: text },
+      { key: '2', label: labelWithIcon('chart'), children: text },
+    ];
+    return {
+      setup: () => () => (
+        <section data-testid="collapse-icon-story">
+          <Collapse defaultActiveKey={['1']} items={items} />
+        </section>
+      ),
+    };
+  },
 };

@@ -1,6 +1,11 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { TableBody as ReactTableBody } from '@mui/material';
 
-export const TableBody: DefineComponent<any, any> = r2v(ReactTableBody);
+export const TableBody = r2v(ReactTableBody, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+    },
+  },
+});

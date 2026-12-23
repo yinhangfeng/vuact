@@ -677,11 +677,6 @@ export default {
           handling: 'reexport',
         },
         {
-          name: 'FormLabelRoot',
-          type: 'value',
-          handling: 'reexport',
-        },
-        {
           name: 'ModalManager',
           type: 'value',
           handling: 'reexport',
@@ -738,11 +733,6 @@ export default {
         },
         {
           name: 'StepContext',
-          type: 'value',
-          handling: 'reexport',
-        },
-        {
-          name: 'StepperContext',
           type: 'value',
           handling: 'reexport',
         },
@@ -967,11 +957,6 @@ export default {
           handling: 'reexport',
         },
         {
-          name: 'createTransitions',
-          type: 'value',
-          handling: 'reexport',
-        },
-        {
           name: 'darkScrollbar',
           type: 'value',
           handling: 'reexport',
@@ -1043,11 +1028,6 @@ export default {
         },
         {
           name: 'emphasize',
-          type: 'value',
-          handling: 'reexport',
-        },
-        {
-          name: 'experimental_extendTheme',
           type: 'value',
           handling: 'reexport',
         },
@@ -1933,11 +1913,6 @@ export default {
         },
         {
           name: 'prerelease',
-          type: 'value',
-          handling: 'reexport',
-        },
-        {
-          name: 'private_createMixins',
           type: 'value',
           handling: 'reexport',
         },

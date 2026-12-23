@@ -176,3 +176,161 @@ export const NonUniformRadius: Story = {
     ),
   }),
 };
+
+// CountAndItems 复刻 upstream demo/count.tsx
+export const CountAndItems: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section data-testid="border-beam-count-story">
+        <div style={{ display: 'grid', gap: '24px', width: '480px' }}>
+          <BorderBeam count={3}>
+            <div style={cardStyle}>
+              <h3>Multiple beams</h3>
+              <p>
+                Set count to distribute multiple beams evenly around the
+                container border.
+              </p>
+            </div>
+          </BorderBeam>
+          <BorderBeam
+            items={[
+              { color: '#1677ff', size: 48 },
+              { color: '#52c41a', size: 72 },
+            ]}
+          >
+            <div style={cardStyle}>
+              <h3>Configured beams</h3>
+              <p>Use items to customize the color and size of each beam.</p>
+            </div>
+          </BorderBeam>
+        </div>
+      </section>
+    ),
+  }),
+};
+
+// CustomContainer 复刻 upstream demo/custom-container.tsx
+export const CustomContainer: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section data-testid="border-beam-container-story">
+        <BorderBeam>
+          <div
+            style={{
+              position: 'relative',
+              width: '420px',
+              background: '#fff',
+              border: '1px solid #f0f0f0',
+              borderRadius: '8px',
+            }}
+          >
+            <div
+              style={{
+                minHeight: '160px',
+                padding: '24px',
+                lineHeight: 1.5715,
+              }}
+            >
+              Review task status, deployment health, and recent automation
+              activity in one custom container.
+            </div>
+          </div>
+        </BorderBeam>
+      </section>
+    ),
+  }),
+};
+
+// Duration 复刻 upstream demo/duration.tsx
+export const Duration: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section
+        data-testid="border-beam-duration-story"
+        style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}
+      >
+        {[
+          {
+            name: 'Fast',
+            seconds: 3,
+            description: 'A quick loop for temporary highlights.',
+          },
+          {
+            name: 'Default',
+            seconds: 6,
+            description: 'The original pacing for emphasized containers.',
+          },
+          {
+            name: 'Slow',
+            seconds: 12,
+            description: 'A calmer loop for persistent panels.',
+          },
+        ].map((item) => (
+          <div key={item.name} style={{ width: '220px' }}>
+            <BorderBeam duration={item.seconds}>
+              <div style={cardStyle}>
+                <h3>
+                  {item.name} · {item.seconds}s
+                </h3>
+                <p>{item.description}</p>
+              </div>
+            </BorderBeam>
+          </div>
+        ))}
+      </section>
+    ),
+  }),
+};
+
+// LineWidth 复刻 upstream demo/line-width.tsx
+export const LineWidth: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section data-testid="border-beam-line-width-story">
+        <div style={{ width: '360px' }}>
+          <BorderBeam lineWidth={2}>
+            <div style={{ ...cardStyle, borderWidth: 2 }}>
+              <h3>Custom line width</h3>
+              <p>Set lineWidth to match the border width of this container.</p>
+            </div>
+          </BorderBeam>
+        </div>
+      </section>
+    ),
+  }),
+};
+
+// Size 复刻 upstream demo/size.tsx
+export const Sizes: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section
+        data-testid="border-beam-size-story"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: '24px',
+          maxWidth: '900px',
+        }}
+      >
+        {[
+          { name: 'Default', size: undefined, hint: '100px', spanFull: false },
+          { name: 'Compact', size: 56, hint: '56px', spanFull: false },
+          { name: 'Extended', size: 160, hint: '160px', spanFull: true },
+        ].map((item) => (
+          <div
+            key={item.name}
+            style={{ gridColumn: item.spanFull ? '1 / -1' : undefined }}
+          >
+            <BorderBeam size={item.size}>
+              <div style={{ ...cardStyle, minHeight: '112px' }}>
+                <strong>{item.name}</strong>
+                <p>{item.hint} visible highlight segment.</p>
+              </div>
+            </BorderBeam>
+          </div>
+        ))}
+      </section>
+    ),
+  }),
+};

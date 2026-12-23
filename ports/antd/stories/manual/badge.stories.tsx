@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import { vNodeToElement } from 'vuact';
 import { ref } from 'vue';
 import { Badge, Switch } from '../../src';
 
@@ -55,7 +56,11 @@ export const CountVariants: Story = {
           <Badge count={0} showZero>
             {avatarBox('B')}
           </Badge>
-          <Badge count={<span style={{ color: '#f5222d' }}>clock alert</span>}>
+          <Badge
+            count={vNodeToElement(
+              <span style={{ color: '#f5222d' }}>clock alert</span>
+            )}
+          >
             {avatarBox('C')}
           </Badge>
         </div>

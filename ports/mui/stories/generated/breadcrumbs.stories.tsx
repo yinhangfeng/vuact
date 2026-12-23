@@ -1,15 +1,37 @@
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Breadcrumbs',
   component: portExports.Breadcrumbs,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Breadcrumbs);
+      return () => <portExports.Breadcrumbs {...({} as any)} />;
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.Breadcrumbs {...({} as any)}>
+            {slots}
+          </portExports.Breadcrumbs>
+        </section>
+      );
     },
   }),
 };

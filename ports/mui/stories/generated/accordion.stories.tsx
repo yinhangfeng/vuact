@@ -1,19 +1,46 @@
-import { createElement } from 'react';
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Accordion',
   component: portExports.Accordion,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () =>
-        h(portExports.Accordion, {
-          children: createElement('div', null, 'content'),
-        });
+      return () => (
+        <portExports.Accordion {...({} as any)}>
+          <portExports.AccordionSummary>
+            <span>Summary</span>
+          </portExports.AccordionSummary>
+          <portExports.AccordionDetails>
+            <span>Details</span>
+          </portExports.AccordionDetails>
+        </portExports.Accordion>
+      );
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.Accordion {...({} as any)}>
+            {slots}
+          </portExports.Accordion>
+        </section>
+      );
     },
   }),
 };

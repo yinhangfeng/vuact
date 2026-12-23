@@ -1,15 +1,18 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Slider',
   component: portExports.Slider,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Slider);
+      return () => <portExports.Slider {...({} as any)} />;
     },
   }),
 };
@@ -17,24 +20,29 @@ export const Smoke = {
 export const ModelModelValue = {
   render: () => ({
     setup() {
-      const value = ref(30);
-      return () =>
-        h('section', { 'data-testid': 'model-modelvalue' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-modelvalue',
-              onClick: () => {
+      const value = ref(50);
+      return () => {
+        const componentProps = {
+          modelValue: value.value,
+        };
+        return (
+          <section data-testid="model-modelvalue">
+            <button
+              data-testid="trigger-model-modelvalue"
+              type="button"
+              onClick={() => {
                 value.value = 70;
-              },
-            },
-            'update modelValue'
-          ),
-          h('output', { 'data-testid': 'state-model-modelvalue' }, value.value),
-          h(portExports.Slider, {
-            modelValue: value.value,
-          }),
-        ]);
+              }}
+            >
+              update modelValue
+            </button>
+            <output data-testid="state-model-modelvalue">
+              {String(value.value)}
+            </output>
+            <portExports.Slider {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -48,25 +56,23 @@ export const EventOnUpdateModelValue = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-modelvalue' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-modelvalue',
-              onClick: () => {
-                props['onUpdate:modelValue']('playwright');
-              },
-            },
-            'trigger onUpdate:modelValue'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-modelvalue' },
-            String(count.value)
-          ),
-          h(portExports.Slider, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-modelvalue">
+          <button
+            data-testid="trigger-event-onupdate-modelvalue"
+            type="button"
+            onClick={() => {
+              props['onUpdate:modelValue']('playwright');
+            }}
+          >
+            trigger onUpdate:modelValue
+          </button>
+          <output data-testid="state-event-onupdate-modelvalue">
+            {String(count.value)}
+          </output>
+          <portExports.Slider {...(props as any)} />
+        </section>
+      );
     },
   }),
 };

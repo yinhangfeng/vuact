@@ -1,15 +1,18 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Pagination',
   component: portExports.Pagination,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Pagination);
+      return () => <portExports.Pagination {...({} as any)} />;
     },
   }),
 };
@@ -18,23 +21,26 @@ export const ModelPage = {
   render: () => ({
     setup() {
       const value = ref('before:page');
-      return () =>
-        h('section', { 'data-testid': 'model-page' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-page',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          page: value.value,
+        };
+        return (
+          <section data-testid="model-page">
+            <button
+              data-testid="trigger-model-page"
+              type="button"
+              onClick={() => {
                 value.value = 'after:page';
-              },
-            },
-            'update page'
-          ),
-          h('output', { 'data-testid': 'state-model-page' }, value.value),
-          h(portExports.Pagination, {
-            page: value.value,
-          }),
-        ]);
+              }}
+            >
+              update page
+            </button>
+            <output data-testid="state-model-page">{value.value}</output>
+            <portExports.Pagination {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -48,25 +54,23 @@ export const EventOnUpdatePage = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-page' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-page',
-              onClick: () => {
-                props['onUpdate:page']('playwright');
-              },
-            },
-            'trigger onUpdate:page'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-page' },
-            String(count.value)
-          ),
-          h(portExports.Pagination, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-page">
+          <button
+            data-testid="trigger-event-onupdate-page"
+            type="button"
+            onClick={() => {
+              props['onUpdate:page']('playwright');
+            }}
+          >
+            trigger onUpdate:page
+          </button>
+          <output data-testid="state-event-onupdate-page">
+            {String(count.value)}
+          </output>
+          <portExports.Pagination {...(props as any)} />
+        </section>
+      );
     },
   }),
 };

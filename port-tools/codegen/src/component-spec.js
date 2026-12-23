@@ -108,6 +108,7 @@ export function mergeComponentSpecs({
     return {
       ...spec,
       ...(hasOptions(options) ? { options } : {}),
+      ...(manualHint.smoke ? { smoke: manualHint.smoke } : {}),
       configSource,
       ...(inferred.length ? { inferred } : {}),
       ...(review.length ? { review } : {}),

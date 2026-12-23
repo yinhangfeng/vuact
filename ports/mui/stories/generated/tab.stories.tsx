@@ -1,15 +1,41 @@
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Tab',
   component: portExports.Tab,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Tab);
+      return () => (
+        <portExports.Tabs>
+          <portExports.Tab {...({ label: 'Tab', value: 0 } as any)} />
+        </portExports.Tabs>
+      );
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.Tab {...({ label: 'Tab', value: 0 } as any)}>
+            {slots}
+          </portExports.Tab>
+        </section>
+      );
     },
   }),
 };

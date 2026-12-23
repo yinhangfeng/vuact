@@ -2,81 +2,123 @@
   "schemaVersion": 1,
   "packageName": "@vuact/mui",
   "sourcePackage": "@mui/material",
-  "generatedAt": "2026-05-18T02:22:23.753Z",
+  "generatedAt": "2026-12-23T06:01:47.034Z",
   "components": [
     {
       "name": "Accordion",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "children": "<portExports.AccordionSummary><span>Summary</span></portExports.AccordionSummary><portExports.AccordionDetails><span>Details</span></portExports.AccordionDetails>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "Accordion:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Accordion:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "AccordionActions",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "AccordionActions:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "AccordionActions:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "AccordionDetails",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "AccordionDetails:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "AccordionDetails:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "AccordionSummary",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "AccordionSummary:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "AccordionSummary:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Alert",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Alert:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Alert:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "AlertTitle",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "AlertTitle:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "AlertTitle:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "AppBar",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "AppBar:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "AppBar:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Autocomplete",
       "configSource": "mixed",
+      "smoke": {
+        "imports": "import { vNodeToElement } from 'vuact';",
+        "props": "{ options: ['The Godfather', 'Pulp Fiction'], renderInput: (params: any) => vNodeToElement(<portExports.TextField {...params} label=\"Movie\" />) }"
+      },
       "cases": [
         {
           "kind": "smoke",
@@ -110,11 +152,16 @@
     },
     {
       "name": "AvatarGroup",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "AvatarGroup:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "AvatarGroup:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -140,11 +187,16 @@
     },
     {
       "name": "BottomNavigation",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "BottomNavigation:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "BottomNavigation:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -160,111 +212,166 @@
     },
     {
       "name": "Box",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Box:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Box:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Breadcrumbs",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Breadcrumbs:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Breadcrumbs:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Button",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Button:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Button:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ButtonBase",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ButtonBase:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ButtonBase:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ButtonGroup",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ButtonGroup:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ButtonGroup:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Card",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Card:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Card:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "CardActionArea",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "CardActionArea:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "CardActionArea:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "CardActions",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "CardActions:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "CardActions:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "CardContent",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "CardContent:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "CardContent:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "CardHeader",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "CardHeader:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "CardHeader:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "CardMedia",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "CardMedia:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "CardMedia:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -294,11 +401,16 @@
     },
     {
       "name": "Chip",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Chip:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Chip:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -314,31 +426,49 @@
     },
     {
       "name": "ClickAwayListener",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "children": "<portExports.Paper>Click away content</portExports.Paper>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "ClickAwayListener:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ClickAwayListener:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Collapse",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Collapse:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Collapse:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Container",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Container:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Container:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -373,56 +503,86 @@
           "target": {
             "prop": "onClose"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Dialog:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "DialogActions",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "DialogActions:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "DialogActions:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "DialogContent",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "DialogContent:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "DialogContent:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "DialogContentText",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "DialogContentText:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "DialogContentText:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "DialogTitle",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "DialogTitle:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "DialogTitle:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Divider",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Divider:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Divider:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -447,26 +607,45 @@
           "target": {
             "prop": "onClose"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Drawer:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Fab",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Fab:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Fab:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Fade",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "props": "{ in: true }",
+        "children": "<portExports.Paper>Transition content</portExports.Paper>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "Fade:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Fade:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -491,56 +670,91 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "FilledInput:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "FormControl",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "FormControl:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "FormControl:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "FormControlLabel",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "imports": "import { vNodeToElement } from 'vuact';",
+        "props": "{ control: vNodeToElement(<portExports.Checkbox />) }",
+        "children": "<span>Label</span>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "FormControlLabel:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "FormControlLabel:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "FormGroup",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "FormGroup:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "FormGroup:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "FormHelperText",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "FormHelperText:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "FormHelperText:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "FormLabel",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "FormLabel:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "FormLabel:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -556,71 +770,110 @@
     },
     {
       "name": "Grid",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Grid:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Grid:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Grow",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "props": "{ in: true }",
+        "children": "<portExports.Paper>Transition content</portExports.Paper>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "Grow:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Grow:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Icon",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Icon:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Icon:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "IconButton",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "IconButton:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "IconButton:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ImageList",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ImageList:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ImageList:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ImageListItem",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ImageListItem:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ImageListItem:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ImageListItemBar",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ImageListItemBar:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ImageListItemBar:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -655,16 +908,26 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Input:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "InputAdornment",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "InputAdornment:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "InputAdornment:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -689,16 +952,26 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "InputBase:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "InputLabel",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "InputLabel:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "InputLabel:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -714,91 +987,136 @@
     },
     {
       "name": "Link",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Link:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Link:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "List",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "List:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "List:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ListItem",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ListItem:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ListItem:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ListItemAvatar",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ListItemAvatar:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ListItemAvatar:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ListItemButton",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ListItemButton:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ListItemButton:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ListItemIcon",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ListItemIcon:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ListItemIcon:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ListItemSecondaryAction",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ListItemSecondaryAction:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ListItemSecondaryAction:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ListItemText",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ListItemText:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ListItemText:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "ListSubheader",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ListSubheader:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ListSubheader:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -823,26 +1141,45 @@
           "target": {
             "prop": "onClose"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Menu:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "MenuItem",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "wrap": ["MenuList"],
+        "children": "<portExports.Typography>Menu item</portExports.Typography>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "MenuItem:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "MenuItem:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "MenuList",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "MenuList:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "MenuList:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -859,6 +1196,9 @@
     {
       "name": "Modal",
       "configSource": "mixed",
+      "smoke": {
+        "children": "<portExports.Box>Modal content</portExports.Box>"
+      },
       "cases": [
         {
           "kind": "smoke",
@@ -877,6 +1217,11 @@
           "target": {
             "prop": "onClose"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Modal:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -901,6 +1246,11 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "NativeSelect:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -935,6 +1285,11 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "OutlinedInput:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -974,11 +1329,16 @@
     },
     {
       "name": "Paper",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Paper:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Paper:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1003,6 +1363,11 @@
           "target": {
             "prop": "onClose"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Popover:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1047,16 +1412,26 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Radio:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "RadioGroup",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "RadioGroup:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "RadioGroup:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1086,11 +1461,16 @@
     },
     {
       "name": "ScopedCssBaseline",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ScopedCssBaseline:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ScopedCssBaseline:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1115,6 +1495,11 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Select:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1130,17 +1515,31 @@
     },
     {
       "name": "Slide",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "props": "{ in: true, direction: 'up' }",
+        "children": "<portExports.Paper>Transition content</portExports.Paper>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "Slide:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Slide:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Slider",
       "configSource": "manual",
+      "smoke": {
+        "modelValues": {
+          "modelValue": [50, 70]
+        }
+      },
       "cases": [
         {
           "kind": "smoke",
@@ -1183,22 +1582,36 @@
           "target": {
             "prop": "onClose"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Snackbar:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "SnackbarContent",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "SnackbarContent:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "SnackbarContent:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "SpeedDial",
       "configSource": "mixed",
+      "smoke": {
+        "imports": "import { vNodeToElement } from 'vuact';",
+        "props": "{ ariaLabel: 'Actions', icon: vNodeToElement(<portExports.SpeedDialIcon />) }"
+      },
       "cases": [
         {
           "kind": "smoke",
@@ -1217,6 +1630,11 @@
           "target": {
             "prop": "onClose"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "SpeedDial:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1242,31 +1660,46 @@
     },
     {
       "name": "Stack",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Stack:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Stack:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Step",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Step:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Step:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "StepButton",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "StepButton:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "StepButton:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1282,11 +1715,16 @@
     },
     {
       "name": "StepContent",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "StepContent:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "StepContent:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1302,41 +1740,61 @@
     },
     {
       "name": "StepLabel",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "StepLabel:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "StepLabel:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Stepper",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Stepper:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Stepper:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "SvgIcon",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "SvgIcon:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "SvgIcon:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "SwipeableDrawer",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "SwipeableDrawer:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "SwipeableDrawer:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1366,11 +1824,20 @@
     },
     {
       "name": "Tab",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "wrap": ["Tabs"],
+        "props": "{ label: 'Tab', value: 0 }"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "Tab:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Tab:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1386,61 +1853,91 @@
     },
     {
       "name": "Table",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Table:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Table:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "TableBody",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "TableBody:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "TableBody:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "TableCell",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "TableCell:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "TableCell:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "TableContainer",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "TableContainer:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "TableContainer:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "TableFooter",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "TableFooter:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "TableFooter:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "TableHead",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "TableHead:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "TableHead:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1457,6 +1954,9 @@
     {
       "name": "TablePaginationActions",
       "configSource": "none",
+      "smoke": {
+        "props": "{ count: 10, page: 0, rowsPerPage: 5, onPageChange: () => {}, getItemAriaLabel: () => '' }"
+      },
       "cases": [
         {
           "kind": "smoke",
@@ -1466,21 +1966,31 @@
     },
     {
       "name": "TableRow",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "TableRow:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "TableRow:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "TableSortLabel",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "TableSortLabel:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "TableSortLabel:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1505,6 +2015,11 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Tabs:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1544,11 +2059,16 @@
     },
     {
       "name": "ToggleButton",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "ToggleButton:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "ToggleButton:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1573,16 +2093,26 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "ToggleButtonGroup:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Toolbar",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Toolbar:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Toolbar:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -1607,36 +2137,64 @@
           "target": {
             "prop": "onClose"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "Tooltip:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Typography",
-      "configSource": "none",
+      "configSource": "manual",
       "cases": [
         {
           "kind": "smoke",
           "id": "Typography:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Typography:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Unstable_TrapFocus",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "props": "{ open: true }",
+        "children": "<portExports.Paper><portExports.Button>Focusable button</portExports.Button></portExports.Paper>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "Unstable_TrapFocus:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Unstable_TrapFocus:slot:default",
+          "name": "default"
         }
       ]
     },
     {
       "name": "Zoom",
-      "configSource": "none",
+      "configSource": "manual",
+      "smoke": {
+        "props": "{ in: true }",
+        "children": "<portExports.Paper>Transition content</portExports.Paper>"
+      },
       "cases": [
         {
           "kind": "smoke",
           "id": "Zoom:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "Zoom:slot:default",
+          "name": "default"
         }
       ]
     }

@@ -41,7 +41,7 @@
     "@storybook/vue3-vite": "^11.0.7",
     "@typescript/native": "npm:typescript@^7.1.2",
     "@vue/test-utils": "^2.6.0",
-    "antd": "*",
+    "antd": "^6.7.4",
     "dayjs": "^1.11.20",
     "jsdom": "^31.3.0",
     "storybook": "^11.0.7",

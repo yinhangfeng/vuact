@@ -1,20 +1,23 @@
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Review/Snackbar',
 };
+
+export default meta;
 
 export const NeedsReview = {
   render: () => ({
     setup() {
-      return () =>
-        h('section', { style: 'padding: 24px; font-family: sans-serif;' }, [
-          h('h2', 'Snackbar 需要人工审阅'),
-          h(
-            'p',
-            'Snackbar 使用 onClose 表达关闭意图，不是标准 open/onOpenChange 受控回调。'
-          ),
-        ]);
+      return () => (
+        <section style="padding: 24px; font-family: sans-serif;">
+          <h2>Snackbar 需要人工审阅</h2>
+          <p>
+            Snackbar 使用 onClose 表达关闭意图，不是标准 open/onOpenChange
+            受控回调。
+          </p>
+        </section>
+      );
     },
   }),
 };

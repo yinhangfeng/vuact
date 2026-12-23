@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
-import { Slider } from '../../src';
+import { Checkbox, Slider } from '../../src';
 
 const meta: Meta = {
   title: 'Manual/Slider',
@@ -91,4 +91,53 @@ export const EditableRange: Story = {
       );
     },
   }),
+};
+
+// DisabledHandle 复刻 upstream demo/disabled-handle.tsx
+export const DisabledHandle: Story = {
+  render: () => {
+    const value = ref<number[]>([20, 50, 80]);
+    const disabled = ref<boolean[]>([false, false, false]);
+    const handleOptions = [
+      { key: 'start', label: 'Disabled Handle 1' },
+      { key: 'middle', label: 'Disabled Handle 2' },
+      { key: 'end', label: 'Disabled Handle 3' },
+    ];
+    return {
+      setup: () => () => (
+        <section data-testid="slider-disabled-handle-story">
+          <Slider
+            range={{ draggableTrack: true, minCount: 2, maxCount: 5 }}
+            modelValue={value.value}
+            onUpdate:modelValue={(next?: number[]) => {
+              value.value = next ?? value.value;
+            }}
+            disabled={disabled.value}
+          />
+          <div
+            style={{
+              display: 'flex',
+              gap: '12px',
+              flexWrap: 'wrap',
+              marginTop: '16px',
+            }}
+          >
+            {handleOptions.map((handle, index) => (
+              <Checkbox
+                key={handle.key}
+                checked={disabled.value[index]}
+                onUpdate:checked={(checked: boolean) => {
+                  const next = [...disabled.value];
+                  next[index] = checked;
+                  disabled.value = next;
+                }}
+              >
+                {handle.label}
+              </Checkbox>
+            ))}
+          </div>
+        </section>
+      ),
+    };
+  },
 };
