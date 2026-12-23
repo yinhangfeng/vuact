@@ -17,6 +17,7 @@
     "lint-staged": "lint-staged",
     "playground": "pnpm --filter playground playground:dev",
     "examples": "pnpm --filter examples examples:dev",
+    "pages:build": "node scripts/build-pages-site.mjs",
     "port:codegen": "node port-tools/codegen/src/index.js",
     "port:scaffold": "node port-tools/scaffold/src/index.js",
     "port:test": "node port-tools/test/src/index.js",

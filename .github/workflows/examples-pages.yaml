@@ -1,4 +1,4 @@
-name: Deploy Examples to GitHub Pages
+name: Deploy Demos & Docs to GitHub Pages
 
 on:
   push:
@@ -38,12 +38,15 @@ jobs:
       - name: Build examples
         run: pnpm --filter examples examples:build
         env:
-          EXAMPLES_BASE: /${{ github.event.repository.name }}/
+          EXAMPLES_BASE: /${{ github.event.repository.name }}/examples/
+
+      - name: Build docs and landing page
+        run: pnpm pages:build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: examples/dist
+          path: pages-dist
 
   deploy:
     needs: build
