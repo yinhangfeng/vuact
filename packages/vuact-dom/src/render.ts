@@ -130,8 +130,13 @@ export function createRootNode(
 }
 
 export function resolveRootNamespace(container: Container | null) {
-  const namespaceURI = (container as Element | null)?.namespaceURI;
-  if (namespaceURI === 'http://www.w3.org/2000/svg') return 'svg';
+  const node = container as Element | null;
+  const namespaceURI = node?.namespaceURI;
+  if (namespaceURI === 'http://www.w3.org/2000/svg') {
+    return node?.localName?.toLowerCase() === 'foreignobject'
+      ? undefined
+      : 'svg';
+  }
   if (namespaceURI === 'http://www.w3.org/1998/Math/MathML') return 'mathml';
   return undefined;
 }
@@ -180,6 +185,17 @@ function collectLiveHydrationNodes(
   if (vnode.component) {
     collectLiveHydrationNodes(vnode.component.subTree, keep, visited);
   }
+  if (
+    vnode.el &&
+    vnode.el.nodeType === 1 &&
+    vnode.__vuactReactProps?.suppressHydrationWarning === true
+  ) {
+    let current: Node | null = vnode.el.firstChild;
+    while (current) {
+      keep.add(current);
+      current = current.nextSibling;
+    }
+  }
   if (vnode.type === Static) {
     let node = vnode.el;
     const end = vnode.anchor;
@@ -195,7 +211,14 @@ function collectLiveHydrationNodes(
     for (const child of children) {
       collectLiveHydrationNodes(child, keep, visited);
     }
-  } else if (vnode.el && vnode.el.nodeType === 1) {
+  } else if (
+    vnode.el &&
+    vnode.el.nodeType === 1 &&
+    (typeof children === 'string' ||
+      typeof children === 'number' ||
+      typeof children === 'bigint' ||
+      typeof vnode.props?.innerHTML === 'string')
+  ) {
     // Text / innerHTML host children are not represented as child vnodes.
     let current: Node | null = vnode.el.firstChild;
     while (current) {

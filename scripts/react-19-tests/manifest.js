@@ -278,6 +278,85 @@ export const REACT_19_SUITES = Object.freeze([
       'destination stream errors',
     ],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMRoot-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMRoot-test.tsx',
+    capabilities: [
+      'createRoot',
+      'hydrateRoot',
+      'root container validation',
+      'root unmount guards',
+    ],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactServerRenderingHydration-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRenderingHydration-test.tsx',
+    capabilities: [
+      'server rendering hydration',
+      'dangerouslySetInnerHTML hydration',
+      'SSR portal rejection',
+    ],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMComponentTree-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMComponentTree-test.tsx',
+    capabilities: ['host component instance tree'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMOption-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMOption-test.tsx',
+    capabilities: ['option rendering'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMSVG-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSVG-test.tsx',
+    capabilities: ['SVG namespace', 'foreignObject HTML namespace'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMHooks-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMHooks-test.tsx',
+    capabilities: ['DOM hooks', 'event handler updates'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactFragment-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFragment-test.tsx',
+    capabilities: ['Fragment', 'fragment state preservation'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactMemo-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactMemo-test.tsx',
+    capabilities: ['memo', 'displayName stack'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactTopLevelText-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactTopLevelText-test.tsx',
+    capabilities: ['top-level text'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactTopLevelFragment-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactTopLevelFragment-test.tsx',
+    capabilities: ['top-level Fragment'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -476,6 +555,77 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFizzViewTransition-test.tsx',
     capability:
       'renderToPipeableStream, ViewTransition SSR annotations, Suspense enter/exit view transitions, parent enter/exit relay, streaming reveal view transition styles',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMRoot-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMRoot-test.tsx',
+    capability: [
+      'createRoot',
+      'hydrateRoot',
+      'root container validation',
+      'root unmount guards',
+    ],
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactServerRenderingHydration-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRenderingHydration-test.tsx',
+    capability: [
+      'server rendering hydration',
+      'dangerouslySetInnerHTML hydration',
+      'SSR portal rejection',
+    ],
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMComponentTree-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMComponentTree-test.tsx',
+    capability: 'host component instance tree',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMOption-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMOption-test.tsx',
+    capability: 'option rendering',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMSVG-test.js',
+    local: 'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSVG-test.tsx',
+    capability: ['SVG namespace', 'foreignObject HTML namespace'],
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMHooks-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMHooks-test.tsx',
+    capability: ['DOM hooks', 'event handler updates'],
+  },
+  {
+    upstream: 'packages/react-reconciler/src/__tests__/ReactFragment-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFragment-test.tsx',
+    capability: ['Fragment', 'fragment state preservation'],
+  },
+  {
+    upstream: 'packages/react-reconciler/src/__tests__/ReactMemo-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactMemo-test.tsx',
+    capability: ['memo', 'displayName stack'],
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactTopLevelText-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactTopLevelText-test.tsx',
+    capability: 'top-level text',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactTopLevelFragment-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactTopLevelFragment-test.tsx',
+    capability: 'top-level Fragment',
   },
 ]);
 
@@ -695,6 +845,65 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
     ],
     reason:
       '本地用例保留 Vue 递归水合语义：不输出 upstream Fizz 空 legacy-backwards 行的尾部文本分隔注释，不复制 legacy-backwards 水合顺序 bug，且水合是 eager 的（ref 立即绑定，而非 Fiber selective hydration 延迟绑定）；服务端使用树形 id、DOM 快照和兄弟节点换序复用均按本地行为断言。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRenderingHydration-test.tsx',
+    caseNames: [
+      'should ignore noscript content on the client and not warn about mismatches',
+      'should not re-assign properties on hydration',
+      'refers users to apis that support Suspense when something suspends',
+      'refers users to apis that support Suspense when something suspends (browser)',
+      'allows rendering extra hidden inputs in a form',
+      'allows rendering extra hidden inputs immediately before a text instance',
+    ],
+    reason:
+      'Vue 水合按顺序匹配 DOM，不跳过 Fizz 生成的额外隐藏 input；noscript 子树在客户端会重新渲染；自定义元素属性在 Vue 水合时会重新赋值；renderToString 挂起时产生通用的 hydration text mismatch，而不是 React 的 Suspense 专用诊断。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFragment-test.tsx',
+    caseNames: [
+      'should preserve state of children with 1 level nesting',
+      'should not preserve state between array nested in fragment and double nested array',
+      'should preserve state between double nested fragment and double nested array',
+      'should preserve state of children when adding a fragment wrapped in Lazy',
+    ],
+    reason:
+      'Vue 对嵌套 Fragment/数组的 identity 复用方式与 Fiber fragment 不同，这些嵌套层级下的 state 保留断言不复刻 Fiber 的结构复用细节。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactMemo-test.tsx',
+    caseNames: [
+      'does not drop lower priority state updates when bailing out at higher pri (simple)',
+      'does not drop lower priority state updates when bailing out at higher pri (complex)',
+    ],
+    reason:
+      'Vue 没有 Fiber 的 lane 优先级模型，memo bailout 期间低优先级 state update 的保留时序不复刻 Fiber 调度实现。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactTopLevelFragment-test.tsx',
+    caseNames: ['should preserve state when switching from a single child'],
+    reason:
+      '单子节点切换到顶层 Fragment 时的子节点 identity 保留规则遵循 Vue Fragment patch 语义，而非 Fiber 顶层 fragment 复用。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMOption-test.tsx',
+    caseNames: ['should throw on object children'],
+    reason:
+      '对象 children 的渲染错误在 Vue 异常处理链中被异步/捕获处理，不会从旧版 renderIntoDocument 的异步回调中按 React 方式 reject。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMHooks-test.tsx',
+    caseNames: [
+      'should not bail out when an update is scheduled from within an event handler',
+    ],
+    reason:
+      '旧版 root 在事件处理器触发的 update 刷新时序遵循 Vue 事件与批处理机制，不在旧版 render 入口同步刷新。',
   },
 ]);
 

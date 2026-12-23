@@ -26,6 +26,10 @@ const environmentFlags = {
 
   dfsEffectsRefactor: true,
   enableUseJSStackToTrackPassiveDurations: false,
+  shouldUseFizzExternalRuntime: false,
+  enableHydrationChangeEvent: false,
+  enableInfiniteRenderLoopDetectionForceThrow: false,
+  enableYieldingBeforePassive: false,
 };
 
 export function getTestFlags() {
