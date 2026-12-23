@@ -2,6 +2,8 @@ import {
   Fragment as VFragment,
   Text as VText,
   Comment as VComment,
+  isVNode,
+  isProxy,
   type VNodeChild,
   type VNode,
 } from 'vue';
@@ -91,7 +93,12 @@ function nativeVNodeToElement(vnode: VNode) {
     }
   }
 
-  // TODO children 暂时不转换了，也就是 react 组件内无法获取到 children
+  if (!('dangerouslySetInnerHTML' in props)) {
+    const children = (vnode as any).children;
+    if (children != null) {
+      props.children = vNodeToElement(children as any);
+    }
+  }
 
   return createBaseElement(
     vnode.type,
@@ -113,7 +120,7 @@ function fragmentVNodeToElement(vnode: VNode) {
 
 function reactComponentVNodeToElement(vnode: VNode) {
   const props = vuePropsToReactProps(vnode.props);
-  applyVNodeChildren(props, vnode.children);
+  applyVNodeChildren(props, vnode.children, true);
 
   return createBaseElement(
     (vnode.type as VuactVueComponentTypeInner)._$origin_react_component,
@@ -125,7 +132,11 @@ function reactComponentVNodeToElement(vnode: VNode) {
 
 function vueComponentVNodeToElement(vnode: VNode) {
   const props = vuePropsToReactProps(vnode.props);
-  applyVNodeChildren(props, vnode.children);
+  applyVNodeChildren(
+    props,
+    vnode.children,
+    (vnode.type as any)?._$origin_react_component !== undefined
+  );
 
   return createBaseElement(
     vueToReact(vnode.type as any),
@@ -137,7 +148,8 @@ function vueComponentVNodeToElement(vnode: VNode) {
 
 function applyVNodeChildren(
   props: Record<string, any>,
-  children: VNode['children']
+  children: VNode['children'],
+  unwrapSingleSlot = false
 ) {
   if (props.children !== undefined || children == null) {
     return;
@@ -146,7 +158,21 @@ function applyVNodeChildren(
   if (typeof children === 'object' && !Array.isArray(children)) {
     const defaultSlot = (children as Record<string, any>).default;
     if (typeof defaultSlot === 'function') {
-      props.children = vNodeToElement(defaultSlot());
+      if (defaultSlot.length > 0) {
+        // render-prop children，例如 Popper/Menu 的 TransitionProps 回调
+        props.children = (renderProps: any) =>
+          vNodeToElement(defaultSlot(renderProps));
+      } else {
+        let slotValue = defaultSlot();
+        if (
+          unwrapSingleSlot &&
+          Array.isArray(slotValue) &&
+          slotValue.length === 1
+        ) {
+          slotValue = slotValue[0];
+        }
+        props.children = vNodeToElement(slotValue);
+      }
     }
     return;
   }
@@ -174,6 +200,94 @@ function vueRefToReactRef(ref: any) {
   return rRef;
 }
 
+function isVueComponentObject(value: any): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+  if (value._$origin_react_component !== undefined) {
+    return true;
+  }
+  return (
+    Object.prototype.hasOwnProperty.call(value, 'setup') ||
+    Object.prototype.hasOwnProperty.call(value, 'render') ||
+    Object.prototype.hasOwnProperty.call(value, 'template') ||
+    Object.prototype.hasOwnProperty.call(value, '__vccOpts')
+  );
+}
+
+function convertComponentPropValue(value: any): any {
+  if (isVueComponentObject(value)) {
+    const origin = value._$origin_react_component;
+    return origin !== undefined ? origin : vueToReact(value);
+  }
+  return value;
+}
+
+const checkedObjectSet = new WeakSet<object>();
+
+function convertVNodePropValue(value: any): any {
+  if (isVNode(value)) {
+    return vNodeToElement(value);
+  }
+  if (isVueComponentObject(value)) {
+    return convertComponentPropValue(value);
+  }
+  if (!value || typeof value !== 'object') {
+    return value;
+  }
+  // React element / 其他内建对象原样保留，避免破坏引用语义
+  if ((value as any).$$typeof || checkedObjectSet.has(value)) {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    let changed = false;
+    const result = new Array(value.length);
+    for (let i = 0; i < value.length; i++) {
+      const item = value[i];
+      const converted = convertVNodePropValue(item);
+      result[i] = converted;
+      if (converted !== item) {
+        changed = true;
+      }
+    }
+    if (changed) {
+      return result;
+    }
+    if (!isProxy(value)) {
+      checkedObjectSet.add(value);
+    }
+    return value;
+  }
+
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) {
+    return value;
+  }
+
+  let result: Record<string, any> | null = null;
+  for (const key in value) {
+    if (!Object.prototype.hasOwnProperty.call(value, key)) {
+      continue;
+    }
+    const item = value[key];
+    const converted = convertVNodePropValue(item);
+    if (converted !== item) {
+      if (!result) {
+        result = { ...value };
+      }
+      (result as Record<string, any>)[key] = converted;
+    }
+  }
+  if (result) {
+    return result;
+  }
+  if (!isProxy(value)) {
+    checkedObjectSet.add(value);
+  }
+  return value;
+}
+
 export function vuePropsToReactProps(props: any) {
   const reactProps: Record<string, any> = {};
   for (const key in props) {
@@ -183,7 +297,7 @@ export function vuePropsToReactProps(props: any) {
     } else if (key === 'style') {
       reactProps.style = vueStyleToReactStyle(prop);
     } else {
-      reactProps[key] = prop;
+      reactProps[key] = convertVNodePropValue(prop);
     }
   }
 
@@ -322,10 +436,41 @@ export function componentToElement(
     };
 
     if (elementProp) {
-      if (transformVNode) {
-        prop = vNodeToElement(slotResult());
-      } else {
-        prop = slot();
+      let slotInvoked = false;
+      let slotValue: any;
+      let deferredRenderProp = false;
+      try {
+        slotValue = slotResult();
+        slotInvoked = true;
+      } catch (err) {
+        if (
+          err instanceof TypeError &&
+          /(destructure|Cannot read properties of (undefined|null))/.test(
+            err.message
+          )
+        ) {
+          // Vue slot wrapper 丢失原始形参个数；无参调用失败说明这是
+          // render-prop children（如 Popper 的 TransitionProps 回调）
+          deferredRenderProp = true;
+        } else {
+          throw err;
+        }
+      }
+      if (deferredRenderProp) {
+        prop = (...args: any[]) => {
+          const value = slot(...args);
+          if (transformVNode) {
+            if (Array.isArray(value) && value.length === 1) {
+              return vNodeToElement(value[0]);
+            }
+            return vNodeToElement(value);
+          }
+          return value;
+        };
+      } else if (transformVNode) {
+        prop = vNodeToElement(slotValue);
+      } else if (slotInvoked) {
+        prop = slotValue;
       }
     } else {
       if (transformVNode) {

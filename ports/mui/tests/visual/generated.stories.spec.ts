@@ -541,6 +541,10 @@ const smokeStories = [
     componentName: 'Zoom',
     storyId: 'generated-zoom--smoke',
   },
+  {
+    componentName: 'SliderThumb',
+    storyId: 'generated-sliderthumb--smoke',
+  },
 ];
 const interactionStories = [
   {
@@ -1775,6 +1779,15 @@ const interactionStories = [
     stateTestId: 'state-event-onupdate-modelvalue',
     triggerTestId: 'trigger-event-onupdate-modelvalue',
     expectedText: '1',
+  },
+  {
+    componentName: 'TextField',
+    storyId: 'generated-textfield--slot-default',
+    storyName: 'SlotDefault',
+    kind: 'slot',
+    stateTestId: 'state-slot-default',
+    triggerTestId: null,
+    expectedText: 'slot:default',
   },
   {
     componentName: 'ToggleButton',

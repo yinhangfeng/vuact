@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Comment, Fragment as VueFragment, Text, createVNode } from 'vue';
 import { Fragment as ReactFragment } from '../fragment';
 import { vNodeToElement } from '../vnode-to-element';
+import { reactToVue } from '../react-to-vue';
 
 describe('vNodeToElement', () => {
   it('converts native Vue VNode props into React props', () => {
@@ -88,5 +89,18 @@ describe('vNodeToElement', () => {
     expect(element.props.children[0].props).toMatchObject({ id: 'slot' });
     expect(element._$vue_vnode).toBe(vnode);
     expect(element._$origin_vue_vnode).toBe(vnode);
+  });
+
+  it('unwraps a single slot child for r2v-backed React components', () => {
+    const ReactChild = (props: { children?: any }) => props.children;
+    const Wrapped = reactToVue(ReactChild as any);
+    const vnode = createVNode(Wrapped, null, {
+      default: () => [createVNode('em', { id: 'single' })],
+    });
+
+    const element = vNodeToElement(vnode);
+
+    expect(element.props.children.type).toBe('em');
+    expect(element.props.children.props).toMatchObject({ id: 'single' });
   });
 });

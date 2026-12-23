@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@vuact/mui",
   "sourcePackage": "@mui/material",
-  "generatedAt": "2026-12-23T06:01:47.034Z",
+  "generatedAt": "2026-12-23T07:42:28.589Z",
   "components": [
     {
       "name": "Accordion",
@@ -2044,6 +2044,11 @@
           "target": {
             "prop": "onChange"
           }
+        },
+        {
+          "kind": "slot",
+          "id": "TextField:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -2195,6 +2200,16 @@
           "kind": "slot",
           "id": "Zoom:slot:default",
           "name": "default"
+        }
+      ]
+    },
+    {
+      "name": "SliderThumb",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "SliderThumb:smoke"
         }
       ]
     }

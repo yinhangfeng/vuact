@@ -1,0 +1,67 @@
+// @ts-nocheck -- 自动转写自 MUI v9.6.0 官方文档 demo，运行时由 Storybook 全量 smoke 验证。
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+import * as React from 'react';
+import { r2v } from 'vuact';
+import { FormControl, InputLabel, MenuItem, Select } from '../../../src';
+
+import type { SelectChangeEvent } from '@mui/material/Select';
+
+const Demo = r2v(
+  function SelectAutoWidth() {
+    const [age, setAge] = React.useState('');
+
+    const handleChange = (event: SelectChangeEvent) => {
+      setAge(event.target.value);
+    };
+
+    return (
+      <div>
+        <FormControl sx={{ m: 1, minWidth: 80 }}>
+          <InputLabel id="demo-simple-select-autowidth-label">Age</InputLabel>
+          <Select
+            labelId="demo-simple-select-autowidth-label"
+            id="demo-simple-select-autowidth"
+            value={age}
+            onChange={handleChange}
+            autoWidth
+            label="Age"
+          >
+            <MenuItem value="">
+              <em>None</em>
+            </MenuItem>
+            <MenuItem value={20}>Twenty</MenuItem>
+            <MenuItem value={21}>Twenty one</MenuItem>
+            <MenuItem value={22}>Twenty one and a half</MenuItem>
+          </Select>
+        </FormControl>
+      </div>
+    );
+  } as any,
+  {
+    slotsTransformConfig: {
+      default: { transformVNode: true, unwrapSingle: true },
+    },
+  }
+);
+
+const meta = {
+  title: 'Components/Inputs/Select',
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'Select components are used for collecting user provided information from a list of options.',
+      },
+    },
+  },
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj;
+
+export const SelectAutoWidth: Story = {
+  name: 'Select Auto Width',
+  parameters: { layout: 'fullscreen' },
+  render: () => ({ setup: () => () => <Demo /> }),
+};

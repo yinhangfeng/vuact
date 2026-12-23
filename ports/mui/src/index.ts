@@ -129,5 +129,6 @@ export { Tooltip } from './components/tooltip';
 export { Typography } from './components/typography';
 export { Unstable_TrapFocus } from './components/unstable-trap-focus';
 export { Zoom } from './components/zoom';
+export { SliderThumb } from './components/slider-thumb';
 export * from './reexports/index';
 export * from './imperative';

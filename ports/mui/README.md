@@ -21,7 +21,10 @@ React UI 库 `@mui/material` 的 Vuact 适配包。
 
 ## Storybook
 
-`stories/generated/` 由 codegen 生成全组件 stories，`tests/visual/` 负责 Storybook 与 Vuact runtime 的 L3 验收。
+`stories/generated/` 由 codegen 生成全组件 stories；`stories/manual/` 按 MUI v9.6.0 官方文档站点同步 Components 文档 demo，并由 `tests/visual/` 负责 Storybook 与 Vuact runtime 的 L3 验收。
+
+- 文档对齐覆盖：512 个官方 Components 核心 demo（511 个自动转写 + 手写 `material-icons/SearchIcons`），另附 `CSS Baseline` 与 `InitColorSchemeScript` 两个页面级 story，共 515 个 Storybook story。
+- 已知边界：`SearchIcons` 使用本地 156 个 Vue 图标组件目录，未打包 `@mui/icons-material` 全量图标；`InitColorSchemeScript` 以官方用法代码片段展示，不在 Storybook 文档 iframe 中注入脚本；`DataTable` 显式设置 `height={400}` 以避免 DataGrid 首次挂载测量警告。
 
 ```bash
 pnpm storybook

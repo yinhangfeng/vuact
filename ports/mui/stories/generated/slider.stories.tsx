@@ -20,7 +20,7 @@ export const Smoke = {
 export const ModelModelValue = {
   render: () => ({
     setup() {
-      const value = ref(50);
+      const value = ref<any>(50);
       return () => {
         const componentProps = {
           modelValue: value.value,

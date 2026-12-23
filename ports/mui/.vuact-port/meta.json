@@ -1,6 +1,6 @@
 {
   "sourcePackage": "@mui/material",
-  "generatedAt": "2026-12-23T06:01:47.033Z",
+  "generatedAt": "2026-12-23T07:42:28.588Z",
   "components": [
     {
       "name": "Accordion",
@@ -705,6 +705,11 @@
       "name": "Zoom",
       "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/zoom.ts",
       "configSource": "manual"
+    },
+    {
+      "name": "SliderThumb",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/slider-thumb.ts",
+      "configSource": "none"
     }
   ],
   "reexports": [

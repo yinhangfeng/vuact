@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@vuact/mui",
   "component": {
-    "total": 130,
+    "total": 131,
     "covered": [
       "Accordion",
       "AccordionActions",
@@ -133,12 +133,13 @@
       "Tooltip",
       "Typography",
       "Unstable_TrapFocus",
-      "Zoom"
+      "Zoom",
+      "SliderThumb"
     ],
     "missing": []
   },
   "componentE2e": {
-    "total": 130,
+    "total": 131,
     "covered": [
       "Accordion",
       "AccordionActions",
@@ -269,7 +270,8 @@
       "Tooltip",
       "Typography",
       "Unstable_TrapFocus",
-      "Zoom"
+      "Zoom",
+      "SliderThumb"
     ],
     "skipped": [],
     "missing": []

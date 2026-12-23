@@ -4,9 +4,33 @@ import 'vuact/setup-scheduler';
 import 'vuact/setup-renderer';
 import 'vuact-dom/register-dom-components';
 import type { Preview } from '@storybook/vue3-vite';
+import '@fontsource/roboto/300.css';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
+import { withMuiDocs } from '../stories/support/DocsDecorator';
 
 const preview: Preview = {
+  decorators: [withMuiDocs],
+  globalTypes: {
+    muiColorMode: {
+      name: 'MUI Theme',
+      description: 'Material UI docs color mode',
+      toolbar: {
+        icon: 'mirror',
+        items: [
+          { value: 'light', title: 'Light', icon: 'sun' },
+          { value: 'dark', title: 'Dark', icon: 'moon' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: {
+    muiColorMode: 'light',
+  },
   parameters: {
+    layout: 'fullscreen',
     controls: {
       matchers: {
         color: /(background|color)$/i,

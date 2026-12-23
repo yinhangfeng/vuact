@@ -1,8 +1,6 @@
 import type { RefObject } from 'react';
+import { createVueCompatRef } from './ref-object';
 
 export function createRef<T>(): RefObject<T> {
-  const refObject: RefObject<T> = {
-    current: null as T,
-  };
-  return refObject;
+  return createVueCompatRef<T>(null) as RefObject<T>;
 }
