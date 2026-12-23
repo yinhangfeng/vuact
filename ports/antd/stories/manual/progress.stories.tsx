@@ -70,7 +70,7 @@ export const CircleStatus: Story = {
             percent={60}
             strokeWidth={20}
             size={14}
-            format={(number: number) => `进行中，已完成${number}%`}
+            format={(number?: number) => `进行中，已完成${number ?? 0}%`}
           />
           <span>代码发布</span>
         </div>

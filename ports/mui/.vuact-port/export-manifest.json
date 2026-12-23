@@ -1,6 +1,6 @@
 {
   "sourcePackage": "@mui/material",
-  "sourceVersion": "9.0.1",
+  "sourceVersion": "9.6.0",
   "schemaVersion": 2,
   "entries": [
     {
@@ -679,11 +679,6 @@
           "handling": "reexport"
         },
         {
-          "name": "FormLabelRoot",
-          "type": "value",
-          "handling": "reexport"
-        },
-        {
           "name": "ModalManager",
           "type": "value",
           "handling": "reexport"
@@ -740,11 +735,6 @@
         },
         {
           "name": "StepContext",
-          "type": "value",
-          "handling": "reexport"
-        },
-        {
-          "name": "StepperContext",
           "type": "value",
           "handling": "reexport"
         },
@@ -969,11 +959,6 @@
           "handling": "reexport"
         },
         {
-          "name": "createTransitions",
-          "type": "value",
-          "handling": "reexport"
-        },
-        {
           "name": "darkScrollbar",
           "type": "value",
           "handling": "reexport"
@@ -1045,11 +1030,6 @@
         },
         {
           "name": "emphasize",
-          "type": "value",
-          "handling": "reexport"
-        },
-        {
-          "name": "experimental_extendTheme",
           "type": "value",
           "handling": "reexport"
         },
@@ -1935,11 +1915,6 @@
         },
         {
           "name": "prerelease",
-          "type": "value",
-          "handling": "reexport"
-        },
-        {
-          "name": "private_createMixins",
           "type": "value",
           "handling": "reexport"
         },
@@ -4950,6 +4925,25 @@
     {
       "sourcePath": "./themeCssVarsAugmentation",
       "targetPath": "./themeCssVarsAugmentation",
+      "kind": "unsupported-temporary",
+      "exports": [],
+      "source": [
+        {
+          "kind": "package-exports",
+          "conditions": ["default", "import", "require"]
+        }
+      ],
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。",
+      "unsupported": {
+        "kind": "temporary",
+        "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。",
+        "since": "0.0.0",
+        "issue": "TODO(vuact-port-deep-import)"
+      }
+    },
+    {
+      "sourcePath": "./themeDensityAugmentation",
+      "targetPath": "./themeDensityAugmentation",
       "kind": "unsupported-temporary",
       "exports": [],
       "source": [

@@ -1,15 +1,35 @@
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Grid',
   component: portExports.Grid,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Grid);
+      return () => <portExports.Grid {...({} as any)} />;
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.Grid {...({} as any)}>{slots}</portExports.Grid>
+        </section>
+      );
     },
   }),
 };

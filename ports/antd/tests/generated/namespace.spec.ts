@@ -2,6 +2,24 @@ import { describe, expect, it } from 'vitest';
 import * as portExports from '../../src';
 
 describe('@vuact/antd generated namespace 行为', () => {
+  it('Avatar namespace Avatar.Group', () => {
+    expect(portExports.Avatar).toBeDefined();
+  });
+  it('FloatButton namespace FloatButton.BackTop', () => {
+    expect(portExports.FloatButton).toBeDefined();
+  });
+  it('Layout namespace Layout.Sider', () => {
+    expect(portExports.Layout).toBeDefined();
+  });
+  it('Layout namespace Layout.Header', () => {
+    expect(portExports.Layout).toBeDefined();
+  });
+  it('Layout namespace Layout.Content', () => {
+    expect(portExports.Layout).toBeDefined();
+  });
+  it('Layout namespace Layout.Footer', () => {
+    expect(portExports.Layout).toBeDefined();
+  });
   it('Splitter namespace Splitter.Panel', () => {
     expect(portExports.Splitter).toBeDefined();
   });

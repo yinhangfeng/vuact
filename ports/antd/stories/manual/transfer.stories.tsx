@@ -35,13 +35,13 @@ export const Basic: Story = {
             titles={['Source', 'Target']}
             targetKeys={targetKeys.value}
             selectedKeys={selectedKeys.value}
-            onChange={(next: string[]) => {
-              targetKeys.value = next;
+            onChange={(next: any) => {
+              targetKeys.value = next.map(String);
             }}
-            onSelectChange={(sourceSel: string[], targetSel: string[]) => {
-              selectedKeys.value = [...sourceSel, ...targetSel];
+            onSelectChange={(sourceSel: any, targetSel: any) => {
+              selectedKeys.value = [...sourceSel, ...targetSel].map(String);
             }}
-            render={(item: { title: string }) => item.title}
+            render={(item: { title?: string }) => item.title ?? ''}
           />
         </section>
       );
@@ -90,11 +90,11 @@ export const Advanced: Story = {
             }}
             actions={['to right', 'to left']}
             targetKeys={targetKeys.value}
-            onChange={(next: string[]) => {
-              targetKeys.value = next;
+            onChange={(next: any) => {
+              targetKeys.value = next.map(String);
             }}
-            render={(item: { title: string; description: string }) =>
-              `${item.title}-${item.description}`
+            render={(item: { title?: string; description?: string }) =>
+              `${item.title ?? ''}-${item.description ?? ''}`
             }
             footer={renderFooter}
           />
@@ -126,10 +126,10 @@ export const ControlledKeys: Story = {
           <Transfer
             dataSource={dataSource}
             targetKeys={targetKeys.value}
-            onChange={(next: string[]) => {
-              targetKeys.value = next;
+            onChange={(next: any) => {
+              targetKeys.value = next.map(String);
             }}
-            render={(item: { title: string }) => item.title}
+            render={(item: { title?: string }) => item.title ?? ''}
           />
         </section>
       );

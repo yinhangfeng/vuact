@@ -1,9 +1,12 @@
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/ColorPicker',
   component: portExports.ColorPicker,
 };
+
+export default meta;
 
 export const Smoke = {
   render: () => ({

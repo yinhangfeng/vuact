@@ -1,15 +1,18 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Dialog',
   component: portExports.Dialog,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.Dialog);
+      return () => <portExports.Dialog {...({} as any)} />;
     },
   }),
 };
@@ -18,27 +21,28 @@ export const ModelOpen = {
   render: () => ({
     setup() {
       const value = ref(false);
-      return () =>
-        h('section', { 'data-testid': 'model-open' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-open',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          open: value.value,
+        };
+        return (
+          <section data-testid="model-open">
+            <button
+              data-testid="trigger-model-open"
+              type="button"
+              onClick={() => {
                 value.value = true;
-              },
-            },
-            'update open'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-model-open' },
-            value.value ? 'after:open' : 'before:open'
-          ),
-          h(portExports.Dialog, {
-            open: value.value,
-          }),
-        ]);
+              }}
+            >
+              update open
+            </button>
+            <output data-testid="state-model-open">
+              {value.value ? 'after:open' : 'before:open'}
+            </output>
+            <portExports.Dialog {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -52,25 +56,41 @@ export const EventOnUpdateOpen = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-open' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-open',
-              onClick: () => {
-                props['onUpdate:open']('playwright');
-              },
-            },
-            'trigger onUpdate:open'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-open' },
-            String(count.value)
-          ),
-          h(portExports.Dialog, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-open">
+          <button
+            data-testid="trigger-event-onupdate-open"
+            type="button"
+            onClick={() => {
+              props['onUpdate:open']('playwright');
+            }}
+          >
+            trigger onUpdate:open
+          </button>
+          <output data-testid="state-event-onupdate-open">
+            {String(count.value)}
+          </output>
+          <portExports.Dialog {...(props as any)} />
+        </section>
+      );
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.Dialog {...({} as any)}>{slots}</portExports.Dialog>
+        </section>
+      );
     },
   }),
 };

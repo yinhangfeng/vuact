@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
-import { Button, Layout } from '../../src';
+import {
+  Button,
+  Layout,
+  LayoutContent,
+  LayoutFooter,
+  LayoutHeader,
+  LayoutSider,
+  Menu,
+} from '../../src';
 
 const meta: Meta = {
   title: 'Manual/Layout',
@@ -137,4 +145,63 @@ export const CollapsibleShell: Story = {
       );
     },
   }),
+};
+
+// CollapsibleOverlay 复刻 upstream demo/collapsible-overlay.tsx（简化图标为文字符号）
+export const CollapsibleOverlay: Story = {
+  render: () => {
+    const collapsed = ref(false);
+    const menuItems = Array.from({ length: 4 }, (_, index) => ({
+      key: String(index + 1),
+      label: `nav ${index + 1}`,
+    }));
+    return {
+      setup: () => () => (
+        <section data-testid="layout-collapsible-overlay-story">
+          <Layout style={{ position: 'relative', minHeight: '320px' }}>
+            <LayoutSider
+              collapsible
+              collapsed={collapsed.value}
+              collapsedWidth={0}
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                insetInlineStart: 0,
+                zIndex: 10,
+              }}
+              trigger={collapsed.value ? '»' : '«'}
+              onCollapse={(value: boolean) => {
+                collapsed.value = value;
+              }}
+            >
+              <Menu
+                theme="dark"
+                mode="inline"
+                defaultSelectedKeys={['1']}
+                items={menuItems}
+              />
+            </LayoutSider>
+            <Layout>
+              <LayoutHeader style={{ padding: 0, background: '#fff' }} />
+              <LayoutContent style={{ margin: '24px 16px 0' }}>
+                <div
+                  style={{
+                    padding: '24px',
+                    minHeight: '220px',
+                    background: '#fff',
+                  }}
+                >
+                  Content keeps its full width when the sider overlays it.
+                </div>
+              </LayoutContent>
+              <LayoutFooter style={{ textAlign: 'center' }}>
+                Ant Design ©2026 Created by Ant UED
+              </LayoutFooter>
+            </Layout>
+          </Layout>
+        </section>
+      ),
+    };
+  },
 };

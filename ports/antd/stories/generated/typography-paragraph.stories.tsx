@@ -1,9 +1,12 @@
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/TypographyParagraph',
   component: portExports.TypographyParagraph,
 };
+
+export default meta;
 
 export const Smoke = {
   render: () => ({

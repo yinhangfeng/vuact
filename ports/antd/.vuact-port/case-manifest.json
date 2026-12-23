@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@vuact/antd",
   "sourcePackage": "antd",
-  "generatedAt": "2026-05-23T04:55:08.145Z",
+  "generatedAt": "2026-12-23T06:11:03.809Z",
   "components": [
     {
       "name": "Affix",
@@ -88,6 +88,26 @@
         {
           "kind": "smoke",
           "id": "Avatar:smoke"
+        },
+        {
+          "kind": "namespace",
+          "id": "Avatar:Avatar.Group",
+          "exportName": "Avatar.Group"
+        }
+      ]
+    },
+    {
+      "name": "AvatarGroup",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "AvatarGroup:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "AvatarGroup:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -298,6 +318,17 @@
     {
       "name": "DatePicker",
       "configSource": "manual",
+      "smoke": {
+        "imports": "import dayjs from 'dayjs';",
+        "modelExpressions": {
+          "modelValue": {
+            "initial": "dayjs('2026-01-01')",
+            "updated": "dayjs('2026-02-02')",
+            "stateText": "value.value?.format('YYYY-MM')",
+            "expectedText": "2026-02"
+          }
+        }
+      },
       "cases": [
         {
           "kind": "smoke",
@@ -442,6 +473,21 @@
           "kind": "slot",
           "id": "FloatButton:slot:icon",
           "name": "icon"
+        },
+        {
+          "kind": "namespace",
+          "id": "FloatButton:FloatButton.BackTop",
+          "exportName": "FloatButton.BackTop"
+        }
+      ]
+    },
+    {
+      "name": "FloatButtonBackTop",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "FloatButtonBackTop:smoke"
         }
       ]
     },
@@ -528,6 +574,86 @@
           "kind": "slot",
           "id": "Layout:slot:default",
           "name": "default"
+        },
+        {
+          "kind": "namespace",
+          "id": "Layout:Layout.Sider",
+          "exportName": "Layout.Sider"
+        },
+        {
+          "kind": "namespace",
+          "id": "Layout:Layout.Header",
+          "exportName": "Layout.Header"
+        },
+        {
+          "kind": "namespace",
+          "id": "Layout:Layout.Content",
+          "exportName": "Layout.Content"
+        },
+        {
+          "kind": "namespace",
+          "id": "Layout:Layout.Footer",
+          "exportName": "Layout.Footer"
+        }
+      ]
+    },
+    {
+      "name": "LayoutSider",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "LayoutSider:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "LayoutSider:slot:default",
+          "name": "default"
+        }
+      ]
+    },
+    {
+      "name": "LayoutHeader",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "LayoutHeader:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "LayoutHeader:slot:default",
+          "name": "default"
+        }
+      ]
+    },
+    {
+      "name": "LayoutContent",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "LayoutContent:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "LayoutContent:slot:default",
+          "name": "default"
+        }
+      ]
+    },
+    {
+      "name": "LayoutFooter",
+      "configSource": "manual",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "LayoutFooter:smoke"
+        },
+        {
+          "kind": "slot",
+          "id": "LayoutFooter:slot:default",
+          "name": "default"
         }
       ]
     },
@@ -538,6 +664,16 @@
         {
           "kind": "smoke",
           "id": "List:smoke"
+        }
+      ]
+    },
+    {
+      "name": "Listy",
+      "configSource": "none",
+      "cases": [
+        {
+          "kind": "smoke",
+          "id": "Listy:smoke"
         }
       ]
     },
@@ -1042,6 +1178,17 @@
     {
       "name": "TimePicker",
       "configSource": "manual",
+      "smoke": {
+        "imports": "import dayjs from 'dayjs';",
+        "modelExpressions": {
+          "modelValue": {
+            "initial": "dayjs('2026-01-01 08:00:00')",
+            "updated": "dayjs('2026-01-01 09:00:00')",
+            "stateText": "value.value?.format('HH:mm')",
+            "expectedText": "09:00"
+          }
+        }
+      },
       "cases": [
         {
           "kind": "smoke",
@@ -1264,6 +1411,19 @@
     {
       "name": "Upload",
       "configSource": "manual",
+      "smoke": {
+        "modelValues": {
+          "fileList": [
+            [],
+            [
+              {
+                "uid": "1",
+                "name": "a.txt"
+              }
+            ]
+          ]
+        }
+      },
       "cases": [
         {
           "kind": "smoke",

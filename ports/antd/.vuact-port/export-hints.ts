@@ -35,6 +35,12 @@ export default {
           handling: 'r2v',
         },
         {
+          name: 'Avatar.Group',
+          as: 'AvatarGroup',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
           name: 'BackTop',
           type: 'value',
           handling: 'r2v',
@@ -145,6 +151,12 @@ export default {
           handling: 'r2v',
         },
         {
+          name: 'FloatButton.BackTop',
+          as: 'FloatButtonBackTop',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
           name: 'Form',
           type: 'value',
           handling: 'r2v',
@@ -170,7 +182,36 @@ export default {
           handling: 'r2v',
         },
         {
+          name: 'Layout.Sider',
+          as: 'LayoutSider',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
+          name: 'Layout.Header',
+          as: 'LayoutHeader',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
+          name: 'Layout.Content',
+          as: 'LayoutContent',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
+          name: 'Layout.Footer',
+          as: 'LayoutFooter',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
           name: 'List',
+          type: 'value',
+          handling: 'r2v',
+        },
+        {
+          name: 'Listy',
           type: 'value',
           handling: 'r2v',
         },

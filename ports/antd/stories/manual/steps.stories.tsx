@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
-import { Button, Steps } from '../../src';
+import { Button, InputNumber, Steps } from '../../src';
 
 const meta: Meta = {
   title: 'Manual/Steps',
@@ -124,4 +124,65 @@ export const ErrorAndVertical: Story = {
       </section>
     ),
   }),
+};
+
+// MaxCount 复刻 upstream demo/max-count.tsx
+export const MaxCount: Story = {
+  render: () => {
+    const count = ref(7);
+    const current = ref(3);
+    const getMiddle = (value: number) => Math.floor((value - 1) / 2);
+    return {
+      setup: () => () => (
+        <section data-testid="steps-max-count-story">
+          <Steps
+            current={current.value}
+            maxCount={5}
+            items={Array.from({ length: count.value }, (_, index) => ({
+              title: `Step ${index + 1}`,
+            }))}
+          />
+          <div
+            style={{
+              display: 'flex',
+              gap: '8px',
+              alignItems: 'center',
+              marginTop: '16px',
+            }}
+          >
+            <Button
+              disabled={current.value <= 0}
+              onClick={() => {
+                current.value = Math.max(current.value - 1, 0);
+              }}
+            >
+              Prev
+            </Button>
+            <InputNumber
+              aria-label="Number of Steps"
+              mode="spinner"
+              min={3}
+              max={7}
+              modelValue={count.value}
+              onUpdate:modelValue={(value?: number | null) => {
+                if (value != null) {
+                  count.value = value;
+                  current.value = getMiddle(value);
+                }
+              }}
+              style={{ width: '120px' }}
+            />
+            <Button
+              disabled={current.value >= count.value - 1}
+              onClick={() => {
+                current.value = Math.min(current.value + 1, count.value - 1);
+              }}
+            >
+              Next
+            </Button>
+          </div>
+        </section>
+      ),
+    };
+  },
 };

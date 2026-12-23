@@ -1,6 +1,11 @@
 // 该文件由 vuact codegen 生成。
-import type { DefineComponent } from 'vue';
 import { r2v } from 'vuact';
 import { AvatarGroup as ReactAvatarGroup } from '@mui/material';
 
-export const AvatarGroup: DefineComponent<any, any> = r2v(ReactAvatarGroup);
+export const AvatarGroup = r2v(ReactAvatarGroup, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+    },
+  },
+});

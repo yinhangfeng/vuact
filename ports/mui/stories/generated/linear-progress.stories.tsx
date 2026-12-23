@@ -1,15 +1,17 @@
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/LinearProgress',
   component: portExports.LinearProgress,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.LinearProgress);
+      return () => <portExports.LinearProgress {...({} as any)} />;
     },
   }),
 };

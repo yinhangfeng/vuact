@@ -39,6 +39,12 @@
       "reviewPlaceholder": false
     },
     {
+      "name": "AvatarGroup",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
       "name": "BackTop",
       "generatedStory": true,
       "manualStory": false,
@@ -171,6 +177,12 @@
       "reviewPlaceholder": false
     },
     {
+      "name": "FloatButtonBackTop",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
       "name": "Form",
       "generatedStory": true,
       "manualStory": false,
@@ -201,7 +213,37 @@
       "reviewPlaceholder": false
     },
     {
+      "name": "LayoutSider",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "LayoutHeader",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "LayoutContent",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "LayoutFooter",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
       "name": "List",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
+    },
+    {
+      "name": "Listy",
       "generatedStory": true,
       "manualStory": false,
       "reviewPlaceholder": false

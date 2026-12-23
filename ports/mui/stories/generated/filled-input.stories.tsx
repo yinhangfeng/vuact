@@ -1,15 +1,18 @@
-import { h, ref } from 'vue';
+import { ref } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/FilledInput',
   component: portExports.FilledInput,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.FilledInput);
+      return () => <portExports.FilledInput {...({} as any)} />;
     },
   }),
 };
@@ -18,23 +21,26 @@ export const ModelModelValue = {
   render: () => ({
     setup() {
       const value = ref('before:modelValue');
-      return () =>
-        h('section', { 'data-testid': 'model-modelvalue' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-model-modelvalue',
-              onClick: () => {
+      return () => {
+        const componentProps = {
+          modelValue: value.value,
+        };
+        return (
+          <section data-testid="model-modelvalue">
+            <button
+              data-testid="trigger-model-modelvalue"
+              type="button"
+              onClick={() => {
                 value.value = 'after:modelValue';
-              },
-            },
-            'update modelValue'
-          ),
-          h('output', { 'data-testid': 'state-model-modelvalue' }, value.value),
-          h(portExports.FilledInput, {
-            modelValue: value.value,
-          }),
-        ]);
+              }}
+            >
+              update modelValue
+            </button>
+            <output data-testid="state-model-modelvalue">{value.value}</output>
+            <portExports.FilledInput {...(componentProps as any)} />
+          </section>
+        );
+      };
     },
   }),
 };
@@ -48,25 +54,43 @@ export const EventOnUpdateModelValue = {
           count.value += 1;
         },
       };
-      return () =>
-        h('section', { 'data-testid': 'event-onupdate-modelvalue' }, [
-          h(
-            'button',
-            {
-              'data-testid': 'trigger-event-onupdate-modelvalue',
-              onClick: () => {
-                props['onUpdate:modelValue']('playwright');
-              },
-            },
-            'trigger onUpdate:modelValue'
-          ),
-          h(
-            'output',
-            { 'data-testid': 'state-event-onupdate-modelvalue' },
-            String(count.value)
-          ),
-          h(portExports.FilledInput, props),
-        ]);
+      return () => (
+        <section data-testid="event-onupdate-modelvalue">
+          <button
+            data-testid="trigger-event-onupdate-modelvalue"
+            type="button"
+            onClick={() => {
+              props['onUpdate:modelValue']('playwright');
+            }}
+          >
+            trigger onUpdate:modelValue
+          </button>
+          <output data-testid="state-event-onupdate-modelvalue">
+            {String(count.value)}
+          </output>
+          <portExports.FilledInput {...(props as any)} />
+        </section>
+      );
+    },
+  }),
+};
+
+export const SlotDefault = {
+  render: () => ({
+    setup() {
+      const slots = {
+        default: () => (
+          <span data-testid="state-slot-default-slot">slot:default</span>
+        ),
+      };
+      return () => (
+        <section data-testid="slot-default">
+          <output data-testid="state-slot-default">slot:default</output>
+          <portExports.FilledInput {...({} as any)}>
+            {slots}
+          </portExports.FilledInput>
+        </section>
+      );
     },
   }),
 };

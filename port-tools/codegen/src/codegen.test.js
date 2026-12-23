@@ -1842,3 +1842,67 @@ test('emitComponentE2eScaffold 不覆盖人工区已存在的 playwright 文件'
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('manifest 不重复生成已被 source-layout 匹配的通配 manual-hint 入口', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-codegen-wildcard-hint-'));
+  try {
+    const packageRoot = join(root, 'pkg');
+    await mkdir(join(packageRoot, 'locale'), { recursive: true });
+    await writeFile(
+      join(packageRoot, 'package.json'),
+      JSON.stringify({
+        name: '@fixture/wildcard-hint-ui',
+        version: '1.0.0',
+        main: 'lib/index.js',
+        files: ['locale'],
+      })
+    );
+    await writeFile(
+      join(packageRoot, 'locale/zh_CN.js'),
+      'export default {};\n'
+    );
+
+    const manifest = await createExportManifest({
+      sourcePackage: '@fixture/wildcard-hint-ui',
+      packageRoot,
+      packageJson: JSON.parse(
+        await readFile(join(packageRoot, 'package.json'), 'utf8')
+      ),
+      exportHints: {
+        entries: {
+          './locale/*': {
+            kind: 'unsupported-temporary',
+            reason: '通配 locale 暂不支持',
+            unsupported: {
+              kind: 'temporary',
+              reason: '通配 locale 暂不支持',
+              since: '0.0.0-beta',
+              issue: 'TODO(locale-wildcard)',
+            },
+          },
+        },
+      },
+    });
+
+    expect(
+      manifest.entries.some((entry) => entry.sourcePath === './locale/*')
+    ).toBe(false);
+    expect(manifest.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourcePath: './locale/zh_CN',
+          reason: '通配 locale 暂不支持',
+          source: expect.arrayContaining([
+            expect.objectContaining({ kind: 'source-layout' }),
+            expect.objectContaining({
+              kind: 'manual-hint',
+              viaPattern: './locale/*',
+            }),
+          ]),
+        }),
+      ])
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

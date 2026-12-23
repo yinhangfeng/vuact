@@ -1,15 +1,27 @@
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/TablePaginationActions',
   component: portExports.TablePaginationActions,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.TablePaginationActions);
+      return () => (
+        <portExports.TablePaginationActions
+          {...({
+            count: 10,
+            page: 0,
+            rowsPerPage: 5,
+            onPageChange: () => {},
+            getItemAriaLabel: () => '',
+          } as any)}
+        />
+      );
     },
   }),
 };

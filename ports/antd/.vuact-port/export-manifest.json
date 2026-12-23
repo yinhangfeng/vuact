@@ -1,6 +1,6 @@
 {
   "sourcePackage": "antd",
-  "sourceVersion": "6.4.0",
+  "sourceVersion": "6.7.4",
   "schemaVersion": 2,
   "entries": [
     {
@@ -35,6 +35,12 @@
         },
         {
           "name": "Avatar",
+          "type": "value",
+          "handling": "r2v"
+        },
+        {
+          "name": "Avatar.Group",
+          "as": "AvatarGroup",
           "type": "value",
           "handling": "r2v"
         },
@@ -149,6 +155,12 @@
           "handling": "r2v"
         },
         {
+          "name": "FloatButton.BackTop",
+          "as": "FloatButtonBackTop",
+          "type": "value",
+          "handling": "r2v"
+        },
+        {
           "name": "Form",
           "type": "value",
           "handling": "r2v"
@@ -174,7 +186,36 @@
           "handling": "r2v"
         },
         {
+          "name": "Layout.Sider",
+          "as": "LayoutSider",
+          "type": "value",
+          "handling": "r2v"
+        },
+        {
+          "name": "Layout.Header",
+          "as": "LayoutHeader",
+          "type": "value",
+          "handling": "r2v"
+        },
+        {
+          "name": "Layout.Content",
+          "as": "LayoutContent",
+          "type": "value",
+          "handling": "r2v"
+        },
+        {
+          "name": "Layout.Footer",
+          "as": "LayoutFooter",
+          "type": "value",
+          "handling": "r2v"
+        },
+        {
           "name": "List",
+          "type": "value",
+          "handling": "r2v"
+        },
+        {
+          "name": "Listy",
           "type": "value",
           "handling": "r2v"
         },
@@ -433,35 +474,13 @@
       ],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": ["import", "require", "types"]
+          "kind": "fallback-entry",
+          "fields": ["typings", "module", "main", "files"]
         },
         {
           "kind": "manual-hint"
         }
       ]
-    },
-    {
-      "sourcePath": "./dist/*",
-      "targetPath": "./dist/*",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "source-layout",
-          "viaPattern": "./dist/*"
-        },
-        {
-          "kind": "manual-hint"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
     },
     {
       "sourcePath": "./dist/antd",
@@ -470,8 +489,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./dist/*"
         },
         {
@@ -494,32 +512,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./dist/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./dist/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./dist/antd-with-locales.js",
-      "targetPath": "./dist/antd-with-locales.js",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./dist/*"
         },
         {
@@ -542,56 +535,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./dist/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./dist/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./dist/antd-with-locales.min.js",
-      "targetPath": "./dist/antd-with-locales.min.js",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./dist/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./dist/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./dist/antd-with-locales.min.js.LICENSE",
-      "targetPath": "./dist/antd-with-locales.min.js.LICENSE",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./dist/*"
         },
         {
@@ -610,25 +554,11 @@
     {
       "sourcePath": "./dist/antd.css",
       "targetPath": "./dist/antd.css",
-      "kind": "asset",
-      "exports": [],
-      "source": [
-        {
-          "kind": "source-layout",
-          "viaPattern": "./dist/*"
-        }
-      ],
-      "reason": "antd 传统 dist 发布布局中的样式资源入口；Beta 阶段暂不支持 dist 资源发布。"
-    },
-    {
-      "sourcePath": "./dist/antd.js",
-      "targetPath": "./dist/antd.js",
       "kind": "unsupported-temporary",
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./dist/*"
         },
         {
@@ -651,80 +581,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./dist/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./dist/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./dist/antd.min.js",
-      "targetPath": "./dist/antd.min.js",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./dist/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./dist/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./dist/antd.min.js.LICENSE",
-      "targetPath": "./dist/antd.min.js.LICENSE",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./dist/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./dist/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./dist/reset",
-      "targetPath": "./dist/reset",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./dist/*"
         },
         {
@@ -743,58 +600,22 @@
     {
       "sourcePath": "./dist/reset.css",
       "targetPath": "./dist/reset.css",
-      "kind": "asset",
+      "kind": "unsupported-temporary",
       "exports": [],
       "source": [
         {
           "kind": "source-layout",
           "viaPattern": "./dist/*"
-        }
-      ],
-      "reason": "antd 传统 dist 发布布局中的样式资源入口；Beta 阶段暂不支持 dist 资源发布。"
-    },
-    {
-      "sourcePath": "./es/_util",
-      "targetPath": "./es/_util",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./es/*"
         },
         {
           "kind": "manual-hint",
-          "viaPattern": "./es/*"
+          "viaPattern": "./dist/*"
         }
       ],
-      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
+      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
       "unsupported": {
         "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./es/*",
-      "targetPath": "./es/*",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "source-layout",
-          "viaPattern": "./es/*"
-        },
-        {
-          "kind": "manual-hint"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
+        "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。",
         "since": "0.0.0-beta",
         "issue": "TODO(ant-design-beta-wildcard-exports)"
       }
@@ -806,8 +627,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -830,8 +650,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -854,8 +673,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -878,8 +696,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -902,8 +719,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -926,8 +742,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -950,8 +765,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -974,8 +788,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -998,8 +811,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1022,8 +834,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1046,8 +857,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1070,8 +880,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1094,8 +903,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1118,8 +926,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1142,8 +949,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1166,8 +972,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1190,8 +995,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1214,8 +1018,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1238,8 +1041,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1262,8 +1064,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1286,8 +1087,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1310,8 +1110,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1334,8 +1133,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1358,8 +1156,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1382,8 +1179,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1406,8 +1202,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1430,8 +1225,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1454,8 +1248,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1478,8 +1271,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1502,8 +1294,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1526,32 +1317,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./es/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./es/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./es/index",
-      "targetPath": "./es/index",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1574,8 +1340,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1598,8 +1363,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1622,8 +1386,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1646,8 +1409,30 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
+          "viaPattern": "./es/*"
+        },
+        {
+          "kind": "manual-hint",
+          "viaPattern": "./es/*"
+        }
+      ],
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
+      "unsupported": {
+        "kind": "temporary",
+        "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
+        "since": "0.0.0-beta",
+        "issue": "TODO(ant-design-beta-wildcard-exports)"
+      }
+    },
+    {
+      "sourcePath": "./es/listy",
+      "targetPath": "./es/listy",
+      "kind": "unsupported-temporary",
+      "exports": [],
+      "source": [
+        {
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1670,8 +1455,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1694,8 +1478,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1718,8 +1501,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1742,8 +1524,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1766,8 +1547,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1790,8 +1570,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1814,8 +1593,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1838,8 +1616,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1862,8 +1639,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1886,8 +1662,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1910,8 +1685,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1934,8 +1708,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1958,8 +1731,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -1982,8 +1754,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2006,8 +1777,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2030,8 +1800,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2054,8 +1823,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2078,8 +1846,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2102,8 +1869,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2126,8 +1892,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2150,8 +1915,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2174,8 +1938,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2198,8 +1961,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2222,8 +1984,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2246,8 +2007,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2270,8 +2030,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2294,8 +2053,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2318,8 +2076,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2342,8 +2099,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2366,8 +2122,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2390,8 +2145,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2414,8 +2168,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2438,8 +2191,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2462,8 +2214,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2486,8 +2237,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2510,8 +2260,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2534,8 +2283,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2558,8 +2306,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2582,8 +2329,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2606,8 +2352,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2630,8 +2375,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2654,8 +2398,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2678,8 +2421,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./es/*"
         },
         {
@@ -2696,60 +2438,13 @@
       }
     },
     {
-      "sourcePath": "./lib/_util",
-      "targetPath": "./lib/_util",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./lib/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./lib/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./lib/*",
-      "targetPath": "./lib/*",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "source-layout",
-          "viaPattern": "./lib/*"
-        },
-        {
-          "kind": "manual-hint"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
       "sourcePath": "./lib/affix",
       "targetPath": "./lib/affix",
       "kind": "unsupported-temporary",
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2772,8 +2467,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2796,8 +2490,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2820,8 +2513,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2844,8 +2536,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2868,8 +2559,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2892,8 +2582,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2916,8 +2605,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2940,8 +2628,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2964,8 +2651,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -2988,8 +2674,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3012,8 +2697,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3036,8 +2720,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3060,8 +2743,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3084,8 +2766,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3108,8 +2789,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3132,8 +2812,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3156,8 +2835,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3180,8 +2858,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3204,8 +2881,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3228,8 +2904,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3252,8 +2927,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3276,8 +2950,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3300,8 +2973,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3324,8 +2996,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3348,8 +3019,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3372,8 +3042,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3396,8 +3065,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3420,8 +3088,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3444,8 +3111,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3468,32 +3134,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./lib/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./lib/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./lib/index",
-      "targetPath": "./lib/index",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3516,8 +3157,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3540,8 +3180,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3564,8 +3203,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3588,8 +3226,30 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
+          "viaPattern": "./lib/*"
+        },
+        {
+          "kind": "manual-hint",
+          "viaPattern": "./lib/*"
+        }
+      ],
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
+      "unsupported": {
+        "kind": "temporary",
+        "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。",
+        "since": "0.0.0-beta",
+        "issue": "TODO(ant-design-beta-wildcard-exports)"
+      }
+    },
+    {
+      "sourcePath": "./lib/listy",
+      "targetPath": "./lib/listy",
+      "kind": "unsupported-temporary",
+      "exports": [],
+      "source": [
+        {
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3612,8 +3272,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3636,8 +3295,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3660,8 +3318,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3684,8 +3341,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3708,8 +3364,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3732,8 +3387,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3756,8 +3410,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3780,8 +3433,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3804,8 +3456,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3828,8 +3479,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3852,8 +3502,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3876,8 +3525,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3900,8 +3548,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3924,8 +3571,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3948,8 +3594,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3972,8 +3617,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -3996,8 +3640,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4020,8 +3663,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4044,8 +3686,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4068,8 +3709,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4092,8 +3732,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4116,8 +3755,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4140,8 +3778,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4164,8 +3801,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4188,8 +3824,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4212,8 +3847,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4236,8 +3870,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4260,8 +3893,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4284,8 +3916,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4308,8 +3939,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4332,8 +3962,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4356,8 +3985,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4380,8 +4008,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4404,8 +4031,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4428,8 +4054,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4452,8 +4077,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4476,8 +4100,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4500,8 +4123,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4524,8 +4146,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4548,8 +4169,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4572,8 +4192,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4596,8 +4215,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4620,8 +4238,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./lib/*"
         },
         {
@@ -4638,36 +4255,13 @@
       }
     },
     {
-      "sourcePath": "./locale/*",
-      "targetPath": "./locale/*",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "source-layout",
-          "viaPattern": "./locale/*"
-        },
-        {
-          "kind": "manual-hint"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
       "sourcePath": "./locale/ar_EG",
       "targetPath": "./locale/ar_EG",
       "kind": "unsupported-temporary",
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4690,8 +4284,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4714,8 +4307,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4738,8 +4330,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4762,8 +4353,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4786,8 +4376,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4810,8 +4399,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4834,8 +4422,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4858,8 +4445,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4882,8 +4468,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4906,8 +4491,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4930,8 +4514,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4954,8 +4537,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -4978,8 +4560,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5002,8 +4583,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5026,8 +4606,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5050,8 +4629,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5074,8 +4652,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5098,8 +4675,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5122,8 +4698,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5146,8 +4721,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5170,8 +4744,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5194,8 +4767,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5218,8 +4790,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5242,8 +4813,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5266,8 +4836,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5290,8 +4859,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5314,8 +4882,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5338,8 +4905,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5362,32 +4928,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
-          "viaPattern": "./locale/*"
-        },
-        {
-          "kind": "manual-hint",
-          "viaPattern": "./locale/*"
-        }
-      ],
-      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。",
-      "unsupported": {
-        "kind": "temporary",
-        "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。",
-        "since": "0.0.0-beta",
-        "issue": "TODO(ant-design-beta-wildcard-exports)"
-      }
-    },
-    {
-      "sourcePath": "./locale/index",
-      "targetPath": "./locale/index",
-      "kind": "unsupported-temporary",
-      "exports": [],
-      "source": [
-        {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5410,8 +4951,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5434,8 +4974,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5458,8 +4997,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5482,8 +5020,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5506,8 +5043,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5530,8 +5066,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5554,8 +5089,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5578,8 +5112,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5602,8 +5135,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5626,8 +5158,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5650,8 +5181,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5674,8 +5204,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5698,8 +5227,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5722,8 +5250,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5746,8 +5273,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5770,8 +5296,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5794,8 +5319,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5818,8 +5342,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5842,8 +5365,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5866,8 +5388,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5890,8 +5411,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5914,8 +5434,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5938,8 +5457,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5962,8 +5480,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -5986,8 +5503,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6010,8 +5526,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6034,8 +5549,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6058,8 +5572,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6082,8 +5595,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6106,8 +5618,30 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
+          "viaPattern": "./locale/*"
+        },
+        {
+          "kind": "manual-hint",
+          "viaPattern": "./locale/*"
+        }
+      ],
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。",
+      "unsupported": {
+        "kind": "temporary",
+        "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。",
+        "since": "0.0.0-beta",
+        "issue": "TODO(ant-design-beta-wildcard-exports)"
+      }
+    },
+    {
+      "sourcePath": "./locale/sq_AL",
+      "targetPath": "./locale/sq_AL",
+      "kind": "unsupported-temporary",
+      "exports": [],
+      "source": [
+        {
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6130,8 +5664,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6154,8 +5687,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6178,8 +5710,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6202,8 +5733,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6226,8 +5756,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6250,8 +5779,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6274,8 +5802,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6298,8 +5825,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6322,8 +5848,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6346,8 +5871,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6370,8 +5894,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6394,8 +5917,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6418,8 +5940,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {
@@ -6442,8 +5963,7 @@
       "exports": [],
       "source": [
         {
-          "kind": "package-exports",
-          "conditions": [],
+          "kind": "source-layout",
           "viaPattern": "./locale/*"
         },
         {

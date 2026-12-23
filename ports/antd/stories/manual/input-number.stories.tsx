@@ -92,3 +92,29 @@ export const DisabledToggle: Story = {
     },
   }),
 };
+
+// AllowClear 复刻 upstream demo/allow-clear.tsx
+export const AllowClear: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section
+        data-testid="input-number-allow-clear-story"
+        style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+      >
+        <InputNumber allowClear defaultValue={100} style={{ width: '140px' }} />
+        <InputNumber
+          allowClear
+          defaultValue={0}
+          suffix="kg"
+          style={{ width: '140px' }}
+        />
+        <InputNumber
+          allowClear
+          mode="spinner"
+          defaultValue={0}
+          style={{ width: '160px' }}
+        />
+      </section>
+    ),
+  }),
+};

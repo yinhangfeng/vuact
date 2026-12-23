@@ -1,9 +1,12 @@
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Menu',
   component: portExports.Menu,
 };
+
+export default meta;
 
 export const Smoke = {
   render: () => ({

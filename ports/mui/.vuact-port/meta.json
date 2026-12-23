@@ -1,45 +1,45 @@
 {
   "sourcePackage": "@mui/material",
-  "generatedAt": "2026-05-18T02:22:23.750Z",
+  "generatedAt": "2026-12-23T06:01:47.033Z",
   "components": [
     {
       "name": "Accordion",
-      "filePath": "ports/mui/src/components/accordion.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/accordion.ts",
+      "configSource": "manual"
     },
     {
       "name": "AccordionActions",
-      "filePath": "ports/mui/src/components/accordion-actions.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/accordion-actions.ts",
+      "configSource": "manual"
     },
     {
       "name": "AccordionDetails",
-      "filePath": "ports/mui/src/components/accordion-details.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/accordion-details.ts",
+      "configSource": "manual"
     },
     {
       "name": "AccordionSummary",
-      "filePath": "ports/mui/src/components/accordion-summary.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/accordion-summary.ts",
+      "configSource": "manual"
     },
     {
       "name": "Alert",
-      "filePath": "ports/mui/src/components/alert.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/alert.ts",
+      "configSource": "manual"
     },
     {
       "name": "AlertTitle",
-      "filePath": "ports/mui/src/components/alert-title.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/alert-title.ts",
+      "configSource": "manual"
     },
     {
       "name": "AppBar",
-      "filePath": "ports/mui/src/components/app-bar.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/app-bar.ts",
+      "configSource": "manual"
     },
     {
       "name": "Autocomplete",
-      "filePath": "ports/mui/src/components/autocomplete.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/autocomplete.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -50,127 +50,127 @@
     },
     {
       "name": "Avatar",
-      "filePath": "ports/mui/src/components/avatar.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/avatar.ts",
       "configSource": "none"
     },
     {
       "name": "AvatarGroup",
-      "filePath": "ports/mui/src/components/avatar-group.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/avatar-group.ts",
+      "configSource": "manual"
     },
     {
       "name": "Backdrop",
-      "filePath": "ports/mui/src/components/backdrop.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/backdrop.ts",
       "configSource": "none"
     },
     {
       "name": "Badge",
-      "filePath": "ports/mui/src/components/badge.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/badge.ts",
       "configSource": "none"
     },
     {
       "name": "BottomNavigation",
-      "filePath": "ports/mui/src/components/bottom-navigation.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/bottom-navigation.ts",
+      "configSource": "manual"
     },
     {
       "name": "BottomNavigationAction",
-      "filePath": "ports/mui/src/components/bottom-navigation-action.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/bottom-navigation-action.ts",
       "configSource": "none"
     },
     {
       "name": "Box",
-      "filePath": "ports/mui/src/components/box.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/box.ts",
+      "configSource": "manual"
     },
     {
       "name": "Breadcrumbs",
-      "filePath": "ports/mui/src/components/breadcrumbs.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/breadcrumbs.ts",
+      "configSource": "manual"
     },
     {
       "name": "Button",
-      "filePath": "ports/mui/src/components/button.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/button.ts",
+      "configSource": "manual"
     },
     {
       "name": "ButtonBase",
-      "filePath": "ports/mui/src/components/button-base.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/button-base.ts",
+      "configSource": "manual"
     },
     {
       "name": "ButtonGroup",
-      "filePath": "ports/mui/src/components/button-group.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/button-group.ts",
+      "configSource": "manual"
     },
     {
       "name": "Card",
-      "filePath": "ports/mui/src/components/card.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/card.ts",
+      "configSource": "manual"
     },
     {
       "name": "CardActionArea",
-      "filePath": "ports/mui/src/components/card-action-area.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/card-action-area.ts",
+      "configSource": "manual"
     },
     {
       "name": "CardActions",
-      "filePath": "ports/mui/src/components/card-actions.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/card-actions.ts",
+      "configSource": "manual"
     },
     {
       "name": "CardContent",
-      "filePath": "ports/mui/src/components/card-content.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/card-content.ts",
+      "configSource": "manual"
     },
     {
       "name": "CardHeader",
-      "filePath": "ports/mui/src/components/card-header.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/card-header.ts",
+      "configSource": "manual"
     },
     {
       "name": "CardMedia",
-      "filePath": "ports/mui/src/components/card-media.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/card-media.ts",
+      "configSource": "manual"
     },
     {
       "name": "Checkbox",
-      "filePath": "ports/mui/src/components/checkbox.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/checkbox.ts",
       "configSource": "manual"
     },
     {
       "name": "Chip",
-      "filePath": "ports/mui/src/components/chip.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/chip.ts",
+      "configSource": "manual"
     },
     {
       "name": "CircularProgress",
-      "filePath": "ports/mui/src/components/circular-progress.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/circular-progress.ts",
       "configSource": "none"
     },
     {
       "name": "ClickAwayListener",
-      "filePath": "ports/mui/src/components/click-away-listener.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/click-away-listener.ts",
+      "configSource": "manual"
     },
     {
       "name": "Collapse",
-      "filePath": "ports/mui/src/components/collapse.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/collapse.ts",
+      "configSource": "manual"
     },
     {
       "name": "Container",
-      "filePath": "ports/mui/src/components/container.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/container.ts",
+      "configSource": "manual"
     },
     {
       "name": "CssBaseline",
-      "filePath": "ports/mui/src/components/css-baseline.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/css-baseline.ts",
       "configSource": "none"
     },
     {
       "name": "Dialog",
-      "filePath": "ports/mui/src/components/dialog.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/dialog.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -181,32 +181,32 @@
     },
     {
       "name": "DialogActions",
-      "filePath": "ports/mui/src/components/dialog-actions.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/dialog-actions.ts",
+      "configSource": "manual"
     },
     {
       "name": "DialogContent",
-      "filePath": "ports/mui/src/components/dialog-content.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/dialog-content.ts",
+      "configSource": "manual"
     },
     {
       "name": "DialogContentText",
-      "filePath": "ports/mui/src/components/dialog-content-text.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/dialog-content-text.ts",
+      "configSource": "manual"
     },
     {
       "name": "DialogTitle",
-      "filePath": "ports/mui/src/components/dialog-title.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/dialog-title.ts",
+      "configSource": "manual"
     },
     {
       "name": "Divider",
-      "filePath": "ports/mui/src/components/divider.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/divider.ts",
+      "configSource": "manual"
     },
     {
       "name": "Drawer",
-      "filePath": "ports/mui/src/components/drawer.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/drawer.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -217,162 +217,162 @@
     },
     {
       "name": "Fab",
-      "filePath": "ports/mui/src/components/fab.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/fab.ts",
+      "configSource": "manual"
     },
     {
       "name": "Fade",
-      "filePath": "ports/mui/src/components/fade.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/fade.ts",
+      "configSource": "manual"
     },
     {
       "name": "FilledInput",
-      "filePath": "ports/mui/src/components/filled-input.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/filled-input.ts",
       "configSource": "manual"
     },
     {
       "name": "FormControl",
-      "filePath": "ports/mui/src/components/form-control.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/form-control.ts",
+      "configSource": "manual"
     },
     {
       "name": "FormControlLabel",
-      "filePath": "ports/mui/src/components/form-control-label.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/form-control-label.ts",
+      "configSource": "manual"
     },
     {
       "name": "FormGroup",
-      "filePath": "ports/mui/src/components/form-group.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/form-group.ts",
+      "configSource": "manual"
     },
     {
       "name": "FormHelperText",
-      "filePath": "ports/mui/src/components/form-helper-text.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/form-helper-text.ts",
+      "configSource": "manual"
     },
     {
       "name": "FormLabel",
-      "filePath": "ports/mui/src/components/form-label.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/form-label.ts",
+      "configSource": "manual"
     },
     {
       "name": "GlobalStyles",
-      "filePath": "ports/mui/src/components/global-styles.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/global-styles.ts",
       "configSource": "none"
     },
     {
       "name": "Grid",
-      "filePath": "ports/mui/src/components/grid.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/grid.ts",
+      "configSource": "manual"
     },
     {
       "name": "Grow",
-      "filePath": "ports/mui/src/components/grow.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/grow.ts",
+      "configSource": "manual"
     },
     {
       "name": "Icon",
-      "filePath": "ports/mui/src/components/icon.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/icon.ts",
+      "configSource": "manual"
     },
     {
       "name": "IconButton",
-      "filePath": "ports/mui/src/components/icon-button.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/icon-button.ts",
+      "configSource": "manual"
     },
     {
       "name": "ImageList",
-      "filePath": "ports/mui/src/components/image-list.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/image-list.ts",
+      "configSource": "manual"
     },
     {
       "name": "ImageListItem",
-      "filePath": "ports/mui/src/components/image-list-item.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/image-list-item.ts",
+      "configSource": "manual"
     },
     {
       "name": "ImageListItemBar",
-      "filePath": "ports/mui/src/components/image-list-item-bar.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/image-list-item-bar.ts",
+      "configSource": "manual"
     },
     {
       "name": "InitColorSchemeScript",
-      "filePath": "ports/mui/src/components/init-color-scheme-script.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/init-color-scheme-script.ts",
       "configSource": "none"
     },
     {
       "name": "Input",
-      "filePath": "ports/mui/src/components/input.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/input.ts",
       "configSource": "manual"
     },
     {
       "name": "InputAdornment",
-      "filePath": "ports/mui/src/components/input-adornment.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/input-adornment.ts",
+      "configSource": "manual"
     },
     {
       "name": "InputBase",
-      "filePath": "ports/mui/src/components/input-base.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/input-base.ts",
       "configSource": "manual"
     },
     {
       "name": "InputLabel",
-      "filePath": "ports/mui/src/components/input-label.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/input-label.ts",
+      "configSource": "manual"
     },
     {
       "name": "LinearProgress",
-      "filePath": "ports/mui/src/components/linear-progress.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/linear-progress.ts",
       "configSource": "none"
     },
     {
       "name": "Link",
-      "filePath": "ports/mui/src/components/link.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/link.ts",
+      "configSource": "manual"
     },
     {
       "name": "List",
-      "filePath": "ports/mui/src/components/list.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/list.ts",
+      "configSource": "manual"
     },
     {
       "name": "ListItem",
-      "filePath": "ports/mui/src/components/list-item.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/list-item.ts",
+      "configSource": "manual"
     },
     {
       "name": "ListItemAvatar",
-      "filePath": "ports/mui/src/components/list-item-avatar.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/list-item-avatar.ts",
+      "configSource": "manual"
     },
     {
       "name": "ListItemButton",
-      "filePath": "ports/mui/src/components/list-item-button.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/list-item-button.ts",
+      "configSource": "manual"
     },
     {
       "name": "ListItemIcon",
-      "filePath": "ports/mui/src/components/list-item-icon.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/list-item-icon.ts",
+      "configSource": "manual"
     },
     {
       "name": "ListItemSecondaryAction",
-      "filePath": "ports/mui/src/components/list-item-secondary-action.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/list-item-secondary-action.ts",
+      "configSource": "manual"
     },
     {
       "name": "ListItemText",
-      "filePath": "ports/mui/src/components/list-item-text.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/list-item-text.ts",
+      "configSource": "manual"
     },
     {
       "name": "ListSubheader",
-      "filePath": "ports/mui/src/components/list-subheader.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/list-subheader.ts",
+      "configSource": "manual"
     },
     {
       "name": "Menu",
-      "filePath": "ports/mui/src/components/menu.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/menu.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -383,22 +383,22 @@
     },
     {
       "name": "MenuItem",
-      "filePath": "ports/mui/src/components/menu-item.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/menu-item.ts",
+      "configSource": "manual"
     },
     {
       "name": "MenuList",
-      "filePath": "ports/mui/src/components/menu-list.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/menu-list.ts",
+      "configSource": "manual"
     },
     {
       "name": "MobileStepper",
-      "filePath": "ports/mui/src/components/mobile-stepper.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/mobile-stepper.ts",
       "configSource": "none"
     },
     {
       "name": "Modal",
-      "filePath": "ports/mui/src/components/modal.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/modal.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -409,37 +409,37 @@
     },
     {
       "name": "NativeSelect",
-      "filePath": "ports/mui/src/components/native-select.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/native-select.ts",
       "configSource": "manual"
     },
     {
       "name": "NoSsr",
-      "filePath": "ports/mui/src/components/no-ssr.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/no-ssr.ts",
       "configSource": "none"
     },
     {
       "name": "OutlinedInput",
-      "filePath": "ports/mui/src/components/outlined-input.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/outlined-input.ts",
       "configSource": "manual"
     },
     {
       "name": "Pagination",
-      "filePath": "ports/mui/src/components/pagination.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/pagination.ts",
       "configSource": "manual"
     },
     {
       "name": "PaginationItem",
-      "filePath": "ports/mui/src/components/pagination-item.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/pagination-item.ts",
       "configSource": "none"
     },
     {
       "name": "Paper",
-      "filePath": "ports/mui/src/components/paper.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/paper.ts",
+      "configSource": "manual"
     },
     {
       "name": "Popover",
-      "filePath": "ports/mui/src/components/popover.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/popover.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -450,57 +450,57 @@
     },
     {
       "name": "Popper",
-      "filePath": "ports/mui/src/components/popper.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/popper.ts",
       "configSource": "none"
     },
     {
       "name": "Portal",
-      "filePath": "ports/mui/src/components/portal.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/portal.ts",
       "configSource": "none"
     },
     {
       "name": "Radio",
-      "filePath": "ports/mui/src/components/radio.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/radio.ts",
       "configSource": "manual"
     },
     {
       "name": "RadioGroup",
-      "filePath": "ports/mui/src/components/radio-group.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/radio-group.ts",
+      "configSource": "manual"
     },
     {
       "name": "Rating",
-      "filePath": "ports/mui/src/components/rating.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/rating.ts",
       "configSource": "manual"
     },
     {
       "name": "ScopedCssBaseline",
-      "filePath": "ports/mui/src/components/scoped-css-baseline.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/scoped-css-baseline.ts",
+      "configSource": "manual"
     },
     {
       "name": "Select",
-      "filePath": "ports/mui/src/components/select.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/select.ts",
       "configSource": "manual"
     },
     {
       "name": "Skeleton",
-      "filePath": "ports/mui/src/components/skeleton.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/skeleton.ts",
       "configSource": "none"
     },
     {
       "name": "Slide",
-      "filePath": "ports/mui/src/components/slide.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/slide.ts",
+      "configSource": "manual"
     },
     {
       "name": "Slider",
-      "filePath": "ports/mui/src/components/slider.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/slider.ts",
       "configSource": "manual"
     },
     {
       "name": "Snackbar",
-      "filePath": "ports/mui/src/components/snackbar.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/snackbar.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -511,12 +511,12 @@
     },
     {
       "name": "SnackbarContent",
-      "filePath": "ports/mui/src/components/snackbar-content.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/snackbar-content.ts",
+      "configSource": "manual"
     },
     {
       "name": "SpeedDial",
-      "filePath": "ports/mui/src/components/speed-dial.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/speed-dial.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -527,162 +527,162 @@
     },
     {
       "name": "SpeedDialAction",
-      "filePath": "ports/mui/src/components/speed-dial-action.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/speed-dial-action.ts",
       "configSource": "none"
     },
     {
       "name": "SpeedDialIcon",
-      "filePath": "ports/mui/src/components/speed-dial-icon.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/speed-dial-icon.ts",
       "configSource": "none"
     },
     {
       "name": "Stack",
-      "filePath": "ports/mui/src/components/stack.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/stack.ts",
+      "configSource": "manual"
     },
     {
       "name": "Step",
-      "filePath": "ports/mui/src/components/step.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/step.ts",
+      "configSource": "manual"
     },
     {
       "name": "StepButton",
-      "filePath": "ports/mui/src/components/step-button.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/step-button.ts",
+      "configSource": "manual"
     },
     {
       "name": "StepConnector",
-      "filePath": "ports/mui/src/components/step-connector.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/step-connector.ts",
       "configSource": "none"
     },
     {
       "name": "StepContent",
-      "filePath": "ports/mui/src/components/step-content.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/step-content.ts",
+      "configSource": "manual"
     },
     {
       "name": "StepIcon",
-      "filePath": "ports/mui/src/components/step-icon.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/step-icon.ts",
       "configSource": "none"
     },
     {
       "name": "StepLabel",
-      "filePath": "ports/mui/src/components/step-label.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/step-label.ts",
+      "configSource": "manual"
     },
     {
       "name": "Stepper",
-      "filePath": "ports/mui/src/components/stepper.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/stepper.ts",
+      "configSource": "manual"
     },
     {
       "name": "SvgIcon",
-      "filePath": "ports/mui/src/components/svg-icon.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/svg-icon.ts",
+      "configSource": "manual"
     },
     {
       "name": "SwipeableDrawer",
-      "filePath": "ports/mui/src/components/swipeable-drawer.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/swipeable-drawer.ts",
+      "configSource": "manual"
     },
     {
       "name": "Switch",
-      "filePath": "ports/mui/src/components/switch.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/switch.ts",
       "configSource": "manual"
     },
     {
       "name": "Tab",
-      "filePath": "ports/mui/src/components/tab.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/tab.ts",
+      "configSource": "manual"
     },
     {
       "name": "TabScrollButton",
-      "filePath": "ports/mui/src/components/tab-scroll-button.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/tab-scroll-button.ts",
       "configSource": "none"
     },
     {
       "name": "Table",
-      "filePath": "ports/mui/src/components/table.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table.ts",
+      "configSource": "manual"
     },
     {
       "name": "TableBody",
-      "filePath": "ports/mui/src/components/table-body.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-body.ts",
+      "configSource": "manual"
     },
     {
       "name": "TableCell",
-      "filePath": "ports/mui/src/components/table-cell.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-cell.ts",
+      "configSource": "manual"
     },
     {
       "name": "TableContainer",
-      "filePath": "ports/mui/src/components/table-container.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-container.ts",
+      "configSource": "manual"
     },
     {
       "name": "TableFooter",
-      "filePath": "ports/mui/src/components/table-footer.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-footer.ts",
+      "configSource": "manual"
     },
     {
       "name": "TableHead",
-      "filePath": "ports/mui/src/components/table-head.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-head.ts",
+      "configSource": "manual"
     },
     {
       "name": "TablePagination",
-      "filePath": "ports/mui/src/components/table-pagination.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-pagination.ts",
       "configSource": "none"
     },
     {
       "name": "TablePaginationActions",
-      "filePath": "ports/mui/src/components/table-pagination-actions.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-pagination-actions.ts",
       "configSource": "none"
     },
     {
       "name": "TableRow",
-      "filePath": "ports/mui/src/components/table-row.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-row.ts",
+      "configSource": "manual"
     },
     {
       "name": "TableSortLabel",
-      "filePath": "ports/mui/src/components/table-sort-label.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/table-sort-label.ts",
+      "configSource": "manual"
     },
     {
       "name": "Tabs",
-      "filePath": "ports/mui/src/components/tabs.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/tabs.ts",
       "configSource": "manual"
     },
     {
       "name": "TextField",
-      "filePath": "ports/mui/src/components/text-field.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/text-field.ts",
       "configSource": "manual"
     },
     {
       "name": "TextareaAutosize",
-      "filePath": "ports/mui/src/components/textarea-autosize.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/textarea-autosize.ts",
       "configSource": "none"
     },
     {
       "name": "ToggleButton",
-      "filePath": "ports/mui/src/components/toggle-button.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/toggle-button.ts",
+      "configSource": "manual"
     },
     {
       "name": "ToggleButtonGroup",
-      "filePath": "ports/mui/src/components/toggle-button-group.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/toggle-button-group.ts",
       "configSource": "manual"
     },
     {
       "name": "Toolbar",
-      "filePath": "ports/mui/src/components/toolbar.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/toolbar.ts",
+      "configSource": "manual"
     },
     {
       "name": "Tooltip",
-      "filePath": "ports/mui/src/components/tooltip.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/tooltip.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -693,24 +693,24 @@
     },
     {
       "name": "Typography",
-      "filePath": "ports/mui/src/components/typography.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/typography.ts",
+      "configSource": "manual"
     },
     {
       "name": "Unstable_TrapFocus",
-      "filePath": "ports/mui/src/components/unstable-trap-focus.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/unstable-trap-focus.ts",
+      "configSource": "manual"
     },
     {
       "name": "Zoom",
-      "filePath": "ports/mui/src/components/zoom.ts",
-      "configSource": "none"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/components/zoom.ts",
+      "configSource": "manual"
     }
   ],
   "reexports": [
     {
       "sourcePath": ".",
-      "filePath": "ports/mui/src/reexports/index.ts"
+      "filePath": "/home/yinhf/work/vuact/ports/mui/src/reexports/index.ts"
     }
   ],
   "needsManualReview": [
@@ -1406,6 +1406,11 @@
     },
     {
       "sourcePath": "./themeCssVarsAugmentation",
+      "kind": "unsupported-temporary",
+      "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
+    },
+    {
+      "sourcePath": "./themeDensityAugmentation",
       "kind": "unsupported-temporary",
       "reason": "当前阶段只支持主入口导出；非主入口 deep import 需要后续逐入口完成 r2v 分析后再支持。"
     },

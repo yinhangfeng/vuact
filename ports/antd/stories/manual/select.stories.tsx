@@ -138,3 +138,30 @@ export const TagsTokenization: Story = {
     },
   }),
 };
+
+// CustomTokenization 复刻 upstream demo/custom-tokenization.tsx
+const tokenize = (input: string): string[] => {
+  const tokens: string[] = [];
+  const regex = /"([^"]*)"|([^,\n]+)/g;
+  let match: RegExpExecArray | null = regex.exec(input);
+  while (match) {
+    tokens.push((match[1] ?? match[2]).trim());
+    match = regex.exec(input);
+  }
+  return tokens.filter(Boolean);
+};
+
+export const CustomTokenization: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section data-testid="select-custom-tokenization-story">
+        <Select
+          mode="tags"
+          style={{ width: '100%' }}
+          tokenSeparators={tokenize}
+          placeholder='Try paste: "San Francisco, CA", New York'
+        />
+      </section>
+    ),
+  }),
+};

@@ -1,125 +1,130 @@
 {
   "sourcePackage": "antd",
-  "generatedAt": "2026-05-23T04:55:08.144Z",
+  "generatedAt": "2026-12-23T06:11:03.808Z",
   "components": [
     {
       "name": "Affix",
-      "filePath": "ports/antd/src/components/affix.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/affix.ts",
       "configSource": "manual"
     },
     {
       "name": "Alert",
-      "filePath": "ports/antd/src/components/alert.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/alert.ts",
       "configSource": "manual"
     },
     {
       "name": "Anchor",
-      "filePath": "ports/antd/src/components/anchor.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/anchor.ts",
       "configSource": "none"
     },
     {
       "name": "App",
-      "filePath": "ports/antd/src/components/app.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/app.ts",
       "configSource": "manual"
     },
     {
       "name": "AutoComplete",
-      "filePath": "ports/antd/src/components/auto-complete.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/auto-complete.ts",
       "configSource": "manual"
     },
     {
       "name": "Avatar",
-      "filePath": "ports/antd/src/components/avatar.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/avatar.ts",
       "configSource": "none"
     },
     {
+      "name": "AvatarGroup",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/avatar-group.ts",
+      "configSource": "manual"
+    },
+    {
       "name": "BackTop",
-      "filePath": "ports/antd/src/components/back-top.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/back-top.ts",
       "configSource": "manual"
     },
     {
       "name": "Badge",
-      "filePath": "ports/antd/src/components/badge.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/badge.ts",
       "configSource": "manual"
     },
     {
       "name": "BorderBeam",
-      "filePath": "ports/antd/src/components/border-beam.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/border-beam.ts",
       "configSource": "manual"
     },
     {
       "name": "Breadcrumb",
-      "filePath": "ports/antd/src/components/breadcrumb.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/breadcrumb.ts",
       "configSource": "none"
     },
     {
       "name": "Button",
-      "filePath": "ports/antd/src/components/button.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/button.ts",
       "configSource": "manual"
     },
     {
       "name": "Calendar",
-      "filePath": "ports/antd/src/components/calendar.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/calendar.ts",
       "configSource": "none"
     },
     {
       "name": "Card",
-      "filePath": "ports/antd/src/components/card.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/card.ts",
       "configSource": "manual"
     },
     {
       "name": "Carousel",
-      "filePath": "ports/antd/src/components/carousel.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/carousel.ts",
       "configSource": "manual"
     },
     {
       "name": "Cascader",
-      "filePath": "ports/antd/src/components/cascader.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/cascader.ts",
       "configSource": "none"
     },
     {
       "name": "Checkbox",
-      "filePath": "ports/antd/src/components/checkbox.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/checkbox.ts",
       "configSource": "manual"
     },
     {
       "name": "Col",
-      "filePath": "ports/antd/src/components/col.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/col.ts",
       "configSource": "manual"
     },
     {
       "name": "Collapse",
-      "filePath": "ports/antd/src/components/collapse.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/collapse.ts",
       "configSource": "none"
     },
     {
       "name": "ColorPicker",
-      "filePath": "ports/antd/src/components/color-picker.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/color-picker.ts",
       "configSource": "none"
     },
     {
       "name": "ConfigProvider",
-      "filePath": "ports/antd/src/components/config-provider.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/config-provider.ts",
       "configSource": "manual"
     },
     {
       "name": "DatePicker",
-      "filePath": "ports/antd/src/components/date-picker.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/date-picker.ts",
       "configSource": "manual"
     },
     {
       "name": "Descriptions",
-      "filePath": "ports/antd/src/components/descriptions.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/descriptions.ts",
       "configSource": "none"
     },
     {
       "name": "Divider",
-      "filePath": "ports/antd/src/components/divider.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/divider.ts",
       "configSource": "manual"
     },
     {
       "name": "Drawer",
-      "filePath": "ports/antd/src/components/drawer.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/drawer.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -130,72 +135,102 @@
     },
     {
       "name": "Dropdown",
-      "filePath": "ports/antd/src/components/dropdown.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/dropdown.ts",
       "configSource": "manual"
     },
     {
       "name": "Empty",
-      "filePath": "ports/antd/src/components/empty.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/empty.ts",
       "configSource": "manual"
     },
     {
       "name": "Flex",
-      "filePath": "ports/antd/src/components/flex.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/flex.ts",
       "configSource": "manual"
     },
     {
       "name": "FloatButton",
-      "filePath": "ports/antd/src/components/float-button.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/float-button.ts",
       "configSource": "manual"
     },
     {
+      "name": "FloatButtonBackTop",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/float-button-back-top.ts",
+      "configSource": "none"
+    },
+    {
       "name": "Form",
-      "filePath": "ports/antd/src/components/form.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/form.ts",
       "configSource": "manual"
     },
     {
       "name": "Image",
-      "filePath": "ports/antd/src/components/image.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/image.ts",
       "configSource": "none"
     },
     {
       "name": "Input",
-      "filePath": "ports/antd/src/components/input.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/input.ts",
       "configSource": "manual"
     },
     {
       "name": "InputNumber",
-      "filePath": "ports/antd/src/components/input-number.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/input-number.ts",
       "configSource": "manual"
     },
     {
       "name": "Layout",
-      "filePath": "ports/antd/src/components/layout.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "LayoutSider",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout-sider.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "LayoutHeader",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout-header.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "LayoutContent",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout-content.ts",
+      "configSource": "manual"
+    },
+    {
+      "name": "LayoutFooter",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout-footer.ts",
       "configSource": "manual"
     },
     {
       "name": "List",
-      "filePath": "ports/antd/src/components/list.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/list.ts",
+      "configSource": "none"
+    },
+    {
+      "name": "Listy",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/listy.ts",
       "configSource": "none"
     },
     {
       "name": "Masonry",
-      "filePath": "ports/antd/src/components/masonry.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/masonry.ts",
       "configSource": "none"
     },
     {
       "name": "Mentions",
-      "filePath": "ports/antd/src/components/mentions.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/mentions.ts",
       "configSource": "manual"
     },
     {
       "name": "Menu",
-      "filePath": "ports/antd/src/components/menu.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/menu.ts",
       "configSource": "none"
     },
     {
       "name": "Modal",
-      "filePath": "ports/antd/src/components/modal.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/modal.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -206,199 +241,199 @@
     },
     {
       "name": "Pagination",
-      "filePath": "ports/antd/src/components/pagination.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/pagination.ts",
       "configSource": "none"
     },
     {
       "name": "Popconfirm",
-      "filePath": "ports/antd/src/components/popconfirm.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/popconfirm.ts",
       "configSource": "manual"
     },
     {
       "name": "Popover",
-      "filePath": "ports/antd/src/components/popover.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/popover.ts",
       "configSource": "manual"
     },
     {
       "name": "Progress",
-      "filePath": "ports/antd/src/components/progress.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/progress.ts",
       "configSource": "none"
     },
     {
       "name": "QRCode",
-      "filePath": "ports/antd/src/components/qrcode.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/qrcode.ts",
       "configSource": "none"
     },
     {
       "name": "Radio",
-      "filePath": "ports/antd/src/components/radio.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/radio.ts",
       "configSource": "manual"
     },
     {
       "name": "Rate",
-      "filePath": "ports/antd/src/components/rate.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/rate.ts",
       "configSource": "manual"
     },
     {
       "name": "Result",
-      "filePath": "ports/antd/src/components/result.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/result.ts",
       "configSource": "manual"
     },
     {
       "name": "Row",
-      "filePath": "ports/antd/src/components/row.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/row.ts",
       "configSource": "manual"
     },
     {
       "name": "Segmented",
-      "filePath": "ports/antd/src/components/segmented.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/segmented.ts",
       "configSource": "manual"
     },
     {
       "name": "Select",
-      "filePath": "ports/antd/src/components/select.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/select.ts",
       "configSource": "manual"
     },
     {
       "name": "Skeleton",
-      "filePath": "ports/antd/src/components/skeleton.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/skeleton.ts",
       "configSource": "manual"
     },
     {
       "name": "Slider",
-      "filePath": "ports/antd/src/components/slider.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/slider.ts",
       "configSource": "manual"
     },
     {
       "name": "Space",
-      "filePath": "ports/antd/src/components/space.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/space.ts",
       "configSource": "manual"
     },
     {
       "name": "Spin",
-      "filePath": "ports/antd/src/components/spin.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/spin.ts",
       "configSource": "manual"
     },
     {
       "name": "Splitter",
-      "filePath": "ports/antd/src/components/splitter.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/splitter.ts",
       "configSource": "manual"
     },
     {
       "name": "SplitterPanel",
-      "filePath": "ports/antd/src/components/splitter-panel.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/splitter-panel.ts",
       "configSource": "manual"
     },
     {
       "name": "Statistic",
-      "filePath": "ports/antd/src/components/statistic.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/statistic.ts",
       "configSource": "none"
     },
     {
       "name": "Steps",
-      "filePath": "ports/antd/src/components/steps.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/steps.ts",
       "configSource": "none"
     },
     {
       "name": "Switch",
-      "filePath": "ports/antd/src/components/switch.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/switch.ts",
       "configSource": "manual"
     },
     {
       "name": "Table",
-      "filePath": "ports/antd/src/components/table.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/table.ts",
       "configSource": "none"
     },
     {
       "name": "Tabs",
-      "filePath": "ports/antd/src/components/tabs.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tabs.ts",
       "configSource": "manual"
     },
     {
       "name": "Tag",
-      "filePath": "ports/antd/src/components/tag.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tag.ts",
       "configSource": "manual"
     },
     {
       "name": "TimePicker",
-      "filePath": "ports/antd/src/components/time-picker.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/time-picker.ts",
       "configSource": "manual"
     },
     {
       "name": "Timeline",
-      "filePath": "ports/antd/src/components/timeline.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/timeline.ts",
       "configSource": "none"
     },
     {
       "name": "Tooltip",
-      "filePath": "ports/antd/src/components/tooltip.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tooltip.ts",
       "configSource": "manual"
     },
     {
       "name": "Tour",
-      "filePath": "ports/antd/src/components/tour.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tour.ts",
       "configSource": "manual"
     },
     {
       "name": "Transfer",
-      "filePath": "ports/antd/src/components/transfer.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/transfer.ts",
       "configSource": "none"
     },
     {
       "name": "Tree",
-      "filePath": "ports/antd/src/components/tree.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tree.ts",
       "configSource": "none"
     },
     {
       "name": "TreeSelect",
-      "filePath": "ports/antd/src/components/tree-select.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tree-select.ts",
       "configSource": "manual"
     },
     {
       "name": "Typography",
-      "filePath": "ports/antd/src/components/typography.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography.ts",
       "configSource": "manual"
     },
     {
       "name": "TypographyTitle",
-      "filePath": "ports/antd/src/components/typography-title.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography-title.ts",
       "configSource": "manual"
     },
     {
       "name": "TypographyParagraph",
-      "filePath": "ports/antd/src/components/typography-paragraph.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography-paragraph.ts",
       "configSource": "manual"
     },
     {
       "name": "TypographyText",
-      "filePath": "ports/antd/src/components/typography-text.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography-text.ts",
       "configSource": "manual"
     },
     {
       "name": "TypographyLink",
-      "filePath": "ports/antd/src/components/typography-link.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography-link.ts",
       "configSource": "manual"
     },
     {
       "name": "Upload",
-      "filePath": "ports/antd/src/components/upload.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/upload.ts",
       "configSource": "manual"
     },
     {
       "name": "UploadDragger",
-      "filePath": "ports/antd/src/components/upload-dragger.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/upload-dragger.ts",
       "configSource": "manual"
     },
     {
       "name": "Watermark",
-      "filePath": "ports/antd/src/components/watermark.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/watermark.ts",
       "configSource": "manual"
     }
   ],
   "reexports": [
     {
       "sourcePath": ".",
-      "filePath": "ports/antd/src/reexports/index.ts"
+      "filePath": "/home/yinhf/work/vuact/ports/antd/src/reexports/index.ts"
     }
   ],
   "needsManualReview": [
@@ -406,11 +441,6 @@
       "sourcePath": ".",
       "kind": "mixed",
       "reason": "需要人工确认导出分类或支持策略"
-    },
-    {
-      "sourcePath": "./dist/*",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
     },
     {
       "sourcePath": "./dist/antd",
@@ -423,27 +453,12 @@
       "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
     },
     {
-      "sourcePath": "./dist/antd-with-locales.js",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
-    },
-    {
       "sourcePath": "./dist/antd-with-locales.min",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
     },
     {
-      "sourcePath": "./dist/antd-with-locales.min.js",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
-    },
-    {
-      "sourcePath": "./dist/antd-with-locales.min.js.LICENSE",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
-    },
-    {
-      "sourcePath": "./dist/antd.js",
+      "sourcePath": "./dist/antd.css",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
     },
@@ -453,29 +468,9 @@
       "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
     },
     {
-      "sourcePath": "./dist/antd.min.js",
+      "sourcePath": "./dist/reset.css",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
-    },
-    {
-      "sourcePath": "./dist/antd.min.js.LICENSE",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
-    },
-    {
-      "sourcePath": "./dist/reset",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 dist 资源；Beta 阶段暂不展开全部资源入口，后续需要明确样式和 UMD 资源的 sideEffects 与导出策略。"
-    },
-    {
-      "sourcePath": "./es/_util",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
-    },
-    {
-      "sourcePath": "./es/*",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
     },
     {
       "sourcePath": "./es/affix",
@@ -633,11 +628,6 @@
       "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
     },
     {
-      "sourcePath": "./es/index",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
-    },
-    {
       "sourcePath": "./es/input",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
@@ -654,6 +644,11 @@
     },
     {
       "sourcePath": "./es/list",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./es/listy",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
     },
@@ -873,16 +868,6 @@
       "reason": "antd 通过通配子路径公开 es 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
     },
     {
-      "sourcePath": "./lib/_util",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
-    },
-    {
-      "sourcePath": "./lib/*",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
-    },
-    {
       "sourcePath": "./lib/affix",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
@@ -1038,11 +1023,6 @@
       "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
     },
     {
-      "sourcePath": "./lib/index",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
-    },
-    {
       "sourcePath": "./lib/input",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
@@ -1059,6 +1039,11 @@
     },
     {
       "sourcePath": "./lib/list",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
+    },
+    {
+      "sourcePath": "./lib/listy",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
     },
@@ -1278,11 +1263,6 @@
       "reason": "antd 通过通配子路径公开 lib 构建产物；Beta 阶段暂不展开全部 deep import 文件，后续需要按 package exports 通配规则枚举并生成对应入口。"
     },
     {
-      "sourcePath": "./locale/*",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
-    },
-    {
       "sourcePath": "./locale/ar_EG",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
@@ -1433,11 +1413,6 @@
       "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
     },
     {
-      "sourcePath": "./locale/index",
-      "kind": "unsupported-temporary",
-      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
-    },
-    {
       "sourcePath": "./locale/is_IS",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
@@ -1584,6 +1559,11 @@
     },
     {
       "sourcePath": "./locale/sl_SI",
+      "kind": "unsupported-temporary",
+      "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
+    },
+    {
+      "sourcePath": "./locale/sq_AL",
       "kind": "unsupported-temporary",
       "reason": "antd 通过通配子路径公开 locale 文件；Beta 阶段暂不展开全部 locale 入口，后续需要枚举 locale 文件并生成对应 re-export。"
     },

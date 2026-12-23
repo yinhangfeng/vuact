@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { FloatButton } from '../../src';
+import { FloatButton, FloatButtonBackTop } from '../../src';
 
 const meta: Meta = {
   title: 'Manual/FloatButton',
@@ -110,6 +110,32 @@ export const BadgeVariants: Story = {
         <FloatButton
           style={{ insetInlineEnd: 94 }}
           badge={{ count: 5, color: 'blue' }}
+        />
+      </section>
+    ),
+  }),
+};
+
+// ProgressRing 复刻 upstream demo/progress-ring.tsx
+export const ProgressRing: Story = {
+  render: () => ({
+    setup: () => () => (
+      <section
+        data-testid="float-button-progress-story"
+        style={{
+          height: '300px',
+          overflow: 'auto',
+          padding: '16px',
+          border: '1px solid #f0f0f0',
+        }}
+      >
+        <p>Progress ring BackTop is mounted in this scroll area.</p>
+        <FloatButtonBackTop
+          showProgress
+          visibilityHeight={0}
+          target={() => document.body}
+          style={{ insetInlineEnd: 24 }}
+          shape="circle"
         />
       </section>
     ),

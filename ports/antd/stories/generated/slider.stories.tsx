@@ -1,10 +1,13 @@
 import { ref } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Slider',
   component: portExports.Slider,
 };
+
+export default meta;
 
 export const Smoke = {
   render: () => ({

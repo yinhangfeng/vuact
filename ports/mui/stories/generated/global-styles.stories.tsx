@@ -1,15 +1,17 @@
-import { h } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/GlobalStyles',
   component: portExports.GlobalStyles,
 };
 
+export default meta;
+
 export const Smoke = {
   render: () => ({
     setup() {
-      return () => h(portExports.GlobalStyles);
+      return () => <portExports.GlobalStyles {...({} as any)} />;
     },
   }),
 };

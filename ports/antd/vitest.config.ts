@@ -34,10 +34,6 @@ export default defineConfig({
       },
       { find: /^@rc-component\/steps$/, replacement: '@rc-component/steps/es' },
       {
-        find: /^@rc-component\/pagination$/,
-        replacement: '@rc-component/pagination/es',
-      },
-      {
         find: /^@rc-component\/notification$/,
         replacement: '@rc-component/notification/es',
       },

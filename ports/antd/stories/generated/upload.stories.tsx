@@ -1,10 +1,13 @@
 import { ref } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Upload',
   component: portExports.Upload,
 };
+
+export default meta;
 
 export const Smoke = {
   render: () => ({
@@ -17,9 +20,7 @@ export const Smoke = {
 export const ModelFileList = {
   render: () => ({
     setup() {
-      const value = ref([
-        { uid: '1', name: 'before.txt', status: 'done' as const },
-      ]);
+      const value = ref<any>([]);
       return () => {
         const componentProps = {
           fileList: value.value,
@@ -30,19 +31,13 @@ export const ModelFileList = {
               data-testid="trigger-model-filelist"
               type="button"
               onClick={() => {
-                value.value = [
-                  {
-                    uid: '2',
-                    name: 'after-filelist.txt',
-                    status: 'done' as const,
-                  },
-                ];
+                value.value = [{ uid: '1', name: 'a.txt' }];
               }}
             >
               update fileList
             </button>
             <output data-testid="state-model-filelist">
-              {value.value.map((item) => item.name).join(',')}
+              {String(value.value)}
             </output>
             <portExports.Upload {...(componentProps as any)} />
           </section>
