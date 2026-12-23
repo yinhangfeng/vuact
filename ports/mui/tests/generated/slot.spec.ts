@@ -281,6 +281,9 @@ describe('@vuact/mui generated slot 行为', () => {
   it('Tabs slot default', () => {
     expect(portExports.Tabs).toBeDefined();
   });
+  it('TextField slot default', () => {
+    expect(portExports.TextField).toBeDefined();
+  });
   it('ToggleButton slot default', () => {
     expect(portExports.ToggleButton).toBeDefined();
   });

@@ -16,6 +16,7 @@ overrides:
   react-dom: ^18.0.0
   vue: 3.6.0-rc.20
 allowBuilds:
+  core-js-pure: true
   esbuild: true
   simple-git-hooks: true
 minimumReleaseAgeExclude:
@@ -60,3 +61,4 @@ minimumReleaseAgeExclude:
   - oxfmt@0.84.0
   - oxlint@1.99.0
   - vite@8.4.5
+  - minisearch@7.3.0

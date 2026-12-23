@@ -10,7 +10,6 @@ export { SliderMark } from '@mui/material';
 export { SliderMarkLabel } from '@mui/material';
 export { SliderRail } from '@mui/material';
 export { SliderRoot } from '@mui/material';
-export { SliderThumb } from '@mui/material';
 export { SliderTrack } from '@mui/material';
 export { SliderValueLabel } from '@mui/material';
 export { StepContext } from '@mui/material';

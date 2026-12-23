@@ -1,0 +1,97 @@
+:root {
+  --mui-docs-bg: #ffffff;
+  --mui-docs-paper: #ffffff;
+  --mui-docs-text: rgba(0, 0, 0, 0.87);
+  --mui-docs-muted: rgba(0, 0, 0, 0.6);
+  --mui-docs-border: rgba(0, 0, 0, 0.12);
+  --mui-docs-blue: #007fff;
+}
+
+[data-color-mode='dark'] {
+  --mui-docs-bg: #121212;
+  --mui-docs-paper: #1e1e1e;
+  --mui-docs-text: rgba(255, 255, 255, 0.87);
+  --mui-docs-muted: rgba(255, 255, 255, 0.6);
+  --mui-docs-border: rgba(255, 255, 255, 0.12);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--mui-docs-bg);
+}
+
+body.sb-show-main {
+  background: var(--mui-docs-bg) !important;
+}
+
+.mui-docs-root {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24px 32px 48px;
+  background: var(--mui-docs-bg);
+  color: var(--mui-docs-text);
+  font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+  transition: background-color 0.15s ease;
+}
+
+.mui-docs-demo {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  border: 1px solid var(--mui-docs-border);
+  border-radius: 12px;
+  background: var(--mui-docs-paper);
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.mui-docs-demo[data-bg='inline'] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.mui-docs-demo-canvas {
+  padding: 24px;
+  border-radius: 12px;
+}
+
+.mui-docs-demo[data-bg='grid'] .mui-docs-demo-canvas {
+  background-color: #fafafa;
+  background-image:
+    linear-gradient(45deg, #f0f0f0 25%, transparent 25%),
+    linear-gradient(-45deg, #f0f0f0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f0f0f0 75%),
+    linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+[data-color-mode='dark'] .mui-docs-demo[data-bg='grid'] .mui-docs-demo-canvas {
+  background-color: #161616;
+  background-image:
+    linear-gradient(45deg, #1f1f1f 25%, transparent 25%),
+    linear-gradient(-45deg, #1f1f1f 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1f1f1f 75%),
+    linear-gradient(-45deg, transparent 75%, #1f1f1f 75%);
+}
+
+.mui-docs-highlighted-code {
+  margin: 16px 0 0;
+  padding: 16px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--mui-docs-text);
+  font-family: 'Roboto Mono', 'SFMono-Regular', Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow: auto;
+}
+
+[data-color-mode='dark'] .mui-docs-highlighted-code {
+  background: rgba(255, 255, 255, 0.06);
+}

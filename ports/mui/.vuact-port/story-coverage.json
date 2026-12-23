@@ -781,6 +781,12 @@
       "generatedStory": true,
       "manualStory": false,
       "reviewPlaceholder": false
+    },
+    {
+      "name": "SliderThumb",
+      "generatedStory": true,
+      "manualStory": false,
+      "reviewPlaceholder": false
     }
   ]
 }

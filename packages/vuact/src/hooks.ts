@@ -28,6 +28,7 @@ import {
   scheduleEffectCallback,
 } from './scheduler';
 import { setRef } from './ref';
+import { createVueCompatRef } from './ref-object';
 import {
   startTransitionWithCallback,
   addTransitionEndCallback,
@@ -514,9 +515,7 @@ export const useRef: typeof React.useRef = function useRef<T>(
   const hook = nextHook(HookType.Ref, true)!;
   let value = hook.value;
   if (!value) {
-    value = hook.value = {
-      current: initialValue as T,
-    };
+    value = hook.value = createVueCompatRef<T>(initialValue as T | null);
   }
   return value;
 };

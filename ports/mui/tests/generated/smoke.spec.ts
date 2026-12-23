@@ -392,4 +392,7 @@ describe('@vuact/mui generated smoke', () => {
   it('Zoom 可以从 port 入口导入', () => {
     expect(portExports.Zoom).toBeDefined();
   });
+  it('SliderThumb 可以从 port 入口导入', () => {
+    expect(portExports.SliderThumb).toBeDefined();
+  });
 });

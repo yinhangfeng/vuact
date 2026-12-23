@@ -719,7 +719,7 @@ export default {
         {
           name: 'SliderThumb',
           type: 'value',
-          handling: 'reexport',
+          handling: 'r2v',
         },
         {
           name: 'SliderTrack',

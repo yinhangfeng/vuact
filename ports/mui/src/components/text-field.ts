@@ -3,6 +3,11 @@ import { r2v } from 'vuact';
 import { TextField as ReactTextField } from '@mui/material';
 
 export const TextField = r2v(ReactTextField, {
+  slotsTransformConfig: {
+    default: {
+      transformVNode: true,
+    },
+  },
   vuePropsTransformConfig: {
     modelValue: 'value',
     'onUpdate:modelValue': {

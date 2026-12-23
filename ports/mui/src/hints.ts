@@ -227,6 +227,9 @@ export default {
     },
   },
   TextField: {
+    slotsTransformConfig: {
+      default: { transformVNode: true },
+    },
     vuePropsTransformConfig: {
       modelValue: 'value',
       'onUpdate:modelValue': {
