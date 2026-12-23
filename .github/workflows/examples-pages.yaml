@@ -1,4 +1,4 @@
-name: Deploy Demo Sites to GitHub Pages
+name: Deploy Examples to GitHub Pages
 
 on:
   push:
@@ -39,14 +39,6 @@ jobs:
         run: pnpm --filter examples examples:build
         env:
           EXAMPLES_BASE: /${{ github.event.repository.name }}/
-
-      - name: Build port Storybooks
-        run: |
-          pnpm --dir ports/antd storybook:build
-          pnpm --dir ports/mui storybook:build
-
-      - name: Build ports landing site
-        run: pnpm port:site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

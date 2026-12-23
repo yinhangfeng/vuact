@@ -34,8 +34,7 @@
     "test:tools": "NODE_ENV=production vitest --run --project=tools",
     "test:react19": "NODE_ENV=production vitest --run --project=react19",
     "test:vuact": "NODE_ENV=production vitest --run --project=vuact",
-    "typecheck": "pnpm exec tsc -b --noEmit",
-    "port:site": "node scripts/build-ports-site.mjs"
+    "typecheck": "pnpm exec tsc -b --noEmit"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"
