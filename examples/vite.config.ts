@@ -10,7 +10,8 @@ function resolvePath(path: string) {
 
 const createConfig = (env: ConfigEnv): any => {
   const base =
-    process.env.EXAMPLES_BASE ?? (env.command === 'serve' ? '/' : '/vuact/');
+    process.env.EXAMPLES_BASE ??
+    (env.command === 'serve' ? '/' : '/vuact/examples/');
   return {
     base,
     define: {

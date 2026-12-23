@@ -9,6 +9,7 @@ node_modules
 .DS_Store
 dist
 coverage
+pages-dist
 storybook-static
 debug-storybook.log
 playwright-report
