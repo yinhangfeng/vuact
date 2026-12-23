@@ -785,6 +785,12 @@ function portalElementToVNode(
   config?: VuactConfig,
   ssrVTState?: SSRViewTransitionState
 ) {
+  if (config?.isSSR) {
+    throw new Error(
+      'Portals are not currently supported by the server renderer. ' +
+        'Render them conditionally so that they only appear on the client render.'
+    );
+  }
   const children = elementToVNode(
     element.children,
     renderContext,

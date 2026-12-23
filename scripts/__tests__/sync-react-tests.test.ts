@@ -177,6 +177,36 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom',
       'ReactDOMFizzViewTransition-test.js'
     );
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMRoot-test.js');
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
+      'ReactServerRenderingHydration-test.js'
+    );
+    writeUpstreamTest(
+      reactRootDir,
+      'react-dom',
+      'ReactDOMComponentTree-test.js'
+    );
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMOption-test.js');
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMSVG-test.js');
+    writeUpstreamTest(reactRootDir, 'react-dom', 'ReactDOMHooks-test.js');
+    writeUpstreamTest(
+      reactRootDir,
+      'react-reconciler',
+      'ReactFragment-test.js'
+    );
+    writeUpstreamTest(reactRootDir, 'react-reconciler', 'ReactMemo-test.js');
+    writeUpstreamTest(
+      reactRootDir,
+      'react-reconciler',
+      'ReactTopLevelText-test.js'
+    );
+    writeUpstreamTest(
+      reactRootDir,
+      'react-reconciler',
+      'ReactTopLevelFragment-test.js'
+    );
     writeUpstreamTest(reactRootDir, 'react-dom', 'Unsupported-test.js');
 
     copySelectedReact19Sources({ reactRootDir, stagingRoot });
@@ -185,6 +215,7 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom/ReactClassComponentPropResolutionFizz-test.ts',
       'react-dom/ReactDOMActivity-test.ts',
       'react-dom/ReactDOMBrowser-test.ts',
+      'react-dom/ReactDOMComponentTree-test.ts',
       'react-dom/ReactDOMFizzDeferredValue-test.ts',
       'react-dom/ReactDOMFizzForm-test.ts',
       'react-dom/ReactDOMFizzServerBrowser-test.ts',
@@ -199,15 +230,24 @@ describe('React 19 upstream test synchronization', () => {
       'react-dom/ReactDOMForm-test.ts',
       'react-dom/ReactDOMFragmentRefs-test.ts',
       'react-dom/ReactDOMFragmentRefsDocument-test.ts',
+      'react-dom/ReactDOMHooks-test.ts',
       'react-dom/ReactDOMHostComponentTransitions-test.ts',
+      'react-dom/ReactDOMOption-test.ts',
+      'react-dom/ReactDOMRoot-test.ts',
+      'react-dom/ReactDOMSVG-test.ts',
       'react-dom/ReactDOMSingletonComponents-test.ts',
       'react-dom/ReactDOMUseId-test.ts',
       'react-dom/ReactDOMViewTransition-test.ts',
       'react-dom/ReactServerRendering-test.ts',
+      'react-dom/ReactServerRenderingHydration-test.ts',
       'react-dom/refs-test.ts',
       'react-reconciler/ReactAsyncActions-test.ts',
       'react-reconciler/ReactDeferredValue-test.ts',
+      'react-reconciler/ReactFragment-test.ts',
+      'react-reconciler/ReactMemo-test.ts',
       'react-reconciler/ReactOwnerStacks-test.ts',
+      'react-reconciler/ReactTopLevelFragment-test.ts',
+      'react-reconciler/ReactTopLevelText-test.ts',
       'react-reconciler/ReactUse-test.ts',
       'react-reconciler/useEffectEvent-test.ts',
       'react-reconciler/useMemoCache-test.ts',

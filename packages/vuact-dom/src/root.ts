@@ -64,10 +64,24 @@ export type RootOptionsWithVuact = RootOptions & {
   ) => void;
 };
 
+function isValidRootContainer(node: any): boolean {
+  return !!(
+    node &&
+    (node.nodeType === 1 || node.nodeType === 9 || node.nodeType === 11)
+  );
+}
+
+function assertValidRootContainer(container: any): void {
+  if (!isValidRootContainer(container)) {
+    throw new Error('Target container is not a DOM element.');
+  }
+}
+
 export function createRoot(
   container: Container,
   options: RootOptionsWithVuact = {}
 ): Root {
+  assertValidRootContainer(container);
   const {
     config: rawConfig,
     identifierPrefix,
@@ -81,6 +95,7 @@ export function createRoot(
   };
 
   let element: any;
+  let isUnmounted = false;
 
   function VuactRootComponent() {
     return createElement(Suspense, {
@@ -151,6 +166,9 @@ export function createRoot(
 
   return {
     render: (children) => {
+      if (isUnmounted) {
+        throw new Error('Cannot update an unmounted root.');
+      }
       if (!rootVNode.component) {
         if (isDocumentContainer) {
           (vRender as any)(rootVNode, renderContainer, namespace);
@@ -180,6 +198,26 @@ export function createRoot(
       });
     },
     unmount: () => {
+      if (isUnmounted) {
+        return;
+      }
+      if (
+        !isDocumentContainer &&
+        element !== undefined &&
+        (container as any).nodeType === 1
+      ) {
+        const topNode = findRootTopNode(rootVNode);
+        if (
+          topNode &&
+          topNode.parentNode !== container &&
+          topNode.parentNode !== (renderContainer as any)
+        ) {
+          throw new Error(
+            'The node to be removed is not a child of this node.'
+          );
+        }
+      }
+      isUnmounted = true;
       if (isDocumentContainer) {
         (vRender as any)(null, renderContainer);
       } else {
@@ -191,6 +229,18 @@ export function createRoot(
     },
     __vuactRootVNode: rootVNode,
   } as Root & { _internalRoot: any };
+}
+
+function findRootTopNode(rootVNode: any): Node | null {
+  let vnode: any = rootVNode?.component?.subTree;
+  for (let depth = 0; vnode && depth < 20; depth++) {
+    const el = vnode.el;
+    if (el && el.nodeType) {
+      return el as Node;
+    }
+    vnode = vnode.component?.subTree;
+  }
+  return null;
 }
 
 export function hydrateRoot(
@@ -213,6 +263,7 @@ export function hydrateRoot(
     ) => void;
   }
 ): Root {
+  assertValidRootContainer(container);
   if (container.nodeType === 9) {
     // Document roots follow the client root controller so updates and unmount
     // reuse the same Vue root; hydration mismatch reporting is layered on the
