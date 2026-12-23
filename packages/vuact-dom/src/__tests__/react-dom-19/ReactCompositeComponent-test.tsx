@@ -10,22 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should not support module pattern components',
-  'should warn when rendering a class with a render method that does not extend React.Component',
-  'should cleanup even if render() fatals',
-  'should only call componentWillUnmount once',
-  'prepares new child before unmounting old',
-  'should return a meaningful warning when constructor is returned',
-  'should return error if render is not defined',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let ChildUpdates;
 let MorphingComponent;
 let React;
@@ -228,7 +212,7 @@ describe('ReactCompositeComponent', () => {
     });
   });
 
-  it('should not support module pattern components', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not support module pattern components', async () => {
     function Child({test}) {
       return {
         render() {
@@ -487,7 +471,7 @@ describe('ReactCompositeComponent', () => {
     expect(cbCalled).toBe(false);
   });
 
-  it('should warn when rendering a class with a render method that does not extend React.Component', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn when rendering a class with a render method that does not extend React.Component', async () => {
     const container = document.createElement('div');
     class ClassWithRenderNotExtended {
       render() {
@@ -554,7 +538,7 @@ describe('ReactCompositeComponent', () => {
     assertLog(['render 1']);
   });
 
-  it('should cleanup even if render() fatals', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should cleanup even if render() fatals', async () => {
     const ownerEnabled = __DEV__;
 
     let stashedDispatcher;
@@ -864,7 +848,7 @@ describe('ReactCompositeComponent', () => {
     ]);
   });
 
-  it('should only call componentWillUnmount once', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should only call componentWillUnmount once', async () => {
     let app;
     let count = 0;
 
@@ -910,7 +894,7 @@ describe('ReactCompositeComponent', () => {
     expect(count).toBe(1);
   });
 
-  it('prepares new child before unmounting old', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('prepares new child before unmounting old', async () => {
     class Spy extends React.Component {
       UNSAFE_componentWillMount() {
         Scheduler.log(this.props.name + ' componentWillMount');
@@ -1189,7 +1173,7 @@ describe('ReactCompositeComponent', () => {
     assertLog(['setState callback called']);
   });
 
-  it('should return a meaningful warning when constructor is returned', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should return a meaningful warning when constructor is returned', async () => {
     class RenderTextInvalidConstructor extends React.Component {
       constructor(props) {
         super(props);
@@ -1239,7 +1223,7 @@ describe('ReactCompositeComponent', () => {
     ]);
   });
 
-  it('should return error if render is not defined', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should return error if render is not defined', async () => {
     class RenderTestUndefinedRender extends React.Component {}
 
     const root = ReactDOMClient.createRoot(document.createElement('div'));

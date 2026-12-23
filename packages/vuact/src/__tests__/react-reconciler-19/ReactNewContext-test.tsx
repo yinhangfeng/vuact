@@ -10,29 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'context consumer doesn\'t bail out inside hidden subtree',
-  'context consumer doesn\'t bail out inside hidden subtree',
-  'context consumer doesn\'t bail out inside hidden subtree',
-  'context consumer doesn\'t bail out inside hidden subtree',
-  'context consumer doesn\'t bail out inside hidden subtree',
-  'context consumer doesn\'t bail out inside hidden subtree',
-  'warns if multiple renderers concurrently render the same context',
-  'provider does not bail out if legacy context changed above',
-  'warns if child is not a function',
-  'can read the same context multiple times in the same function',
-  'throws when used in a class component',
-  'unwinds after errors in complete phase',
-  'hard-coded tests',
-  'generated tests',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React = require('react');
 let useContext;
 let ReactNoop;
@@ -727,7 +704,7 @@ describe('ReactNewContext', () => {
       });
 
       // @gate enableLegacyHidden
-      it("context consumer doesn't bail out inside hidden subtree", async () => {
+      it.skipIf(__VUACT_SKIP_TEST__)("context consumer doesn't bail out inside hidden subtree", async () => {
         const Context = React.createContext('dark');
         const Consumer = getConsumer(Context);
 
@@ -891,7 +868,7 @@ describe('ReactNewContext', () => {
       ]);
     });
 
-    it('warns if multiple renderers concurrently render the same context', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('warns if multiple renderers concurrently render the same context', async () => {
       spyOnDev(console, 'error').mockImplementation(() => {});
       const Context = React.createContext(0);
 
@@ -1009,7 +986,7 @@ describe('ReactNewContext', () => {
     });
 
     // @gate !disableLegacyContext
-    it('provider does not bail out if legacy context changed above', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('provider does not bail out if legacy context changed above', async () => {
       const Context = React.createContext(0);
 
       function Child() {
@@ -1082,7 +1059,7 @@ describe('ReactNewContext', () => {
   });
 
   describe('Context.Consumer', () => {
-    it('warns if child is not a function', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('warns if child is not a function', async () => {
       spyOnDev(console, 'error').mockImplementation(() => {});
       const Context = React.createContext(0);
       ReactNoop.render(<Context.Consumer />);
@@ -1192,7 +1169,7 @@ describe('ReactNewContext', () => {
     // Unstable changedBits API was removed. Port this test to context selectors
     // once that exists.
     // @gate FIXME
-    it('can read the same context multiple times in the same function', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('can read the same context multiple times in the same function', async () => {
       const Context = React.createContext({foo: 0, bar: 0, baz: 0}, (a, b) => {
         let result = 0;
         if (a.foo !== b.foo) {
@@ -1359,7 +1336,7 @@ describe('ReactNewContext', () => {
   });
 
   describe('useContext', () => {
-    it('throws when used in a class component', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('throws when used in a class component', async () => {
       const Context = React.createContext(0);
       class Foo extends React.Component {
         render() {
@@ -1437,7 +1414,7 @@ describe('ReactNewContext', () => {
     });
   });
 
-  it('unwinds after errors in complete phase', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('unwinds after errors in complete phase', async () => {
     const Context = React.createContext(0);
 
     // This is a regression test for stack misalignment
@@ -1650,12 +1627,12 @@ describe('ReactNewContext', () => {
       return {simulate};
     }
 
-    it('hard-coded tests', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('hard-coded tests', () => {
       const {simulate} = ContextSimulator(5);
       simulate('randomSeed', [flush(3), update('A', 4)]);
     });
 
-    it('generated tests', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('generated tests', () => {
       const {simulate} = ContextSimulator(5);
 
       const LIMIT = 100;

@@ -1,15 +1,4 @@
 // @vitest-environment jsdom
-const __VUACT_SKIPPED_TESTS = new Set([
-  'setState inside passive effect triggered by idle update should have idle priority',
-  'continuous updates should interrupt transitions',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactNoop;
 let Scheduler;
@@ -68,7 +57,7 @@ describe('ReactUpdatePriority', () => {
     assertLog([2]);
   });
 
-  it('setState inside passive effect triggered by idle update should have idle priority', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('setState inside passive effect triggered by idle update should have idle priority', async () => {
     const root = ReactNoop.createRoot();
 
     let setDefaultState;
@@ -118,7 +107,7 @@ describe('ReactUpdatePriority', () => {
     assertLog(['Idle: 2, Default: 2']);
   });
 
-  it('continuous updates should interrupt transitions', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('continuous updates should interrupt transitions', async () => {
     const root = ReactNoop.createRoot();
 
     let setCounter;

@@ -10,17 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'throws if no render function is defined',
-  'should throw AND warn when trying to access classic APIs',
- ]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let PropTypes;
 let React;
 let ReactDOM;
@@ -76,7 +65,7 @@ describe('ReactES6Class', () => {
     expect(Foo.name).toBe('Foo');
   });
 
-  it('throws if no render function is defined', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if no render function is defined', () => {
     class Foo extends React.Component {}
     const caughtErrors = [];
     function errorHandler(event) {
@@ -596,7 +585,7 @@ describe('ReactES6Class', () => {
     ]);
   });
 
-  it('should throw AND warn when trying to access classic APIs', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw AND warn when trying to access classic APIs', () => {
     const ref = React.createRef();
     runTest(<Inner name="foo" ref={ref} />, 'DIV', 'foo');
 

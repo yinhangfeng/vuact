@@ -10,17 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'single quote is escaped when passed as text content',
-  'escape text content representing a script tag',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOMServer;
 
@@ -41,7 +30,7 @@ describe('escapeTextForBrowser', () => {
     expect(response).toMatch('<span>&quot;</span>');
   });
 
-  it('single quote is escaped when passed as text content', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('single quote is escaped when passed as text content', () => {
     const response = ReactDOMServer.renderToString(<span>{"'"}</span>);
     expect(response).toMatch('<span>&#x27;</span>');
   });
@@ -66,7 +55,7 @@ describe('escapeTextForBrowser', () => {
     expect(response).toMatch('<img data-attr="42"/>');
   });
 
-  it('escape text content representing a script tag', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('escape text content representing a script tag', () => {
     const response = ReactDOMServer.renderToString(
       <span>{'<script type=\'\' src=""></script>'}</span>,
     );

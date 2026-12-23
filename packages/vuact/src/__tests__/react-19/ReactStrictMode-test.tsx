@@ -10,21 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should invoke only precommit lifecycle methods twice in legacy roots',
-  'double invokes useState and useReducer initializers functions',
-  'double invokes useMemo functions',
-  'double invokes useMemo functions with first result',
-  'double invokes setState updater functions',
-  'double invokes reducer functions',
- ]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOM;
 let ReactDOMClient;
@@ -96,7 +81,7 @@ describe('ReactStrictMode', () => {
 
   // @gate __DEV__
   // @gate !disableLegacyMode
-  it('should invoke only precommit lifecycle methods twice in legacy roots', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should invoke only precommit lifecycle methods twice in legacy roots', async () => {
     let log = [];
     let shouldComponentUpdate = false;
     class ClassComponent extends React.Component {
@@ -222,7 +207,7 @@ describe('ReactStrictMode', () => {
   });
 
   // @gate __DEV__
-  it('double invokes useState and useReducer initializers functions', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('double invokes useState and useReducer initializers functions', async () => {
     const log = [];
 
     function App() {
@@ -410,7 +395,7 @@ describe('ReactStrictMode', () => {
   });
 
   // @gate __DEV__
-  it('double invokes useMemo functions', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('double invokes useMemo functions', async () => {
     let log = [];
 
     function Uppercased({text}) {
@@ -456,7 +441,7 @@ describe('ReactStrictMode', () => {
   });
 
   // @gate __DEV__
-  it('double invokes useMemo functions with first result', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('double invokes useMemo functions with first result', async () => {
     let log = [];
     function Uppercased({text}) {
       const memoizedResult = useMemo(() => {
@@ -519,7 +504,7 @@ describe('ReactStrictMode', () => {
   });
 
   // @gate __DEV__
-  it('double invokes setState updater functions', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('double invokes setState updater functions', async () => {
     const log = [];
 
     let setCount;
@@ -552,7 +537,7 @@ describe('ReactStrictMode', () => {
   });
 
   // @gate __DEV__
-  it('double invokes reducer functions', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('double invokes reducer functions', async () => {
     const log = [];
 
     function reducer(prevState, action) {

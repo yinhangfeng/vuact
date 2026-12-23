@@ -10,19 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should continue bubbling if an error is thrown',
-  'should support overriding .isPropagationStopped()',
-  'should invoke handlers that were removed while bubbling',
-  'should not invoke newly inserted handlers while bubbling',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOMClient;
 let act;
@@ -192,7 +179,7 @@ describe('ReactBrowserEventEmitter', () => {
     expect(idCallOrder).toEqual(['CHILD', 'PARENT', 'UPDATED_GRANDPARENT']);
   });
 
-  it('should continue bubbling if an error is thrown', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should continue bubbling if an error is thrown', async () => {
     await renderTree();
     await putListener(CHILD, ON_CLICK_KEY, recordID.bind(null, CHILD));
     await putListener(PARENT, ON_CLICK_KEY, function (event) {
@@ -270,7 +257,7 @@ describe('ReactBrowserEventEmitter', () => {
     expect(idCallOrder[1]).toBe(PARENT);
   });
 
-  it('should support overriding .isPropagationStopped()', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support overriding .isPropagationStopped()', async () => {
     await renderTree();
     // Ew. See D4504876.
     await putListener(CHILD, ON_CLICK_KEY, recordID.bind(null, CHILD));
@@ -343,7 +330,7 @@ describe('ReactBrowserEventEmitter', () => {
    * these new listeners.
    */
 
-  it('should invoke handlers that were removed while bubbling', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should invoke handlers that were removed while bubbling', async () => {
     await renderTree();
     const handleParentClick = jest.fn();
     const handleChildClick = async function (event) {
@@ -357,7 +344,7 @@ describe('ReactBrowserEventEmitter', () => {
     expect(handleParentClick).toHaveBeenCalledTimes(1);
   });
 
-  it('should not invoke newly inserted handlers while bubbling', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not invoke newly inserted handlers while bubbling', async () => {
     await renderTree();
     const handleParentClick = jest.fn();
     const handleChildClick = async function (event) {

@@ -10,16 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should deal with premature microtask in event handler',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 
 let ReactDOMClient;
@@ -98,7 +88,7 @@ describe('ReactDOMSafariMicrotaskBug-test', () => {
     expect(container.textContent).toBe('1');
   });
 
-  it('should deal with premature microtask in event handler', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should deal with premature microtask in event handler', async () => {
     function Foo() {
       const [state, setState] = React.useState(0);
       return (

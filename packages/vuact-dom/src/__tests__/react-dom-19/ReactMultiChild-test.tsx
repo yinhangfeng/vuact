@@ -10,16 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'prepares new children before unmounting old',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 describe('ReactMultiChild', () => {
   let React;
   let ReactDOMClient;
@@ -513,7 +503,7 @@ describe('ReactMultiChild', () => {
     expect(container.textContent).toBe('EHCjpdTUuiybDvhRJwZt');
   });
 
-  it('prepares new children before unmounting old', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('prepares new children before unmounting old', async () => {
     const log = [];
 
     class Spy extends React.Component {

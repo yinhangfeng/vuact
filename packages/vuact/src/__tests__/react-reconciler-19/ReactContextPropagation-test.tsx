@@ -1,21 +1,4 @@
 // @vitest-environment jsdom
-const __VUACT_SKIPPED_TESTS = new Set([
-  'context consumer bails out if context hasn\'t changed',
-  'context is propagated across retries',
-  'multiple contexts are propagated across retries',
-  'context is propagated across retries (legacy)',
-  'nested bailouts across retries',
-  'regression: context change triggers retry of suspended Suspense boundary on initial mount',
-  'regression: context change triggers retry of suspended Suspense boundary on initial mount (nested)',
-  'context change propagates to Suspense fallback (memo boundary)',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactNoop;
 let Scheduler;
@@ -316,7 +299,7 @@ describe('ReactLazyContextPropagation', () => {
     expect(root).toMatchRenderedOutput('1');
   });
 
-  it("context consumer bails out if context hasn't changed", async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)("context consumer bails out if context hasn't changed", async () => {
     const root = ReactNoop.createRoot();
 
     const Context = React.createContext(0);
@@ -364,7 +347,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableLegacyCache
-  it('context is propagated across retries', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('context is propagated across retries', async () => {
     const root = ReactNoop.createRoot();
 
     const Context = React.createContext('A');
@@ -431,7 +414,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableLegacyCache
-  it('multiple contexts are propagated across retries', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('multiple contexts are propagated across retries', async () => {
     // Same as previous test, but with multiple context providers
     const root = ReactNoop.createRoot();
 
@@ -517,7 +500,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableLegacyCache && !disableLegacyMode
-  it('context is propagated across retries (legacy)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('context is propagated across retries (legacy)', async () => {
     const root = ReactNoop.createLegacyRoot();
 
     const Context = React.createContext('A');
@@ -781,7 +764,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableLegacyCache
-  it('nested bailouts across retries', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('nested bailouts across retries', async () => {
     // Lazy context propagation will stop propagating when it hits the first
     // match. If we bail out again inside that tree, we must resume propagating.
 
@@ -958,7 +941,7 @@ describe('ReactLazyContextPropagation', () => {
     expect(root).toMatchRenderedOutput('BB');
   });
 
-  it('regression: context change triggers retry of suspended Suspense boundary on initial mount', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('regression: context change triggers retry of suspended Suspense boundary on initial mount', async () => {
     // Regression test for a bug where a context change above a suspended
     // Suspense boundary would fail to trigger a retry. When a Suspense
     // boundary suspends during initial mount, the primary children's fibers
@@ -1007,7 +990,7 @@ describe('ReactLazyContextPropagation', () => {
     expect(root).toMatchRenderedOutput('Result');
   });
 
-  it('regression: context change triggers retry of suspended Suspense boundary on initial mount (nested)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('regression: context change triggers retry of suspended Suspense boundary on initial mount (nested)', async () => {
     // Same as above, but with an additional indirection component between
     // the provider and the Suspense boundary. This exercises the
     // propagateContextChanges walker path rather than the
@@ -1057,7 +1040,7 @@ describe('ReactLazyContextPropagation', () => {
   });
 
   // @gate enableLegacyCache
-  it('context change propagates to Suspense fallback (memo boundary)', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('context change propagates to Suspense fallback (memo boundary)', async () => {
     // When a context change occurs above a Suspense boundary that is currently
     // showing its fallback, the fallback's context consumers should re-render
     // with the updated value — even if there's a memo boundary between the

@@ -16,20 +16,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should pass next context to lifecycles on update',
-  'should not warn when class contextType is null',
-  'should warn when class contextType is undefined',
-  'should warn when class contextType is an object',
-  'should warn when class contextType is a primitive',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let PropTypes;
 let React;
 let ReactDOMClient;
@@ -306,7 +292,7 @@ describe('ReactContextValidator', () => {
     expect(childContext.foo).toBe('FOO');
   });
 
-  it('should pass next context to lifecycles on update', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should pass next context to lifecycles on update', async () => {
     let componentDidMountContext;
     let componentDidUpdateContext;
     let componentWillReceivePropsContext;
@@ -540,7 +526,7 @@ describe('ReactContextValidator', () => {
     });
   });
 
-  it('should not warn when class contextType is null', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not warn when class contextType is null', async () => {
     class Foo extends React.Component {
       static contextType = null; // Handy for conditional declaration
       render() {
@@ -556,7 +542,7 @@ describe('ReactContextValidator', () => {
     }).rejects.toThrow("Cannot read properties of undefined (reading 'world')");
   });
 
-  it('should warn when class contextType is undefined', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn when class contextType is undefined', async () => {
     class Foo extends React.Component {
       // This commonly happens with circular deps
       // https://github.com/facebook/react/issues/13969
@@ -585,7 +571,7 @@ describe('ReactContextValidator', () => {
     ]);
   });
 
-  it('should warn when class contextType is an object', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn when class contextType is an object', async () => {
     class Foo extends React.Component {
       // Can happen due to a typo
       static contextType = {
@@ -613,7 +599,7 @@ describe('ReactContextValidator', () => {
     ]);
   });
 
-  it('should warn when class contextType is a primitive', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should warn when class contextType is a primitive', async () => {
     class Foo extends React.Component {
       static contextType = 'foo';
       render() {

@@ -10,18 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'throws when accessing state in componentWillMount',
-  'should call nested new lifecycle methods in the right order',
-  'should invoke both deprecated and new lifecycles if both are present',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let act;
 
 let React;
@@ -184,7 +172,7 @@ describe('ReactComponentLifeCycle', () => {
 
   // You could assign state here, but not access members of it, unless you
   // had provided a getInitialState method.
-  it('throws when accessing state in componentWillMount', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws when accessing state in componentWillMount', async () => {
     class StatefulComponent extends React.Component {
       UNSAFE_componentWillMount() {
         void this.state.yada;
@@ -537,7 +525,7 @@ describe('ReactComponentLifeCycle', () => {
     ]);
   });
 
-  it('should call nested new lifecycle methods in the right order', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should call nested new lifecycle methods in the right order', async () => {
     let log;
     const logger = function (msg) {
       return function () {
@@ -1114,7 +1102,7 @@ describe('ReactComponentLifeCycle', () => {
     });
   });
 
-  it('should invoke both deprecated and new lifecycles if both are present', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should invoke both deprecated and new lifecycles if both are present', async () => {
     const log = [];
 
     class MyComponent extends React.Component {

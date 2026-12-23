@@ -10,16 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'sanity check: test environment is configured to compile JSX to the jsx() runtime',
- ]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOMClient;
 let act;
@@ -50,7 +40,7 @@ describe('ReactJSXTransformIntegration', () => {
     };
   });
 
-  it('sanity check: test environment is configured to compile JSX to the jsx() runtime', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('sanity check: test environment is configured to compile JSX to the jsx() runtime', async () => {
     function App() {
       return <div />;
     }

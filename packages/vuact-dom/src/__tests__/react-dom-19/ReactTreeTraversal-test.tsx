@@ -10,21 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should traverse enter/leave to sibling - avoids parent',
-  'should traverse enter/leave to parent - avoids parent',
-  'should enter from the window',
-  'should enter from the window to the shallowest',
-  'should leave to the window',
-  'should leave to the window from the shallowest',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOMClient;
 let act;
@@ -187,7 +172,7 @@ describe('ReactTreeTraversal', () => {
       expect(mockFn).not.toHaveBeenCalled();
     });
 
-    it('should traverse enter/leave to sibling - avoids parent', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should traverse enter/leave to sibling - avoids parent', () => {
       const leaveNode = document.getElementById('P_P1_C1__DIV_1');
       const enterNode = document.getElementById('P_P1_C1__DIV_2');
 
@@ -208,7 +193,7 @@ describe('ReactTreeTraversal', () => {
       expect(mockFn.mock.calls).toEqual(expectedCalls);
     });
 
-    it('should traverse enter/leave to parent - avoids parent', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should traverse enter/leave to parent - avoids parent', () => {
       const leaveNode = document.getElementById('P_P1_C1__DIV_1');
       const enterNode = document.getElementById('P_P1_C1__DIV');
 
@@ -228,7 +213,7 @@ describe('ReactTreeTraversal', () => {
     // The modern event system attaches event listeners to roots so the
     // event below is being triggered on a node that React does not listen
     // to any more. Instead we should fire mouseover.
-    it('should enter from the window', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should enter from the window', () => {
       const enterNode = document.getElementById('P_P1_C1__DIV');
 
       const expectedCalls = [
@@ -248,7 +233,7 @@ describe('ReactTreeTraversal', () => {
       expect(mockFn.mock.calls).toEqual(expectedCalls);
     });
 
-    it('should enter from the window to the shallowest', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should enter from the window to the shallowest', () => {
       const enterNode = document.getElementById('P');
 
       const expectedCalls = [['P', 'mouseenter']];
@@ -264,7 +249,7 @@ describe('ReactTreeTraversal', () => {
       expect(mockFn.mock.calls).toEqual(expectedCalls);
     });
 
-    it('should leave to the window', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should leave to the window', () => {
       const leaveNode = document.getElementById('P_P1_C1__DIV');
 
       const expectedCalls = [
@@ -284,7 +269,7 @@ describe('ReactTreeTraversal', () => {
       expect(mockFn.mock.calls).toEqual(expectedCalls);
     });
 
-    it('should leave to the window from the shallowest', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should leave to the window from the shallowest', () => {
       const leaveNode = document.getElementById('P');
 
       const expectedCalls = [['P', 'mouseleave']];

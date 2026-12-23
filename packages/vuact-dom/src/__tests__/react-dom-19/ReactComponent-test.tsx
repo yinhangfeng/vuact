@@ -10,21 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should throw on invalid render targets in legacy roots',
-  'throws usefully when rendering badly-typed elements',
-  'includes owner name in the error about badly-typed elements',
-  'throws if a plain object is used as a child',
-  'throws if a legacy element is used as a child',
-  'throws if a plain object even if it is in an owner',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOM;
 let ReactDOMClient;
@@ -46,7 +31,7 @@ describe('ReactComponent', () => {
   });
 
   // @gate !disableLegacyMode
-  it('should throw on invalid render targets in legacy roots', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should throw on invalid render targets in legacy roots', () => {
     const container = document.createElement('div');
     // jQuery objects are basically arrays; people often pass them in by mistake
     expect(function () {
@@ -417,7 +402,7 @@ describe('ReactComponent', () => {
     expect(callback).toHaveBeenCalledTimes(3);
   });
 
-  it('throws usefully when rendering badly-typed elements', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws usefully when rendering badly-typed elements', async () => {
     const container = document.createElement('div');
     const root = ReactDOMClient.createRoot(container);
 
@@ -459,7 +444,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it('includes owner name in the error about badly-typed elements', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('includes owner name in the error about badly-typed elements', async () => {
     const X = undefined;
 
     function Indirection(props) {
@@ -495,7 +480,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it('throws if a plain object is used as a child', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if a plain object is used as a child', async () => {
     const children = {
       x: <span />,
       y: <span />,
@@ -514,7 +499,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it('throws if a legacy element is used as a child', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if a legacy element is used as a child', async () => {
     const inlinedElement = {
       $$typeof: Symbol.for('react.element'),
       type: 'div',
@@ -539,7 +524,7 @@ describe('ReactComponent', () => {
     );
   });
 
-  it('throws if a plain object even if it is in an owner', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws if a plain object even if it is in an owner', async () => {
     class Foo extends React.Component {
       render() {
         const children = {
