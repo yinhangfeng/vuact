@@ -990,6 +990,93 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact/src/__tests__/react-reconciler-19/StrictEffectsMode-test.tsx',
     capabilities: ['StrictMode effects'],
   },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactActWarnings-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactActWarnings-test.tsx',
+    capabilities: ['act warnings'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactDefaultTransitionIndicator-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactDefaultTransitionIndicator-test.tsx',
+    capabilities: ['default transition indicator'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactIncremental-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncremental-test.tsx',
+    capabilities: ['incremental rendering'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactIncrementalErrorReplay-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalErrorReplay-test.tsx',
+    capabilities: ['incremental host error replay'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactIncrementalScheduling-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalScheduling-test.tsx',
+    capabilities: ['incremental scheduling'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactIncrementalSideEffects-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalSideEffects-test.tsx',
+    capabilities: ['incremental side effects'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactIncrementalUpdates-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalUpdates-test.tsx',
+    capabilities: ['incremental updates'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactNoopRendererAct-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactNoopRendererAct-test.tsx',
+    capabilities: ['noop renderer act'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactSchedulerIntegration-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSchedulerIntegration-test.tsx',
+    capabilities: ['scheduler integration'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactSuspenseCallback-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseCallback-test.tsx',
+    capabilities: ['Suspense callback'],
+  },
+
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactSuspenseList-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseList-test.tsx',
+    capabilities: ['SuspenseList reveal ordering'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -1837,6 +1924,93 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact/src/__tests__/react-reconciler-19/StrictEffectsMode-test.tsx',
     capability: 'StrictMode effects',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactActWarnings-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactActWarnings-test.tsx',
+    capability: 'act warnings',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactDefaultTransitionIndicator-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactDefaultTransitionIndicator-test.tsx',
+    capability: 'default transition indicator',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactIncremental-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncremental-test.tsx',
+    capability: 'incremental rendering',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactIncrementalErrorReplay-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalErrorReplay-test.tsx',
+    capability: 'incremental host error replay',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactIncrementalScheduling-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalScheduling-test.tsx',
+    capability: 'incremental scheduling',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactIncrementalSideEffects-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalSideEffects-test.tsx',
+    capability: 'incremental side effects',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactIncrementalUpdates-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalUpdates-test.tsx',
+    capability: 'incremental updates',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactNoopRendererAct-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactNoopRendererAct-test.tsx',
+    capability: 'noop renderer act',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactSchedulerIntegration-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSchedulerIntegration-test.tsx',
+    capability: 'scheduler integration',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactSuspenseCallback-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseCallback-test.tsx',
+    capability: 'Suspense callback',
+  },
+
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactSuspenseList-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseList-test.tsx',
+    capability: 'SuspenseList reveal ordering',
   },
 ]);
 
@@ -3280,6 +3454,209 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
     ],
     reason:
       'StrictMode 双调用 effect、replay 与 Scheduler 日志依赖 Fiber 开发模式语义，Vue 无等价 StrictMode 树遍历。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactActWarnings-test.tsx',
+    caseNames: [
+      'warns if Suspense retry is not wrapped',
+      'warns if Suspense ping is not wrapped',
+    ],
+    reason:
+      'Suspense retry/ping 的告警断言依赖 Fiber 调度和 Suspense 重试时序，Vue Suspense 异步解析流程不产生同名 act 告警。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactDefaultTransitionIndicator-test.tsx',
+    caseNames: [
+      'triggers the default indicator while a transition is on-going',
+      'does not trigger the default indicator if there is a sync mutation',
+      'does not trigger the default indicator if there is an optimistic update',
+      'does not trigger the default indicator if there is an isPending update',
+      'triggers the default indicator while an async transition is ongoing',
+      'triggers the default indicator while an async transition is ongoing (isomorphic)',
+      'should not trigger for useDeferredValue (transition)',
+    ],
+    reason:
+      '默认 transition indicator 的 start/stop 日志依赖 Fiber transition lane 与调度时序；Vue 侧没有等价的 transition 计数生命周期。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncremental-test.tsx',
+    caseNames: [
+      'should render a simple component, in steps if needed',
+      'updates a previous render',
+      'can cancel partially rendered work and restart',
+      'should call callbacks even if updates are aborted',
+      'can deprioritize unfinished work and resume it later',
+      'can deprioritize a tree from without dropping work',
+      'can resume work in a subtree even when a parent bails out',
+      'can resume work in a bailed subtree within one pass',
+      'can resume mounting a class component',
+      'reuses the same instance when resuming a class instance',
+      'can reuse work done after being preempted',
+      'can reuse work that began but did not complete, after being preempted',
+      'can reuse work if shouldComponentUpdate is false, after being preempted',
+      'can call sCU while resuming a partly mounted component',
+      'gets new props when setting state on a partly updated component',
+      'calls componentWillMount twice if the initial render is aborted',
+      'uses state set in componentWillMount even if initial render was aborted',
+      'calls componentWill* twice if an update render is aborted',
+      'does not call componentWillReceiveProps for state-only updates',
+      'skips will/DidUpdate when bailing unless an update was already in progress',
+      'can nest batchedUpdates',
+      'merges and masks context',
+      'does not leak own context into context provider',
+      'provides context when reusing work',
+      'reads context when setState is above the provider',
+      'should reuse memoized work if pointers are updated before calling lifecycles',
+      'should not update descendants with new context values if shouldComponentUpdate returns false',
+      'should update descendants with new context values if setState() is called in the middle of the tree',
+      'does not interrupt for update at same priority',
+      'does not interrupt for update at lower priority',
+      'does interrupt for update at higher priority',
+    ],
+    reason:
+      '增量渲染的分片恢复、yield/中断与 legacy context 传播顺序依赖 Fiber work loop 和 lane 模型；Vue 递归渲染不会重放已中止的子树。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalErrorReplay-test.tsx',
+    caseNames: ['should fail gracefully on error in the host environment'],
+    reason:
+      'Fiber 在 host config 抛错时会重放/重试渲染路径，Vue 宿主错误处理不会按 Fiber 方式回放。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalScheduling-test.tsx',
+    caseNames: [
+      'schedules and flushes deferred work',
+      'searches for work on other roots once the current root completes',
+      'works on deferred roots in the order they were scheduled',
+      'schedules sync updates when inside componentDidMount/Update',
+      'can opt-in to async scheduling inside componentDidMount/Update',
+      'performs Task work even after time runs out',
+    ],
+    reason:
+      'deferred work 调度、跨 root 搜索工作与 yield 日志依赖 Fiber/Scheduler 模型，Vue 调度器采用微任务队列。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalSideEffects-test.tsx',
+    caseNames: [
+      'can delete a child when it unmounts inside a portal',
+      'can delete a child when it unmounts with a portal',
+      'does not update child nodes if a flush is aborted',
+      'preserves a previously rendered node when deprioritized',
+      'can reuse side-effects after being preempted',
+      'can reuse side-effects after being preempted, if shouldComponentUpdate is false',
+      'can update a completed tree before it has a chance to commit',
+      'updates a child even though the old props is empty',
+      'can defer side-effects and resume them later on',
+      'can defer side-effects and reuse them later - complex',
+      'deprioritizes setStates that happens within a deprioritized tree',
+      'invokes ref callbacks after insertion/update/unmount',
+    ],
+    reason:
+      'Fiber 的删除/复用/抢占副作用标记与 noop renderer JSX 树快照不同；Vue patch 由响应式队列递归执行宿主更新。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIncrementalUpdates-test.tsx',
+    caseNames: [
+      'applies updates in order of priority',
+      'only drops updates with equal or lesser priority when replaceState is called',
+      'can abort an update, schedule additional updates, and resume',
+      'can abort an update, schedule a replaceState, and resume',
+      'passes accumulation of previous updates to replaceState updater function',
+      'does not call callbacks that are scheduled by another callback until a later commit',
+      'gives setState during reconciliation the same priority as whatever level is currently reconciling',
+      'updates triggered from inside a class setState updater',
+      'regression: does not expire soon due to layout effects in the last batch',
+      'regression: does not expire soon due to previous flushSync',
+      'regression: does not expire soon due to previous expired work',
+      'when rebasing, does not exclude updates that were already committed, regardless of priority',
+      'when rebasing, does not exclude updates that were already committed, regardless of priority (classes)',
+    ],
+    reason:
+      '更新优先级、replaceState 累积以及 Scheduler 时间推进断言依赖 Fiber lane/update queue，Vue 响应式更新按队列合并。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSchedulerIntegration-test.tsx',
+    caseNames: [
+      'passive effects are called before Normal-pri scheduled in layout effects',
+      'requests a paint after committing',
+      'idle updates are not blocked by offscreen work',
+      'mock Scheduler module to check if `shouldYield` is called',
+    ],
+    reason:
+      'Scheduler mock 的 paint/yield/idle/effect 调度日志依赖 Fiber 调度协议，Vue 使用自己的 microtask 与 post-flush 队列。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseCallback-test.tsx',
+    caseNames: [
+      '2 then 1 then 0 suspense callback',
+      'competing suspense promises',
+    ],
+    reason:
+      'Suspense callback 的 promise 集合去重/节流依赖 Fiber Suspense 重试机制，Vue 侧 promise 集合生命周期不同。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactSuspenseList-test.tsx',
+    caseNames: [
+      'behaves as revealOrder=forwards by default',
+      'shows content independently with revealOrder="independent"',
+      'shows content independently in legacy mode regardless of option',
+      'displays all "together"',
+      'displays all "together" even when nested as siblings',
+      'displays all "together" in nested SuspenseLists',
+      'displays all "together" in nested SuspenseLists where the inner is "independent"',
+      'displays all "together" during an update',
+      'avoided boundaries can be coordinate with SuspenseList',
+      'boundaries without fallbacks can be coordinate with SuspenseList',
+      'displays each items in "forwards" order',
+      'displays each items in "backwards" order',
+      'displays each items in "backwards" order (legacy)',
+      'displays added row at the top "together" and the bottom in "forwards" order',
+      'displays added row at the top "together" and the bottom in "backwards" order',
+      'switches to rendering fallbacks if the tail takes long CPU time',
+      'only shows one loading state at a time for "collapsed" tail insertions',
+      'behaves as tail=hidden if no tail option is specified',
+      'renders one "collapsed" fallback even if CPU time elapsed',
+      'adding to the middle does not collapse insertions (forwards)',
+      'adding to the middle does not collapse insertions (backwards)',
+      'adding to the middle of committed tail does not collapse insertions',
+      'only shows no initial loading state "hidden" tail insertions',
+      'reveals "hidden" rows one by one without suspense boundaries',
+      'preserves already mounted rows when a new hidden on is inserted in the tail',
+      'reveals "collapsed" rows one by one after the first without boundaries',
+      'eventually resolves a nested forwards suspense list',
+      'eventually resolves a nested forwards suspense list with a hidden tail',
+      'eventually resolves two nested forwards suspense lists with a hidden tail',
+      'is able to re-suspend the last rows during an update with hidden',
+      'is able to interrupt a partially rendered tree and continue later',
+      'can resume class components when revealed together',
+      'should be able to progressively show CPU expensive rows with two pass rendering',
+      'should be able to progressively show rows with two pass rendering and visible',
+      'counts the actual duration when profiling a SuspenseList',
+      'propagates despite a memo bailout',
+      'regression test: SuspenseList should never force boundaries deeper than a single level into fallback mode',
+      'can display async iterable in "forwards" order',
+    ],
+    reason:
+      'SuspenseList 的 revealOrder、tail 折叠与两阶段渐进渲染依赖 Fiber SuspenseList 状态机；Vuact 仅保留基础占位兼容，不模拟列表调度。',
   },
 ]);
 
