@@ -193,7 +193,7 @@ package.json
 ## 例子
 https://yinhangfeng.github.io/vuact/examples/
 
-Port 文档：
+Port Storybook：
 - Ant Design：https://yinhangfeng.github.io/vuact/antd/
 - MUI：https://yinhangfeng.github.io/vuact/mui/
 

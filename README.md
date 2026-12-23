@@ -198,7 +198,7 @@ package.json
 ## Examples
 https://yinhangfeng.github.io/vuact/examples/
 
-Port docs:
+Port Storybook:
 - Ant Design: https://yinhangfeng.github.io/vuact/antd/
 - MUI: https://yinhangfeng.github.io/vuact/mui/
 

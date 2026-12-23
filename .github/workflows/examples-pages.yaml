@@ -40,7 +40,12 @@ jobs:
         env:
           EXAMPLES_BASE: /${{ github.event.repository.name }}/examples/
 
-      - name: Build docs and landing page
+      - name: Build port Storybooks
+        run: |
+          pnpm --dir ports/antd storybook:build
+          pnpm --dir ports/mui storybook:build
+
+      - name: Assemble Pages site
         run: pnpm pages:build
 
       - name: Upload Pages artifact
