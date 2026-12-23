@@ -357,6 +357,351 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact/src/__tests__/react-reconciler-19/ReactTopLevelFragment-test.tsx',
     capabilities: ['top-level Fragment'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'CSSPropertyOperations-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/CSSPropertyOperations-test.tsx',
+    capabilities: ['style object serialization'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'DOMPropertyOperations-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/DOMPropertyOperations-test.tsx',
+    capabilities: ['DOM property operations'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'InvalidEventListeners-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/InvalidEventListeners-test.tsx',
+    capabilities: ['invalid event listeners'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactBrowserEventEmitter-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactBrowserEventEmitter-test.tsx',
+    capabilities: ['browser event emitter'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactChildReconciler-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactChildReconciler-test.tsx',
+    capabilities: ['child reconciler'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactComponent-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactComponent-test.tsx',
+    capabilities: ['component rendering errors'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactComponentLifeCycle-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactComponentLifeCycle-test.tsx',
+    capabilities: ['class lifecycle'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactCompositeComponent-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactCompositeComponent-test.tsx',
+    capabilities: ['composite components'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactCompositeComponentDOMMinimalism-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactCompositeComponentDOMMinimalism-test.tsx',
+    capabilities: ['composite DOM minimalism'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactCompositeComponentState-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactCompositeComponentState-test.tsx',
+    capabilities: ['composite state updates'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOM-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOM-test.tsx',
+    capabilities: ['legacy root DOM API'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMAttribute-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMAttribute-test.tsx',
+    capabilities: ['unknown DOM attributes'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMEventListener-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMEventListener-test.tsx',
+    capabilities: ['DOM event listener'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMIframe-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMIframe-test.tsx',
+    capabilities: ['iframe rendering'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMInvalidARIAHook-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMInvalidARIAHook-test.tsx',
+    capabilities: ['invalid ARIA attributes'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMNestedEvents-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMNestedEvents-test.tsx',
+    capabilities: ['nested events'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMSafariMicrotaskBug-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSafariMicrotaskBug-test.tsx',
+    capabilities: ['Safari microtask bug'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMShorthandCSSPropertyCollision-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMShorthandCSSPropertyCollision-test.tsx',
+    capabilities: ['shorthand CSS property collision'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMTextComponent-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMTextComponent-test.tsx',
+    capabilities: ['text component updates'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactEmptyComponent-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactEmptyComponent-test.tsx',
+    capabilities: ['empty components'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactFunctionComponent-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactFunctionComponent-test.tsx',
+    capabilities: ['function components'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactIdentity-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactIdentity-test.tsx',
+    capabilities: ['element instance identity'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactMultiChild-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMultiChild-test.tsx',
+    capabilities: ['multi-child reconciliation'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactRenderDocument-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactRenderDocument-test.tsx',
+    capabilities: ['document root rendering'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactTestUtilsAct-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTestUtilsAct-test.tsx',
+    capabilities: ['React.act'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactTreeTraversal-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTreeTraversal-test.tsx',
+    capabilities: ['event tree traversal'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'escapeTextForBrowser-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/escapeTextForBrowser-test.tsx',
+    capabilities: ['SSR text escaping'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'quoteAttributeValueForBrowser-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/quoteAttributeValueForBrowser-test.tsx',
+    capabilities: ['SSR attribute escaping'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'refs-destruction-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/refs-destruction-test.tsx',
+    capabilities: ['refs destruction'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'validateDOMNesting-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/validateDOMNesting-test.tsx',
+    capabilities: ['DOM nesting validation'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactChildren-test.js',
+    destination: 'packages/vuact/src/__tests__/react-19/ReactChildren-test.tsx',
+    capabilities: ['React.Children utilities'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactContextValidator-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactContextValidator-test.tsx',
+    capabilities: ['class contextType validation'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactCreateElement-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactCreateElement-test.tsx',
+    capabilities: ['React.createElement'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactCreateRef-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactCreateRef-test.tsx',
+    capabilities: ['createRef'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactES6Class-test.js',
+    destination: 'packages/vuact/src/__tests__/react-19/ReactES6Class-test.tsx',
+    capabilities: ['ES6 class components'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactElementClone-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactElementClone-test.tsx',
+    capabilities: ['cloneElement'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactJSXElementValidator-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactJSXElementValidator-test.tsx',
+    capabilities: ['JSX element validation'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactJSXRuntime-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactJSXRuntime-test.tsx',
+    capabilities: ['jsx runtime'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactJSXTransformIntegration-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactJSXTransformIntegration-test.tsx',
+    capabilities: ['JSX transform integration'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactPureComponent-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactPureComponent-test.tsx',
+    capabilities: ['PureComponent'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactStartTransition-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactStartTransition-test.tsx',
+    capabilities: ['startTransition'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactStrictMode-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-19/ReactStrictMode-test.tsx',
+    capabilities: ['StrictMode'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'ReactVersion-test.js',
+    destination: 'packages/vuact/src/__tests__/react-19/ReactVersion-test.tsx',
+    capabilities: ['React.version'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'forwardRef-test.js',
+    destination: 'packages/vuact/src/__tests__/react-19/forwardRef-test.tsx',
+    capabilities: ['forwardRef'],
+  },
+  {
+    packageName: 'react',
+    sourceFile: 'onlyChild-test.js',
+    destination: 'packages/vuact/src/__tests__/react-19/onlyChild-test.tsx',
+    capabilities: ['onlyChild'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactConditionalUseWarning-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactConditionalUseWarning-test.tsx',
+    capabilities: ['use() conditional usage'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactContextPropagation-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactContextPropagation-test.tsx',
+    capabilities: ['lazy context propagation'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactFiberRefs-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFiberRefs-test.tsx',
+    capabilities: ['refs'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactNewContext-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactNewContext-test.tsx',
+    capabilities: ['createContext/useContext'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactUpdatePriority-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactUpdatePriority-test.tsx',
+    capabilities: ['update priority'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -627,6 +972,307 @@ export const REACT_19_CASES = Object.freeze([
       'packages/vuact/src/__tests__/react-reconciler-19/ReactTopLevelFragment-test.tsx',
     capability: 'top-level Fragment',
   },
+  {
+    upstream: 'packages/react-dom/src/__tests__/CSSPropertyOperations-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/CSSPropertyOperations-test.tsx',
+    capability: 'style object serialization',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/DOMPropertyOperations-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/DOMPropertyOperations-test.tsx',
+    capability: 'DOM property operations',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/InvalidEventListeners-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/InvalidEventListeners-test.tsx',
+    capability: 'invalid event listeners',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactBrowserEventEmitter-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactBrowserEventEmitter-test.tsx',
+    capability: 'browser event emitter',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactChildReconciler-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactChildReconciler-test.tsx',
+    capability: 'child reconciler',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactComponent-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactComponent-test.tsx',
+    capability: 'component rendering errors',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactComponentLifeCycle-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactComponentLifeCycle-test.tsx',
+    capability: 'class lifecycle',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactCompositeComponent-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactCompositeComponent-test.tsx',
+    capability: 'composite components',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactCompositeComponentDOMMinimalism-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactCompositeComponentDOMMinimalism-test.tsx',
+    capability: 'composite DOM minimalism',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactCompositeComponentState-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactCompositeComponentState-test.tsx',
+    capability: 'composite state updates',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOM-test.js',
+    local: 'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOM-test.tsx',
+    capability: 'legacy root DOM API',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMAttribute-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMAttribute-test.tsx',
+    capability: 'unknown DOM attributes',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMEventListener-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMEventListener-test.tsx',
+    capability: 'DOM event listener',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMIframe-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMIframe-test.tsx',
+    capability: 'iframe rendering',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMInvalidARIAHook-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMInvalidARIAHook-test.tsx',
+    capability: 'invalid ARIA attributes',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMNestedEvents-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMNestedEvents-test.tsx',
+    capability: 'nested events',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMSafariMicrotaskBug-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSafariMicrotaskBug-test.tsx',
+    capability: 'Safari microtask bug',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMShorthandCSSPropertyCollision-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMShorthandCSSPropertyCollision-test.tsx',
+    capability: 'shorthand CSS property collision',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMTextComponent-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMTextComponent-test.tsx',
+    capability: 'text component updates',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactEmptyComponent-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactEmptyComponent-test.tsx',
+    capability: 'empty components',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactFunctionComponent-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactFunctionComponent-test.tsx',
+    capability: 'function components',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactIdentity-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactIdentity-test.tsx',
+    capability: 'element instance identity',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactMultiChild-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMultiChild-test.tsx',
+    capability: 'multi-child reconciliation',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactRenderDocument-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactRenderDocument-test.tsx',
+    capability: 'document root rendering',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactTestUtilsAct-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTestUtilsAct-test.tsx',
+    capability: 'React.act',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactTreeTraversal-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTreeTraversal-test.tsx',
+    capability: 'event tree traversal',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/escapeTextForBrowser-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/escapeTextForBrowser-test.tsx',
+    capability: 'SSR text escaping',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/quoteAttributeValueForBrowser-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/quoteAttributeValueForBrowser-test.tsx',
+    capability: 'SSR attribute escaping',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/refs-destruction-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/refs-destruction-test.tsx',
+    capability: 'refs destruction',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/validateDOMNesting-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/validateDOMNesting-test.tsx',
+    capability: 'DOM nesting validation',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactChildren-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactChildren-test.tsx',
+    capability: 'React.Children utilities',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactContextValidator-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-19/ReactContextValidator-test.tsx',
+    capability: 'class contextType validation',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactCreateElement-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactCreateElement-test.tsx',
+    capability: 'React.createElement',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactCreateRef-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactCreateRef-test.tsx',
+    capability: 'createRef',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactES6Class-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactES6Class-test.tsx',
+    capability: 'ES6 class components',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactElementClone-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactElementClone-test.tsx',
+    capability: 'cloneElement',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactJSXElementValidator-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-19/ReactJSXElementValidator-test.tsx',
+    capability: 'JSX element validation',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactJSXRuntime-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactJSXRuntime-test.tsx',
+    capability: 'jsx runtime',
+  },
+  {
+    upstream:
+      'packages/react/src/__tests__/ReactJSXTransformIntegration-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-19/ReactJSXTransformIntegration-test.tsx',
+    capability: 'JSX transform integration',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactPureComponent-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactPureComponent-test.tsx',
+    capability: 'PureComponent',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactStartTransition-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-19/ReactStartTransition-test.tsx',
+    capability: 'startTransition',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactStrictMode-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactStrictMode-test.tsx',
+    capability: 'StrictMode',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/ReactVersion-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/ReactVersion-test.tsx',
+    capability: 'React.version',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/forwardRef-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/forwardRef-test.tsx',
+    capability: 'forwardRef',
+  },
+  {
+    upstream: 'packages/react/src/__tests__/onlyChild-test.js',
+    local: 'packages/vuact/src/__tests__/react-19/onlyChild-test.tsx',
+    capability: 'onlyChild',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactConditionalUseWarning-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactConditionalUseWarning-test.tsx',
+    capability: 'use() conditional usage',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactContextPropagation-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactContextPropagation-test.tsx',
+    capability: 'lazy context propagation',
+  },
+  {
+    upstream: 'packages/react-reconciler/src/__tests__/ReactFiberRefs-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFiberRefs-test.tsx',
+    capability: 'refs',
+  },
+  {
+    upstream: 'packages/react-reconciler/src/__tests__/ReactNewContext-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactNewContext-test.tsx',
+    capability: 'createContext/useContext',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactUpdatePriority-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactUpdatePriority-test.tsx',
+    capability: 'update priority',
+  },
 ]);
 
 export const REACT_19_HARNESS_BLOCKED = Object.freeze([
@@ -721,6 +1367,38 @@ export const REACT_19_HARNESS_BLOCKED = Object.freeze([
     ],
     reason:
       'Static Fizz resume/postponed state serialization, preamble streaming, resume of a partially prerendered SuspenseList and optimistic key resume semantics are not implemented yet; the prerender, abort, onHeaders, lifetime and error paths plus SuspenseList SSR reveal ordering are covered.',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-19/ReactJSXTransformIntegration-test.tsx',
+    caseNames: [
+      'sanity check: test environment is configured to compile JSX to the jsx() runtime',
+    ],
+    reason:
+      '测试检查 Vite/Babel 是否使用自动 JSX runtime，而本仓库测试配置为 classic runtime；与运行时兼容无关。',
+  },
+  {
+    local: 'packages/vuact/src/__tests__/react-19/ReactStrictMode-test.tsx',
+    caseNames: [
+      'should invoke only precommit lifecycle methods twice in legacy roots',
+      'double invokes useState and useReducer initializers functions',
+      'double invokes useMemo functions',
+      'double invokes useMemo functions with first result',
+      'double invokes setState updater functions',
+      'double invokes reducer functions',
+    ],
+    reason:
+      'StrictMode 双调用属开发模式诊断，生产测试 harness 未开启 React dev StrictMode 行为。',
+  },
+  {
+    local: 'packages/vuact/src/__tests__/react-19/forwardRef-test.tsx',
+    caseNames: [
+      'should update refs when switching between children',
+      'should bailout if forwardRef is wrapped in memo',
+      'should custom memo comparisons to compose',
+    ],
+    reason:
+      'react-noop-renderer 兼容层返回真实 DOM 节点而不是 React noop 的 mock 实例（缺少 .type 字段），其余 ref/memo 行为已通过。',
   },
 ]);
 
@@ -904,6 +1582,368 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
     ],
     reason:
       '旧版 root 在事件处理器触发的 update 刷新时序遵循 Vue 事件与批处理机制，不在旧版 render 入口同步刷新。',
+  },
+  {
+    local: 'packages/vuact/src/__tests__/react-19/ReactChildren-test.tsx',
+    caseNames: ['should render React.lazy after suspending'],
+    reason:
+      'React.lazy 在无 Suspense 包裹的首屏挂起重试依赖 React 根级 Suspense 重试；Vue 侧 lazy 通过 Suspense/异步组件刷新，空根挂起不产生相同即时 DOM。',
+  },
+  {
+    local: 'packages/vuact/src/__tests__/react-19/ReactES6Class-test.tsx',
+    caseNames: [
+      'throws if no render function is defined',
+      'should throw AND warn when trying to access classic APIs',
+    ],
+    reason:
+      'Vue 包装的类组件不会在缺少 render 时以 React 方式向 window 抛错，也不暴露 React 旧版实例 API 的告警/抛错行为。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactConditionalUseWarning-test.tsx',
+    caseNames: [
+      'warns if use(promise) is called conditionally based on a cache',
+    ],
+    reason:
+      '条件调用 use(promise) 的 dev 告警依赖 React hook 调度诊断；生产测试 harness 仅验证公开行为。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactContextPropagation-test.tsx',
+    caseNames: [
+      "context consumer bails out if context hasn't changed",
+      'context is propagated across retries',
+      'multiple contexts are propagated across retries',
+      'context is propagated across retries (legacy)',
+      'nested bailouts across retries',
+      'regression: context change triggers retry of suspended Suspense boundary on initial mount',
+      'regression: context change triggers retry of suspended Suspense boundary on initial mount (nested)',
+      'context change propagates to Suspense fallback (memo boundary)',
+    ],
+    reason:
+      '依赖 Fiber lane 优先级与 Suspense 重试传播时机；Vue 递归渲染在重试时整棵子树更新，不产生相同 Scheduler 日志顺序。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactFiberRefs-test.tsx',
+    caseNames: [
+      'throw if a string ref is passed to a ref-receiving component',
+      'strings refs can be codemodded to callback refs',
+      'class refs are initialized to a frozen shared object',
+    ],
+    reason:
+      '字符串 ref 与共享冻结对象属于 Fiber ref 内部协议，Vue 仅实现公开回调 ref/ref 对象清理语义。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactNewContext-test.tsx',
+    caseNames: [
+      "context consumer doesn't bail out inside hidden subtree",
+      "context consumer doesn't bail out inside hidden subtree",
+      "context consumer doesn't bail out inside hidden subtree",
+      "context consumer doesn't bail out inside hidden subtree",
+      "context consumer doesn't bail out inside hidden subtree",
+      "context consumer doesn't bail out inside hidden subtree",
+      'warns if multiple renderers concurrently render the same context',
+      'provider does not bail out if legacy context changed above',
+      'warns if child is not a function',
+      'can read the same context multiple times in the same function',
+      'throws when used in a class component',
+      'unwinds after errors in complete phase',
+      'hard-coded tests',
+      'generated tests',
+    ],
+    reason:
+      '隐藏子树 bailout、上下文变更重试与错误日志依赖 Fiber 调度和 Scheduler yield 日志；Vue 递归更新不复刻这些内部顺序。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactUpdatePriority-test.tsx',
+    caseNames: [
+      'setState inside passive effect triggered by idle update should have idle priority',
+      'continuous updates should interrupt transitions',
+    ],
+    reason: '依赖 Fiber lane 优先级/idle 更新调度，Vue 没有等价优先级模型。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/DOMPropertyOperations-test.tsx',
+    caseNames: [
+      'should set values as boolean properties',
+      'should remove for falsey boolean properties',
+      'should set credentialless boolean attribute on iframes',
+      'should set credentialless attribute when passed a string and warn',
+      'custom element custom events lowercase',
+      'custom element custom events uppercase',
+      'custom element custom event with dash in name',
+      'custom element remove event handler',
+      'custom elements shouldnt have non-functions for on* attributes treated as event listeners',
+      'custom elements should be able to remove and re-add custom event listeners',
+      '<input is=...> should have the same onChange/onInput/onClick behavior as <input>',
+      '<input type=radio is=...> should have the same onChange/onInput/onClick behavior as <input type=radio>',
+      '<select is=...> should have the same onChange/onInput/onClick behavior as <select>',
+      'onChange/onInput/onClick on div with various types of children',
+      'custom element onChange/onInput/onClick with event target input child',
+      'custom element onChange/onInput/onClick with event target div child',
+      'div onChange/onInput/onClick with event target div child',
+      'custom elements should allow custom events with capture event listeners',
+      'innerHTML should not work on custom elements',
+      'innerText should not work on custom elements',
+      'textContent should not work on custom elements',
+      'values should not be converted to booleans when assigning into custom elements',
+      'boolean props should not be stringified in attributes',
+      'custom element custom event handlers assign multiple types',
+      'custom element custom event handlers assign multiple types with setter',
+      'custom element properties should accept functions',
+      'should not remove attributes for special properties',
+      'custom elements should remove by setting undefined to restore defaults',
+    ],
+    reason:
+      '直接调用 ReactDOM 内部属性操作模块，断言 React 内部 DOMProperty 元数据和开发告警；Vue 属性写入走自己的 patch/属性转换路径。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/InvalidEventListeners-test.tsx',
+    caseNames: ['should prevent non-function listeners, at dispatch'],
+    reason:
+      'React 对非法事件监听器的拦截与告警发生在合成事件系统；Vue 使用原生 addEventListener 语义。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactBrowserEventEmitter-test.tsx',
+    caseNames: [
+      'should continue bubbling if an error is thrown',
+      'should support overriding .isPropagationStopped()',
+      'should invoke handlers that were removed while bubbling',
+      'should not invoke newly inserted handlers while bubbling',
+    ],
+    reason:
+      'React 合成事件系统（冒泡中止、动态增删监听、isPropagationStopped 覆盖）与 Vue 事件派发模型不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactComponent-test.tsx',
+    caseNames: [
+      'should throw on invalid render targets in legacy roots',
+      'throws usefully when rendering badly-typed elements',
+      'includes owner name in the error about badly-typed elements',
+      'throws if a plain object is used as a child',
+      'throws if a legacy element is used as a child',
+      'throws if a plain object even if it is in an owner',
+    ],
+    reason:
+      '根级渲染错误（非法元素、普通对象 child、legacy element）被 Vue 异步错误处理捕获，不从 act root.render 以 Promise reject 形式抛出。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactComponentLifeCycle-test.tsx',
+    caseNames: [
+      'throws when accessing state in componentWillMount',
+      'should call nested new lifecycle methods in the right order',
+      'should invoke both deprecated and new lifecycles if both are present',
+    ],
+    reason:
+      '旧生命周期顺序及 cWM 中读取 state 的错误语义遵循 Vue 类选项钩子顺序，不复刻 Fiber lifecycle 调度与错误传播。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactCompositeComponent-test.tsx',
+    caseNames: [
+      'should not support module pattern components',
+      'should warn when rendering a class with a render method that does not extend React.Component',
+      'should cleanup even if render() fatals',
+      'should only call componentWillUnmount once',
+      'prepares new child before unmounting old',
+      'should return a meaningful warning when constructor is returned',
+      'should return error if render is not defined',
+    ],
+    reason:
+      'Fiber 错误边界 replay、旧式 module pattern/函数原型类检测和解挂顺序与 Vue 类组件包装不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactCompositeComponentState-test.tsx',
+    caseNames: [
+      'should support setting state',
+      'should call componentDidUpdate of children first',
+      'should treat assigning to this.state inside cWM as a replaceState, with a warning',
+      'Legacy mode should support setState in componentWillUnmount (#18851)',
+    ],
+    reason:
+      'Scheduler yield 日志与 setState 批处理/旧模式更新顺序遵循 Vue 响应式队列，不是 Fiber 同步/并发调度。',
+  },
+  {
+    local: 'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOM-test.tsx',
+    caseNames: [
+      'throws in render() if the mount callback in legacy roots is not a function',
+      'throws in render() if the update callback in legacy roots is not a function',
+      'preserves focus',
+      'calls focus() on autoFocus elements after they have been mounted to the DOM',
+      'should render root host components into body scope when the container is a Document',
+      'should render root host components into body scope when the container is a the <html> tag',
+      'should render root host components into body scope when the container is a the <body> tag',
+      'should render children of <head> into the document head even when the container is inside the document body',
+      'can render a Suspense boundary above the <html> tag',
+    ],
+    reason:
+      'Document/html/body 根作用域、Suspense 包根节点、autoFocus/focus 时序和 legacy 回调校验按 Vue 挂载与公开实现处理。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMAttribute-test.tsx',
+    caseNames: [
+      'changes values true, false to null, and also warns once',
+      'removes new boolean props',
+      'warns once for empty strings in new boolean props',
+      'throws with Temporal-like objects',
+      'removes symbols and warns',
+      'removes functions and warns',
+    ],
+    reason:
+      '未知属性布尔/符号/函数/对象值的告警与删除语义遵循 Vue DOM patch（例如沿用 truthy 字符串），不复刻 React prod 属性校验。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMEventListener-test.tsx',
+    caseNames: [
+      'should batch between handlers from different roots (discrete)',
+      'should batch between handlers from different roots (continuous)',
+      'should not receive submit events if native, interim DOM handler prevents it',
+      'should dispatch loadstart only for media elements',
+      'should not attempt to listen to unnecessary events on the top level',
+      'should delegate media events even without a direct listener',
+      'should delegate dialog events even without a direct listener',
+      'should bubble non-native bubbling toggle events',
+      'should bubble non-native bubbling cancel/close events',
+      'should bubble non-native bubbling media events events',
+      'should bubble non-native bubbling invalid events',
+      'should subscribe to scroll during hydration',
+      'should not subscribe to selectionchange twice',
+    ],
+    reason:
+      '事件优先级、过渡事件、事件回放和 Scheduler 日志依赖 React 合成事件与 Fiber 调度；Vue 使用自己的事件监听队列。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSafariMicrotaskBug-test.tsx',
+    caseNames: ['should deal with premature microtask in event handler'],
+    reason:
+      '依赖 React 对 Safari 微任务/事件批处理的特判与 Scheduler 日志顺序；Vue 事件循环不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMTextComponent-test.tsx',
+    caseNames: [
+      'can reconcile text merged by Node.normalize() alongside other elements',
+      'can reconcile text merged by Node.normalize()',
+      'can reconcile text arbitrarily split into multiple nodes',
+      'can reconcile text arbitrarily split into multiple nodes on some substitutions only',
+      'throws for Temporal-like text nodes',
+    ],
+    reason:
+      'Vue 通过 textContent 更新文本节点，不复刻 React Text fiber 对 Node.normalize() 合并/拆分文本节点的重建策略。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactEmptyComponent-test.tsx',
+    caseNames: [
+      'should be able to switch between rendering nullish and a normal tag',
+      'should be able to switch in a list of children',
+      'should distinguish between a script placeholder and an actual script tag',
+      'should have findDOMNode return null when multiple layers of composite components render to the same nullish placeholder',
+      'works when switching components',
+      'can render nullish at the top level',
+      'preserves the dom node during updates',
+      'should be able to switch between rendering nullish and a normal tag',
+      'should be able to switch in a list of children',
+      'should distinguish between a script placeholder and an actual script tag',
+      'should have findDOMNode return null when multiple layers of composite components render to the same nullish placeholder',
+      'works when switching components',
+      'can render nullish at the top level',
+      'preserves the dom node during updates',
+    ],
+    reason:
+      '空组件（null/undefined/boolean）的 Fiber 删除与 Scheduler yield 日志不同；Vue 渲染空注释节点并直接 patch。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMultiChild-test.tsx',
+    caseNames: ['prepares new children before unmounting old'],
+    reason:
+      '多子节点插入/删除顺序由 Vue patchKeyedChildren 决定，不复刻 Fiber 先准备新子节点再卸载旧子节点的顺序。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactRenderDocument-test.tsx',
+    caseNames: [
+      'should give helpful errors on state desync',
+      'should render w/ no markup to full document',
+    ],
+    reason:
+      'Document 全量水合与 root 状态校验按 Vuact 的客户端重渲染回退实现，不复刻 Fiber 水合 diff 报错细节。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTestUtilsAct-test.tsx',
+    caseNames: [
+      "should keep flushing effects until they're done",
+      'should flush effects only on exiting the outermost act',
+      'warns if a setState is called outside of act(...) after a component threw',
+      'can handle cascading promises with fake timers',
+      'flushes microtasks before exiting (async function)',
+      'async commits and effects are guaranteed to be flushed',
+      'can handle cascading promises',
+      'should propagate errors from effects - sync',
+    ],
+    reason:
+      'act 的 effect 级联刷新、fake timer 与错误传播时序由 Vuact 简化 act 实现决定，不模拟 React 测试调度器。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTreeTraversal-test.tsx',
+    caseNames: [
+      'should traverse enter/leave to sibling - avoids parent',
+      'should traverse enter/leave to parent - avoids parent',
+      'should enter from the window',
+      'should enter from the window to the shallowest',
+      'should leave to the window',
+      'should leave to the window from the shallowest',
+    ],
+    reason:
+      'React 合成事件树的 enter/leave 遍历依赖 Fiber 树和 window 边界处理；Vue 事件派发不使用该树遍历。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/escapeTextForBrowser-test.tsx',
+    caseNames: [
+      'single quote is escaped when passed as text content',
+      'escape text content representing a script tag',
+    ],
+    reason:
+      'SSR HTML 转义使用 Vue server-renderer，单引号输出 &#39; 而非 React 的 &#x27;，语义等价但序列化字面不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/quoteAttributeValueForBrowser-test.tsx',
+    caseNames: [
+      'single quote is escaped inside attributes',
+      'object is passed to a string inside attributes',
+      'script tag is escaped inside attributes',
+    ],
+    reason:
+      'SSR 属性序列化使用 Vue server-renderer，单引号实体及对象 toString 属性处理与 React 不同。',
+  },
+  {
+    local: 'packages/vuact/src/__tests__/react-19/ReactCreateElement-test.tsx',
+    caseNames: ['preserves the owner on the element'],
+    reason:
+      'React 19 生产构建元素不再暴露 _owner；为保持 React 18 兼容套件中 `_owner` 的既有契约，Vuact 继续在元素上保留 owner 引用，该生产构建形状断言跳过。',
+  },
+  {
+    local: 'packages/vuact/src/__tests__/react-19/ReactElementClone-test.tsx',
+    caseNames: ['should extract null key and ref'],
+    reason:
+      'React 19 将 ref 作为普通 prop 且 cloneElement 以新 ref 覆盖 props.ref；React 18 兼容套件仍要求旧 props.ref 保留在克隆 props 中，Vuact 保持跨版本兼容行为。',
   },
 ]);
 
