@@ -10,24 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'throws in render() if the mount callback in legacy roots is not a function',
-  'throws in render() if the update callback in legacy roots is not a function',
-  'preserves focus',
-  'calls focus() on autoFocus elements after they have been mounted to the DOM',
-  'should render root host components into body scope when the container is a Document',
-  'should render root host components into body scope when the container is a the <html> tag',
-  'should render root host components into body scope when the container is a the <body> tag',
-  'should render children of <head> into the document head even when the container is inside the document body',
-  'can render a Suspense boundary above the <html> tag',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOM;
 let findDOMNode;
@@ -188,7 +170,7 @@ describe('ReactDOM', () => {
   });
 
   // @gate !disableLegacyMode
-  it('throws in render() if the mount callback in legacy roots is not a function', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws in render() if the mount callback in legacy roots is not a function', async () => {
     spyOnDev(console, 'warn');
     spyOnDev(console, 'error');
 
@@ -247,7 +229,7 @@ describe('ReactDOM', () => {
   });
 
   // @gate !disableLegacyMode
-  it('throws in render() if the update callback in legacy roots is not a function', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws in render() if the update callback in legacy roots is not a function', async () => {
     function Foo() {
       this.a = 1;
       this.b = 2;
@@ -305,7 +287,7 @@ describe('ReactDOM', () => {
     ]);
   });
 
-  it('preserves focus', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('preserves focus', async () => {
     let input;
     let input2;
     class A extends React.Component {
@@ -370,7 +352,7 @@ describe('ReactDOM', () => {
     }
   });
 
-  it('calls focus() on autoFocus elements after they have been mounted to the DOM', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('calls focus() on autoFocus elements after they have been mounted to the DOM', async () => {
     const originalFocus = HTMLElement.prototype.focus;
 
     try {
@@ -573,7 +555,7 @@ describe('ReactDOM', () => {
     ]);
   });
 
-  it('should render root host components into body scope when the container is a Document', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render root host components into body scope when the container is a Document', async () => {
     function App({phase}) {
       return (
         <>
@@ -636,7 +618,7 @@ describe('ReactDOM', () => {
     );
   });
 
-  it('should render root host components into body scope when the container is a the <html> tag', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render root host components into body scope when the container is a the <html> tag', async () => {
     function App({phase}) {
       return (
         <>
@@ -697,7 +679,7 @@ describe('ReactDOM', () => {
     );
   });
 
-  it('should render root host components into body scope when the container is a the <body> tag', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render root host components into body scope when the container is a the <body> tag', async () => {
     function App({phase}) {
       return (
         <>
@@ -756,7 +738,7 @@ describe('ReactDOM', () => {
     );
   });
 
-  it('should render children of <head> into the document head even when the container is inside the document body', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render children of <head> into the document head even when the container is inside the document body', async () => {
     function App({phase}) {
       return (
         <>
@@ -818,7 +800,7 @@ describe('ReactDOM', () => {
     );
   });
 
-  it('can render a Suspense boundary above the <html> tag', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can render a Suspense boundary above the <html> tag', async () => {
     let suspendOnNewPromise;
     let resolveCurrentPromise;
     let currentPromise;

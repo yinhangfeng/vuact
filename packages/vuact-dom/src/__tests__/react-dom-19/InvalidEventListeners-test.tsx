@@ -10,16 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should prevent non-function listeners, at dispatch',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 jest.mock('react-dom-bindings/src/events/isEventSupported');
 
 describe('InvalidEventListeners', () => {
@@ -44,7 +34,7 @@ describe('InvalidEventListeners', () => {
     container = null;
   });
 
-  it('should prevent non-function listeners, at dispatch', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should prevent non-function listeners, at dispatch', async () => {
     const root = ReactDOMClient.createRoot(container);
     await act(() => {
       root.render(<div onClick="not a function" />);

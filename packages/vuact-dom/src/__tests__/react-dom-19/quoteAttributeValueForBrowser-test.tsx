@@ -10,18 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'single quote is escaped inside attributes',
-  'object is passed to a string inside attributes',
-  'script tag is escaped inside attributes',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOMServer;
 
@@ -42,7 +30,7 @@ describe('quoteAttributeValueForBrowser', () => {
     expect(response).toMatch('<img data-attr="&quot;"/>');
   });
 
-  it('single quote is escaped inside attributes', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('single quote is escaped inside attributes', () => {
     const response = ReactDOMServer.renderToString(<img data-attr="'" />);
     expect(response).toMatch('<img data-attr="&#x27;"/>');
   });
@@ -62,7 +50,7 @@ describe('quoteAttributeValueForBrowser', () => {
     expect(response).toMatch('<img data-attr="42"/>');
   });
 
-  it('object is passed to a string inside attributes', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('object is passed to a string inside attributes', () => {
     const sampleObject = {
       toString: function () {
         return 'ponys';
@@ -75,7 +63,7 @@ describe('quoteAttributeValueForBrowser', () => {
     expect(response).toMatch('<img data-attr="ponys"/>');
   });
 
-  it('script tag is escaped inside attributes', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('script tag is escaped inside attributes', () => {
     const response = ReactDOMServer.renderToString(
       <img data-attr={'<script type=\'\' src=""></script>'} />,
     );

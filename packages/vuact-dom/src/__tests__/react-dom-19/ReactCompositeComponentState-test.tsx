@@ -10,19 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should support setting state',
-  'should call componentDidUpdate of children first',
-  'should treat assigning to this.state inside cWM as a replaceState, with a warning',
-  'Legacy mode should support setState in componentWillUnmount (#18851)',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOM;
 let ReactDOMClient;
@@ -158,7 +145,7 @@ describe('ReactCompositeComponent-state', () => {
     };
   });
 
-  it('should support setting state', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should support setting state', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
     const root = ReactDOMClient.createRoot(container);
@@ -266,7 +253,7 @@ describe('ReactCompositeComponent-state', () => {
     ]);
   });
 
-  it('should call componentDidUpdate of children first', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should call componentDidUpdate of children first', async () => {
     const container = document.createElement('div');
 
     let child = null;
@@ -508,7 +495,7 @@ describe('ReactCompositeComponent-state', () => {
     }).not.toThrow();
   });
 
-  it('should treat assigning to this.state inside cWM as a replaceState, with a warning', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should treat assigning to this.state inside cWM as a replaceState, with a warning', () => {
     class Test extends React.Component {
       state = {step: 1, extra: true};
       UNSAFE_componentWillMount() {
@@ -594,7 +581,7 @@ describe('ReactCompositeComponent-state', () => {
   });
 
   // @gate !disableLegacyMode
-  it('Legacy mode should support setState in componentWillUnmount (#18851)', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('Legacy mode should support setState in componentWillUnmount (#18851)', () => {
     let subscription;
     class A extends React.Component {
       componentWillUnmount() {

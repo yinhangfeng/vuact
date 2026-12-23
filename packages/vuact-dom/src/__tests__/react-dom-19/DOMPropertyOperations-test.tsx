@@ -11,43 +11,6 @@
 'use strict';
 
 // Set by `yarn test-fire`.
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should set values as boolean properties',
-  'should remove for falsey boolean properties',
-  'should set credentialless boolean attribute on iframes',
-  'should set credentialless attribute when passed a string and warn',
-  'custom element custom events lowercase',
-  'custom element custom events uppercase',
-  'custom element custom event with dash in name',
-  'custom element remove event handler',
-  'custom elements shouldnt have non-functions for on* attributes treated as event listeners',
-  'custom elements should be able to remove and re-add custom event listeners',
-  '<input is=...> should have the same onChange/onInput/onClick behavior as <input>',
-  '<input type=radio is=...> should have the same onChange/onInput/onClick behavior as <input type=radio>',
-  '<select is=...> should have the same onChange/onInput/onClick behavior as <select>',
-  'onChange/onInput/onClick on div with various types of children',
-  'custom element onChange/onInput/onClick with event target input child',
-  'custom element onChange/onInput/onClick with event target div child',
-  'div onChange/onInput/onClick with event target div child',
-  'custom elements should allow custom events with capture event listeners',
-  'innerHTML should not work on custom elements',
-  'innerText should not work on custom elements',
-  'textContent should not work on custom elements',
-  'values should not be converted to booleans when assigning into custom elements',
-  'boolean props should not be stringified in attributes',
-  'custom element custom event handlers assign multiple types',
-  'custom element custom event handlers assign multiple types with setter',
-  'custom element properties should accept functions',
-  'should not remove attributes for special properties',
-  'custom elements should remove by setting undefined to restore defaults',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 const {disableInputAttributeSyncing} = require('shared/ReactFeatureFlags');
 
 describe('DOMPropertyOperations', () => {
@@ -111,7 +74,7 @@ describe('DOMPropertyOperations', () => {
       ).toBe('about:blank');
     });
 
-    it('should set values as boolean properties', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should set values as boolean properties', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -189,7 +152,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.lastChild.value).toBe('filled');
     });
 
-    it('should remove for falsey boolean properties', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should remove for falsey boolean properties', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -198,7 +161,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.hasAttribute('allowFullScreen')).toBe(false);
     });
 
-    it('should set credentialless boolean attribute on iframes', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should set credentialless boolean attribute on iframes', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -211,7 +174,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.hasAttribute('credentialless')).toBe(false);
     });
 
-    it('should set credentialless attribute when passed a string and warn', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should set credentialless attribute when passed a string and warn', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -298,7 +261,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.hasAttribute('value')).toBe(false);
     });
 
-    it('custom element custom events lowercase', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element custom events lowercase', async () => {
       const oncustomevent = jest.fn();
       function Test() {
         return <my-custom-element oncustomevent={oncustomevent} />;
@@ -314,7 +277,7 @@ describe('DOMPropertyOperations', () => {
       expect(oncustomevent).toHaveBeenCalledTimes(1);
     });
 
-    it('custom element custom events uppercase', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element custom events uppercase', async () => {
       const oncustomevent = jest.fn();
       function Test() {
         return <my-custom-element onCustomevent={oncustomevent} />;
@@ -330,7 +293,7 @@ describe('DOMPropertyOperations', () => {
       expect(oncustomevent).toHaveBeenCalledTimes(1);
     });
 
-    it('custom element custom event with dash in name', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element custom event with dash in name', async () => {
       const oncustomevent = jest.fn();
       function Test() {
         return <my-custom-element oncustom-event={oncustomevent} />;
@@ -346,7 +309,7 @@ describe('DOMPropertyOperations', () => {
       expect(oncustomevent).toHaveBeenCalledTimes(1);
     });
 
-    it('custom element remove event handler', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element remove event handler', async () => {
       const oncustomevent = jest.fn();
       function Test(props) {
         return <my-custom-element oncustomevent={props.handler} />;
@@ -385,7 +348,7 @@ describe('DOMPropertyOperations', () => {
       expect(oncustomevent2).toHaveBeenCalledTimes(1);
     });
 
-    it('custom elements shouldnt have non-functions for on* attributes treated as event listeners', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom elements shouldnt have non-functions for on* attributes treated as event listeners', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -530,7 +493,7 @@ describe('DOMPropertyOperations', () => {
       expect(changeEventHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('custom elements should be able to remove and re-add custom event listeners', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom elements should be able to remove and re-add custom event listeners', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -556,7 +519,7 @@ describe('DOMPropertyOperations', () => {
       expect(eventHandler).toHaveBeenCalledTimes(2);
     });
 
-    it('<input is=...> should have the same onChange/onInput/onClick behavior as <input>', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('<input is=...> should have the same onChange/onInput/onClick behavior as <input>', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -649,7 +612,7 @@ describe('DOMPropertyOperations', () => {
       expect(customOnClickHandler).toHaveBeenCalledTimes(0);
     });
 
-    it('<input type=radio is=...> should have the same onChange/onInput/onClick behavior as <input type=radio>', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('<input type=radio is=...> should have the same onChange/onInput/onClick behavior as <input type=radio>', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -733,7 +696,7 @@ describe('DOMPropertyOperations', () => {
       expect(customOnClickHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('<select is=...> should have the same onChange/onInput/onClick behavior as <select>', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('<select is=...> should have the same onChange/onInput/onClick behavior as <select>', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -811,7 +774,7 @@ describe('DOMPropertyOperations', () => {
       expect(customOnClickHandler).toHaveBeenCalledTimes(0);
     });
 
-    it('onChange/onInput/onClick on div with various types of children', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('onChange/onInput/onClick on div with various types of children', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -892,7 +855,7 @@ describe('DOMPropertyOperations', () => {
       expect(onClickHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('custom element onChange/onInput/onClick with event target input child', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element onChange/onInput/onClick with event target input child', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -929,7 +892,7 @@ describe('DOMPropertyOperations', () => {
       expect(onClickHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('custom element onChange/onInput/onClick with event target div child', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element onChange/onInput/onClick with event target div child', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -966,7 +929,7 @@ describe('DOMPropertyOperations', () => {
       expect(onClickHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('div onChange/onInput/onClick with event target div child', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('div onChange/onInput/onClick with event target div child', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -1038,7 +1001,7 @@ describe('DOMPropertyOperations', () => {
       expect(onClickHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('custom elements should allow custom events with capture event listeners', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom elements should allow custom events with capture event listeners', async () => {
       const oncustomeventCapture = jest.fn();
       const oncustomevent = jest.fn();
       function Test() {
@@ -1062,7 +1025,7 @@ describe('DOMPropertyOperations', () => {
       expect(oncustomevent).toHaveBeenCalledTimes(0);
     });
 
-    it('innerHTML should not work on custom elements', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('innerHTML should not work on custom elements', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -1081,7 +1044,7 @@ describe('DOMPropertyOperations', () => {
       expect(customElement.hasChildNodes()).toBe(false);
     });
 
-    it('innerText should not work on custom elements', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('innerText should not work on custom elements', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -1100,7 +1063,7 @@ describe('DOMPropertyOperations', () => {
       expect(customElement.hasChildNodes()).toBe(false);
     });
 
-    it('textContent should not work on custom elements', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('textContent should not work on custom elements', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -1119,7 +1082,7 @@ describe('DOMPropertyOperations', () => {
       expect(customElement.hasChildNodes()).toBe(false);
     });
 
-    it('values should not be converted to booleans when assigning into custom elements', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('values should not be converted to booleans when assigning into custom elements', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -1170,7 +1133,7 @@ describe('DOMPropertyOperations', () => {
       expect(customElement.foo).toBe(null);
     });
 
-    it('boolean props should not be stringified in attributes', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('boolean props should not be stringified in attributes', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -1189,7 +1152,7 @@ describe('DOMPropertyOperations', () => {
       expect(customElement.getAttribute('foo')).toBe(null);
     });
 
-    it('custom element custom event handlers assign multiple types', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element custom event handlers assign multiple types', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -1242,7 +1205,7 @@ describe('DOMPropertyOperations', () => {
       expect(customelement.getAttribute('oncustomevent')).toBe(null);
     });
 
-    it('custom element custom event handlers assign multiple types with setter', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element custom event handlers assign multiple types with setter', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -1327,7 +1290,7 @@ describe('DOMPropertyOperations', () => {
       expect(customElement.getAttribute('foo')).toBe('one');
     });
 
-    it('custom element properties should accept functions', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom element properties should accept functions', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);
@@ -1428,7 +1391,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.getAttribute('title')).toBe(null);
     });
 
-    it('should not remove attributes for special properties', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should not remove attributes for special properties', async () => {
       const container = document.createElement('div');
       const root = ReactDOMClient.createRoot(container);
       await act(() => {
@@ -1470,7 +1433,7 @@ describe('DOMPropertyOperations', () => {
       expect(container.firstChild.getAttribute('size')).toBe('5px');
     });
 
-    it('custom elements should remove by setting undefined to restore defaults', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('custom elements should remove by setting undefined to restore defaults', async () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = ReactDOMClient.createRoot(container);

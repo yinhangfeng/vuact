@@ -10,29 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should be able to switch between rendering nullish and a normal tag',
-  'should be able to switch in a list of children',
-  'should distinguish between a script placeholder and an actual script tag',
-  'should have findDOMNode return null when multiple layers of composite components render to the same nullish placeholder',
-  'works when switching components',
-  'can render nullish at the top level',
-  'preserves the dom node during updates',
-  'should be able to switch between rendering nullish and a normal tag',
-  'should be able to switch in a list of children',
-  'should distinguish between a script placeholder and an actual script tag',
-  'should have findDOMNode return null when multiple layers of composite components render to the same nullish placeholder',
-  'works when switching components',
-  'can render nullish at the top level',
-  'preserves the dom node during updates',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOM;
 let findDOMNode;
@@ -121,7 +98,7 @@ describe('ReactEmptyComponent', () => {
       expect(container2.children.length).toBe(0);
     });
 
-    it('should be able to switch between rendering nullish and a normal tag', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should be able to switch between rendering nullish and a normal tag', async () => {
       const instance1 = (
         <TogglingComponent
           firstComponent={nullORUndefined}
@@ -151,7 +128,7 @@ describe('ReactEmptyComponent', () => {
       assertLog(['mount DIV', 'update undefined']);
     });
 
-    it('should be able to switch in a list of children', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should be able to switch in a list of children', async () => {
       const instance1 = (
         <TogglingComponent
           firstComponent={nullORUndefined}
@@ -180,7 +157,7 @@ describe('ReactEmptyComponent', () => {
       ]);
     });
 
-    it('should distinguish between a script placeholder and an actual script tag', () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should distinguish between a script placeholder and an actual script tag', () => {
       const instance1 = (
         <TogglingComponent
           firstComponent={nullORUndefined}
@@ -229,7 +206,7 @@ describe('ReactEmptyComponent', () => {
       expect(container2.innerHTML).toBe('');
     });
 
-    it(
+    it.skipIf(__VUACT_SKIP_TEST__)(
       'should have findDOMNode return null when multiple layers of composite ' +
         'components render to the same nullish placeholder',
       () => {
@@ -272,7 +249,7 @@ describe('ReactEmptyComponent', () => {
       },
     );
 
-    it('works when switching components', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('works when switching components', async () => {
       let innerRef;
 
       class Inner extends React.Component {
@@ -322,7 +299,7 @@ describe('ReactEmptyComponent', () => {
       expect.assertions(6);
     });
 
-    it('can render nullish at the top level', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('can render nullish at the top level', async () => {
       const div = document.createElement('div');
       const root = ReactDOMClient.createRoot(div);
 
@@ -373,7 +350,7 @@ describe('ReactEmptyComponent', () => {
       }).not.toThrow();
     });
 
-    it('preserves the dom node during updates', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('preserves the dom node during updates', async () => {
       function Empty() {
         return nullORUndefined;
       }

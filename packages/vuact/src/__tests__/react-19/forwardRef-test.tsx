@@ -10,18 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should update refs when switching between children',
-  'should bailout if forwardRef is wrapped in memo',
-  'should custom memo comparisons to compose',
- ]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 describe('forwardRef', () => {
   let React;
   let ReactNoop;
@@ -38,7 +26,7 @@ describe('forwardRef', () => {
     assertConsoleErrorDev = InternalTestUtils.assertConsoleErrorDev;
   });
 
-  it('should update refs when switching between children', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should update refs when switching between children', async () => {
     function FunctionComponent({forwardedRef, setRefOnDiv}) {
       return (
         <section>
@@ -280,7 +268,7 @@ describe('forwardRef', () => {
     expect(renderCount).toBe(2);
   });
 
-  it('should bailout if forwardRef is wrapped in memo', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bailout if forwardRef is wrapped in memo', async () => {
     const Component = props => <div ref={props.forwardedRef} />;
 
     let renderCount = 0;
@@ -320,7 +308,7 @@ describe('forwardRef', () => {
     expect(renderCount).toBe(3);
   });
 
-  it('should custom memo comparisons to compose', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should custom memo comparisons to compose', async () => {
     const Component = props => <div ref={props.forwardedRef} />;
 
     let renderCount = 0;

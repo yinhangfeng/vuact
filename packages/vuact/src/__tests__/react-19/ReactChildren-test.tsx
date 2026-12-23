@@ -10,16 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should render React.lazy after suspending',
- ]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 describe('ReactChildren', () => {
   let React;
   let ReactDOMClient;
@@ -1139,7 +1129,7 @@ describe('ReactChildren', () => {
     );
   });
 
-  it('should render React.lazy after suspending', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should render React.lazy after suspending', async () => {
     const lazyElement = React.lazy(async () => ({default: <div key="hi" />}));
     function Component() {
       return React.Children.map([lazyElement], c =>

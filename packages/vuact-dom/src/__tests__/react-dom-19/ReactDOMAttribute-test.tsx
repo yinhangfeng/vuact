@@ -11,21 +11,6 @@
 'use strict';
 
 // Fix JSDOM. setAttribute is supposed to throw on things that can't be implicitly toStringed.
-const __VUACT_SKIPPED_TESTS = new Set([
-  'changes values true, false to null, and also warns once',
-  'removes new boolean props',
-  'warns once for empty strings in new boolean props',
-  'throws with Temporal-like objects',
-  'removes symbols and warns',
-  'removes functions and warns',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 const setAttribute = Element.prototype.setAttribute;
 Element.prototype.setAttribute = function (name, value) {
   // eslint-disable-next-line react-internal/safe-string-coercion
@@ -87,7 +72,7 @@ describe('ReactDOM unknown attribute', () => {
       await testUnknownAttributeRemoval(undefined);
     });
 
-    it('changes values true, false to null, and also warns once', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('changes values true, false to null, and also warns once', async () => {
       await testUnknownAttributeAssignment(true, null);
       assertConsoleErrorDev([
         'Received `true` for a non-boolean attribute `unknown`.\n\n' +
@@ -115,7 +100,7 @@ describe('ReactDOM unknown attribute', () => {
       expect(el.firstChild.hasAttribute('unknown')).toBe(false);
     });
 
-    it('removes new boolean props', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('removes new boolean props', async () => {
       const el = document.createElement('div');
       const root = ReactDOMClient.createRoot(el);
 
@@ -126,7 +111,7 @@ describe('ReactDOM unknown attribute', () => {
       expect(el.firstChild.getAttribute('inert')).toBe(true ? '' : null);
     });
 
-    it('warns once for empty strings in new boolean props', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('warns once for empty strings in new boolean props', async () => {
       const el = document.createElement('div');
       const root = ReactDOMClient.createRoot(el);
 
@@ -180,7 +165,7 @@ describe('ReactDOM unknown attribute', () => {
       await testUnknownAttributeAssignment(lol, 'lol');
     });
 
-    it('throws with Temporal-like objects', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('throws with Temporal-like objects', async () => {
       class TemporalLike {
         valueOf() {
           // Throwing here is the behavior of ECMAScript "Temporal" date/time API.
@@ -202,7 +187,7 @@ describe('ReactDOM unknown attribute', () => {
       ]);
     });
 
-    it('removes symbols and warns', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('removes symbols and warns', async () => {
       await testUnknownAttributeRemoval(Symbol('foo'));
       assertConsoleErrorDev([
         'Invalid value for prop `unknown` on <div> tag. Either remove it ' +
@@ -212,7 +197,7 @@ describe('ReactDOM unknown attribute', () => {
       ]);
     });
 
-    it('removes functions and warns', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('removes functions and warns', async () => {
       await testUnknownAttributeRemoval(function someFunction() {});
       assertConsoleErrorDev([
         'Invalid value for prop `unknown` on <div> tag. Either remove ' +

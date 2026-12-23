@@ -10,16 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'preserves the owner on the element',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let act;
 
 let React;
@@ -222,7 +212,7 @@ describe('ReactCreateElement', () => {
     expect(element.props).toEqual({foo: '56'});
   });
 
-  it('preserves the owner on the element', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('preserves the owner on the element', async () => {
     let element;
     let instance;
 

@@ -8,16 +8,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'warns if use(promise) is called conditionally based on a cache',
- ]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactNoop;
 let Scheduler;
@@ -42,7 +32,7 @@ describe('conditional use warning', () => {
   });
 
   // @gate __DEV__ && enableConditionalUseWarning
-  it('warns if use(promise) is called conditionally based on a cache', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('warns if use(promise) is called conditionally based on a cache', async () => {
     let cachedValue;
     let resolve;
     const promise = new Promise(r => {

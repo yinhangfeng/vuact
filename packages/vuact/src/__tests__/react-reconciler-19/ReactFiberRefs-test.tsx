@@ -10,18 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'throw if a string ref is passed to a ref-receiving component',
-  'strings refs can be codemodded to callback refs',
-  'class refs are initialized to a frozen shared object',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let Scheduler;
 let ReactNoop;
@@ -98,7 +86,7 @@ describe('ReactFiberRefs', () => {
     expect(ref2.current).not.toBe(null);
   });
 
-  it('throw if a string ref is passed to a ref-receiving component', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throw if a string ref is passed to a ref-receiving component', async () => {
     let refProp;
     function Child({ref}) {
       // This component renders successfully because the ref type check does not
@@ -122,7 +110,7 @@ describe('ReactFiberRefs', () => {
     expect(refProp).toBe('child');
   });
 
-  it('strings refs can be codemodded to callback refs', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('strings refs can be codemodded to callback refs', async () => {
     let app;
     class App extends React.Component {
       render() {
@@ -146,7 +134,7 @@ describe('ReactFiberRefs', () => {
     expect(app.refs.div.prop).toBe('Hello!');
   });
 
-  it('class refs are initialized to a frozen shared object', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('class refs are initialized to a frozen shared object', async () => {
     const refsCollection = new Set();
     class Component extends React.Component {
       constructor(props) {

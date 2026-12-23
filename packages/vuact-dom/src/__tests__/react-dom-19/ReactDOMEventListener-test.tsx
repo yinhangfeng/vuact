@@ -10,28 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should batch between handlers from different roots (discrete)',
-  'should batch between handlers from different roots (continuous)',
-  'should not receive submit events if native, interim DOM handler prevents it',
-  'should dispatch loadstart only for media elements',
-  'should not attempt to listen to unnecessary events on the top level',
-  'should delegate media events even without a direct listener',
-  'should delegate dialog events even without a direct listener',
-  'should bubble non-native bubbling toggle events',
-  'should bubble non-native bubbling cancel/close events',
-  'should bubble non-native bubbling media events events',
-  'should bubble non-native bubbling invalid events',
-  'should subscribe to scroll during hydration',
-  'should not subscribe to selectionchange twice',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 describe('ReactDOMEventListener', () => {
   let React;
   let ReactDOM;
@@ -177,7 +155,7 @@ describe('ReactDOMEventListener', () => {
       }
     });
 
-    it('should batch between handlers from different roots (discrete)', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should batch between handlers from different roots (discrete)', async () => {
       const mock = jest.fn();
 
       const childContainer = document.createElement('div');
@@ -251,7 +229,7 @@ describe('ReactDOMEventListener', () => {
       }
     });
 
-    it('should batch between handlers from different roots (continuous)', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should batch between handlers from different roots (continuous)', async () => {
       const mock = jest.fn();
 
       const childContainer = document.createElement('div');
@@ -420,7 +398,7 @@ describe('ReactDOMEventListener', () => {
   // This tests an implementation detail that submit/reset events are listened to
   // at the document level, which is necessary for event replaying to work.
   // They bubble in all modern browsers.
-  it('should not receive submit events if native, interim DOM handler prevents it', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not receive submit events if native, interim DOM handler prevents it', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -466,7 +444,7 @@ describe('ReactDOMEventListener', () => {
     }
   });
 
-  it('should dispatch loadstart only for media elements', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should dispatch loadstart only for media elements', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -510,7 +488,7 @@ describe('ReactDOMEventListener', () => {
     }
   });
 
-  it('should not attempt to listen to unnecessary events on the top level', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not attempt to listen to unnecessary events on the top level', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -658,7 +636,7 @@ describe('ReactDOMEventListener', () => {
 
   // Unlike browsers, we delegate media events.
   // (This doesn't make a lot of sense but it would be a breaking change not to.)
-  it('should delegate media events even without a direct listener', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should delegate media events even without a direct listener', async () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const handleVideoPlayDelegated = jest.fn();
@@ -689,7 +667,7 @@ describe('ReactDOMEventListener', () => {
     }
   });
 
-  it('should delegate dialog events even without a direct listener', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should delegate dialog events even without a direct listener', async () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onCancel = jest.fn();
@@ -726,7 +704,7 @@ describe('ReactDOMEventListener', () => {
     }
   });
 
-  it('should bubble non-native bubbling toggle events', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bubble non-native bubbling toggle events', async () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onToggle = jest.fn();
@@ -753,7 +731,7 @@ describe('ReactDOMEventListener', () => {
     }
   });
 
-  it('should bubble non-native bubbling cancel/close events', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bubble non-native bubbling cancel/close events', async () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onCancel = jest.fn();
@@ -787,7 +765,7 @@ describe('ReactDOMEventListener', () => {
     }
   });
 
-  it('should bubble non-native bubbling media events events', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bubble non-native bubbling media events events', async () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onPlay = jest.fn();
@@ -814,7 +792,7 @@ describe('ReactDOMEventListener', () => {
     }
   });
 
-  it('should bubble non-native bubbling invalid events', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should bubble non-native bubbling invalid events', async () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const onInvalid = jest.fn();
@@ -1196,7 +1174,7 @@ describe('ReactDOMEventListener', () => {
   });
 
   // Regression test.
-  it('should subscribe to scroll during hydration', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should subscribe to scroll during hydration', async () => {
     const container = document.createElement('div');
     const ref = React.createRef();
     const log = [];
@@ -1295,7 +1273,7 @@ describe('ReactDOMEventListener', () => {
     }
   });
 
-  it('should not subscribe to selectionchange twice', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should not subscribe to selectionchange twice', async () => {
     const log = [];
 
     const originalDocAddEventListener = document.addEventListener;

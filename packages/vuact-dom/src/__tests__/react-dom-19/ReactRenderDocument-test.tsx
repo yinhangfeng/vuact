@@ -10,17 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should give helpful errors on state desync',
-  'should render w/ no markup to full document',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOM;
 let ReactDOMClient;
@@ -347,7 +336,7 @@ describe('rendering React components at document', () => {
       expect(testDocument.head.querySelector('title')).toBe(null);
     });
 
-    it('should give helpful errors on state desync', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should give helpful errors on state desync', async () => {
       class Component extends React.Component {
         render() {
           return (
@@ -389,7 +378,7 @@ describe('rendering React components at document', () => {
       expect(testDocument.body.innerHTML).toBe('Hello world');
     });
 
-    it('should render w/ no markup to full document', async () => {
+    it.skipIf(__VUACT_SKIP_TEST__)('should render w/ no markup to full document', async () => {
       const testDocument = getTestDocument();
 
       class Component extends React.Component {

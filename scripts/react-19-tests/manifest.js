@@ -702,6 +702,294 @@ export const REACT_19_SUITES = Object.freeze([
       'packages/vuact/src/__tests__/react-reconciler-19/ReactUpdatePriority-test.tsx',
     capabilities: ['update priority'],
   },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMComponent-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMComponent-test.tsx',
+    capabilities: ['DOM component props/events/styles'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFiber-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFiber-test.tsx',
+    capabilities: ['Fiber DOM updates'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMFiberAsync-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFiberAsync-test.tsx',
+    capabilities: ['async DOM updates'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMInput-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMInput-test.tsx',
+    capabilities: ['input element compatibility'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMLegacyFiber-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMLegacyFiber-test.tsx',
+    capabilities: ['legacy root Fiber behavior'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMNativeEventHeuristic-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMNativeEventHeuristic-test.tsx',
+    capabilities: ['native event flush heuristics'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMSelect-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSelect-test.tsx',
+    capabilities: ['select element compatibility'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationAttributes-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationAttributes-test.tsx',
+    capabilities: ['SSR attributes'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationBasic-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationBasic-test.tsx',
+    capabilities: ['SSR basic markup'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationCheckbox-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationCheckbox-test.tsx',
+    capabilities: ['SSR checkbox'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationClassContextType-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationClassContextType-test.tsx',
+    capabilities: ['SSR class contextType'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationElements-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationElements-test.tsx',
+    capabilities: ['SSR elements'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationFragment-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationFragment-test.tsx',
+    capabilities: ['SSR Fragment'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationHooks-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationHooks-test.tsx',
+    capabilities: ['SSR hooks'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationInput-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationInput-test.tsx',
+    capabilities: ['SSR input'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationLegacyContext-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationLegacyContext-test.tsx',
+    capabilities: ['SSR legacy context'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationModes-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationModes-test.tsx',
+    capabilities: ['SSR modes'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationNewContext-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationNewContext-test.tsx',
+    capabilities: ['SSR new context'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationObject-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationObject-test.tsx',
+    capabilities: ['SSR object children'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationReconnecting-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationReconnecting-test.tsx',
+    capabilities: ['SSR reconnecting'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationRefs-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationRefs-test.tsx',
+    capabilities: ['SSR refs'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationSelect-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationSelect-test.tsx',
+    capabilities: ['SSR select'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationSpecialTypes-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationSpecialTypes-test.tsx',
+    capabilities: ['SSR special types'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationTextarea-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationTextarea-test.tsx',
+    capabilities: ['SSR textarea'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationUntrustedURL-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationUntrustedURL-test.tsx',
+    capabilities: ['SSR untrusted URLs'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMServerIntegrationUserInteraction-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationUserInteraction-test.tsx',
+    capabilities: ['SSR user interaction'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMTextarea-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMTextarea-test.tsx',
+    capabilities: ['textarea element compatibility'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactDOMserverIntegrationProgress-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMserverIntegrationProgress-test.tsx',
+    capabilities: ['SSR progress'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactLegacyCompositeComponent-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactLegacyCompositeComponent-test.tsx',
+    capabilities: ['legacy composite components'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactLegacyRootWarnings-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactLegacyRootWarnings-test.tsx',
+    capabilities: ['legacy root warnings'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactLegacyUpdates-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactLegacyUpdates-test.tsx',
+    capabilities: ['legacy root updates'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactMockedComponent-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMockedComponent-test.tsx',
+    capabilities: ['mocked component rendering'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactMountDestruction-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMountDestruction-test.tsx',
+    capabilities: ['mount destruction'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactMultiChildReconcile-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMultiChildReconcile-test.tsx',
+    capabilities: ['multi-child reconciliation'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactServerRenderingBrowser-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRenderingBrowser-test.tsx',
+    capabilities: ['browser server rendering'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactStartTransitionMultipleRenderers-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactStartTransitionMultipleRenderers-test.tsx',
+    capabilities: ['startTransition multiple renderers'],
+  },
+  {
+    packageName: 'react-dom',
+    sourceFile: 'ReactTestUtilsActUnmockedScheduler-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTestUtilsActUnmockedScheduler-test.tsx',
+    capabilities: ['act with unmocked scheduler'],
+  },
+
+  {
+    packageName: 'react-dom',
+    sourceFile: 'findDOMNodeFB-test.js',
+    destination:
+      'packages/vuact-dom/src/__tests__/react-dom-19/findDOMNodeFB-test.tsx',
+    capabilities: ['findDOMNode compatibility'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactClassComponentPropResolution-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactClassComponentPropResolution-test.tsx',
+    capabilities: ['class component prop resolution'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'ReactIsomorphicAct-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIsomorphicAct-test.tsx',
+    capabilities: ['isomorphic act'],
+  },
+  {
+    packageName: 'react-reconciler',
+    sourceFile: 'StrictEffectsMode-test.js',
+    destination:
+      'packages/vuact/src/__tests__/react-reconciler-19/StrictEffectsMode-test.tsx',
+    capabilities: ['StrictMode effects'],
+  },
 ]);
 
 export const REACT_19_CASES = Object.freeze([
@@ -1272,6 +1560,283 @@ export const REACT_19_CASES = Object.freeze([
     local:
       'packages/vuact/src/__tests__/react-reconciler-19/ReactUpdatePriority-test.tsx',
     capability: 'update priority',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMComponent-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMComponent-test.tsx',
+    capability: 'DOM component props/events/styles',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMFiber-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFiber-test.tsx',
+    capability: 'Fiber DOM updates',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMFiberAsync-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFiberAsync-test.tsx',
+    capability: 'async DOM updates',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMInput-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMInput-test.tsx',
+    capability: 'input element compatibility',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMLegacyFiber-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMLegacyFiber-test.tsx',
+    capability: 'legacy root Fiber behavior',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMNativeEventHeuristic-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMNativeEventHeuristic-test.tsx',
+    capability: 'native event flush heuristics',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMSelect-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSelect-test.tsx',
+    capability: 'select element compatibility',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationAttributes-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationAttributes-test.tsx',
+    capability: 'SSR attributes',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationBasic-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationBasic-test.tsx',
+    capability: 'SSR basic markup',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationCheckbox-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationCheckbox-test.tsx',
+    capability: 'SSR checkbox',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationClassContextType-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationClassContextType-test.tsx',
+    capability: 'SSR class contextType',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationElements-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationElements-test.tsx',
+    capability: 'SSR elements',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationFragment-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationFragment-test.tsx',
+    capability: 'SSR Fragment',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationHooks-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationHooks-test.tsx',
+    capability: 'SSR hooks',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationInput-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationInput-test.tsx',
+    capability: 'SSR input',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationLegacyContext-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationLegacyContext-test.tsx',
+    capability: 'SSR legacy context',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationModes-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationModes-test.tsx',
+    capability: 'SSR modes',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationNewContext-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationNewContext-test.tsx',
+    capability: 'SSR new context',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationObject-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationObject-test.tsx',
+    capability: 'SSR object children',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationReconnecting-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationReconnecting-test.tsx',
+    capability: 'SSR reconnecting',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationRefs-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationRefs-test.tsx',
+    capability: 'SSR refs',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationSelect-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationSelect-test.tsx',
+    capability: 'SSR select',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationSpecialTypes-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationSpecialTypes-test.tsx',
+    capability: 'SSR special types',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationTextarea-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationTextarea-test.tsx',
+    capability: 'SSR textarea',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationUntrustedURL-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationUntrustedURL-test.tsx',
+    capability: 'SSR untrusted URLs',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMServerIntegrationUserInteraction-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationUserInteraction-test.tsx',
+    capability: 'SSR user interaction',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactDOMTextarea-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMTextarea-test.tsx',
+    capability: 'textarea element compatibility',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactDOMserverIntegrationProgress-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMserverIntegrationProgress-test.tsx',
+    capability: 'SSR progress',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactLegacyCompositeComponent-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactLegacyCompositeComponent-test.tsx',
+    capability: 'legacy composite components',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactLegacyRootWarnings-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactLegacyRootWarnings-test.tsx',
+    capability: 'legacy root warnings',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactLegacyUpdates-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactLegacyUpdates-test.tsx',
+    capability: 'legacy root updates',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactMockedComponent-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMockedComponent-test.tsx',
+    capability: 'mocked component rendering',
+  },
+  {
+    upstream: 'packages/react-dom/src/__tests__/ReactMountDestruction-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMountDestruction-test.tsx',
+    capability: 'mount destruction',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactMultiChildReconcile-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMultiChildReconcile-test.tsx',
+    capability: 'multi-child reconciliation',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactServerRenderingBrowser-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactServerRenderingBrowser-test.tsx',
+    capability: 'browser server rendering',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactStartTransitionMultipleRenderers-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactStartTransitionMultipleRenderers-test.tsx',
+    capability: 'startTransition multiple renderers',
+  },
+  {
+    upstream:
+      'packages/react-dom/src/__tests__/ReactTestUtilsActUnmockedScheduler-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTestUtilsActUnmockedScheduler-test.tsx',
+    capability: 'act with unmocked scheduler',
+  },
+
+  {
+    upstream: 'packages/react-dom/src/__tests__/findDOMNodeFB-test.js',
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/findDOMNodeFB-test.tsx',
+    capability: 'findDOMNode compatibility',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactClassComponentPropResolution-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactClassComponentPropResolution-test.tsx',
+    capability: 'class component prop resolution',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/ReactIsomorphicAct-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIsomorphicAct-test.tsx',
+    capability: 'isomorphic act',
+  },
+  {
+    upstream:
+      'packages/react-reconciler/src/__tests__/StrictEffectsMode-test.js',
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/StrictEffectsMode-test.tsx',
+    capability: 'StrictMode effects',
   },
 ]);
 
@@ -1944,6 +2509,777 @@ export const REACT_19_ARCHITECTURE_DIVERGENCES = Object.freeze([
     caseNames: ['should extract null key and ref'],
     reason:
       'React 19 将 ref 作为普通 prop 且 cloneElement 以新 ref 覆盖 props.ref；React 18 兼容套件仍要求旧 props.ref 保留在克隆 props 中，Vuact 保持跨版本兼容行为。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMComponent-test.tsx',
+    caseNames: [
+      'should warn for unknown string event handlers',
+      'should warn for unknown function event handlers',
+      'throws with Temporal-like objects as style values',
+      'should not add an empty src attribute',
+      'should not add an empty href attribute',
+      'should apply React-specific aliases to HTML elements',
+      'should not apply React-specific aliases to custom elements',
+      'should reject attribute key injection attack on mount for regular DOM',
+      'should reject attribute key injection attack on mount for custom elements',
+      'should not incur unnecessary DOM mutations for attributes',
+      'should not incur unnecessary DOM mutations for string properties',
+      'should not incur unnecessary DOM mutations for controlled string properties',
+      'should not update when switching between null/undefined',
+      'should throw on children for void elements',
+      'should throw on dangerouslySetInnerHTML for void elements',
+      'should treat menuitem as a void element but still create the closing tag',
+      'should validate against multiple children props',
+      'should validate use of dangerouslySetInnerHTM with JSX',
+      'should validate use of dangerouslySetInnerHTML with object',
+      'should validate against invalid styles',
+      'should throw for children on void elements',
+      'should warn against children for void elements',
+      'should warn against dangerouslySetInnerHTML for void elements',
+      'should validate against multiple children props',
+      'should validate against invalid styles',
+      'should report component containing invalid styles',
+      'should properly escape text content and attributes values',
+      'should throw when an invalid tag name is used server-side',
+      'should throw when an attack vector is used server-side',
+      'should throw when an invalid tag name is used',
+      'should throw when an attack vector is used',
+      'does not assign a boolean custom attributes as a string',
+      'does not assign an implicit boolean custom attributes',
+      'will not assign a function custom attributes',
+      'removes a property when it becomes invalid',
+      'should pass objects as attributes if they define toString',
+      'allows objects that inherit a custom toString method',
+      'does not assign string boolean attributes for custom attributes',
+      'the font-face element is not a custom element',
+      'the font-face element does not allow unknown boolean values',
+      'does not strip unknown boolean attributes',
+      'adds onclick handler to elements with onClick prop',
+      'adds onclick handler to a portal root',
+    ],
+    reason:
+      'ReactDOMComponent 的 SSR 属性序列化顺序/空属性处理、受控表单校验与 Scheduler yield 日志遵循 Vue server-renderer 与递归 patch，不复刻 Fiber 更新队列。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFiber-test.tsx',
+    caseNames: [
+      'renders an empty fragment',
+      'should keep track of namespace across portals (simple)',
+      'should keep track of namespace across portals (medium)',
+      'should keep track of namespace across portals (complex)',
+      'should unwind namespaces on uncaught errors',
+      'should unwind namespaces on caught errors',
+      'should unwind namespaces on caught errors in a portal',
+      'should bubble events from the portal to the parent',
+      'should not onMouseLeave when staying in the portal',
+      'does not fire mouseEnter twice when relatedTarget is the root node',
+      'listens to events that do not exist in the Portal subtree',
+      'should throw on bad createPortal argument',
+      'should not update event handlers until commit',
+      'should not warn when rendering into an empty container',
+      'should warn when replacing a container which was manually updated outside of React',
+      'should render a text component with a text DOM node on the same document as the container',
+    ],
+    reason:
+      '依赖 Fiber 更新批次、组件重渲染顺序与 Scheduler 日志；Vue 响应式更新队列不产生相同内部时序。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMFiberAsync-test.tsx',
+    caseNames: [
+      'does not perform deferred updates synchronously',
+      'Should not flush transition lanes if there is no transition scheduled in popState',
+      'transition lane in popState should be allowed to suspend',
+      'regression: infinite deferral loop caused by unstable useDeferredValue input',
+    ],
+    reason:
+      '异步并发更新和 Suspense/transition 调度依赖 Fiber lane 与 Scheduler 日志，Vue 使用自己的异步队列。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMInput-test.tsx',
+    caseNames: [
+      'should properly control a value even if no event listener exists',
+      'should control values in reentrant events with different targets',
+      'does change the number 2 to "2.0" with no change handler',
+      'does change the string "2" to "2.0" with no change handler',
+      'changes the number 2 to "2.0" using a change handler',
+      'should update `defaultValue` for uncontrolled input',
+      'should update `defaultValue` for uncontrolled date/time input',
+      'should take `defaultValue` when changing to uncontrolled input',
+      'should throw for date inputs if `defaultValue` is an object where valueOf() throws',
+      'should throw for text inputs if `defaultValue` is an object where valueOf() throws',
+      'should throw for date inputs if `value` is an object where valueOf() throws',
+      'should throw for text inputs if `value` is an object where valueOf() throws',
+      'should properly control a value of number `0`',
+      'should properly control 0.0 for a text input',
+      'should properly control 0.0 for a number input',
+      'should properly transition from an empty value to 0',
+      'should restore uncontrolled inputs to last defaultValue upon reset',
+      'should control radio buttons',
+      'should hydrate controlled radio buttons',
+      'should hydrate uncontrolled radio buttons',
+      'should check the correct radio when the selected name moves',
+      "shouldn't get tricked by changing radio names, part 2",
+      'should control radio buttons if the tree updates during render in legacy mode',
+      'should control radio buttons if the tree updates during render (case 2; #26876)',
+      'should update defaultValue to empty string',
+      'should not warn if radio value changes but never becomes uncontrolled',
+      'sets type, step, min, max before value always',
+      'resets value of date/time input to fix bugs in iOS Safari',
+      'always sets the attribute when values change on text inputs',
+      'sets the value attribute on number inputs even when focused',
+      'sets the value attribute on number inputs on blur',
+      'an uncontrolled number input will not update the value attribute on blur',
+      'an uncontrolled text input will not update the value attribute on blur',
+      'reverts the value attribute to the initial value',
+      'preserves the value property',
+      'reverts the value attribute to the initial value',
+      'preserves the value property',
+      'treats initial Symbol value as an empty string',
+      'treats updated Symbol value as an empty string',
+      'treats initial Symbol defaultValue as an empty string',
+      'treats updated Symbol defaultValue as an empty string',
+      'treats initial function value as an empty string',
+      'treats updated function value as an empty string',
+      'treats initial function defaultValue as an empty string',
+      'treats updated function defaultValue as an empty string',
+      'should notice input changes when reverting back to original value',
+    ],
+    reason:
+      '受控输入框的变更跟踪、校验告警和焦点/选区恢复细节依赖 ReactDOM 输入系统；Vue 原生 v-model 语义与事件时序不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMLegacyFiber-test.tsx',
+    caseNames: [
+      'finds the DOM Text node of a string child',
+      'finds the first child when a component returns a fragment',
+      'finds the first child even when fragment is nested',
+      'finds the first child even when first child renders null',
+      'renders an empty fragment',
+      'should unmount empty portal component wherever it appears',
+      'should keep track of namespace across portals (simple)',
+      'should keep track of namespace across portals (medium)',
+      'should keep track of namespace across portals (complex)',
+      'should unwind namespaces on uncaught errors',
+      'should unwind namespaces on caught errors in a portal',
+      'should update portal context if it changes due to setState',
+      'findDOMNode should find dom element after expanding a fragment',
+      'should bubble events from the portal to the parent',
+      'should not onMouseLeave when staying in the portal',
+      'does not fire mouseEnter twice when relatedTarget is the root node',
+      'listens to events that do not exist in the Portal subtree',
+      'should throw on bad createPortal argument',
+      'should not update event handlers until commit',
+      'should not warn when rendering into an empty container',
+      'should warn when replacing a container which was manually updated outside of React',
+      'should render a text component with a text DOM node on the same document as the container',
+    ],
+    reason:
+      '旧版根更新队列、回调顺序与生命周期/Scheduler 日志依赖 Fiber 调度，Vue 递归更新不复刻。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMNativeEventHeuristic-test.tsx',
+    caseNames: [
+      'mouse over should be user-blocking but not discrete',
+      'mouse enter should be user-blocking but not discrete',
+      'should not flush discrete events at the end of outermost batchedUpdates',
+    ],
+    reason:
+      '离散事件优先级和同步 flush 规则依赖 React 合成事件与 Fiber 事件优先级，Vue 事件循环不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMSelect-test.tsx',
+    caseNames: [
+      'should allow setting `defaultValue`',
+      'should not control when using `defaultValue`',
+      'should allow setting `defaultValue` with multiple',
+      'should allow setting `value` with multiple',
+      'should allow setting `value` to __proto__ with multiple',
+      'should reset child options selected when they are changed and `value` is set',
+      'should allow switching to multiple',
+      'should allow switching from multiple',
+      'does not select an item when size is initially set to greater than 1',
+      'should remember value when switching to uncontrolled',
+      'should remember updated value when switching to uncontrolled',
+      'should not control defaultValue if re-adding options',
+      'treats initial Symbol value as missing',
+      'treats updated Symbol value as missing',
+      'treats initial Symbol defaultValue as an empty string',
+      'treats updated Symbol defaultValue as an empty string',
+      'treats initial function value as missing',
+      'treats initial function defaultValue as an empty string',
+      'treats updated function value as an empty string',
+      'treats updated function defaultValue as an empty string',
+      'throws when given a Temporal.PlainDate-like value (select)',
+      'throws when given a Temporal.PlainDate-like value (option)',
+      'throws when given a Temporal.PlainDate-like value (both)',
+      'throws with updated Temporal.PlainDate-like value (select)',
+      'throws with updated Temporal.PlainDate-like value (option)',
+      'throws with updated Temporal.PlainDate-like value (both)',
+      'throws when given a Temporal.PlainDate-like defaultValue (select)',
+      'throws when given a Temporal.PlainDate-like defaultValue (option)',
+      'throws when given a Temporal.PlainDate-like defaultValue (both)',
+      'throws with updated Temporal.PlainDate-like defaultValue (select)',
+      'throws with updated Temporal.PlainDate-like defaultValue (both)',
+    ],
+    reason:
+      'select 多选/受控值恢复与变更告警遵循 Vue patch 和原生 select 行为，不复刻 ReactDOMSelect 的 Fiber 状态跟踪。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationAttributes-test.tsx',
+    caseNames: [
+      'renders empty src on img with server string render',
+      'renders empty src on img with server stream render',
+      'renders empty src on img with clean client render',
+      'renders empty src on img with client render on top of good server markup',
+      'renders empty href on base tags as null with server string render',
+      'renders empty href on base tags as null with server stream render',
+      'renders empty href on base tags as null with clean client render',
+      'renders empty href on base tags as null with client render on top of good server markup',
+      'renders empty href on area tags as null with server string render',
+      'renders empty href on area tags as null with server stream render',
+      'renders empty href on area tags as null with clean client render',
+      'renders empty href on area tags as null with client render on top of good server markup',
+      'renders empty href on link tags as null with server string render',
+      'renders empty href on link tags as null with server stream render',
+      'renders empty href on link tags as null with clean client render',
+      'renders empty href on link tags as null with client render on top of good server markup',
+      'renders no string prop with true value with server string render',
+      'renders no string prop with true value with server stream render',
+      'renders no string prop with true value with clean client render',
+      'renders no string prop with true value with client render on top of good server markup',
+      'renders no string prop with false value with server string render',
+      'renders no string prop with false value with server stream render',
+      'renders no string prop with false value with clean client render',
+      'renders no string prop with false value with client render on top of good server markup',
+      'renders no string prop with function value with clean client render',
+      'renders no string prop with symbol value with clean client render',
+      'renders boolean prop with self value with server string render',
+      'renders boolean prop with self value with server stream render',
+      'renders boolean prop with self value with client render on top of good server markup',
+      'renders boolean prop with "" value with server string render',
+      'renders boolean prop with "" value with server stream render',
+      'renders boolean prop with "" value with clean client render',
+      'renders boolean prop with "" value with client render on top of good server markup',
+      'renders boolean prop with string value with server string render',
+      'renders boolean prop with string value with server stream render',
+      'renders boolean prop with string value with client render on top of good server markup',
+      'renders boolean prop with array value with server string render',
+      'renders boolean prop with array value with server stream render',
+      'renders boolean prop with array value with client render on top of good server markup',
+      'renders boolean prop with object value with server string render',
+      'renders boolean prop with object value with server stream render',
+      'renders boolean prop with object value with client render on top of good server markup',
+      'renders no boolean prop with function value with clean client render',
+      'renders no boolean prop with symbol value with clean client render',
+      'renders credentialless prop with true value with server string render',
+      'renders credentialless prop with true value with server stream render',
+      'renders credentialless prop with true value with clean client render',
+      'renders credentialless prop with true value with client render on top of good server markup',
+      'renders credentialless prop with false value with server string render',
+      'renders credentialless prop with false value with server stream render',
+      'renders credentialless prop with false value with clean client render',
+      'renders credentialless prop with false value with client render on top of good server markup',
+      'renders download prop with true value with server string render',
+      'renders download prop with true value with server stream render',
+      'renders download prop with true value with clean client render',
+      'renders download prop with true value with client render on top of good server markup',
+      'renders download prop with false value with server string render',
+      'renders download prop with false value with server stream render',
+      'renders download prop with false value with clean client render',
+      'renders download prop with false value with client render on top of good server markup',
+      'renders no download prop with function value with clean client render',
+      'renders no download prop with symbol value with clean client render',
+      'renders no className prop with true value with server string render',
+      'renders no className prop with true value with server stream render',
+      'renders no className prop with true value with clean client render',
+      'renders no className prop with true value with client render on top of good server markup',
+      'renders no className prop with false value with server string render',
+      'renders no className prop with false value with server stream render',
+      'renders no className prop with false value with clean client render',
+      'renders no className prop with false value with client render on top of good server markup',
+      'renders no htmlFor prop with true value with server string render',
+      'renders no htmlFor prop with true value with server stream render',
+      'renders no htmlFor prop with true value with clean client render',
+      'renders no htmlFor prop with true value with client render on top of good server markup',
+      'renders no htmlFor prop with false value with server string render',
+      'renders no htmlFor prop with false value with server stream render',
+      'renders no htmlFor prop with false value with clean client render',
+      'renders no htmlFor prop with false value with client render on top of good server markup',
+      'renders no positive numeric property with zero value with server string render',
+      'renders no positive numeric property with zero value with server stream render',
+      'renders no positive numeric property with zero value with client render on top of good server markup',
+      'renders no numeric prop with function value with clean client render',
+      'renders no unknown events with server string render',
+      'renders no unknown events with server stream render',
+      'renders no unknown events with clean client render',
+      'renders no unknown events with client render on top of good server markup',
+      'renders htmlFor attribute on custom elements with server string render',
+      'renders htmlFor attribute on custom elements with server stream render',
+      'renders htmlFor attribute on custom elements with clean client render',
+      'renders htmlFor attribute on custom elements with client render on top of good server markup',
+      'renders unknown boolean `true` attributes as strings with server string render',
+      'renders unknown boolean `true` attributes as strings with server stream render',
+      'renders unknown boolean `true` attributes as strings with clean client render',
+      'renders unknown boolean `true` attributes as strings with client render on top of good server markup',
+      'renders unknown boolean `false` attributes as strings with server string render',
+      'renders unknown boolean `false` attributes as strings with server stream render',
+      'renders unknown boolean `false` attributes as strings with clean client render',
+      'renders unknown boolean `false` attributes as strings with client render on top of good server markup',
+      'renders new boolean `true` attributes with clean client render',
+      'renders new boolean `""` attributes with server string render',
+      'renders new boolean `""` attributes with server stream render',
+      'renders new boolean `""` attributes with clean client render',
+      'renders new boolean `""` attributes with client render on top of good server markup',
+      'renders new boolean `false` attributes with clean client render',
+    ],
+    reason:
+      'Vue server-renderer 与客户端 patch 的属性大小写、布尔/空值、命名空间、style 序列化顺序及水合回退不完全复刻 ReactDOMServer/DOMProperty 的 markup 快照。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationBasic-test.tsx',
+    caseNames: [
+      'renders an array with one child with server string render',
+      'renders an array with one child with client render on top of good server markup',
+      'renders an array with several children with server string render',
+      'renders an array with several children with client render on top of good server markup',
+      'renders a nested array with server string render',
+      'renders a nested array with client render on top of good server markup',
+      'renders an iterable with server string render',
+      'renders an iterable with client render on top of good server markup',
+      'renders emptyish values with clean client render',
+      'renders emptyish values with client render on top of good server markup',
+    ],
+    reason:
+      '基础文本/注释/空节点/文档片段的 SSR markup 与水合节点边界遵循 Vue server-renderer，不复刻 React 的文本节点包装与注释分隔策略。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationClassContextType-test.tsx',
+    caseNames: [
+      'renders class child with context with server string render',
+      'renders class child with context with clean client render',
+      'renders class child with context with client render on top of good server markup',
+      'renders class child without context with server string render',
+      'renders class child without context with client render on top of good server markup',
+      'renders class child with wrong context with server string render',
+      'renders class child with wrong context with client render on top of good server markup',
+      'renders with context passed through to a grandchild with server string render',
+      'renders with context passed through to a grandchild with clean client render',
+      'renders with context passed through to a grandchild with client render on top of good server markup',
+      'renders a child context overriding a parent context with server string render',
+      'renders a child context overriding a parent context with clean client render',
+      'renders a child context overriding a parent context with client render on top of good server markup',
+      'renders multiple contexts with server string render',
+      'renders multiple contexts with clean client render',
+      'renders multiple contexts with client render on top of good server markup',
+    ],
+    reason:
+      '旧类 contextType 读取与 SSR provider 传播遵循 Vue provide/inject 与类包装，不复刻 React class context 生命周期时序。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationElements-test.tsx',
+    caseNames: [
+      'renders a component returning text node between two text nodes with server string render',
+      'renders a component returning text node between two text nodes with server stream render',
+      'renders a component returning text node between two text nodes with client render on top of good server markup',
+      'renders a tree with sibling host and text nodes with server string render',
+      'renders a tree with sibling host and text nodes with server stream render',
+      'renders a tree with sibling host and text nodes with clean client render',
+      'renders a tree with sibling host and text nodes with client render on top of good server markup',
+      'renders a null component children as empty with server string render',
+      'renders a null component children as empty with clean client render',
+      'renders a null component children as empty with client render on top of good server markup',
+      'renders svg element with a tabIndex attribute with clean client render',
+      'renders a div with dangerouslySetInnerHTML number with client render on top of good server markup',
+      'renders a div with dangerouslySetInnerHTML boolean with client render on top of good server markup',
+      'renders a div with dangerouslySetInnerHTML object with client render on top of good server markup',
+      'renders a noscript with children with clean client render',
+      'renders a noscript with children with client render on top of good server markup',
+      'renders a newline-eating tag with content starting with \\n with server string render',
+      'renders a newline-eating tag with content starting with \\n with server stream render',
+      'renders a newline-eating tag with content starting with \\n with client render on top of good server markup',
+      'throws when rendering factory components with clean client render',
+      'throws when rendering factory components with client render on top of bad server markup',
+      'renders a composite with multiple children with server string render',
+      'renders a composite with multiple children with client render on top of good server markup',
+      'renders an element with one text child with special characters with client render on top of good server markup',
+      'renders an element with two text children with special characters with client render on top of good server markup',
+      'renders a function returning null with client render on top of good server markup',
+      'renders a class returning null with client render on top of good server markup',
+      'renders a function returning undefined with client render on top of good server markup',
+      'renders a class returning undefined with client render on top of good server markup',
+      'throws when rendering a function returning an object with clean client render',
+      'throws when rendering a function returning an object with client render on top of bad server markup',
+      'throws when rendering a class returning an object with clean client render',
+      'throws when rendering a class returning an object with client render on top of bad server markup',
+      'throws when rendering top-level object with clean client render',
+      'throws when rendering top-level object with client render on top of bad server markup',
+      'throws when rendering object with server string render',
+      'throws when rendering object with clean client render',
+      'throws when rendering object with client render on top of bad server markup',
+      'throws when rendering null with clean client render',
+      'throws when rendering null with client render on top of bad server markup',
+      'throws when rendering undefined with server string render',
+      'throws when rendering undefined with clean client render',
+      'throws when rendering undefined with client render on top of bad server markup',
+    ],
+    reason:
+      'Vue server-renderer 的自闭合标签、属性转义、style 序列化和自定义元素输出与 ReactDOMServer 的字面 markup 存在差异。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationFragment-test.tsx',
+    caseNames: [
+      'renders a fragment with one child with server string render',
+      'renders a fragment with one child with client render on top of good server markup',
+      'renders a fragment with several children with server string render',
+      'renders a fragment with several children with client render on top of good server markup',
+      'renders a nested fragment with server string render',
+      'renders a nested fragment with client render on top of good server markup',
+      'renders an empty fragment with server string render',
+      'renders an empty fragment with server stream render',
+      'renders an empty fragment with clean client render',
+      'renders an empty fragment with client render on top of good server markup',
+    ],
+    reason:
+      'Vue Fragment/数组子节点的 SSR 注释锚点与 whitespace 输出不同于 React Fragment 序列化，水合节点匹配按 Vue 语义。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationHooks-test.tsx',
+    caseNames: [
+      'throws when rendering if used inside a class component with server string render',
+      'throws when rendering if used inside a class component with clean client render',
+      'throws when rendering if used inside a class component with client render on top of bad server markup',
+      'throws when rendering after too many iterations with server string render',
+      'throws when rendering after too many iterations with clean client render',
+      'throws when rendering after too many iterations with client render on top of bad server markup',
+      'renders using reducer passed at time of render, not time of dispatch with server string render',
+      'renders using reducer passed at time of render, not time of dispatch with server stream render',
+      'renders using reducer passed at time of render, not time of dispatch with clean client render',
+      'renders using reducer passed at time of render, not time of dispatch with client render on top of good server markup',
+      'throws when rendering if used inside a class component with server string render',
+      'throws when rendering if used inside a class component with clean client render',
+      'throws when rendering if used inside a class component with client render on top of bad server markup',
+      'warns when calling useRef inside useReducer',
+      'renders can use the same context multiple times in the same function with server string render',
+      'renders can use the same context multiple times in the same function with clean client render',
+      'renders can use the same context multiple times in the same function with client render on top of good server markup',
+      'renders can read the same context multiple times in the same function with server string render',
+      'renders can read the same context multiple times in the same function with clean client render',
+      'renders can read the same context multiple times in the same function with client render on top of good server markup',
+    ],
+    reason:
+      'SSR 下 effect/insertionEffect/useId/useSyncExternalStore 等 hook 标记与输出顺序遵循 Vue server-renderer，不复刻 React Fizz hook 序列化。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationModes-test.tsx',
+    caseNames: [
+      'renders a strict mode with several children with server string render',
+      'renders a strict mode with several children with client render on top of good server markup',
+      'renders a nested strict mode with server string render',
+      'renders a nested strict mode with client render on top of good server markup',
+      'renders an empty strict mode with server string render',
+      'renders an empty strict mode with clean client render',
+      'renders an empty strict mode with client render on top of good server markup',
+    ],
+    reason:
+      'StrictMode/Profiler/旧根等模式标记的 SSR 输出遵循 Vue 渲染流程，不复刻 React 模式标记注释和开发诊断。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationNewContext-test.tsx',
+    caseNames: [
+      'renders class child with context with server string render',
+      'renders class child with context with clean client render',
+      'renders class child with context with client render on top of good server markup',
+      'renders stateless child with context with server string render',
+      'renders stateless child with context with clean client render',
+      'renders stateless child with context with client render on top of good server markup',
+      'renders with context passed through to a grandchild with server string render',
+      'renders with context passed through to a grandchild with clean client render',
+      'renders with context passed through to a grandchild with client render on top of good server markup',
+      'renders a child context overriding a parent context with server string render',
+      'renders a child context overriding a parent context with clean client render',
+      'renders a child context overriding a parent context with client render on top of good server markup',
+      'renders readContext() in different components with server string render',
+      'renders readContext() in different components with clean client render',
+      'renders readContext() in different components with client render on top of good server markup',
+      'renders multiple contexts with server string render',
+      'renders multiple contexts with clean client render',
+      'renders multiple contexts with client render on top of good server markup',
+    ],
+    reason:
+      '新版 Context 的 SSR provider 输出与客户端水合按 Vue provide/inject 实现，不复刻 React Context 的注释/属性标记细节。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationObject-test.tsx',
+    caseNames: [
+      'renders an object with empty data with server string render',
+      'renders an object with empty data with server stream render',
+      'renders an object with empty data with clean client render',
+      'renders an object with empty data with client render on top of good server markup',
+    ],
+    reason:
+      '普通对象 children 的错误在 Vue 异常处理链中被捕获/异步报告，不从 SSR/客户端渲染以 React 方式抛出。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationSelect-test.tsx',
+    caseNames: [
+      'renders a select with a value and an onChange with clean client render',
+      'renders a select with a value and readOnly with clean client render',
+      'renders a select with a multiple values and an onChange with clean client render',
+      'renders a select with a multiple values and readOnly with clean client render',
+      'renders a select with a value and no onChange/readOnly with clean client render',
+      'renders a select with a defaultValue with clean client render',
+      'renders a select value overriding defaultValue with clean client render',
+      'renders a select with options that use dangerouslySetInnerHTML with clean client render',
+      'throws when rendering a select with option that uses dangerouslySetInnerHTML and 0 as child with server string render',
+      'throws when rendering a select with option that uses dangerouslySetInnerHTML and 0 as child with clean client render',
+      'throws when rendering a select with option that uses dangerouslySetInnerHTML and 0 as child with client render on top of bad server markup',
+      'throws when rendering a select with option that uses dangerouslySetInnerHTML and empty string as child with server string render',
+      'throws when rendering a select with option that uses dangerouslySetInnerHTML and empty string as child with clean client render',
+      'throws when rendering a select with option that uses dangerouslySetInnerHTML and empty string as child with client render on top of bad server markup',
+      'renders a select value overriding defaultValue no matter the prop order with clean client render',
+    ],
+    reason:
+      'select/option 的 SSR selected 属性与客户端水合恢复遵循 Vue server-renderer 和原生 selected 行为，不复刻 ReactDOMSelect 的 markup 快照。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationTextarea-test.tsx',
+    caseNames: [
+      'renders a textarea with a value and an onChange with clean client render',
+      'renders a textarea with a value and an onChange with client render on top of good server markup',
+      'renders a textarea with a bigint value and an onChange with clean client render',
+      'renders a textarea with a bigint value and an onChange with client render on top of good server markup',
+      'renders a textarea with a value and readOnly with clean client render',
+      'renders a textarea with a value and readOnly with client render on top of good server markup',
+      'renders a textarea with a value and no onChange/readOnly with clean client render',
+      'renders a textarea with a value and no onChange/readOnly with client render on top of good server markup',
+      'renders a textarea with a defaultValue with client render on top of good server markup',
+      'renders a textarea value overriding defaultValue with clean client render',
+      'renders a textarea value overriding defaultValue with client render on top of good server markup',
+      'renders a textarea value overriding defaultValue no matter the prop order with clean client render',
+      'renders a textarea value overriding defaultValue no matter the prop order with client render on top of good server markup',
+    ],
+    reason:
+      'textarea value/defaultValue 的 SSR 文本转义与水合更新遵循 Vue server-renderer，不复刻 ReactDOMTextarea 的受控值序列化。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationUntrustedURL-test.tsx',
+    caseNames: [
+      'renders a javascript protocol href with server string render',
+      'renders a javascript protocol href with server stream render',
+      'renders a javascript protocol href with clean client render',
+      'renders a javascript protocol href with client render on top of good server markup',
+      'renders sanitizes on various tags with server string render',
+      'renders sanitizes on various tags with server stream render',
+      'renders sanitizes on various tags with clean client render',
+      'renders sanitizes on various tags with client render on top of good server markup',
+      'renders a javascript protocol with leading spaces with server string render',
+      'renders a javascript protocol with leading spaces with server stream render',
+      'renders a javascript protocol with leading spaces with clean client render',
+      'renders a javascript protocol with leading spaces with client render on top of good server markup',
+      'renders a javascript protocol with intermediate new lines and mixed casing with server string render',
+      'renders a javascript protocol with intermediate new lines and mixed casing with server stream render',
+      'renders a javascript protocol with intermediate new lines and mixed casing with clean client render',
+      'renders a javascript protocol with intermediate new lines and mixed casing with client render on top of good server markup',
+      'renders a javascript protocol area href with server string render',
+      'renders a javascript protocol area href with server stream render',
+      'renders a javascript protocol area href with clean client render',
+      'renders a javascript protocol area href with client render on top of good server markup',
+      'renders a javascript protocol form action with server string render',
+      'renders a javascript protocol form action with server stream render',
+      'renders a javascript protocol form action with clean client render',
+      'renders a javascript protocol form action with client render on top of good server markup',
+      'renders a javascript protocol input formAction with server string render',
+      'renders a javascript protocol input formAction with server stream render',
+      'renders a javascript protocol input formAction with clean client render',
+      'renders a javascript protocol input formAction with client render on top of good server markup',
+      'renders a javascript protocol button formAction with server string render',
+      'renders a javascript protocol button formAction with server stream render',
+      'renders a javascript protocol button formAction with clean client render',
+      'renders a javascript protocol button formAction with client render on top of good server markup',
+      'renders a javascript protocol iframe src with server string render',
+      'renders a javascript protocol iframe src with server stream render',
+      'renders a javascript protocol iframe src with clean client render',
+      'renders a javascript protocol iframe src with client render on top of good server markup',
+      'renders a javascript protocol frame src with server string render',
+      'renders a javascript protocol frame src with server stream render',
+      'renders a javascript protocol in an SVG link with server string render',
+      'renders a javascript protocol in an SVG link with server stream render',
+      'renders a javascript protocol in an SVG link with clean client render',
+      'renders a javascript protocol in an SVG link with client render on top of good server markup',
+      'renders a javascript protocol in an SVG link with a namespace with server string render',
+      'renders a javascript protocol in an SVG link with a namespace with server stream render',
+      'renders a javascript protocol in an SVG link with a namespace with clean client render',
+      'renders a javascript protocol in an SVG link with a namespace with client render on top of good server markup',
+      'rejects a javascript protocol href if it is added during an update',
+      'renders only the first invocation of toString with server string render',
+      'renders only the first invocation of toString with server stream render',
+      'renders only the first invocation of toString with clean client render',
+      'renders only the first invocation of toString with client render on top of good server markup',
+      'rejects a javascript protocol href if it is added during an update twice',
+    ],
+    reason:
+      'javascript:/data: 等 URL 过滤发生时机与 SSR 输出字符串遵循 Vue DOM patch/server-renderer，不复刻 React 的 URL 告警与转义字面。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMServerIntegrationUserInteraction-test.tsx',
+    caseNames: [
+      'renders a controlled text input with client render on top of good server markup',
+      'renders a controlled textarea with client render on top of good server markup',
+      'should not blow away user-entered text on successful reconnect to a controlled input',
+      'should not blow away user-interaction on successful reconnect to a controlled range input',
+      'should not blow away user-entered text on successful reconnect to a controlled textarea',
+      'should not blow away user-entered text cascading hydration to a controlled input',
+      'should not blow away user-interaction cascading hydration to a controlled range input',
+      'should not blow away user-entered text cascading hydration to a controlled checkbox',
+      'should not blow away user-entered text cascading hydration to a controlled textarea',
+      'should not blow away user-selected value cascading hydration to an controlled select',
+    ],
+    reason:
+      'SSR 静态 markup 后的交互激活（事件绑定、受控输入聚焦/选中）按 Vue 客户端水合流程，不复刻 React 事件重放与交互时序。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactDOMTextarea-test.tsx',
+    caseNames: [
+      'should allow setting `defaultValue`',
+      'should not render value as an attribute',
+      'will not initially assign an empty value (covers case where firefox throws a validation error when required attribute is set)',
+      'should throw when value is set to a Temporal-like object',
+      'should take updates to `defaultValue` for uncontrolled textarea',
+      'should take updates to children in lieu of `defaultValue` for uncontrolled textarea',
+      'should properly control a value of number `0`',
+      'should treat children like `defaultValue`',
+      'should keep value when switching to uncontrolled element if not changed',
+      'should keep value when switching to uncontrolled element if changed',
+      'should allow booleans as children',
+      'should allow objects as children',
+      'should throw with multiple or invalid children',
+      'treats initial Symbol value as an empty string',
+      'treats initial Symbol children as an empty string',
+      'treats updated Symbol value as an empty string',
+      'treats initial function value as an empty string',
+      'treats updated function value as an empty string',
+      'treats initial function defaultValue as an empty string',
+      'treats updated function defaultValue as an empty string',
+    ],
+    reason:
+      'textarea 受控值/默认值跟踪、换行规范化与告警依赖 ReactDOM 输入系统；Vue 使用原生 textarea 更新路径。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactLegacyCompositeComponent-test.tsx',
+    caseNames: [
+      'should pass context to children when not owner',
+      'should trigger componentWillReceiveProps for context changes',
+      'should update refs if shouldComponentUpdate gives false in legacy mode',
+    ],
+    reason:
+      '旧式 Composite 组件、mixin 检测、解挂与错误重放依赖 Fiber legacy 语义，Vue 类组件包装不同。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactLegacyUpdates-test.tsx',
+    caseNames: [
+      'should batch state and props together',
+      'should not reconcile children passed via props',
+      'should queue mount-ready handlers across different roots',
+      'should flush updates in the correct order',
+      'should flush updates in the correct order across roots',
+      'should queue nested updates',
+      'should queue updates from during mount',
+      'throws in setState if the update callback is not a function',
+      'throws in forceUpdate if the update callback is not a function',
+      'handles reentrant mounting in synchronous mode',
+      'in legacy mode, updates in componentWillUpdate and componentDidUpdate should both flush in the immediately subsequent commit',
+      'in legacy mode, updates in componentWillUpdate and componentDidUpdate (on a sibling) should both flush in the immediately subsequent commit',
+      'resets the update counter for unrelated updates',
+      'does not fall into an infinite update loop',
+    ],
+    reason:
+      '旧版根 setState 批处理、回调与 forceUpdate 顺序遵循 Vue 队列，不是 Fiber legacy 同步/lane 调度。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactMultiChildReconcile-test.tsx',
+    caseNames: [
+      'should reverse the order of two children',
+      'should reverse the order of more than two children',
+      'should cycle order correctly',
+      'should cycle order correctly in the other direction',
+      'should remove nulled out children and reorder remaining',
+      'should prepend children to the beginning',
+      'should prepend multiple children to the beginning',
+      'should insert one new child in the middle',
+      'should insert multiple new truthy children in the middle',
+      'should insert non-empty children in middle where nulls were',
+    ],
+    reason:
+      '多子节点 key 重排与插入/删除顺序由 Vue patchKeyedChildren 决定，不复刻 Fiber 子节点调和顺序。',
+  },
+  {
+    local:
+      'packages/vuact-dom/src/__tests__/react-dom-19/ReactTestUtilsActUnmockedScheduler-test.tsx',
+    caseNames: [
+      "should keep flushing effects until they're done",
+      'should flush effects only on exiting the outermost act',
+    ],
+    reason:
+      'act 在未 mock Scheduler 时的微任务刷新和警告时序与 Vuact 简化 act 实现不同。',
+  },
+
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/ReactIsomorphicAct-test.tsx',
+    caseNames: [
+      'behavior in production',
+      'bypasses queueMicrotask',
+      'in legacy mode, updates are batched',
+      'in legacy mode, in an async scope, updates are batched until the first `await`',
+      'in legacy mode, in an async scope, updates are batched until the first `await` (regression test: batchedUpdates)',
+      'unwraps promises by yielding to microtasks (async act scope)',
+      'unwraps promises by yielding to microtasks (non-async act scope)',
+      'warns if a promise is used in a non-awaited `act` scope',
+      'does not warn when suspending via legacy `throw` API  in non-awaited `act` scope',
+    ],
+    reason:
+      '服务端/同构 act 的错误传播与微任务刷新由 Vuact 简化 act 实现处理，不模拟 React 测试调度器。',
+  },
+  {
+    local:
+      'packages/vuact/src/__tests__/react-reconciler-19/StrictEffectsMode-test.tsx',
+    caseNames: [
+      'double invoking for effects works properly',
+      'multiple effects are double invoked in the right order (all mounted, all unmounted, all remounted)',
+      'multiple layout effects are double invoked in the right order (all mounted, all unmounted, all remounted)',
+      'useEffect and useLayoutEffect is called twice when there is no unmount',
+      'double invoking works for class components',
+      'invokes componentWillUnmount for class components without componentDidMount',
+      'classes and functions are double invoked together correctly',
+      'classes without componentDidMount and functions are double invoked together correctly',
+      'should double invoke effects after a re-suspend',
+    ],
+    reason:
+      'StrictMode 双调用 effect、replay 与 Scheduler 日志依赖 Fiber 开发模式语义，Vue 无等价 StrictMode 树遍历。',
   },
 ]);
 

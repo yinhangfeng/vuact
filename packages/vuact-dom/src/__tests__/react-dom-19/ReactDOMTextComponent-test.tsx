@@ -10,20 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'can reconcile text merged by Node.normalize() alongside other elements',
-  'can reconcile text merged by Node.normalize()',
-  'can reconcile text arbitrarily split into multiple nodes',
-  'can reconcile text arbitrarily split into multiple nodes on some substitutions only',
-  'throws for Temporal-like text nodes',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let React;
 let ReactDOMClient;
 let ReactDOMServer;
@@ -129,7 +115,7 @@ describe('ReactDOMTextComponent', () => {
    * See https://github.com/facebook/react/issues/9836 tracking whether we'll need to fix this or if it's unnecessary.
    */
   // @gate TODO
-  it('can reconcile text merged by Node.normalize() alongside other elements', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can reconcile text merged by Node.normalize() alongside other elements', async () => {
     const container = document.createElement('div');
     const root = ReactDOMClient.createRoot(container);
     await act(() => {
@@ -164,7 +150,7 @@ describe('ReactDOMTextComponent', () => {
   });
 
   // @gate TODO
-  it('can reconcile text merged by Node.normalize()', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can reconcile text merged by Node.normalize()', async () => {
     const container = document.createElement('div');
     const root = ReactDOMClient.createRoot(container);
     await act(() => {
@@ -230,7 +216,7 @@ describe('ReactDOMTextComponent', () => {
   });
 
   // @gate TODO
-  it('can reconcile text arbitrarily split into multiple nodes', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can reconcile text arbitrarily split into multiple nodes', async () => {
     const container = document.createElement('div');
     const root = ReactDOMClient.createRoot(container);
 
@@ -270,7 +256,7 @@ describe('ReactDOMTextComponent', () => {
   });
 
   // @gate TODO
-  it('can reconcile text arbitrarily split into multiple nodes on some substitutions only', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('can reconcile text arbitrarily split into multiple nodes on some substitutions only', async () => {
     const container = document.createElement('div');
     const root = ReactDOMClient.createRoot(container);
     await act(() => {
@@ -347,7 +333,7 @@ describe('ReactDOMTextComponent', () => {
     expect(container.innerHTML).toBe('<div></div>');
   });
 
-  it('throws for Temporal-like text nodes', async () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('throws for Temporal-like text nodes', async () => {
     const container = document.createElement('div');
     class TemporalLike {
       valueOf() {

@@ -10,16 +10,6 @@
 
 'use strict';
 
-const __VUACT_SKIPPED_TESTS = new Set([
-  'should extract null key and ref',
-]);
-
-beforeEach((context) => {
-  if (__VUACT_SKIPPED_TESTS.has(context.task.name)) {
-    context.skip();
-  }
-});
-
 let act;
 let React;
 let ReactDOMClient;
@@ -369,7 +359,7 @@ describe('ReactElementClone', () => {
     }
   });
 
-  it('should extract null key and ref', () => {
+  it.skipIf(__VUACT_SKIP_TEST__)('should extract null key and ref', () => {
     const element = React.createElement(ComponentClass, {
       key: '12',
       ref: '34',
