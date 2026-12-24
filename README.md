@@ -262,7 +262,7 @@ pnpm test
 
 `pnpm check` is the release gate: oxfmt + root typecheck + port typecheck + peer range assertions + tools unit tests + port L2. `pnpm test` runs the full suite, including Playwright L3, and takes 10+ minutes.
 
-Vue version lines: `next` follows the latest stable Vue. Other lines — the `3.5.13` peer floor and the 3.6 preview — live on `ci/vue-*` branches that `.github/workflows/vue-lines.yml` regenerates from `next` and force-pushes on every run, then runs `check` plus the upstream suites on them. Locally, `pnpm vue:use 3.6` switches an install and `pnpm vue:lines` lists the lines. See [docs/vue-reactivity-internals.md](docs/vue-reactivity-internals.md) for why switching happens at install time instead of aliasing two copies.
+Vue version lines: `next` follows the latest stable Vue. Other lines — the `3.5.13` peer floor and the 3.6 preview — live on `ci/vue-*` branches that `.github/workflows/vue-lines.yml` regenerates from `next` and force-pushes on every run, then runs `check` plus the upstream suites on them. Locally, `pnpm vue:use 3.6` switches an install, `pnpm vue:run 3.6` runs those suites on a line and restores the workspace afterwards, `pnpm vue:publish 3.6 --branch ci/vue-3.6` regenerates a branch by hand (same script the workflow calls), and `pnpm vue:lines` lists the lines. See [docs/vue-reactivity-internals.md](docs/vue-reactivity-internals.md) for why switching happens at install time instead of aliasing two copies.
 
 **The release gate is only `pnpm check` plus building the target package — L3 is not part of the release pipeline.**
 

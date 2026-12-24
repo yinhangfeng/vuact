@@ -121,6 +121,16 @@ pnpm vue:lines            # 看当前线与可选线
 
 切回主干：`git checkout -- pnpm-workspace.yaml pnpm-lock.yaml` 再 `pnpm install`。
 
+不想手动切装，或者想一口气验一条线：
+
+```sh
+pnpm vue:run 3.6                                   # 切 → 跑三套上游套件 → 自动恢复
+pnpm vue:publish 3.6 --branch ci/vue-3.6           # 本地重建版本分支（push + dispatch）
+pnpm vue:publish 3.6 --branch ci/vue-3.6 --dry-run  # 只生成提交，不 push
+```
+
+`run` 与 `publish` 都在 `scripts/ci/vue-lines.mjs` 里，**CI 的 `vue-lines.yml` 只是 setup 后调 `node scripts/ci/vue-lines.mjs publish ...`**，所以「CI 怎么生成分支」和「本地怎么生成分支」是同一份实现。`run` 要求工作区干净，结束时自动把 overrides / lockfile / node_modules 恢复到跑之前那条线。
+
 **为什么是「装哪一份」而不是「同装多份 + 运行时 alias」**：Vue 家族内部全走裸说明符互相引用（`vue` → `@vue/runtime-dom` → `@vue/runtime-core` → `@vue/reactivity` / `@vue/shared`），并用自己的实例做 identity 判断（`instanceof`、全局 devtools hook、effect 归属）。在同一次安装里塞两份再按 alias 拼一个「混血」依赖图，很容易出现两份 reactivity 同时生效的假绿或假红——测试跑的是哪一份都说不清。所以版本线在安装层切换，一份 lockfile 对应一条线，分支也正是靠「改 overrides + 重算 lockfile」来固化的。
 
 **`@vuact/runtime-dom` 必须与 Vue 同版本**：vuact 依赖 fork 额外导出的 `rendererOptions`。`pin-vue-version.mjs` 会去 npm 上解析该版本的 `-vuact.N`，解析不到直接报错，不会悄悄退回官方包。
