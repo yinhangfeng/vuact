@@ -1,6 +1,10 @@
-export default {
+import type { Meta } from '@storybook/vue3-vite';
+
+const meta: Meta = {
   title: 'Generated/Review/Upload',
 };
+
+export default meta;
 
 export const NeedsReview = {
   render: () => ({

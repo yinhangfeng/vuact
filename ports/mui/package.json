@@ -1,7 +1,7 @@
 {
   "name": "@vuact/mui",
   "version": "0.0.0",
-  "private": true,
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -27,13 +27,13 @@
     "test:l3": "pnpm storybook:build && playwright test --config playwright.config.ts",
     "test:l4": "node ../../port-tools/test/src/index.js l4 --port .",
     "test": "pnpm test:l1 && pnpm test:l2 && pnpm test:l3 && pnpm test:l4",
-    "storybook": "storybook dev -p 6006",
+    "storybook": "storybook dev -p 6016",
     "storybook:build": "storybook build --output-dir storybook-static"
   },
   "peerDependencies": {
     "@emotion/react": "^11.5.0",
     "@emotion/styled": "^11.3.0",
-    "@mui/material": "*",
+    "@mui/material": "^9.6.0",
     "vuact": "workspace:^",
     "vuact-dom": "workspace:^",
     "vue": "^3.5.0"
@@ -83,7 +83,6 @@
     "storybook": "^11.0.7",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.5",
-    "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2",
     "vuact": "workspace:^",
     "vuact-dom": "workspace:^",

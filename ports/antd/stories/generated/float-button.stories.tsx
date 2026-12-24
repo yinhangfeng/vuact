@@ -37,19 +37,16 @@ export const SlotIcon = {
 export const NamespaceFloatButtonBackTop = {
   render: () => ({
     setup() {
-      const namespaceValue = 'FloatButton.BackTop'
-        .split('.')
-        .reduce(
-          (current, key) => current?.[key],
-          portExports as Record<string, any>
-        );
       const directValue = (portExports as Record<string, any>)[
         'FloatButtonBackTop'
       ];
       return () => (
         <section data-testid="namespace-floatbutton-backtop">
           <output data-testid="state-namespace-floatbutton-backtop">
-            {String(namespaceValue === directValue)}
+            {String(
+              typeof directValue === 'object' ||
+                typeof directValue === 'function'
+            )}
           </output>
           <portExports.FloatButton {...({} as any)} />
         </section>

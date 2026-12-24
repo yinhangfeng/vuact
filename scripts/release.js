@@ -20,9 +20,6 @@ import { parseArgs } from 'node:util';
 let versionUpdated = false;
 
 const { prompt } = enquirer;
-const currentVersion = createRequire(import.meta.url)(
-  '../packages/vuact/package.json'
-).version;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const { values: args, positionals } = parseArgs({
@@ -60,8 +57,53 @@ const { values: args, positionals } = parseArgs({
     registry: {
       type: 'string',
     },
+    // 发哪个包：vuact（默认，行为与历史完全一致）| antd | mui。
+    // port 的版本独立于 core，所以不能再用「所有 packages/ 一起 bump」的老路径。
+    package: {
+      type: 'string',
+    },
+    // tag 前缀：core 是 v，port 是 antd-v / mui-v（传 --package 时会自动推导）。
+    'tag-prefix': {
+      type: 'string',
+    },
   },
 });
+
+const targetPackage = args.package || 'vuact';
+if (!['vuact', 'antd', 'mui'].includes(targetPackage)) {
+  throw new Error(
+    `unknown --package: ${targetPackage}（可选 vuact | antd | mui）`
+  );
+}
+const isCoreRelease = targetPackage === 'vuact';
+const tagPrefix =
+  args['tag-prefix'] || (isCoreRelease ? 'v' : `${targetPackage}-v`);
+
+/**
+ * 本次发版要改版本的包目录。
+ * core：packages/ 下所有非 private 包（历史行为）
+ * port：只有目标 port 自己（不动 core，也不动别的 port）
+ */
+const releaseDirs = isCoreRelease
+  ? fs
+      .readdirSync(path.resolve(__dirname, '../packages'))
+      .filter((p) => {
+        const pkgRoot = path.resolve(__dirname, '../packages', p);
+        if (!fs.statSync(pkgRoot).isDirectory()) return false;
+        const pkg = JSON.parse(
+          fs.readFileSync(path.resolve(pkgRoot, 'package.json'), 'utf-8')
+        );
+        return !pkg.private;
+      })
+      .map((p) => path.resolve(__dirname, '../packages', p))
+  : [path.resolve(__dirname, '../ports', targetPackage)];
+
+const currentVersion = JSON.parse(
+  fs.readFileSync(path.resolve(releaseDirs[0], 'package.json'), 'utf-8')
+).version;
+const currentPackageName = JSON.parse(
+  fs.readFileSync(path.resolve(releaseDirs[0], 'package.json'), 'utf-8')
+).name;
 
 const preId = args.preid || semver.prerelease(currentVersion)?.[0];
 const isDryRun = args.dry;
@@ -71,17 +113,7 @@ const skipBuild = args.skipBuild;
 const skipPrompts = args.skipPrompts || args.canary;
 const skipGit = args.skipGit;
 
-const packages = fs
-  .readdirSync(path.resolve(__dirname, '../packages'))
-  .filter((p) => {
-    const pkgRoot = path.resolve(__dirname, '../packages', p);
-    if (fs.statSync(pkgRoot).isDirectory()) {
-      const pkg = JSON.parse(
-        fs.readFileSync(path.resolve(pkgRoot, 'package.json'), 'utf-8')
-      );
-      return !pkg.private;
-    }
-  });
+const packages = releaseDirs.map((dir) => path.basename(dir));
 
 const keepThePackageName = (/** @type {string} */ pkgName) => pkgName;
 
@@ -112,7 +144,9 @@ const dryRun = async (
 ) => console.log(pico.blue(`[dryrun] ${bin} ${args.join(' ')}`), opts);
 const runIfNotDry = isDryRun ? dryRun : run;
 const getPkgRoot = (/** @type {string} */ pkg) =>
-  path.resolve(__dirname, '../packages/' + pkg);
+  isCoreRelease
+    ? path.resolve(__dirname, '../packages/' + pkg)
+    : path.resolve(__dirname, '../ports/' + pkg);
 const step = (/** @type {string} */ msg) => console.log(pico.cyan(msg));
 
 async function main() {
@@ -161,13 +195,13 @@ async function main() {
   }
 
   if (skipPrompts) {
-    step(`Releasing v${targetVersion}...`);
+    step(`Releasing ${tagPrefix}${targetVersion}...`);
   } else {
     /** @type {{ yes: boolean }} */
     const { yes: confirmRelease } = await prompt({
       type: 'confirm',
       name: 'yes',
-      message: `Releasing v${targetVersion}. Confirm?`,
+      message: `Releasing ${tagPrefix}${targetVersion}. Confirm?`,
     });
 
     if (!confirmRelease) {
@@ -211,7 +245,7 @@ async function main() {
       await runIfNotDry('git', [
         'commit',
         '-m',
-        `release: v${targetVersion}`,
+        `release: ${tagPrefix}${targetVersion}`,
         '--no-verify',
       ]);
     } else {
@@ -228,16 +262,21 @@ async function main() {
   // push to GitHub
   if (!skipGit) {
     step('\nPushing to GitHub...');
-    await runIfNotDry('git', ['tag', `v${targetVersion}`]);
-    await runIfNotDry('git', ['push', 'origin', `refs/tags/v${targetVersion}`]);
-    await runIfNotDry('git', ['push']);
+    // 顺序很关键：**先推分支、再推 tag**。tag 若指向一个还没推到远端的 commit，
+    // CI checkout 会拿不到代码，release workflow 必然失败（而且 tag 已经存在，
+    // 重发还得先删 tag）。
+    await ensureBranchPushed();
+    const tagName = `${tagPrefix}${targetVersion}`;
+    await runIfNotDry('git', ['tag', tagName]);
+    await runIfNotDry('git', ['push', 'origin', `refs/tags/${tagName}`]);
   }
 
   if (!args.publish) {
     console.log(
       pico.yellow(
         '\nRelease will be done via GitHub Actions.\n' +
-          'Check status at https://github.com/yinhangfeng/vuact/actions/workflows/release.yml'
+          'Check status at https://github.com/yinhangfeng/vuact/actions/workflows/' +
+          (isCoreRelease ? 'release.yaml' : 'release-ports.yaml')
       )
     );
   }
@@ -346,6 +385,67 @@ async function isInSyncWithRemote() {
   }
 }
 
+/**
+ * 确认当前 commit 已经在远端分支上。
+ *
+ * tag 指向的 commit 若不在远端，release workflow 的 `actions/checkout` 会取不到
+ * 代码（或者取到的是 tag 自身无法解析的父提交），发布必然失败、且 tag 已占位。
+ * 因此这里先检查 `@{u}..HEAD` 是否有未推送提交，必要时提示/自动先推分支。
+ */
+async function ensureBranchPushed() {
+  let ahead = 0;
+  try {
+    const { stdout } = await exec(
+      'git',
+      ['rev-list', '--count', '@{u}..HEAD'],
+      {
+        stdio: 'pipe',
+      }
+    );
+    ahead = Number(String(stdout).trim() || '0');
+  } catch {
+    // 没有 upstream（新建分支 / detached HEAD）：交给用户确认。
+    console.log(
+      pico.yellow(
+        '⚠️  当前分支没有 upstream，无法自动确认 commit 是否已推送到远端。'
+      )
+    );
+    if (skipPrompts || isDryRun) return;
+    /** @type {{ yes: boolean }} */
+    const { yes } = await prompt({
+      type: 'confirm',
+      name: 'yes',
+      message: '继续打 tag？（请确认 commit 已在远端）',
+    });
+    if (!yes) throw new Error('aborted: commit 可能不在远端');
+    return;
+  }
+
+  if (ahead === 0) {
+    console.log(`${pico.green('✓')} 分支已与远端同步（无未推送 commit）。`);
+    return;
+  }
+
+  // 先把分支推上去再打 tag —— 这是本脚本对顺序的唯一要求。
+  step(`\n检测到 ${ahead} 个未推送 commit，先推送分支...`);
+  if (skipPrompts || isDryRun) {
+    await runIfNotDry('git', ['push']);
+    return;
+  }
+  /** @type {{ yes: boolean }} */
+  const { yes } = await prompt({
+    type: 'confirm',
+    name: 'yes',
+    message: `当前分支有 ${ahead} 个未推送 commit，现在推送分支？tag 必须指向已在远端的 commit。`,
+  });
+  if (!yes) {
+    throw new Error(
+      'aborted: 请先 git push 分支，再打 tag（否则 CI checkout 取不到代码）'
+    );
+  }
+  await runIfNotDry('git', ['push']);
+}
+
 async function getSha() {
   return (await exec('git', ['rev-parse', 'HEAD'])).stdout;
 }
@@ -359,9 +459,12 @@ async function getBranch() {
  * @param {(pkgName: string) => string} getNewPackageName
  */
 function updateVersions(version, getNewPackageName = keepThePackageName) {
-  // 1. update root package.json
-  updatePackage(path.resolve(__dirname, '..'), version, getNewPackageName);
-  // 2. update all packages
+  // 1. update root package.json —— 只有 core 发版才动根版本；
+  //    port 的版本与仓库根版本解耦，改根版本会让 lockfile 无谓抖动。
+  if (isCoreRelease) {
+    updatePackage(path.resolve(__dirname, '..'), version, getNewPackageName);
+  }
+  // 2. update target packages
   packages.forEach((p) =>
     updatePackage(getPkgRoot(p), version, getNewPackageName)
   );

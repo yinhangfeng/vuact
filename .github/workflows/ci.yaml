@@ -1,0 +1,45 @@
+name: CI
+
+# 每个 PR / 分支推送跑一遍静态门禁：
+# - `pnpm check` = oxfmt 格式检查 + 根 typecheck + **port 级 typecheck** + tools 单测 + port L2
+# - 这里刻意不跑 Playwright L3（需要浏览器与静态构建，成本高，交给本地 / 发布前）
+on:
+  push:
+    branches:
+      - main
+      - next
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+
+      # 含 `pnpm typecheck:ports`：三个 port 的 tsc 已纳入门禁，
+      # 避免 @types/react 之类的类型解析漂移悄悄退化成 any。
+      - name: Lint / typecheck / unit
+        run: pnpm check

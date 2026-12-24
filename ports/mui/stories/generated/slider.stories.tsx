@@ -37,7 +37,7 @@ export const ModelModelValue = {
               update modelValue
             </button>
             <output data-testid="state-model-modelvalue">
-              {String(value.value)}
+              {String(value.value) || '∅'}
             </output>
             <portExports.Slider {...(componentProps as any)} />
           </section>

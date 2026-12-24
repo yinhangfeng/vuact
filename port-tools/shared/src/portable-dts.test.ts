@@ -16,8 +16,22 @@ async function createPortFixture() {
   await mkdir(join(root, 'src/reexports'), { recursive: true });
   await writeFile(
     join(root, 'src/index.ts'),
-    "export * from './components/button';\nexport * from './components/select';\n"
+    "export * from './components/button';\nexport * from './components/select';\nexport * from './components/input';\nexport * from './reexports';\nexport * from './imperative';\n"
   );
+  // index.ts 引用的每个目标都必须真实存在：portable d.ts 会按 src 树解析相对
+  // 说明符并补 `.js`，解析不到就直接报错。各用例可以覆盖写其中任何一个。
+  for (const name of ['button', 'select', 'input']) {
+    await writeFile(
+      join(root, 'src/components', `${name}.ts`),
+      [
+        "import { r2v } from 'vuact';",
+        `import { ${name} as React${name} } from '@fixture/react-ui';`,
+        '',
+        `export const ${name} = r2v(React${name});`,
+        '',
+      ].join('\n')
+    );
+  }
   await writeFile(
     join(root, 'src/imperative.ts'),
     'export const imperative = true;\n'
@@ -222,7 +236,7 @@ describe('portable wrapper d.ts', () => {
     await generatePortableDts({ root });
 
     expect(readFileSync(join(root, 'dist/index.d.ts'), 'utf8')).toContain(
-      "export * from './components/button';"
+      "export * from './components/button.js';"
     );
     expect(readFileSync(join(root, 'dist/imperative.d.ts'), 'utf8')).toContain(
       'imperative'
@@ -230,6 +244,31 @@ describe('portable wrapper d.ts', () => {
     expect(
       readFileSync(join(root, 'dist/reexports/index.d.ts'), 'utf8')
     ).toContain('ReactButton');
+  });
+
+  it('公开入口声明的相对说明符补 .js，目录 index 也指向 index.js', async () => {
+    const root = await createPortFixture();
+
+    await generatePortableDts({ root });
+
+    const declaration = readFileSync(join(root, 'dist/index.d.ts'), 'utf8');
+    expect(declaration).toContain("from './components/select.js';");
+    // `./reexports` 是目录，ESM 不做目录 index 解析，必须显式写 index.js
+    expect(declaration).toContain("from './reexports/index.js';");
+    expect(declaration).toContain("from './imperative.js';");
+    expect(declaration).not.toMatch(/from '\.[^']*(?<!\.js)';/);
+  });
+
+  it('相对说明符解析不到源文件时直接报错', async () => {
+    const root = await createPortFixture();
+    await writeFile(
+      join(root, 'src/index.ts'),
+      "export * from './components/missing';\n"
+    );
+
+    expect(() => generatePortableDts({ root })).toThrow(
+      /无法解析相对说明符 \.\/components\/missing/
+    );
   });
 
   it('支持 default export wrapper 声明', async () => {

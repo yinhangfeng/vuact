@@ -36,7 +36,9 @@ export const ModelActiveKey = {
             >
               update activeKey
             </button>
-            <output data-testid="state-model-activekey">{value.value}</output>
+            <output data-testid="state-model-activekey">
+              {String(value.value) || '∅'}
+            </output>
             <portExports.Tabs {...(componentProps as any)} />
           </section>
         );

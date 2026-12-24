@@ -5,7 +5,7 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import {
   isArrowFunction,
   isCallExpression,
@@ -250,14 +250,61 @@ function assertNoAnyWrapper(declaration: string, filePath: string) {
   }
 }
 
+const ESM_EXTENSION_PATTERN = /\.(?:js|mjs|cjs|json|css|node)$/;
+
+/**
+ * `type: module` 下 d.ts 里的相对说明符必须带扩展名：
+ * node16/nodenext 的 ESM 解析不会补 `.js`，也不会做目录 index 解析。
+ * 源码侧（bundler resolution）可以省略，搬到 `.d.ts` 后必须显式化，
+ * 否则消费者的 `node16 (from ESM)` 会报 Internal resolution error。
+ */
+function resolveEsmSpecifier(specifier: string, sourceFileAbs: string) {
+  if (!specifier.startsWith('.') || ESM_EXTENSION_PATTERN.test(specifier)) {
+    return specifier;
+  }
+
+  const sourceDir = dirname(sourceFileAbs);
+  const resolved = [`${specifier}.ts`, `${specifier}/index.ts`]
+    .map((candidate) => join(sourceDir, candidate))
+    .find((candidate) => existsSync(candidate));
+
+  if (!resolved) {
+    throw new Error(
+      `无法解析相对说明符 ${specifier}（来自 ${sourceFileAbs}）；` +
+        'portable d.ts 只能重写指向 .ts 或 <dir>/index.ts 的相对导入'
+    );
+  }
+
+  // src 与 dist 目录结构镜像，因此「相对源文件」的路径在 .d.ts 里同样成立。
+  const relativePath = relative(dirname(sourceFileAbs), resolved)
+    .replace(/\\/g, '/')
+    .replace(/\.ts$/, '.js');
+
+  return relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
+}
+
+const RELATIVE_SPECIFIER_PATTERN =
+  /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.[^'"\n]*)\2/g;
+
+function withEsmExtensions(source: string, sourceFileAbs: string) {
+  return source.replace(
+    RELATIVE_SPECIFIER_PATTERN,
+    (match, prefix: string, quote: string, specifier: string) =>
+      `${prefix}${quote}${resolveEsmSpecifier(specifier, sourceFileAbs)}${quote}`
+  );
+}
+
 function copyIfExists(root: string, sourcePath: string, targetPath: string) {
   const source = join(root, sourcePath);
   if (!existsSync(source)) {
     return;
   }
   const target = join(root, targetPath);
-  mkdirSync(join(target, '..'), { recursive: true });
-  writeFileSync(target, readFileSync(source, 'utf8'));
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(
+    target,
+    withEsmExtensions(readFileSync(source, 'utf8'), source)
+  );
 }
 
 export function generatePortableDts(options: PortableDtsOptions) {

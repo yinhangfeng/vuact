@@ -54,7 +54,9 @@ export const ModelModelValue = {
             >
               update modelValue
             </button>
-            <output data-testid="state-model-modelvalue">{value.value}</output>
+            <output data-testid="state-model-modelvalue">
+              {String(value.value) || '∅'}
+            </output>
             <portExports.Autocomplete {...(componentProps as any)} />
           </section>
         );

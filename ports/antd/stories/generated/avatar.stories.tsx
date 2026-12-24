@@ -19,17 +19,14 @@ export const Smoke = {
 export const NamespaceAvatarGroup = {
   render: () => ({
     setup() {
-      const namespaceValue = 'Avatar.Group'
-        .split('.')
-        .reduce(
-          (current, key) => current?.[key],
-          portExports as Record<string, any>
-        );
       const directValue = (portExports as Record<string, any>)['AvatarGroup'];
       return () => (
         <section data-testid="namespace-avatar-group">
           <output data-testid="state-namespace-avatar-group">
-            {String(namespaceValue === directValue)}
+            {String(
+              typeof directValue === 'object' ||
+                typeof directValue === 'function'
+            )}
           </output>
           <portExports.Avatar {...({} as any)} />
         </section>

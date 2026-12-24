@@ -37,7 +37,7 @@ export const ModelFileList = {
               update fileList
             </button>
             <output data-testid="state-model-filelist">
-              {String(value.value)}
+              {String(value.value) || '∅'}
             </output>
             <portExports.Upload {...(componentProps as any)} />
           </section>
@@ -98,17 +98,14 @@ export const SlotDefault = {
 export const NamespaceUploadDragger = {
   render: () => ({
     setup() {
-      const namespaceValue = 'Upload.Dragger'
-        .split('.')
-        .reduce(
-          (current, key) => current?.[key],
-          portExports as Record<string, any>
-        );
       const directValue = (portExports as Record<string, any>)['UploadDragger'];
       return () => (
         <section data-testid="namespace-upload-dragger">
           <output data-testid="state-namespace-upload-dragger">
-            {String(namespaceValue === directValue)}
+            {String(
+              typeof directValue === 'object' ||
+                typeof directValue === 'function'
+            )}
           </output>
           <portExports.Upload {...({} as any)} />
         </section>

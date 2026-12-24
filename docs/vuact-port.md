@@ -886,11 +886,29 @@ port-tools/test/
     "test:l2": "vitest --run --config vitest.config.ts",
     "test:l3": "pnpm storybook:build && playwright test --config playwright.config.ts",
     "test:l4": "node ../../port-tools/test/src/index.js l4 --port .",
-    "storybook": "storybook dev -p 6006",
+    "storybook": "storybook dev -p <本包独占端口>",
     "storybook:build": "storybook build --output-dir storybook-static"
   }
 }
 ```
+
+L3（Playwright）的 preview 服务有三条硬约束，`playwright.config.ts` 通过
+`port-tools/test/src/preview-server.mjs` 统一落地：
+
+- **测静态构建产物**：`test:l3` 先 `storybook:build`，再由 `port-tools/test/src/static-server.mjs`
+  把 `storybook-static` 起成静态站点。不要用 `storybook dev` 当被测对象 ——
+  那样构建产物从来没被加载过，dev 与 build 的差异也测不出来。
+- **禁止复用已有服务**（`reuseExistingServer: false`）：本地复用会静默连上
+  「别的 port 的 storybook」或「上一轮遗留的孤儿 dev server」，一旦对方中途退出，
+  整批用例以 `net::ERR_CONNECTION_REFUSED` 集体失败，失败信息完全不指向真因。
+  端口被占用时应直接报错并换端口，而不是复用。
+- **端口独占**：不同 port 不要共用同一个端口（历史上 antd/mui/fixture 都是 6006），
+  端口可用 `VUACT_L3_PORT` 覆盖。`storybook dev` 的端口同样每包独占。
+
+GitHub Pages 把 Storybook 发布在嵌套 base（`/<repo>/antd/`、`/<repo>/mui/`），
+每个 port 需保留一条 `tests/visual/storybook-pages-base.spec.ts`：用
+`static-server.mjs --base /<repo>/<port>/` 起第二个服务，断言故事能加载、
+且构建产物里的资源引用保持相对路径（绝对路径在嵌套 base 下会整站 404）。
 
 ### 6.9 CI 执行策略
 
@@ -901,6 +919,10 @@ port-tools/test/
 | 合并到 main | 全部包 L1 + L2 + L4 | 30 分钟 |
 | 每日定时 | 全部包 L1–L4 | 1 小时 |
 | 发版前 | 全部包全量 + 兼容矩阵 | 不限 |
+
+注：「发版前」一行指**人工在本地**跑全量（`pnpm test:ports` + 兼容矩阵）。自动化发布
+流水线（`release.yaml` / `release-ports.yaml`）只跑 `pnpm check` + 目标包 `build`，
+**不含 L3** —— 这是已定决策，理由见 §7.4「发布门禁：明确不含 L3」。
 
 ### 6.10 兼容矩阵（每日定时）
 
@@ -960,6 +982,151 @@ target:  目标库最近 3 个 minor 版本
 | Lint/格式 | 复用 vuact 主仓的 ESLint + oxfmt |
 | CI | GitHub Actions |
 | 文档站 | VitePress |
+
+---
+
+### 7.4 Port 发布（独立流水线）
+
+port 的版本与 core **解耦**：core 用 `v*` tag、port 用独立 tag 前缀，`@vuact/antd` / `@vuact/mui`
+可以按自己的节奏前进，不必等 core 发版。
+
+#### tag 命名空间
+
+| tag | 触发 | 发布的包 | workflow |
+|---|---|---|---|
+| `v0.3.0-alpha.0` | core 发版 | `vuact`、`vuact-dom` | `release.yaml` |
+| `antd-v0.1.0-alpha.0` | antd port 发版 | `@vuact/antd` | `release-ports.yaml` |
+| `mui-v0.1.0-alpha.0` | mui port 发版 | `@vuact/mui` | `release-ports.yaml` |
+| `ports-v0.1.0-alpha.0` | 两个 port 同版本一起发 | `@vuact/antd` + `@vuact/mui` | `release-ports.yaml` |
+
+dist-tag 推导两边一致：`*-alpha.*`→`alpha`、`*-beta.*`→`beta`、`*-rc.*`→`rc`、
+其它预发布→`next`、正式版→`latest`。
+
+#### 两个 workflow 的分工
+
+- `release.yaml`：只服务 core 两包，校验「两包版本必须等于 tag」后逐包调用
+  `scripts/release/publish-package.mjs`。
+- `release-ports.yaml`：只服务 port，`resolve` job 从 `GITHUB_REF_NAME` 判前缀决定发布
+  哪些目录，`publish` job 跑 `pnpm check` + 构建 + 逐包调用同一份脚本。
+- 发布动作本身只有一份实现：`scripts/release/publish-package.mjs`（private / 占位版本 /
+  dist-tag 校验、按目标包版本展开 `workspace:`、临时副本里改 manifest、打包后在**产物
+  层面**校验 exports 与入口 d.ts 的 re-export）。
+
+#### `workflow_dispatch` 只用于重试
+
+`release-ports.yaml` 有 `workflow_dispatch`，但它**只用于「同版本重试」**：dispatch 没有
+不可变 SHA，provenance 会指向触发时的分支 HEAD，事后无法证明发布的产物对应哪个 commit。
+常规发版一律走 tag（tag 指向的 commit 不可变，provenance 才有意义）。同理 `publish` 的
+checkout 用的是 `ref: github.sha` 而不是 `ref_name`。
+
+#### 本地发版 5 步
+
+```bash
+# 1. bump 目标包版本（只改该 port 的 package.json，不动 core）
+node -e "const f='ports/antd/package.json',m=require('./'+f);m.version='0.1.0-alpha.0';require('fs').writeFileSync(f,JSON.stringify(m,null,2)+'\n')"
+
+# 2. 本地体检：peer 范围 + 发布形态（publint/attw）+ 全量门禁
+node scripts/check-port-peer-ranges.mjs
+node scripts/check-package-types.mjs
+pnpm check
+
+# 3. 构建并预览打包内容（不发包）
+pnpm --filter ./ports/antd build
+node scripts/release/publish-package.mjs ports/antd --version 0.1.0-alpha.0 --dist-tag alpha --dry-run
+
+# 4. 推分支（tag 必须指向远端已有的 commit）
+git push
+
+# 5. 打 tag 并推送（会触发 release-ports.yaml）
+git tag antd-v0.1.0-alpha.0 && git push origin refs/tags/antd-v0.1.0-alpha.0
+```
+
+也可以用 `node scripts/release.js --package antd 0.1.0-alpha.0`：它会 bump 版本、跑检查、
+commit、**先推分支再打 tag**（顺序由脚本保证，因为 tag 指向未推送的 commit 会让 CI
+checkout 失败）。
+
+#### 首发版本号：不能复用 `0.0.0-stage` / `0.0.1-alpha.0`
+
+npm 上 `@vuact/antd` / `@vuact/mui` 已经被占位包占了 **`0.0.0-stage`** 和
+**`0.0.1-alpha.0`** 两个版本号。已发布的版本号不可覆盖，所以：
+
+- 真实首发必须用**比 `0.0.1-alpha.0` 更大**的版本，建议 **`0.1.0-alpha.0`**；
+- **不要**为了「干净」把版本改成 `0.0.1-alpha.0` 重试 —— 发布脚本会先 `npm view`
+  命中已存在版本、打印 `already published; skipping.` 后退出 0，看起来「成功」但
+  实际什么都没发，packument 里仍是占位包；
+- 仓库里的 `version: "0.0.0"` 是**占位值**，`publish-package.mjs` 会 fail-closed 拦住
+  （只有 `--dry-run --allow-placeholder-version` 才放行预览）。
+
+#### 类型产物只有一份实现（portable dts）
+
+`ports/antd` 与 `ports/mui` 都走 `port-tools/shared/src/portable-dts.ts` 的
+`createPortableDtsPlugin`：不靠 `tsc` 推断组件类型，而是从 codegen 的 `r2v(...)` wrapper
+**直接生成** `declare const X: ToVuactDefineComponentWithOptions<typeof ReactX, …>`
+（等价于给导出补了显式类型标注）。两个后果：
+
+- `TS2883`（「inferred type cannot be named without a reference to …」）不可能再出现 ——
+  它只在推断+声明产出时发生；
+- 生成的 `.d.ts` 里相对说明符会**自动补 `.js`**（`type: module` 下 node16/ESM 解析不做
+  扩展名补全，也不会做目录 index 解析）。`src` 与 `dist` 目录结构镜像，所以重写只是
+  把 `'./components/box'` 变成 `'./components/box.js'`；解析不到源文件时直接抛错。
+
+这道契约由 `node scripts/check-package-types.mjs` 守（`publint` + `attw --pack` 四种
+解析模式 + dist 污染检查），挂在 `pnpm test:ports` 上；**不在发布门禁里**（发布门禁只有
+`pnpm check` + 目标包 `build`）。
+
+#### npm 侧需要人工配置的前置项
+
+`release-ports.yaml` 走 OIDC Trusted Publishing，仓库不需要 `NPM_TOKEN`。但必须在 npm
+为 `@vuact/antd`、`@vuact/mui` **分别**配置：
+
+- Provider: GitHub Actions
+- Organization or user: `yinhangfeng`
+- Repository: `vuact`
+- Workflow filename: `release-ports.yaml`（**不是** `release.yaml`）
+- Environment: `Release`
+
+#### 硬约束：peer 范围必须是真实发布过的 core 版本
+
+port 的 `peerDependencies.vuact` / `vuact-dom` 写 `workspace:^`，发布时由脚本展开成
+`^<core 当前版本>`。因此：
+
+- **发布 port 前，core 的对应版本必须已经发布到 npm**，否则消费者的 peer 解析会指向
+  一个不存在的版本；
+- 这条由 `scripts/check-port-peer-ranges.mjs` 在 `pnpm check` 与 `pnpm test:ports` 里守
+  （把 range 展开后用 `semver.satisfies` 校验本地 core 版本）。
+
+#### 发布门禁：明确不含 L3（Playwright）
+
+**决策（已定）：L3 不进发布门禁。**
+
+发布流水线的门禁只有两步：
+
+1. `pnpm check` = `oxfmt --check` + 根 `typecheck` + `typecheck:ports` +
+   `check-port-peer-ranges` + `test:tools` + `test:ports:l2`；
+2. 目标包 `build`：core 是 `pnpm build`，port 是 `pnpm --filter ./ports/<p> build`。
+
+`release.yaml` 与 `release-ports.yaml` 的 job 里**都没有**、也不应加 Playwright /
+`pnpm test:ports` / `storybook:build` 步骤（`release-ports.yaml` 的 `Check` 步骤上方有
+同样的注释）。
+
+理由：
+
+- L3 依赖 Storybook 静态构建（两 port 合计约 12 分钟、产物 32M + 75M），会把发布链路从
+  分钟级拉到 20 分钟级；
+- L3 对 iframe 加载和多 worker 时序敏感（`sb-show-errordisplay` 偶发，见 L2 fixme 清理
+  记录），失败域大、可重试性差。发布链路要的是「失败域小、可重放」，偶发失败导致的
+  「重试到绿」反而会掩盖真实问题；
+- `pnpm check` 已经覆盖类型、peer 范围、工具单测与 port L2，功能性回归的主力防线在合并前。
+
+L3 由本地 / 合并前的 `pnpm test:ports`（三 port 全量 Playwright）覆盖，**不阻断发版**。
+
+例外条款：若后续出现「发布后才发现的功能性回归」，再讨论把**目标 port 的 L3 子集**
+（该 port 的 `tests/visual` + component-e2e）加回该 port 的发布 job，而不是把全量 L3
+塞进发布链。
+
+> 未决（待拍板，本文档暂不结论）：`latest` 发布是否额外要求
+> `.vuact-port/e2e-known-issues.json` 为空（即真实交互缺陷清零）。当前 alpha/beta/rc
+> 不受此约束。
 
 ---
 
@@ -1064,6 +1231,8 @@ pnpm add antd vuact vuact-dom @vuact/ant-design
 18. **新 port 不生成 playground**，Storybook 是唯一组件可视化验收入口
 19. **首发只做 antd**，跑通后再横向铺
 20. **测试四层**：L1 静态契约、L2 jsdom 行为、L3 Storybook/浏览器视觉、L4 发布完整性
+21. **ref 对象不追求 `Object.freeze` 后仍可写**：`createVueCompatRef` 的 `current` 是实例 own 数据属性（5ns/个；访问器实现 738ns/个），冻结后写 `.value`/`.current` 抛 `TypeError`。要兼容只能把状态搬进闭包/WeakMap 或逐实例 `defineProperty`，等于退回复核前的热路径；而 React 自己的 `{ current }` 冻结后写 `current` 在严格模式下同样抛错，故现状视为 by-design（`packages/vuact/src/ref-object.ts` ≈:131 有注释，`ref-object.test.ts` 有钉住的用例）
+22. **水合 mismatch 诊断默认只在 dev 开启**：生产关掉抓快照/打标记/diff 三件重活；用 `VUACT_HYDRATION_DIAGNOSTICS=1`（或浏览器全局 `__VUACT_HYDRATION_DIAGNOSTICS__`）显式开启，`VUACT_DISABLE_HYDRATION_DIAGNOSTICS=1` 强制关闭且优先级最高。关闭时仍保留 Vue 的 `Hydration completed but contains mismatches.` 泛化告警（`render.ts` ≈:670–684），保证不静默。详见 `docs/hydration-diagnostics.md`
 
 ---
 
