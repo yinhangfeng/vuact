@@ -1,0 +1,108 @@
+# Vue 响应式内部契约
+
+vuact 把 React 组件的渲染函数放进一个自己 `new` 的 `ReactiveEffect` 里执行（`packages/vuact/src/react-to-vue.ts`），用 Vue 的响应式系统驱动 React 重渲染。这条链路依赖 Vue 没有从公共入口导出的三个内部点：
+
+- `ReactiveEffect` 的调度钩子与 `flags` 位
+- `ComponentInternalInstance.effect`（Vue 用它挂组件自己的渲染 effect）
+- `VNode.ref` 的形状（`i` / `r` 字段）
+
+Vue 3.6 重写了 effect 的调度管线，钩子从 `scheduler` 换成了 `notify`。本文记录两个版本的差异、vuact 为什么两个钩子都装、以及升级 Vue 时必须复查什么。
+
+## 调度管线差异
+
+源码位置：`packages/reactivity/src/effect.ts`、`src/dep.ts`（3.5 与 3.6 同名但实现不同）。
+
+### 3.5.x
+
+```
+ref.value++
+  → Dep.trigger()
+  → Dep.notify()            对每个 sub 调 effect.notify()：只做 batch 标记
+  → endBatch()              批末
+  → effect.trigger()        ← 唯一真正决定「怎么调度」的地方
+       ├─ flags & PAUSED  → pausedQueueEffects.add()，等 resume() 时补发
+       ├─ effect.scheduler → scheduler()
+       └─ 否则              → runIfDirty()
+```
+
+所以 3.5 的钩子是 **`effect.scheduler`**。覆盖 `notify()` 只影响「要不要进批」，进批之后仍然回到 `trigger()` → `scheduler()`。
+
+### 3.6.x
+
+```
+ref.value++
+  → propagate()             沿 dep 链标记 flags（DIRTY / “maybe dirty” …）
+  → notifyBuffer.push(sub)
+  → flush()                 批末
+  → effect.notify()         ← 唯一真正决定「怎么调度」的地方
+       默认实现：if (!(flags & PAUSED) && this.dirty) this.run()
+```
+
+`ReactiveEffect` 类本身不再读 `scheduler`（构造函数只接受 `fn`），只有 `effect()` 工厂会把 `scheduler` 包装成 `notify`：
+
+```js
+if (scheduler) e.notify = () => {
+  if (!(e.flags & (PAUSED | STOP))) scheduler()
+};
+```
+
+所以 3.6 的钩子是 **`effect.notify`**，且覆盖之后必须自己处理 `PAUSED` / `STOP`，因为默认实现里的 `PAUSED` 判断被一起覆盖掉了。
+
+## flags 位对照
+
+3.5.24 的 `EffectFlags` 完整可见（构建产物里保留了全部具名常量）；3.6.0-rc.20 只保留 `ALLOW_RECURSE` / `PAUSED` / `STOP` 三个具名常量（在 `@vue/reactivity` 里 `export EffectFlags`），其余位被内联成数字，下表里标「推断」的来自 3.6 构建产物中的判断语句。
+
+| 位 | 3.5.24 | 3.6.0-rc.20 |
+| --- | --- | --- |
+| `ACTIVE` | 1 | 1（推断） |
+| `RUNNING` | 2 | 4（`get running()` 读 4） |
+| `TRACKING` | 4 | 不再单独占位 |
+| `NOTIFIED` | 8 | 8（flush 时 `flags &= -9`） |
+| `DIRTY` | 16 | 16（`get dirty()` 读 16） |
+| `EVALUATED` | 128 | 32（`get dirty()` 的 maybe-dirty 分支） |
+| `ALLOW_RECURSE` | 32 | 128 |
+| `PAUSED` | 64 | 256 |
+| `STOP` | 无此位（`stop()` 只清 `ACTIVE`） | 1024 |
+
+3.6 里 `PAUSED` 从 64 变成 256，`STOP` 从「不存在」变成独占一位——这正是不能硬编码数字的原因，vuact 不直接依赖 `@vue/reactivity`，所以运行时**按位探测**：
+
+`packages/vuact/src/vue-effect-flags.ts` 在模块加载时 `new ReactiveEffect(noop)`，用 Vue 自己的 `pause()` / `stop()` 反推：
+
+- `pause()` 只做 `flags |= PAUSED` → 扣掉构造初始位得到 `PAUSED`（3.5 = 64、3.6 = 256）
+- `stop()`：3.6 是 `flags = STOP`（独占一位）；3.5 是 `flags &= ~ACTIVE`，扣完为 0（表示该版本没有「停止位」语义）
+
+探测结果只用于 `isSuspendedEffect()`：暂停或已停止的 effect 不再往更新队列里塞任务。
+
+## 一个必须守住的不变量
+
+3.6 的 `notify` 被覆盖后不会自己 `run()`，而 flags 上的「待通知」位只有 `run()` 才会清（`startTracking()` 重置 flags）。如果某次通知最终没有走到 `renderEffect.run()`，后续依赖变化会被 Vue 当成「已通知、待消费」去重掉——React 组件会**静默**停止响应式更新，不报任何错。
+
+vuact 靠两条保证「通知一定会被消费」：
+
+1. `notify → enqueueUpdate → triggerRef(updateRef)`，`updateRef.value` 在 render 里被读取，因此必然触发一次 Vue 组件重渲染，而 render 里会调用 `renderEffect.run()`；
+2. `shouldComponentUpdate` 的跳过判定显式排除了 `renderEffect.dirty`（`function-internal-instance.ts:45`、`class-internal-instance.ts:196`），所以由响应式变化引起的更新不会被 `memo` / `shouldComponentUpdate` 跳过。
+
+`vue-private.test.ts` 里有两个用例分别守这两点：普通组件与 `memo` 组件在 Vue `ref` 连续变化时都要更新。
+
+## 测试与版本支持现状
+
+`packages/vuact/src/__tests__/vue-private.test.ts` 是私有 API 的兼容性测试，覆盖：
+
+- `VNode.ref` 带有 `i` / `r` 字段
+- `ReactiveEffect.notify` 是 3.6 的调度钩子（覆盖后能收到触发）
+- `PAUSED` / `STOP` 位由 `pause()` / `stop()` 探测得出，且两个版本分支都能通过
+- 暂停的 effect 不调度、`resume()` 后恢复；停止的 effect 不再调度
+- React 组件（含 `memo`）在 Vue `ref` 变化后更新 DOM
+
+已实测版本：**3.6.0-rc.20**（仓库唯一安装版本）。`EffectFlags` 探测公式另外在 **3.5.24** 手工验证过（`PAUSED = 64`、`STOP = 0`）。
+
+已知缺口：`peerDependencies` 声明 `vue: ^3.5.0`，但 CI 只跑 3.6，3.5 的调度路径没有自动化覆盖。补法是在 CI 里加一条 `pnpm --filter vuact add -D vue@3.5.x` 后跑 `test:vuact` 的矩阵任务（未实现）。
+
+## 升级 Vue 时的检查清单
+
+1. 跑 `pnpm test:vuact`，重点看 `vue-private.test.ts`——调度钩子断开时这里会失败，不会静默。
+2. `new ReactiveEffect(fn)` 是否仍可直接构造；`notify` / `pause` / `resume` / `stop` 是否仍在原型上。
+3. `pause()` / `stop()` 是否仍可被探测（`VUE_EFFECT_FLAG_PAUSED !== 0`）。
+4. `ComponentInternalInstance.effect` 是否仍由 Vue 在 setup 之后赋值（`vue-private.test.ts` 的 `Object.defineProperty` 用例依赖它是 setter 写入）。
+5. `VNode.ref` 的 `i` / `r` 字段是否还在。
+6. 若 Vue 再次更换调度入口：`notify` 覆盖会失效但不会报错，必须靠第 1 条的响应式更新用例发现——这也是这条用例存在的唯一理由。
