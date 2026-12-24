@@ -812,7 +812,7 @@ pnpm port:test check --port ports/<lib>
 | 子组件完整性 | 命名空间挂载是否齐全 |
 | Spec 覆盖度 | 每个组件所有 props 要么被声明（slot/event/model），要么被识别为普通透传 prop |
 | 命令式 API | 静态方法都被 re-export |
-| 已知未支持清单 | unsupported 项必须有类型、原因、版本与 README 说明 |
+| 已知未支持清单 | unsupported 项必须有类型、原因、版本与 README 说明（逐条写出入口或通配符覆盖；入口随上游版本变化时，允许 README 说明「deep import 不支持」并指向 `.vuact-port/meta.json`） |
 | 已知差异清单 | known-diff 项必须有类型、影响、原因、版本与 README 说明 |
 
 输出 `.vuact-port/coverage-report.md`，供 review 与 CI 阶段查看 diff。
@@ -830,7 +830,7 @@ pnpm port:test check --port ports/<lib>
 
 - `unsupported-temporary` 必须关联 issue、TODO 或 roadmap 项
 - `unsupported-by-design` 必须写明设计原因
-- 任意 unsupported 项都必须同步到 README 的兼容性边界章节
+- 任意 unsupported 项都必须同步到 README 的兼容性边界章节（逐条入口、或用 package exports 通配符覆盖整族；入口随上游版本变化时，README 说明「deep import 不支持」并指向 `.vuact-port/meta.json` 即可，具体清单以该 codegen 产物为准）
 - 官方公开导出缺失且没有 unsupported 说明时，L4 必须失败
 - `unsupported-temporary` 出现在 GA 发布时，L4 必须失败
 

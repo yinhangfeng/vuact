@@ -44,7 +44,7 @@ import { Button, Stack } from '@vuact/mui';
 
 ## 当前限制
 
-- **不支持 deep import**：只暴露主入口 `.` 与 `./package.json`，`@vuact/mui/Button`、`@vuact/mui/styles` 等非主入口路径全部是 `unsupported-temporary`，需要后续逐入口完成 r2v 分析后再开放。
+- **不支持 deep import**：只暴露主入口 `.` 与 `./package.json`，`@vuact/mui/Button`、`@vuact/mui/styles` 等非主入口路径全部是 `unsupported-temporary`，需要后续逐入口完成 r2v 分析后再开放。完整的未支持入口以仓库内 `.vuact-port/meta.json` 为准（由 codegen 生成，随上游版本更新）。
 - **样式工具暂需绕行**：`css`、`keyframes`、`styled` 不能从 `@vuact/mui` 根入口导入（根入口直连时会在运行时缺失），请继续从 MUI 的样式入口取。
 - **受控关闭语义待 review**：`Dialog`、`Drawer`、`Menu`、`Modal`、`Popover`、`Snackbar`、`SpeedDial`、`Tooltip` 用 `onClose` 表达关闭意图，不是标准 `open` / `onOpenChange` 受控回调；`Autocomplete` 的 `onChange` 是多参数签名（event、value、reason、details），语义是否符合 Vue 使用习惯尚未定论。
 - **不在范围内**：`@mui/icons-material`、`@mui/lab`、MUI X 以及其他 MUI 家族包都不提供。

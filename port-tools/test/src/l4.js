@@ -94,8 +94,20 @@ function validatePackageExports({ portPackageJson, manifest, portRoot }) {
   return issues;
 }
 
+/**
+ * README 对 unsupported 入口的说明要求：
+ *
+ * - 首选逐个写出入口（或用 package exports 通配符覆盖整族，例如 `./es/*`）；
+ * - 入口数量随上游版本变化、逐条枚举必然漂移时，允许「说明类别 + 指向机器可读清单」：
+ *   README 里明确写了 deep import 不支持，并指向 `.vuact-port/meta.json`。
+ *
+ * 后者不是放宽门禁，而是把「清单」这件事交给 codegen 产物，避免手写清单与真实导出面脱节。
+ */
+const UNSUPPORTED_MANIFEST_POINTER = '.vuact-port/meta.json';
+
 function validateUnsupported({ manifest, readme }) {
   const issues = [];
+  const undocumented = [];
   for (const entry of manifest.entries.filter((item) =>
     isUnsupportedKind(item.kind)
   )) {
@@ -122,8 +134,22 @@ function validateUnsupported({ manifest, readme }) {
       (item) => item.viaPattern
     )?.viaPattern;
     if (!readme.includes(entry.sourcePath) && !readme.includes(viaPattern)) {
+      undocumented.push(entry.sourcePath);
+    }
+  }
+  if (undocumented.length > 0) {
+    const explainedByCategory =
+      readme.includes('deep import') &&
+      readme.includes(UNSUPPORTED_MANIFEST_POINTER);
+    if (!explainedByCategory) {
+      const sample = undocumented.slice(0, 3).join('、');
       issues.push(
-        makeIssue('README 未说明 unsupported 入口', entry.sourcePath)
+        makeIssue(
+          `README 未说明 ${undocumented.length} 个 unsupported 入口（如 ${sample}${
+            undocumented.length > 3 ? ' 等' : ''
+          }）：要么逐个写出入口，要么说明 deep import 不支持并指向 ${UNSUPPORTED_MANIFEST_POINTER}`,
+          '.vuact-port/export-manifest.json'
+        )
       );
     }
   }

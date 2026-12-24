@@ -420,3 +420,147 @@ test('L4 允许 README 使用通配 unsupported 说明覆盖展开入口', async
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('L4 允许 README 以「deep import 不支持 + 指向 meta.json」代替逐条枚举 unsupported', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-l4-category-unsupported-'));
+  try {
+    await writeL4PortFixture({
+      root,
+      packageExports: {
+        '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+      },
+      manifestEntries: [
+        {
+          sourcePath: '.',
+          targetPath: '.',
+          kind: 'mixed',
+          exports: [],
+        },
+        {
+          sourcePath: './icons/close',
+          targetPath: './icons/close',
+          kind: 'unsupported-temporary',
+          reason: 'deep import 暂不支持',
+          source: [{ kind: 'package-exports', viaPattern: './icons/*' }],
+          unsupported: {
+            kind: 'temporary',
+            reason: 'deep import 暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(deep-import)',
+          },
+        },
+        {
+          sourcePath: './style.css',
+          targetPath: './style.css',
+          kind: 'asset',
+          reason: '样式入口',
+        },
+        {
+          sourcePath: './sub',
+          targetPath: './sub',
+          kind: 'unsupported-temporary',
+          reason: 'deep import 暂不支持',
+          unsupported: {
+            kind: 'temporary',
+            reason: 'deep import 暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(deep-import)',
+          },
+        },
+        {
+          sourcePath: './unsupported',
+          targetPath: './unsupported',
+          kind: 'unsupported-temporary',
+          reason: 'deep import 暂不支持',
+          unsupported: {
+            kind: 'temporary',
+            reason: 'deep import 暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(deep-import)',
+          },
+        },
+      ],
+      // 不逐个写入口，只说明类别 + 指向机器可读清单
+      readme:
+        '# test\n\n不支持 deep import，完整清单见 `.vuact-port/meta.json`。\n',
+    });
+
+    await expect(
+      runL4({ portRoot: root, mode: 'beta' })
+    ).resolves.toMatchObject({
+      passed: true,
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('L4 既没逐条枚举也没指向 meta.json 时仍然失败', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vuact-l4-category-missing-'));
+  try {
+    await writeL4PortFixture({
+      root,
+      packageExports: {
+        '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+      },
+      manifestEntries: [
+        {
+          sourcePath: '.',
+          targetPath: '.',
+          kind: 'mixed',
+          exports: [],
+        },
+        {
+          sourcePath: './icons/close',
+          targetPath: './icons/close',
+          kind: 'unsupported-temporary',
+          reason: 'deep import 暂不支持',
+          source: [{ kind: 'package-exports', viaPattern: './icons/*' }],
+          unsupported: {
+            kind: 'temporary',
+            reason: 'deep import 暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(deep-import)',
+          },
+        },
+        {
+          sourcePath: './style.css',
+          targetPath: './style.css',
+          kind: 'asset',
+          reason: '样式入口',
+        },
+        {
+          sourcePath: './sub',
+          targetPath: './sub',
+          kind: 'unsupported-temporary',
+          reason: 'deep import 暂不支持',
+          unsupported: {
+            kind: 'temporary',
+            reason: 'deep import 暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(deep-import)',
+          },
+        },
+        {
+          sourcePath: './unsupported',
+          targetPath: './unsupported',
+          kind: 'unsupported-temporary',
+          reason: 'deep import 暂不支持',
+          unsupported: {
+            kind: 'temporary',
+            reason: 'deep import 暂不支持',
+            since: '0.0.0',
+            issue: 'TODO(deep-import)',
+          },
+        },
+      ],
+      readme: '# test\n\n组件全部支持。\n',
+    });
+
+    await expect(runL4({ portRoot: root, mode: 'beta' })).rejects.toThrow(
+      /unsupported 入口/
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
