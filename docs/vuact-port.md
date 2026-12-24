@@ -1085,6 +1085,33 @@ npm 上 `@vuact/antd` / `@vuact/mui` 已经被占位包占了 **`0.0.0-stage`** 
 - Workflow filename: `release-ports.yaml`（**不是** `release.yaml`）
 - Environment: `Release`
 
+#### `NPM_TOKEN` 必须不存在（出现即为配置漂移）
+
+`Publish` 步只有一条分支判断：
+
+```bash
+if [ -n "${NODE_AUTH_TOKEN:-}" ]; then echo "auth: NPM_TOKEN"; … > ~/.npmrc
+else echo "auth: OIDC trusted publishing"; fi
+```
+
+`NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}` 在**仓库 / `Release` environment / 组织**
+三层都没有同名 secret 时解析为空字符串，于是走 `auth: OIDC trusted publishing`
+（真正的 Trusted Publishing）；只要任一层配了这个 secret，就会打印 `auth: NPM_TOKEN`
+并写 `~/.npmrc` 用 token 认证 —— **此时 OIDC 实际没生效**（provenance 仍能签出来，
+所以从「发布成功」看不出来，只能看这一行日志）。
+
+**因此：若某次发布日志出现 `auth: NPM_TOKEN`，说明有人又加回了 secret，应视为配置漂移**
+（见 `.github/workflows/release-ports.yaml` 头注释的同一约定）。排查顺序：
+
+```bash
+gh secret list --env Release   # environment 级
+gh secret list                 # repo 级
+gh variable list               # 防止被改成 variable（variable 不会被 secrets.* 解析，但要排除）
+```
+
+三处都为空时 `secrets.NPM_TOKEN` 才真的解析不到（2026-12-24 核对：三处均为空）。
+`environment: Release` 没有 required reviewers，所以不存在「卡在等待批准」的中间态。
+
 #### 硬约束：peer 范围必须是真实发布过的 core 版本
 
 port 的 `peerDependencies.vuact` / `vuact-dom` 写 `workspace:^`，发布时由脚本展开成
