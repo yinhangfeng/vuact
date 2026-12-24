@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
-    "check": "oxfmt --check . && pnpm typecheck && pnpm typecheck:ports && node scripts/check-port-peer-ranges.mjs && pnpm test:tools && pnpm test:ports:l2",
-    "check:all": "oxfmt --check . && pnpm typecheck && pnpm test",
+    "check": "oxfmt --check . && node scripts/check-readme.mjs && pnpm typecheck && pnpm typecheck:ports && node scripts/check-port-peer-ranges.mjs && pnpm test:tools && pnpm test:ports:l2",
+    "check:all": "oxfmt --check . && node scripts/check-readme.mjs && pnpm typecheck && pnpm test",
     "clean": "pnpm -r clean",
     "benchmark:compare": "pnpm --filter playground bench:compare",
     "benchmark:jfb": "tsx scripts/js-framework-benchmark/cli.ts",

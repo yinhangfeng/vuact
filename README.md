@@ -16,7 +16,7 @@ Vuact = Vue + React. It is a compatibility layer that simulates the React runtim
 
 ## Features
 - Lightweight: when using React components in Vue projects, you don’t need to install React
-- Compatible with React 18 and all earlier versions (React 19 support is in progress)
+- Compatible with React 16–19, with most React 19 features covered
 - Vue and React components can call each other and nest freely
 - Extends both Vue and React: Vuact is like the union of Vue and React, so you can use Vue reactivity directly inside React components
 - Tested against selected upstream React test cases; compatibility is still being expanded
@@ -188,12 +188,28 @@ package.json
   //...
   "pnpm": {
     "overrides": {
-      "react": "npm:vuact@^0.1.0",
-      "react-dom": "npm:vuact-dom@^0.1.0"
+      "react": "npm:vuact@^0.2.0",
+      "react-dom": "npm:vuact-dom@^0.2.0"
     }
   }
 }
 ```
+`^0.2.0` tracks the current `latest`. To follow the alpha line instead, pin it explicitly: `npm:vuact@^0.3.0-alpha.0` / `npm:vuact-dom@^0.3.0-alpha.0`.
+
+## Ports
+
+Port packages adapt an upstream React UI library into a vuact package, so the whole component set can be imported from Vue without installing the React runtime.
+
+```sh
+pnpm add @vuact/antd@alpha antd
+pnpm add @vuact/mui@alpha @mui/material @emotion/react @emotion/styled
+```
+
+- `@vuact/antd` peers on `antd@^6.7.0`; `@vuact/mui` peers on `@mui/material@^9.6.0`, `@emotion/react@^11.5.0` and `@emotion/styled@^11.3.0`.
+- Both peer on `vuact@^0.3.0-alpha.0`, `vuact-dom@^0.3.0-alpha.0` and `vue@^3.5`.
+- **Alpha channel only.** `alpha` is the only usable dist-tag: you must pin `@alpha` explicitly. `latest` still points at a placeholder mock, and the public API will change between alpha releases.
+
+Docs sites: [Ant Design port](https://yinhangfeng.github.io/vuact/antd/) · [MUI port](https://yinhangfeng.github.io/vuact/mui/)
 
 ## Examples
 https://yinhangfeng.github.io/vuact/examples/
@@ -240,22 +256,58 @@ package.json
   //...
   "pnpm": {
     "overrides": {
-      "@vue/runtime-dom": "npm:@vuact/runtime-dom@3.5.28-vuact.2"
+      "@vue/runtime-dom": "npm:@vuact/runtime-dom@3.5.48-vuact.0"
     }
   }
 }
 ```
+`3.5.48-vuact.0` is the current `latest`, matching Vue 3.5.48. A `beta` line (`3.6.0-rc.20-vuact.0`) is published for the Vue 3.6 RC — only use it together with Vue 3.6 pre-releases.
 
 - In your entry file, run setupRenderer before any other code. It extends rendererOptions internally.
 ```ts
 import 'vuact/setup-renderer';
 ```
 
+## Development
+
+```sh
+pnpm i
+pnpm check
+pnpm test
+```
+
+`pnpm check` is the release gate: oxfmt + root typecheck + port typecheck + peer range assertions + tools unit tests + port L2. `pnpm test` runs the full suite, including Playwright L3, and takes 10+ minutes.
+
+**The release gate is only `pnpm check` plus building the target package — L3 is not part of the release pipeline.**
+
+Single-package commands:
+
+```sh
+pnpm --filter vuact test
+pnpm --filter @vuact/antd test:l2
+```
+
+Layout:
+
+- `packages/` — the runtime (`vuact`, `vuact-dom`)
+- `ports/` — adapter packages (`ports/antd`, `ports/mui`)
+- `port-tools/` — codegen, scaffold and the port test harness
+- `examples/` — runnable examples
+- `docs/` — design notes and upstream test reports
+
 ## Performance
 Overall performance is close to React for most interaction/rendering scenarios. Because Vuact bridges two runtimes, extreme diff/large-table cases may be slightly slower, and there is still room to reduce memory usage. See JS Framework Benchmark:
 
 - Online results (Chrome 146): https://krausest.github.io/js-framework-benchmark/2026/chrome146.html
 <img src="docs/benchmark.png" alt="benchmark" width="300" />
+
+## Documentation
+
+- [docs/vuact-port.md](docs/vuact-port.md) — the port plan end to end: codegen schema and export-surface rules, the four test layers, the packaging contract, and the release pipeline.
+- [React 18 upstream test report](docs/react-18-upstream-test-report.md) — what passes against the React 18 test suite, and which upstream cases are still unexecuted.
+- [React 19 upstream test report](docs/react-19-upstream-test-report.md) — the same for React 19 (tracking upstream v19.3.1).
+- [Hydration diagnostics](docs/hydration-diagnostics.md) — why mismatch reporting is off in production, the four-way switch that turns it on, and what still surfaces when it is off.
+- [docs/benchmark.png](docs/benchmark.png) — the JS Framework Benchmark screenshot used in the Performance section.
 
 ## References
 - Some design ideas come from [Veaury](https://github.com/gloriasoft/veaury)
