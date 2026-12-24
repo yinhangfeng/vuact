@@ -655,15 +655,20 @@ export function _render(
       }
     }
     // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
+    // vue 3.5 没有导出 setIsHydratingEnabled，hydrate 自己管理该状态，降级成 noop
+    const setHydratingEnabled: (enabled: boolean) => void =
+      typeof setIsHydratingEnabled === 'function'
+        ? setIsHydratingEnabled
+        : () => {};
     let hydrationEnabledRestored = false;
     const restoreHydratingEnabled = () => {
       if (!hydrationEnabledRestored) {
         hydrationEnabledRestored = true;
-        setIsHydratingEnabled(false);
+        setHydratingEnabled(false);
       }
     };
     try {
-      setIsHydratingEnabled(true);
+      setHydratingEnabled(true);
       // Vue emits a generic dev warning when hydration patches mismatches.
       // React reports those through the structured diagnostics below, and
       // suppressHydrationWarning intentionally silences them altogether.

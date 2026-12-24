@@ -99,13 +99,15 @@ describe('vue private api', () => {
     source.value++;
     expect(scheduled).toBe(1);
 
-    // 3.6 的 resume() 发现 effect 在暂停期间被标记过，会立刻补一次 notify
+    // 恢复路径两个版本不同：3.6 的 resume() 发现 effect 在暂停期间被标记过会立刻
+    // 补一次 notify；3.5 的 resume() 走 trigger() → scheduler（这里没装 scheduler，
+    // 直接 runIfDirty）。所以只断言「恢复后重新可调度」，不钉 resume 自身的次数。
     effect.resume();
-    expect(scheduled).toBe(2);
-
     effect.run();
+    scheduled = 0;
+
     source.value++;
-    expect(scheduled).toBe(3);
+    expect(scheduled).toBe(1);
   });
 
   it('does not schedule a stopped effect', () => {
