@@ -202,9 +202,14 @@ export function reactToVue<C extends VuactReactComponentType>(
       // 两个钩子都装，各管一个版本：3.6 的 ReactiveEffect 类不再读 scheduler
       // （只有 effect() 工厂读），scheduler 那一行对 3.6 是 no-op，对 3.5 有效。
       // 细节与升级检查清单见 docs/vue-reactivity-internals.md
-      (renderEffect as unknown as { scheduler?: () => void }).scheduler =
-        enqueueUpdate;
-      renderEffect.notify = () => {
+      // `scheduler` / `notify` 都不在 3.5 的 ReactiveEffect 公开类型里（3.5 无 notify），
+      // 按结构赋值，避免「装 3.5 时 typecheck 红」
+      const effectHooks = renderEffect as unknown as {
+        scheduler?: () => void;
+        notify?: () => void;
+      };
+      effectHooks.scheduler = enqueueUpdate;
+      effectHooks.notify = () => {
         // 覆盖 notify 后要自己处理 PAUSED/STOP（3.6 默认实现里有 PAUSED 判断），
         // 否则组件被暂停或已卸载时还会往更新队列里塞任务
         if (!isSuspendedEffect(renderEffect)) {

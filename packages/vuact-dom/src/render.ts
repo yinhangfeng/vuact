@@ -1,7 +1,6 @@
 import {
   render as vRender,
   hydrate as vHydrate,
-  setIsHydratingEnabled,
   createVNode,
   createApp,
   getCurrentInstance,
@@ -23,6 +22,7 @@ import {
   createDOMFragmentInstance,
   getDocumentSingletonElement,
 } from './fragment-instance';
+import { setHydratingEnabled } from './vue-internals';
 import {
   isHydrationDiagnosticsEnabled,
   captureHydrationSnapshot,
@@ -654,12 +654,6 @@ export function _render(
         }
       }
     }
-    // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
-    // vue 3.5 没有导出 setIsHydratingEnabled，hydrate 自己管理该状态，降级成 noop
-    const setHydratingEnabled: (enabled: boolean) => void =
-      typeof setIsHydratingEnabled === 'function'
-        ? setIsHydratingEnabled
-        : () => {};
     let hydrationEnabledRestored = false;
     const restoreHydratingEnabled = () => {
       if (!hydrationEnabledRestored) {

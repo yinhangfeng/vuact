@@ -94,11 +94,38 @@ vuact 靠两条保证「通知一定会被消费」：
 - 暂停的 effect 不调度、`resume()` 后恢复；停止的 effect 不再调度
 - React 组件（含 `memo`）在 Vue `ref` 变化后更新 DOM
 
-已实测版本：**3.6.0-rc.20**（仓库默认依赖线）与 **3.5.13**（peer 声明的下限）。两版在核心四套用例上结果一致：`test:vuact` 380 passed / 3 skipped、`test:tools` 154 passed、`test:react18` 1366 passed（1623 skipped）、`test:react19` 2934 passed（1234 skipped）。`EffectFlags` 探测公式在 3.5.13 上单独验证过（`PAUSED = 64`、`STOP = 0`）。
+### 版本线
 
-两条版本线的覆盖方式：`.github/workflows/ci.yaml` 的 `vue-compat` job 用 `scripts/ci/pin-vue-version.mjs` 改写 `pnpm-workspace.yaml` 的 overrides（3.5 线固定到下限 `3.5.13` + `@vuact/runtime-dom@3.5.13-vuact.2`），然后各跑 `test:vuact` / `test:react18` / `test:react19`。默认 `pnpm check` 只跑 tools 与 port L2，这三套上游用例原本都不在 CI 里。
+`peerDependencies` 声明 `^3.5.13`，覆盖 **3.5（长期支持线）** 与 **3.6（预览线）** 两个大版本。仓库默认依赖线是 **3.5 最新**（当前 `3.5.48`），因为线上跑得最多的是 3.5；3.6 仍处 RC，只在需要时才切过去验证。
 
-「下限」而不是「某个 3.5 小版本」是刻意的：只有 3.5.13 被 CI 覆盖，`peerDependencies` 写 `^3.5.13` 才算有依据。
+| 线 | 版本 | 角色 |
+| --- | --- | --- |
+| `3.5` | `3.5.48` + `@vuact/runtime-dom@3.5.48-vuact.0` | **默认线**，日常开发与本地测试都跑这条 |
+| `3.5.13` | `3.5.13` + `@vuact/runtime-dom@3.5.13-vuact.2` | peer 下限，CI 单独一条 leg——下限不被覆盖，`^3.5.13` 就没有依据 |
+| `3.6` | `3.6.0-rc.20` + `@vuact/runtime-dom@3.6.0-rc.20-vuact.0` | 预览线，跟进 Vue 3.6 |
+| `3.5-latest` | 切换时向 npm 现解析 | 非阻塞 leg + 每周定时，上游新 patch 当天可见 |
+
+切换：
+
+```sh
+pnpm vue:use 3.6          # 切到 3.6 预览线
+pnpm vue:use 3.5          # 切回默认线
+pnpm vue:use 3.5-latest   # 现解析 npm 上最新 3.5.x（会校验 fork 存在）
+pnpm vue:use 3.5.47       # 任意具体版本
+pnpm vue:lines            # 看当前线与可选线
+```
+
+切换只改写 `pnpm-workspace.yaml` 的 overrides，之后 `pnpm install --no-frozen-lockfile`。切回默认线用 `git checkout -- pnpm-workspace.yaml pnpm-lock.yaml`。
+
+**为什么是「装哪一份」而不是「同装多份 + 运行时 alias」**：Vue 家族内部全走裸说明符互相引用（`vue` → `@vue/runtime-dom` → `@vue/runtime-core` → `@vue/reactivity` / `@vue/shared`），并用自己的实例做 identity 判断（`instanceof`、全局 devtools hook、effect 归属）。在同一次安装里塞两份再按 alias 拼一个「混血」依赖图，很容易出现两份 reactivity 同时生效的假绿或假红——测试跑的是哪一份都说不清。所以版本线在安装层切换，一份 lockfile 对应一条线。
+
+**`@vuact/runtime-dom` 必须与 Vue 同版本**：vuact 依赖 fork 额外导出的 `rendererOptions`。`pin-vue-version.mjs` 会去 npm 上解析该版本的 `-vuact.N`，解析不到直接报错，不会悄悄退回官方包。
+
+### 覆盖方式
+
+`.github/workflows/ci.yaml` 的 `vue-compat` job 四条腿：`3.5`（默认）、`3.5.13`（下限）、`3.6`（预览）、`3.5-latest`（现解析，`continue-on-error`），每条腿跑 `test:vuact` + `test:react18` + `test:react19`；每周一还有一次定时任务。默认 `pnpm check` 只跑 tools 与 port L2，这三套上游用例不在 `pnpm check` 里。
+
+已实测结果（`3.5.13` / `3.5.48` / `3.6.0-rc.20` 三条线一致）：`test:vuact` 380 passed / 3 skipped、`test:tools` 154 passed、`test:react18` 1366 passed（1623 skipped）、`test:react19` 2934 passed（1234 skipped）、port L2 全绿。`EffectFlags` 探测公式在 3.5.13 上单独验证过（`PAUSED = 64`、`STOP = 0`）。
 
 ### 3.5 上需要兜底的三处
 
@@ -110,9 +137,23 @@ vuact 靠两条保证「通知一定会被消费」：
 | `packages/vuact/src/style.ts` + `element-to-vnode.ts` | `stringifyStyle` 只 hyphenate，不加前导 `-`，`msTransition` 序列化成 `ms-transition`，与 React 的 `-ms-transition` 不一致 | SSR 分支把 vendor prefix 的 key 直接换成带 `-` 的连字符形式 |
 | `packages/vuact/src/element-to-vnode.ts` | SSR 属性序列化丢 bigint；`dangerouslySetInnerHTML` 的非字符串值（number / boolean / 带 `toString` 的对象）渲染不出来 | SSR 分支显式 `String()` 化 |
 
+### 类型层也要按最低版本写
+
+默认安装换成 3.5 后，`pnpm typecheck` 立刻暴露了「代码其实是照着 3.6 的 d.ts 写的」三处——3.5 的类型里根本没有这些成员，装 3.5 时直接编译不过：
+
+| 位置 | 3.5 类型上缺什么 | 处理 |
+| --- | --- | --- |
+| `packages/vuact-dom/src/vue-internals.ts`（新增） | `vue` 没有 `setIsHydratingEnabled` 导出 | 命名空间取值 + 存在性判断，3.5 降级 noop；`render.ts` 不再具名导入它 |
+| `packages/vuact/src/vue-effect-flags.ts` | `ReactiveEffect.flags` 非公开字段 | 本地结构类型 `EffectWithFlags`，并在探测时校验 `typeof flags === 'number'`，拿不到就抛错而不是静默 |
+| `packages/vuact/src/react-to-vue.ts` | `ReactiveEffect` 没有 `notify` | `scheduler` / `notify` 都按结构类型赋值 |
+
+`vue-private.test.ts` 同样处理：`flags` / `notify` 只在 3.6 的类型上，测试里用一个 `internals()` 结构转换取，保证「装 3.5 时测试文件本身也能 typecheck」。
+
+结论性的规矩：**涉及 Vue 私有 API 的代码不要直接依赖 `vue` 的 d.ts 成员**，否则支持范围实际被绑到了类型最全的那个版本。
+
 ## 升级 Vue 时的检查清单
 
-1. 跑 `pnpm test:vuact` / `pnpm test:react18` / `pnpm test:react19`（本地或看 CI 的 `vue-compat` 两条 leg）。调度钩子断开时 `vue-private.test.ts` 会失败，不会静默；SSR 序列化差异则由 react18/19 的上游用例兜住。
+1. 跑 `pnpm test:vuact` / `pnpm test:react18` / `pnpm test:react19`（本地或看 CI 的 `vue-compat` 四条 leg）。调度钩子断开时 `vue-private.test.ts` 会失败，不会静默；SSR 序列化差异则由 react18/19 的上游用例兜住。
 2. `new ReactiveEffect(fn)` 是否仍可直接构造；`notify` / `pause` / `resume` / `stop` 是否仍在原型上。
 3. `pause()` / `stop()` 是否仍可被探测（`VUE_EFFECT_FLAG_PAUSED !== 0`）。
 4. `ComponentInternalInstance.effect` 是否仍由 Vue 在 setup 之后赋值（`vue-private.test.ts` 的 `Object.defineProperty` 用例依赖它是 setter 写入）。
