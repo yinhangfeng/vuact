@@ -16,7 +16,7 @@ Vuact = Vue + React 是一个在 Vue3 环境下模拟 React 运行时的兼容�
 
 ## 功能特性
 - 轻量级，Vue 项目使用 React 组件时不需要引入 React
-- 兼容 React18 与之前所有版本（React19 支持开发中）
+- 兼容 React 16–19，其中 React 19 为大部分特性覆盖
 - Vue React 组件互相调用，随意嵌套
 - 扩展 Vue React，Vuact 相当于 Vue 和 React 的并集，可在 React 组件中直接使用 Vue 的 reactive 特性
 - 已使用部分 React 上游测试用例验证，兼容范围仍在持续扩展
@@ -183,12 +183,28 @@ package.json
   //...
   "pnpm": {
     "overrides": {
-      "react": "npm:vuact@^0.1.0",
-      "react-dom": "npm:vuact-dom@^0.1.0"
+      "react": "npm:vuact@^0.2.0",
+      "react-dom": "npm:vuact-dom@^0.2.0"
     }
   }
 }
 ```
+`^0.2.0` 对应当前 `latest`。想跟 alpha 线需要显式指定：`npm:vuact@^0.3.0-alpha.0` / `npm:vuact-dom@^0.3.0-alpha.0`。
+
+## Ports（适配包）
+
+Port 包把上游 React UI 库适配成 vuact 包，整个组件集可以直接在 Vue 里使用，不需要引入 React 运行时。
+
+```sh
+pnpm add @vuact/antd@alpha antd
+pnpm add @vuact/mui@alpha @mui/material @emotion/react @emotion/styled
+```
+
+- `@vuact/antd` 的 peer 为 `antd@^6.7.0`；`@vuact/mui` 的 peer 为 `@mui/material@^9.6.0`、`@emotion/react@^11.5.0`、`@emotion/styled@^11.3.0`。
+- 两者的共同 peer 为 `vuact@^0.3.0-alpha.0`、`vuact-dom@^0.3.0-alpha.0`、`vue@^3.5`。
+- **只有 alpha 通道可用。** `alpha` 是唯一可用的 dist-tag，必须显式写 `@alpha`；`latest` 仍指向占位 mock，且公开 API 会在 alpha 版本之间变化。
+
+文档站：[Ant Design 适配包](https://yinhangfeng.github.io/vuact/antd/) · [MUI 适配包](https://yinhangfeng.github.io/vuact/mui/)
 
 ## 例子
 https://yinhangfeng.github.io/vuact/examples/
@@ -236,16 +252,44 @@ package.json
   //...
   "pnpm": {
     "overrides": {
-      "@vue/runtime-dom": "npm:@vuact/runtime-dom@3.5.28-vuact.2"
+      "@vue/runtime-dom": "npm:@vuact/runtime-dom@3.5.48-vuact.0"
     }
   }
 }
 ```
+`3.5.48-vuact.0` 是当前 `latest`，对应 Vue 3.5.48。另有 `beta` 线（`3.6.0-rc.20-vuact.0`）对应 Vue 3.6 RC，仅应与 Vue 3.6 预发布版搭配使用。
 
 - 在入口文件中所有代码执行之前执行 setupRenderer，内部会对 rendererOptions 进行扩展
 ```ts
 import 'vuact/setup-renderer';
 ```
+
+## 开发
+
+```sh
+pnpm i
+pnpm check
+pnpm test
+```
+
+`pnpm check` 是发布门禁：oxfmt + 根 typecheck + port typecheck + peer 范围断言 + tools 单测 + port L2。`pnpm test` 跑全量，含 Playwright L3，耗时十几分钟。
+
+**发布门禁只有 `pnpm check` 加上构建目标包 —— L3 不进发布链路。**
+
+单包命令：
+
+```sh
+pnpm --filter vuact test
+pnpm --filter @vuact/antd test:l2
+```
+
+目录说明：
+
+- `packages/` —— 运行时（`vuact`、`vuact-dom`）
+- `ports/` —— 适配包（`ports/antd`、`ports/mui`）
+- `port-tools/` —— codegen、scaffold 与 port 测试工具
+- `examples/` —— 可运行的例子
+- `docs/` —— 设计文档与上游测试报告
 
 ## 性能
 整体性能在多数交互/渲染场景下接近 React，但由于跨框架适配层的开销，在极端 diff/大表场景略低于 React，内存占用仍有优化空间。可参考 JS Framework Benchmark 的对比结果：
@@ -253,6 +297,14 @@ import 'vuact/setup-renderer';
 - 在线结果（Chrome 146）：https://krausest.github.io/js-framework-benchmark/2026/chrome146.html
 <img src="docs/benchmark.png" alt="benchmark" width="300" />
 
+
+## 文档索引
+
+- [docs/vuact-port.md](docs/vuact-port.md) —— 适配包方案全貌：codegen schema 与导出面规则、四层测试体系、产物与打包契约、发布流水线。
+- [React 18 上游测试兼容性报告](docs/react-18-upstream-test-report.md) —— 对 React 18 测试套件的通过情况，以及尚未执行的上游用例。
+- [React 19 上游测试兼容性报告](docs/react-19-upstream-test-report.md) —— 同上，针对 React 19（跟踪上游 v19.3.1）。
+- [水合 mismatch 诊断](docs/hydration-diagnostics.md) —— 为什么生产默认关闭 mismatch 报告、开启它的四级开关，以及关闭时仍能看到什么。
+- [docs/benchmark.png](docs/benchmark.png) —— 性能章节引用的 JS Framework Benchmark 截图。
 
 ## 参考借鉴
 - 部分设计思路来自 [Veaury](https://github.com/gloriasoft/veaury)
