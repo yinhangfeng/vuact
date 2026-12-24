@@ -12,6 +12,10 @@ name: Release ports
 # 分支 HEAD，事后无法证明「发布的产物对应哪个 commit」。常规发版一律走 tag。
 #
 # 认证走 npm Trusted Publishing（GitHub OIDC），仓库不需要 NPM_TOKEN。
+# 不要给仓库 / Release environment 配 NPM_TOKEN：Publish 步是
+#   if [ -n "${NODE_AUTH_TOKEN:-}" ] → auth: NPM_TOKEN（写 ~/.npmrc，OIDC 失效）
+#   else                            → auth: OIDC trusted publishing
+# 日志里若出现 `auth: NPM_TOKEN`，说明 secret 被人加回来了，属配置漂移，先清掉再发。
 # 需在 npm 为两个包分别配置：
 #   Provider: GitHub Actions
 #   Organization or user: yinhangfeng
@@ -151,6 +155,7 @@ jobs:
           done
 
       # NODE_AUTH_TOKEN 留空即走 OIDC；只有临时排障时才需要在仓库里配置该 secret
+      # 日志打印 `auth: NPM_TOKEN` 即说明 secret 存在、OIDC 未生效 → 配置漂移，见文件头
       - name: Publish
         env:
           PACKAGES: ${{ needs.resolve.outputs.packages }}
