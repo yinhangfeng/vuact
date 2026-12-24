@@ -16,7 +16,7 @@ Vuact = Vue + React. It is a compatibility layer that simulates the React runtim
 
 ## Features
 - Lightweight: when using React components in Vue projects, you don’t need to install React
-- Compatible with React 16–19, with most React 19 features covered
+- Compatible with React 16–19
 - Vue and React components can call each other and nest freely
 - Extends both Vue and React: Vuact is like the union of Vue and React, so you can use Vue reactivity directly inside React components
 - Tested against selected upstream React test cases; compatibility is still being expanded
@@ -194,22 +194,6 @@ package.json
   }
 }
 ```
-`^0.2.0` tracks the current `latest`. To follow the alpha line instead, pin it explicitly: `npm:vuact@^0.3.0-alpha.0` / `npm:vuact-dom@^0.3.0-alpha.0`.
-
-## Ports
-
-Port packages adapt an upstream React UI library into a vuact package, so the whole component set can be imported from Vue without installing the React runtime.
-
-```sh
-pnpm add @vuact/antd@alpha antd
-pnpm add @vuact/mui@alpha @mui/material @emotion/react @emotion/styled
-```
-
-- `@vuact/antd` peers on `antd@^6.7.0`; `@vuact/mui` peers on `@mui/material@^9.6.0`, `@emotion/react@^11.5.0` and `@emotion/styled@^11.3.0`.
-- Both peer on `vuact@^0.3.0-alpha.0`, `vuact-dom@^0.3.0-alpha.0` and `vue@^3.5`.
-- **Alpha channel only.** `alpha` is the only usable dist-tag: you must pin `@alpha` explicitly. `latest` still points at a placeholder mock, and the public API will change between alpha releases.
-
-Docs sites: [Ant Design port](https://yinhangfeng.github.io/vuact/antd/) · [MUI port](https://yinhangfeng.github.io/vuact/mui/)
 
 ## Examples
 https://yinhangfeng.github.io/vuact/examples/
@@ -308,6 +292,21 @@ Overall performance is close to React for most interaction/rendering scenarios. 
 - [React 19 upstream test report](docs/react-19-upstream-test-report.md) — the same for React 19 (tracking upstream v19.3.1).
 - [Hydration diagnostics](docs/hydration-diagnostics.md) — why mismatch reporting is off in production, the four-way switch that turns it on, and what still surfaces when it is off.
 - [docs/benchmark.png](docs/benchmark.png) — the JS Framework Benchmark screenshot used in the Performance section.
+
+## Ports
+
+Port packages adapt an upstream React UI library into a vuact package, so the whole component set can be imported from Vue without installing the React runtime.
+
+```sh
+pnpm add @vuact/antd@alpha antd
+pnpm add @vuact/mui@alpha @mui/material @emotion/react @emotion/styled
+```
+
+- `@vuact/antd` peers on `antd@^6.7.0`; `@vuact/mui` peers on `@mui/material@^9.6.0`, `@emotion/react@^11.5.0` and `@emotion/styled@^11.3.0`.
+- Both peer on `vuact@^0.3.0-alpha.0`, `vuact-dom@^0.3.0-alpha.0` and `vue@^3.5`.
+- **Alpha channel only.** `alpha` is the only usable dist-tag: you must pin `@alpha` explicitly. `latest` still points at a placeholder mock, and the public API will change between alpha releases.
+
+Docs sites: [Ant Design port](https://yinhangfeng.github.io/vuact/antd/) · [MUI port](https://yinhangfeng.github.io/vuact/mui/)
 
 ## References
 - Some design ideas come from [Veaury](https://github.com/gloriasoft/veaury)

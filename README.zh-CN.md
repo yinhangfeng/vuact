@@ -16,7 +16,7 @@ Vuact = Vue + React 是一个在 Vue3 环境下模拟 React 运行时的兼容�
 
 ## 功能特性
 - 轻量级，Vue 项目使用 React 组件时不需要引入 React
-- 兼容 React 16–19，其中 React 19 为大部分特性覆盖
+- 兼容 React 16–19
 - Vue React 组件互相调用，随意嵌套
 - 扩展 Vue React，Vuact 相当于 Vue 和 React 的并集，可在 React 组件中直接使用 Vue 的 reactive 特性
 - 已使用部分 React 上游测试用例验证，兼容范围仍在持续扩展
@@ -189,22 +189,6 @@ package.json
   }
 }
 ```
-`^0.2.0` 对应当前 `latest`。想跟 alpha 线需要显式指定：`npm:vuact@^0.3.0-alpha.0` / `npm:vuact-dom@^0.3.0-alpha.0`。
-
-## Ports（适配包）
-
-Port 包把上游 React UI 库适配成 vuact 包，整个组件集可以直接在 Vue 里使用，不需要引入 React 运行时。
-
-```sh
-pnpm add @vuact/antd@alpha antd
-pnpm add @vuact/mui@alpha @mui/material @emotion/react @emotion/styled
-```
-
-- `@vuact/antd` 的 peer 为 `antd@^6.7.0`；`@vuact/mui` 的 peer 为 `@mui/material@^9.6.0`、`@emotion/react@^11.5.0`、`@emotion/styled@^11.3.0`。
-- 两者的共同 peer 为 `vuact@^0.3.0-alpha.0`、`vuact-dom@^0.3.0-alpha.0`、`vue@^3.5`。
-- **只有 alpha 通道可用。** `alpha` 是唯一可用的 dist-tag，必须显式写 `@alpha`；`latest` 仍指向占位 mock，且公开 API 会在 alpha 版本之间变化。
-
-文档站：[Ant Design 适配包](https://yinhangfeng.github.io/vuact/antd/) · [MUI 适配包](https://yinhangfeng.github.io/vuact/mui/)
 
 ## 例子
 https://yinhangfeng.github.io/vuact/examples/
@@ -305,6 +289,21 @@ pnpm --filter @vuact/antd test:l2
 - [React 19 上游测试兼容性报告](docs/react-19-upstream-test-report.md) —— 同上，针对 React 19（跟踪上游 v19.3.1）。
 - [水合 mismatch 诊断](docs/hydration-diagnostics.md) —— 为什么生产默认关闭 mismatch 报告、开启它的四级开关，以及关闭时仍能看到什么。
 - [docs/benchmark.png](docs/benchmark.png) —— 性能章节引用的 JS Framework Benchmark 截图。
+
+## Ports（适配包）
+
+Port 包把上游 React UI 库适配成 vuact 包，整个组件集可以直接在 Vue 里使用，不需要引入 React 运行时。
+
+```sh
+pnpm add @vuact/antd@alpha antd
+pnpm add @vuact/mui@alpha @mui/material @emotion/react @emotion/styled
+```
+
+- `@vuact/antd` 的 peer 为 `antd@^6.7.0`；`@vuact/mui` 的 peer 为 `@mui/material@^9.6.0`、`@emotion/react@^11.5.0`、`@emotion/styled@^11.3.0`。
+- 两者的共同 peer 为 `vuact@^0.3.0-alpha.0`、`vuact-dom@^0.3.0-alpha.0`、`vue@^3.5`。
+- **只有 alpha 通道可用。** `alpha` 是唯一可用的 dist-tag，必须显式写 `@alpha`；`latest` 仍指向占位 mock，且公开 API 会在 alpha 版本之间变化。
+
+文档站：[Ant Design 适配包](https://yinhangfeng.github.io/vuact/antd/) · [MUI 适配包](https://yinhangfeng.github.io/vuact/mui/)
 
 ## 参考借鉴
 - 部分设计思路来自 [Veaury](https://github.com/gloriasoft/veaury)
