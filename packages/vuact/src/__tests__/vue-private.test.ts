@@ -6,10 +6,16 @@ import {
   defineComponent,
   h,
   getCurrentInstance,
+  nextTick,
   render,
   type ComponentInternalInstance,
-  nextTick,
 } from 'vue';
+import { createElement, memo, r2v } from 'vuact';
+import {
+  VUE_EFFECT_FLAG_PAUSED,
+  VUE_EFFECT_FLAG_STOP,
+  isSuspendedEffect,
+} from '../vue-effect-flags';
 
 describe('vue private api', () => {
   it('vnode.ref', () => {
@@ -28,9 +34,9 @@ describe('vue private api', () => {
     };
     const renderEffect = new ReactiveEffect(fn);
     let schedulerCalledCount = 0;
+    // react-to-vue 用的就是这条调度钩子：3.5 是 scheduler，3.6 起是 notify
     renderEffect.notify = () => {
-      // vue 3.6 中 256=PAUSED，1024=STOP
-      if (!(renderEffect.flags & (256 | 1024))) {
+      if (!isSuspendedEffect(renderEffect)) {
         ++schedulerCalledCount;
       }
     };
@@ -39,6 +45,128 @@ describe('vue private api', () => {
     ref1.value++;
     expect(schedulerCalledCount).toBe(1);
     expect(renderEffect.run()).toBe(1);
+  });
+
+  it('derives PAUSED / STOP bits from Vue own pause() and stop()', () => {
+    const effect = new ReactiveEffect(() => {});
+
+    // PAUSED 两个版本都有（3.5 = 64，3.6 = 256）
+    expect(VUE_EFFECT_FLAG_PAUSED).not.toBe(0);
+
+    // 新建的 effect 既没有暂停也没有停止
+    expect(effect.flags & VUE_EFFECT_FLAG_PAUSED).toBe(0);
+    expect(isSuspendedEffect(effect)).toBe(false);
+
+    effect.pause();
+    expect(effect.flags & VUE_EFFECT_FLAG_PAUSED).toBe(VUE_EFFECT_FLAG_PAUSED);
+    expect(isSuspendedEffect(effect)).toBe(true);
+
+    effect.resume();
+    expect(isSuspendedEffect(effect)).toBe(false);
+
+    effect.stop();
+    expect(effect.flags & VUE_EFFECT_FLAG_PAUSED).toBe(0);
+    // 3.6 的 stop() 独占一位；3.5 的 stop() 只清 ACTIVE 位，探测结果为 0
+    if (VUE_EFFECT_FLAG_STOP !== 0) {
+      expect(effect.flags & VUE_EFFECT_FLAG_STOP).toBe(VUE_EFFECT_FLAG_STOP);
+      expect(isSuspendedEffect(effect)).toBe(true);
+    } else {
+      expect(isSuspendedEffect(effect)).toBe(false);
+    }
+  });
+
+  it('does not schedule a paused effect, and resumes scheduling after resume()', () => {
+    const source = ref(0);
+    const effect = new ReactiveEffect(() => {
+      source.value;
+    });
+    let scheduled = 0;
+    // 真实链路里 notify 之后由 Vue 组件的 render 调用 effect.run()，
+    // 3.6 只有在 run 之后才会清掉位标记，否则后续触发会被去重吞掉，
+    // 所以这里让 handler 也 run，保持和 react-to-vue 一致。
+    effect.notify = () => {
+      if (!isSuspendedEffect(effect)) {
+        ++scheduled;
+        effect.run();
+      }
+    };
+    effect.run();
+
+    source.value++;
+    expect(scheduled).toBe(1);
+
+    effect.pause();
+    source.value++;
+    expect(scheduled).toBe(1);
+
+    // 3.6 的 resume() 发现 effect 在暂停期间被标记过，会立刻补一次 notify
+    effect.resume();
+    expect(scheduled).toBe(2);
+
+    effect.run();
+    source.value++;
+    expect(scheduled).toBe(3);
+  });
+
+  it('does not schedule a stopped effect', () => {
+    const source = ref(0);
+    const effect = new ReactiveEffect(() => {
+      source.value;
+    });
+    let scheduled = 0;
+    effect.notify = () => {
+      if (!isSuspendedEffect(effect)) {
+        ++scheduled;
+      }
+    };
+    effect.run();
+
+    effect.stop();
+    source.value++;
+    // 两个版本都不会再调度：3.5 是 stop() 直接断开依赖，3.6 是 STOP 位拦住 notify
+    expect(scheduled).toBe(0);
+    if (VUE_EFFECT_FLAG_STOP !== 0) {
+      expect(isSuspendedEffect(effect)).toBe(true);
+    }
+  });
+
+  it('re-renders a React component when a Vue ref read during render changes', async () => {
+    // 守「notify 这条调度钩子还接通」：Vue 若再改调度入口，React 组件的
+    // 响应式更新会整体失效但不报错，只能靠这类断言发现
+    const count = ref(0);
+    function Counter() {
+      return createElement('span', null, `count:${count.value}`);
+    }
+
+    const container = document.createElement('div');
+    render(h(r2v(Counter) as any), container);
+    expect(container.innerHTML).toBe('<span>count:0</span>');
+
+    count.value = 1;
+    await nextTick();
+    expect(container.innerHTML).toBe('<span>count:1</span>');
+  });
+
+  it('keeps a memo component subscribed to a Vue ref across repeated updates', async () => {
+    // memo 会走 shouldComponentUpdate 的跳过路径。3.6 里 notify 覆盖后只有
+    // effect.run() 才会清位标记，若跳过路径真的绕过了 renderEffect.run()，
+    // 第二次变化就会被去重吞掉——这条用例专门守这个不变量
+    const count = ref(0);
+    const Counter = memo(function Counter() {
+      return createElement('span', null, `count:${count.value}`);
+    });
+
+    const container = document.createElement('div');
+    render(h(r2v(Counter) as any), container);
+    expect(container.innerHTML).toBe('<span>count:0</span>');
+
+    count.value = 1;
+    await nextTick();
+    expect(container.innerHTML).toBe('<span>count:1</span>');
+
+    count.value = 2;
+    await nextTick();
+    expect(container.innerHTML).toBe('<span>count:2</span>');
   });
 
   it('ComponentInternalInstance.effect', async () => {

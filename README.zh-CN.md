@@ -288,6 +288,7 @@ pnpm --filter @vuact/antd test:l2
 - [React 18 上游测试兼容性报告](docs/react-18-upstream-test-report.md) —— 对 React 18 测试套件的通过情况，以及尚未执行的上游用例。
 - [React 19 上游测试兼容性报告](docs/react-19-upstream-test-report.md) —— 同上，针对 React 19（跟踪上游 v19.3.1）。
 - [水合 mismatch 诊断](docs/hydration-diagnostics.md) —— 为什么生产默认关闭 mismatch 报告、开启它的四级开关，以及关闭时仍能看到什么。
+- [Vue 响应式内部契约](docs/vue-reactivity-internals.md) —— vuact 依赖了哪些 Vue 私有 API、3.5 与 3.6 的 effect 调度差异，以及升级 Vue 时的检查清单。
 - [docs/benchmark.png](docs/benchmark.png) —— 性能章节引用的 JS Framework Benchmark 截图。
 
 ## Ports（适配包）

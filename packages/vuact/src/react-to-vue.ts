@@ -37,6 +37,7 @@ import {
 } from './vnode-to-element';
 import type { VueInteropConfig } from './vue-interop';
 import { elementToVNode } from './element-to-vnode';
+import { isSuspendedEffect } from './vue-effect-flags';
 import { createAnchorlessFragment } from './anchorless-fragment';
 import {
   useRenderContext,
@@ -194,13 +195,19 @@ export function reactToVue<C extends VuactReactComponentType>(
       const hasElementProp = '$element' in vInstance.attrs;
 
       const renderEffect = new ReactiveEffect(render);
-      // @private 依赖 vue 3.5+  ReactiveEffect 是内部 api 可能会变?
-      // vue 3.5 通过 scheduler 调度；vue 3.6 改为覆盖 notify 调度
+      // @private ReactiveEffect 是 Vue 内部 api，调度钩子在 3.5 → 3.6 变过一次：
+      //   3.5：trigger() 里调 this.scheduler()
+      //   3.6：propagate → batch → notifyBuffer → notify()，默认实现为
+      //        `if (!(flags & PAUSED) && this.dirty) this.run()`
+      // 两个钩子都装，各管一个版本：3.6 的 ReactiveEffect 类不再读 scheduler
+      // （只有 effect() 工厂读），scheduler 那一行对 3.6 是 no-op，对 3.5 有效。
+      // 细节与升级检查清单见 docs/vue-reactivity-internals.md
       (renderEffect as unknown as { scheduler?: () => void }).scheduler =
         enqueueUpdate;
       renderEffect.notify = () => {
-        // vue 3.6 中 256=PAUSED，1024=STOP，暂停/停止的 effect 不应调度更新
-        if (!(renderEffect.flags & (256 | 1024))) {
+        // 覆盖 notify 后要自己处理 PAUSED/STOP（3.6 默认实现里有 PAUSED 判断），
+        // 否则组件被暂停或已卸载时还会往更新队列里塞任务
+        if (!isSuspendedEffect(renderEffect)) {
           enqueueUpdate();
         }
       };

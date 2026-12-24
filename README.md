@@ -291,6 +291,7 @@ Overall performance is close to React for most interaction/rendering scenarios. 
 - [React 18 upstream test report](docs/react-18-upstream-test-report.md) — what passes against the React 18 test suite, and which upstream cases are still unexecuted.
 - [React 19 upstream test report](docs/react-19-upstream-test-report.md) — the same for React 19 (tracking upstream v19.3.1).
 - [Hydration diagnostics](docs/hydration-diagnostics.md) — why mismatch reporting is off in production, the four-way switch that turns it on, and what still surfaces when it is off.
+- [Vue reactivity internals](docs/vue-reactivity-internals.md) — the Vue private APIs vuact depends on, how 3.5 and 3.6 differ in effect scheduling, and the checklist for upgrading Vue.
 - [docs/benchmark.png](docs/benchmark.png) — the JS Framework Benchmark screenshot used in the Performance section.
 
 ## Ports
