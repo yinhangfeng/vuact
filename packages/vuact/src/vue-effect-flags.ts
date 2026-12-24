@@ -18,8 +18,20 @@ import { ReactiveEffect } from 'vue';
  * 反推：这两个方法翻的就是运行时必须判断的那一位。详见
  * docs/vue-reactivity-internals.md
  */
+/**
+ * `flags` 在 3.6 的 `ReactiveEffect` 类型上是公开字段，3.5 的公开类型里没有——
+ * 而 vuact 要同时支持两者，所以不依赖 Vue 的 d.ts，按结构取值。
+ */
+type EffectWithFlags = ReactiveEffect & { flags?: number };
+
 function probeEffectFlags(): { paused: number; stop: number } {
-  const probe = new ReactiveEffect(() => {});
+  const probe = new ReactiveEffect(() => {}) as EffectWithFlags;
+  if (typeof probe.flags !== 'number') {
+    throw new Error(
+      '[vuact] 无法从 ReactiveEffect.flags 探测位定义，Vue 的内部实现变了，' +
+        '见 docs/vue-reactivity-internals.md 的升级检查清单'
+    );
+  }
   const before = probe.flags;
   probe.pause();
   // pause() 只做 flags |= PAUSED，扣掉构造时的初始位就是 PAUSED 本身
@@ -46,5 +58,6 @@ export const VUE_EFFECT_FLAG_STOP = stop;
  * 暂停由 Vue 内部处理，这里判断同样成立。
  */
 export function isSuspendedEffect(effect: ReactiveEffect): boolean {
-  return (effect.flags & (VUE_EFFECT_FLAG_PAUSED | VUE_EFFECT_FLAG_STOP)) !== 0;
+  const flags = (effect as EffectWithFlags).flags ?? 0;
+  return (flags & (VUE_EFFECT_FLAG_PAUSED | VUE_EFFECT_FLAG_STOP)) !== 0;
 }

@@ -89,7 +89,7 @@ npx skills add yinhangfeng/vuact
 pnpm add vuact vuact-dom
 ```
 `vuact` 和 `vuact-dom` 分别对应 `react` 和 `react-dom`
-需要将 vue 版本升级到 3.5 以上
+需要 vue 3.5.13 以上。3.5 线（默认、长期支持）与 3.6 线都在支持范围内。
 
 ### 配置
 
@@ -257,6 +257,8 @@ pnpm test
 ```
 
 `pnpm check` 是发布门禁：oxfmt + 根 typecheck + port typecheck + peer 范围断言 + tools 单测 + port L2。`pnpm test` 跑全量，含 Playwright L3，耗时十几分钟。
+
+Vue 版本线：仓库默认装 3.5 最新版；`pnpm vue:use 3.6` 把当前安装切到 3.6 预览线，`pnpm vue:lines` 列出可选版本线。为什么在安装层切换而不是同装两份做 alias，见 [docs/vue-reactivity-internals.md](docs/vue-reactivity-internals.md)。
 
 **发布门禁只有 `pnpm check` 加上构建目标包 —— L3 不进发布链路。**
 

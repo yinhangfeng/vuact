@@ -17,6 +17,17 @@ import {
   isSuspendedEffect,
 } from '../vue-effect-flags';
 
+/**
+ * `flags` / `notify` 只存在于 3.6 的 ReactiveEffect 公开类型里，3.5 的类型上没有——
+ * 但 vuact 支持 3.5.13+，测试要在装 3.5 时也能 typecheck。
+ */
+type EffectInternals = ReactiveEffect & {
+  flags?: number;
+  notify?: () => void;
+};
+const internals = (effect: ReactiveEffect) =>
+  effect as unknown as EffectInternals;
+
 describe('vue private api', () => {
   it('vnode.ref', () => {
     const vnode = createVNode('div', {
@@ -35,7 +46,7 @@ describe('vue private api', () => {
     const renderEffect = new ReactiveEffect(fn);
     let schedulerCalledCount = 0;
     // react-to-vue 用的就是这条调度钩子：3.5 是 scheduler，3.6 起是 notify
-    renderEffect.notify = () => {
+    internals(renderEffect).notify = () => {
       if (!isSuspendedEffect(renderEffect)) {
         ++schedulerCalledCount;
       }
@@ -54,21 +65,25 @@ describe('vue private api', () => {
     expect(VUE_EFFECT_FLAG_PAUSED).not.toBe(0);
 
     // 新建的 effect 既没有暂停也没有停止
-    expect(effect.flags & VUE_EFFECT_FLAG_PAUSED).toBe(0);
+    expect(internals(effect).flags! & VUE_EFFECT_FLAG_PAUSED).toBe(0);
     expect(isSuspendedEffect(effect)).toBe(false);
 
     effect.pause();
-    expect(effect.flags & VUE_EFFECT_FLAG_PAUSED).toBe(VUE_EFFECT_FLAG_PAUSED);
+    expect(internals(effect).flags! & VUE_EFFECT_FLAG_PAUSED).toBe(
+      VUE_EFFECT_FLAG_PAUSED
+    );
     expect(isSuspendedEffect(effect)).toBe(true);
 
     effect.resume();
     expect(isSuspendedEffect(effect)).toBe(false);
 
     effect.stop();
-    expect(effect.flags & VUE_EFFECT_FLAG_PAUSED).toBe(0);
+    expect(internals(effect).flags! & VUE_EFFECT_FLAG_PAUSED).toBe(0);
     // 3.6 的 stop() 独占一位；3.5 的 stop() 只清 ACTIVE 位，探测结果为 0
     if (VUE_EFFECT_FLAG_STOP !== 0) {
-      expect(effect.flags & VUE_EFFECT_FLAG_STOP).toBe(VUE_EFFECT_FLAG_STOP);
+      expect(internals(effect).flags! & VUE_EFFECT_FLAG_STOP).toBe(
+        VUE_EFFECT_FLAG_STOP
+      );
       expect(isSuspendedEffect(effect)).toBe(true);
     } else {
       expect(isSuspendedEffect(effect)).toBe(false);
@@ -84,7 +99,7 @@ describe('vue private api', () => {
     // 真实链路里 notify 之后由 Vue 组件的 render 调用 effect.run()，
     // 3.6 只有在 run 之后才会清掉位标记，否则后续触发会被去重吞掉，
     // 所以这里让 handler 也 run，保持和 react-to-vue 一致。
-    effect.notify = () => {
+    internals(effect).notify = () => {
       if (!isSuspendedEffect(effect)) {
         ++scheduled;
         effect.run();
@@ -116,7 +131,7 @@ describe('vue private api', () => {
       source.value;
     });
     let scheduled = 0;
-    effect.notify = () => {
+    internals(effect).notify = () => {
       if (!isSuspendedEffect(effect)) {
         ++scheduled;
       }

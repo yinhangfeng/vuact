@@ -1,16 +1,28 @@
 #!/usr/bin/env node
 /**
- * 把 pnpm-workspace.yaml 里的 Vue 家族 overrides 切到指定版本线。
+ * 切换仓库的 Vue 家族版本线。
  *
- * 为什么需要：仓库只保留一套 overrides（默认 Vue 3.6 线），而 vuact 依赖的
- * ReactiveEffect 调度钩子与 flags 位在 3.5 → 3.6 之间变过（详见
- * docs/vue-reactivity-internals.md）。CI 用这个脚本切换后跑同一份 test:vuact，
- * 保证两条路径都有人验。
+ * 为什么是「改写 overrides + 重装」而不是「同装多份、按需 alias」：Vue 内部
+ * 全走裸说明符互相引用（vue → @vue/runtime-dom → @vue/runtime-core →
+ * @vue/reactivity / @vue/shared），并以自己的实例做 identity 判断
+ * （instanceof、全局 devtools hook、effect 归属）。同装多份再按运行时 alias
+ * 拼一个「混血」依赖图，很容易出现两份 reactivity 同时生效的假绿/假红。
+ * 因此版本线只在安装层切换：一份 lockfile 对应一条线，`pnpm vue:use` 改写
+ * overrides，切回来就是把 lockfile 与 overrides 一起恢复。
  *
- * 用法：
- *   node scripts/ci/pin-vue-version.mjs 3.5   # 切到 3.5 线
- *   node scripts/ci/pin-vue-version.mjs 3.6   # 仓库默认，no-op
+ * 用法（等价于 `pnpm vue:use <line>`）：
+ *   node scripts/ci/pin-vue-version.mjs 3.5          # 默认线：3.5 最新（长期支持）
+ *   node scripts/ci/pin-vue-version.mjs 3.5.13       # peer 下限，CI 单独一条 leg
+ *   node scripts/ci/pin-vue-version.mjs 3.6          # 3.6 预览线
+ *   node scripts/ci/pin-vue-version.mjs 3.6.0-rc.20  # 任意具体版本
+ *   node scripts/ci/pin-vue-version.mjs 3.5-latest   # 向 npm 解析最新 3.5.x
+ *   node scripts/ci/pin-vue-version.mjs --list       # 看当前版本与可用版本线
+ *
+ * runtime-dom 必须配同版本的 vuact fork（`@vuact/runtime-dom@<vue>-vuact.N`），
+ * 因为 vuact 需要 fork 额外导出的 rendererOptions；脚本从 npm 上解析该版本
+ * 实际存在的最高 `-vuact.N`，解析不到就报错，而不是悄悄退回官方包。
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,39 +30,164 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WORKSPACE_FILE = join(ROOT, 'pnpm-workspace.yaml');
 
-/** 每条版本线要写入的 overrides：key 必须与 pnpm-workspace.yaml 里完全一致 */
+/** 具名版本线，值是 Vue 的版本号；默认线是 3.5 最新 */
 const LINES = {
-  // 3.5 线走 peer 声明的下限（3.5.13）：下限能被 CI 覆盖，才算真的「支持 3.5」；
-  // runtime-dom 用同版本的 vuact fork
-  3.5: {
-    vue: '3.5.13',
-    '@vue/reactivity': '3.5.13',
-    '@vue/server-renderer': '3.5.13',
-    '@vue/runtime-dom': 'npm:@vuact/runtime-dom@3.5.13-vuact.2',
-    '@vue/runtime-vapor>@vue/runtime-dom:peer': '3.5.13-vuact.2',
-  },
-  // 3.6 线就是仓库里已经写死的那套，不需要改写
-  3.6: null,
+  3.5: '3.5.48',
+  '3.5.13': '3.5.13',
+  3.6: '3.6.0-rc.20',
 };
+const DEFAULT_LINE = '3.5';
 
-const target = process.argv[2];
-if (!target || !(target in LINES)) {
-  console.error(
-    `usage: node scripts/ci/pin-vue-version.mjs <${Object.keys(LINES).join('|')}>`
-  );
-  process.exit(2);
+/** 需要与 Vue 版本同步改写的 overrides 项 */
+const VUE_KEYS = ['vue', '@vue/reactivity', '@vue/server-renderer'];
+const RUNTIME_DOM_KEY = '@vue/runtime-dom';
+const RUNTIME_DOM_PEER_KEY = '@vue/runtime-vapor>@vue/runtime-dom:peer';
+
+function escape(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-const overrides = LINES[target];
-if (!overrides) {
-  console.log(`[pin-vue-version] ${target} 是仓库默认版本线，无需改写`);
+function npmView(args) {
+  try {
+    return execFileSync('npm', ['view', ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+  } catch (error) {
+    throw new Error(
+      `npm view ${args.join(' ')} 失败：${String(error.stderr || error.message).trim()}`
+    );
+  }
+}
+
+function npmVersions(pkg) {
+  return JSON.parse(npmView([pkg, 'versions', '--json']));
+}
+
+/** 语义化排序里够用的比较：3.5.13 < 3.5.48 */
+function compareVersions(a, b) {
+  const pa = a.split(/[.-]/).slice(0, 3).map(Number);
+  const pb = b.split(/[.-]/).slice(0, 3).map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) {
+      return (pa[i] || 0) - (pb[i] || 0);
+    }
+  }
+  return 0;
+}
+
+function latestMatching(predicate, what) {
+  const versions = npmVersions('vue').filter(predicate);
+  if (!versions.length) {
+    throw new Error(`npm 上找不到 ${what} 的 vue 版本`);
+  }
+  return versions.sort(compareVersions).at(-1);
+}
+
+/** 找该 Vue 版本可用的最高 `-vuact.N` fork */
+function resolveRuntimeDomFork(version) {
+  const prefix = `${version}-vuact.`;
+  const candidates = npmVersions('@vuact/runtime-dom').filter((item) =>
+    item.startsWith(prefix)
+  );
+  if (!candidates.length) {
+    throw new Error(
+      `@vuact/runtime-dom 没有 ${version} 对应的 fork。` +
+        '先按 docs/vuact-port.md 的 fork 发布流程补一个，再切这条线'
+    );
+  }
+  const patchOf = (item) => Number(item.slice(prefix.length)) || 0;
+  return candidates.sort((a, b) => patchOf(a) - patchOf(b)).at(-1);
+}
+
+function readOverrides(source) {
+  const result = {};
+  for (const key of [...VUE_KEYS, RUNTIME_DOM_KEY, RUNTIME_DOM_PEER_KEY]) {
+    const match = source.match(
+      new RegExp(`^\\s*'?${escape(key)}'?:\\s*(.+)$`, 'm')
+    );
+    result[key] = match
+      ? match[1].trim().replace(/^['"]|['"]$/g, '')
+      : undefined;
+  }
+  return result;
+}
+
+function describe(version, fork) {
+  // overrides 里存的是 `npm:@vuact/runtime-dom@<fork>`，展示时去掉 npm: 前缀
+  const alias = String(fork).replace(/^npm:@vuact\/runtime-dom@/, '');
+  return `vue ${version} + @vuact/runtime-dom@${alias}`;
+}
+
+function listLines() {
+  const current = readOverrides(readFileSync(WORKSPACE_FILE, 'utf8'));
+  console.log(
+    '当前 overrides：',
+    describe(current.vue, current[RUNTIME_DOM_KEY])
+  );
+  console.log('\n具名版本线：');
+  for (const [name, version] of Object.entries(LINES)) {
+    console.log(
+      `  ${name}${name === DEFAULT_LINE ? '（默认）' : ''} → vue ${version}`
+    );
+  }
+  console.log('\n也可以直接给具体版本号（如 3.6.0-rc.20、3.5.47）；');
+  console.log('`3.5-latest` 会在切换时向 npm 解析最新 3.5.x。');
+}
+
+function resolveTarget(raw) {
+  const arg = raw.trim();
+  if (arg === '3.5-latest' || arg === 'latest-3.5') {
+    return latestMatching((version) => /^3\.5\.\d+$/.test(version), '3.5.x');
+  }
+  if (arg in LINES) {
+    return LINES[arg];
+  }
+  if (/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(arg)) {
+    return arg;
+  }
+  throw new Error(
+    `无法识别的版本线 "${raw}"。可用：${Object.keys(LINES).join(' / ')} / ` +
+      '3.5-latest / 具体版本号'
+  );
+}
+
+const argv = process.argv.slice(2);
+if (!argv.length || argv[0] === '--help' || argv[0] === '-h') {
+  console.error(
+    'usage: node scripts/ci/pin-vue-version.mjs <line|version|3.5-latest|--list>'
+  );
+  process.exit(argv.length ? 0 : 2);
+}
+if (argv[0] === '--list' || argv[0] === '--print') {
+  listLines();
   process.exit(0);
 }
 
-let source = readFileSync(WORKSPACE_FILE, 'utf8');
-const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+let version;
+let fork;
+try {
+  version = resolveTarget(argv[0]);
+  fork = resolveRuntimeDomFork(version);
+} catch (error) {
+  console.error(`[pin-vue-version] ${error.message}`);
+  process.exit(2);
+}
 
-for (const [key, version] of Object.entries(overrides)) {
+const next = {
+  ...Object.fromEntries(VUE_KEYS.map((key) => [key, version])),
+  [RUNTIME_DOM_KEY]: `npm:@vuact/runtime-dom@${fork}`,
+  [RUNTIME_DOM_PEER_KEY]: fork,
+};
+
+let source = readFileSync(WORKSPACE_FILE, 'utf8');
+const current = readOverrides(source);
+if (Object.entries(next).every(([key, value]) => current[key] === value)) {
+  console.log(`[pin-vue-version] 已经是 ${describe(version, fork)}，无需改写`);
+  process.exit(0);
+}
+
+for (const [key, value] of Object.entries(next)) {
   const pattern = new RegExp(`^(\\s*'?${escape(key)}'?:\\s*).*$`, 'm');
   if (!pattern.test(source)) {
     console.error(
@@ -59,13 +196,16 @@ for (const [key, version] of Object.entries(overrides)) {
     );
     process.exit(1);
   }
-  source = source.replace(pattern, `$1${version}`);
+  source = source.replace(pattern, `$1${value}`);
 }
 
 writeFileSync(WORKSPACE_FILE, source);
-console.log(
-  `[pin-vue-version] 已切到 Vue ${target} 线：`,
-  Object.entries(overrides)
-    .map(([key, version]) => `${key}=${version}`)
-    .join(', ')
-);
+console.log(`[pin-vue-version] 已切到 ${describe(version, fork)}`);
+if (argv.includes('--install')) {
+  execFileSync('pnpm', ['install', '--no-frozen-lockfile'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
+} else {
+  console.log('[pin-vue-version] 记得跑 pnpm install --no-frozen-lockfile');
+}

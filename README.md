@@ -90,7 +90,7 @@ pnpm add vuact vuact-dom
 ```
 `vuact` and `vuact-dom` correspond to `react` and `react-dom`.
 
-You need to upgrade Vue to 3.5 or later.
+You need Vue 3.5.13 or later. Both the 3.5 line (the default, long-term support) and the 3.6 line are supported.
 
 ### Configuration
 
@@ -261,6 +261,8 @@ pnpm test
 ```
 
 `pnpm check` is the release gate: oxfmt + root typecheck + port typecheck + peer range assertions + tools unit tests + port L2. `pnpm test` runs the full suite, including Playwright L3, and takes 10+ minutes.
+
+Vue version lines: the repo installs Vue 3.5 (latest) by default; `pnpm vue:use 3.6` switches an install to the 3.6 preview line and `pnpm vue:lines` lists the available lines. See [docs/vue-reactivity-internals.md](docs/vue-reactivity-internals.md) for why switching happens at install time instead of aliasing two copies.
 
 **The release gate is only `pnpm check` plus building the target package — L3 is not part of the release pipeline.**
 

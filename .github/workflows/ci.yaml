@@ -9,6 +9,10 @@ on:
       - main
       - next
   pull_request:
+  # 每周一解析一次「3.5 最新」：3.5 是长期支持线，新的 patch 出来后
+  # 必须在它上面也绿，而不是等有人来报 bug
+  schedule:
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -44,10 +48,14 @@ jobs:
       - name: Lint / typecheck / unit
         run: pnpm check
 
-  # 核心单测（test:vuact）不在 `pnpm check` 里，而它依赖 Vue 的内部调度契约：
-  # 3.5 走 trigger() → scheduler，3.6 换成 propagate → notify，flags 位也重排过
-  # （PAUSED 64 → 256，3.6 新增 STOP 1024）。只跑一条版本线等于让另一条长期无人验证，
-  # 所以这里按版本线各跑一遍同一份 test:vuact。
+  # 核心单测（test:vuact）与上游套件不在 `pnpm check` 里，而它们依赖 Vue 的内部
+  # 调度契约：3.5 走 trigger() → scheduler，3.6 换成 propagate → notify，flags 位
+  # 也重排过（PAUSED 64 → 256，3.6 新增 STOP 1024）。三条腿：
+  #   3.5      —— 默认线，长期支持（仓库 overrides 也指向它）
+  #   3.5.13   —— peer 声明的下限，只有下限也被覆盖，^3.5.13 才算有依据
+  #   3.6      —— 预览线，vue 3.6 还是 RC
+  #   3.5-latest —— 向 npm 现解析最新 3.5.x（非阻塞），上游新 patch 打红能在 PR 上直接看到；
+  #                定时任务（每周一）兜住长时间没有 PR 的情况。
   vue-compat:
     name: vue-compat (${{ matrix.vue }})
     runs-on: ubuntu-latest
@@ -55,7 +63,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vue: ['3.5', '3.6']
+        vue: ['3.5', '3.5.13', '3.6', '3.5-latest']
+    # 3.5-latest 向 npm 现解析版本，可能被上游新 patch 打红，不阻塞本 PR
+    continue-on-error: ${{ matrix.vue == '3.5-latest' }}
 
     steps:
       - name: Checkout
