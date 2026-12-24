@@ -20,13 +20,14 @@ const WORKSPACE_FILE = join(ROOT, 'pnpm-workspace.yaml');
 
 /** 每条版本线要写入的 overrides：key 必须与 pnpm-workspace.yaml 里完全一致 */
 const LINES = {
-  // 3.5 线：vue 与官方包用 3.5.24，runtime-dom 用 vuact 的 3.5 fork
+  // 3.5 线走 peer 声明的下限（3.5.13）：下限能被 CI 覆盖，才算真的「支持 3.5」；
+  // runtime-dom 用同版本的 vuact fork
   3.5: {
-    vue: '3.5.24',
-    '@vue/reactivity': '3.5.24',
-    '@vue/server-renderer': '3.5.24',
-    '@vue/runtime-dom': 'npm:@vuact/runtime-dom@3.5.48-vuact.0',
-    '@vue/runtime-vapor>@vue/runtime-dom:peer': '3.5.48-vuact.0',
+    vue: '3.5.13',
+    '@vue/reactivity': '3.5.13',
+    '@vue/server-renderer': '3.5.13',
+    '@vue/runtime-dom': 'npm:@vuact/runtime-dom@3.5.13-vuact.2',
+    '@vue/runtime-vapor>@vue/runtime-dom:peer': '3.5.13-vuact.2',
   },
   // 3.6 线就是仓库里已经写死的那套，不需要改写
   3.6: null,

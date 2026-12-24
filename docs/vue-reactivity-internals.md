@@ -94,17 +94,25 @@ vuact 靠两条保证「通知一定会被消费」：
 - 暂停的 effect 不调度、`resume()` 后恢复；停止的 effect 不再调度
 - React 组件（含 `memo`）在 Vue `ref` 变化后更新 DOM
 
-已实测版本：**3.6.0-rc.20**（仓库默认依赖线）与 **3.5.24**（`pnpm test:vuact` 52 files / 380 passed，两版一致）。`EffectFlags` 探测公式另在 3.5.24 单独验证（`PAUSED = 64`、`STOP = 0`）。
+已实测版本：**3.6.0-rc.20**（仓库默认依赖线）与 **3.5.13**（peer 声明的下限）。两版在核心四套用例上结果一致：`test:vuact` 380 passed / 3 skipped、`test:tools` 154 passed、`test:react18` 1366 passed（1623 skipped）、`test:react19` 2934 passed（1234 skipped）。`EffectFlags` 探测公式在 3.5.13 上单独验证过（`PAUSED = 64`、`STOP = 0`）。
 
-两条版本线的覆盖方式：`.github/workflows/ci.yaml` 的 `vue-compat` job 用 `scripts/ci/pin-vue-version.mjs` 改写 `pnpm-workspace.yaml` 的 overrides 后各跑一遍 `test:vuact`。默认 `pnpm check` 不跑核心单测，所以这个 job 同时补上了「核心单测从未进 CI」的缺口。
+两条版本线的覆盖方式：`.github/workflows/ci.yaml` 的 `vue-compat` job 用 `scripts/ci/pin-vue-version.mjs` 改写 `pnpm-workspace.yaml` 的 overrides（3.5 线固定到下限 `3.5.13` + `@vuact/runtime-dom@3.5.13-vuact.2`），然后各跑 `test:vuact` / `test:react18` / `test:react19`。默认 `pnpm check` 只跑 tools 与 port L2，这三套上游用例原本都不在 CI 里。
 
-### 3.5 上唯一需要兜底的 api
+「下限」而不是「某个 3.5 小版本」是刻意的：只有 3.5.13 被 CI 覆盖，`peerDependencies` 写 `^3.5.13` 才算有依据。
 
-`packages/vuact-dom/src/render.ts` 在水合前调 `setIsHydratingEnabled(true/false)`，这个导出是 **3.6 才有**的：3.6 直接调 `hydrate()` 前必须显式开启 hydration（`createSSRApp` 内部会设置），而 3.5 的 `hydrate()` 自己管理该状态。因此代码里对它做了存在性判断，3.5 上降级为 noop——没有这个兜底，3.5 下所有水合用例都会抛 `TypeError: setIsHydratingEnabled is not a function`（19 个用例，已实测）。
+### 3.5 上需要兜底的三处
+
+3.5 与 3.6 的差异不止调度：把依赖切到 3.5.13 跑上游用例后，暴露了三处「3.6 才修好、3.5 行为不同」的地方，都在 vuact 侧兜住了：
+
+| 位置 | 3.5 的行为 | 兜底 |
+| --- | --- | --- |
+| `packages/vuact-dom/src/render.ts` | 没有 `setIsHydratingEnabled` 导出，直接调用会 `TypeError`，19 个水合用例全挂 | 存在性判断，3.5 降级 noop（3.5 的 `hydrate()` 自己管理该状态） |
+| `packages/vuact/src/style.ts` + `element-to-vnode.ts` | `stringifyStyle` 只 hyphenate，不加前导 `-`，`msTransition` 序列化成 `ms-transition`，与 React 的 `-ms-transition` 不一致 | SSR 分支把 vendor prefix 的 key 直接换成带 `-` 的连字符形式 |
+| `packages/vuact/src/element-to-vnode.ts` | SSR 属性序列化丢 bigint；`dangerouslySetInnerHTML` 的非字符串值（number / boolean / 带 `toString` 的对象）渲染不出来 | SSR 分支显式 `String()` 化 |
 
 ## 升级 Vue 时的检查清单
 
-1. 跑 `pnpm test:vuact`，重点看 `vue-private.test.ts`——调度钩子断开时这里会失败，不会静默。
+1. 跑 `pnpm test:vuact` / `pnpm test:react18` / `pnpm test:react19`（本地或看 CI 的 `vue-compat` 两条 leg）。调度钩子断开时 `vue-private.test.ts` 会失败，不会静默；SSR 序列化差异则由 react18/19 的上游用例兜住。
 2. `new ReactiveEffect(fn)` 是否仍可直接构造；`notify` / `pause` / `resume` / `stop` 是否仍在原型上。
 3. `pause()` / `stop()` 是否仍可被探测（`VUE_EFFECT_FLAG_PAUSED !== 0`）。
 4. `ComponentInternalInstance.effect` 是否仍由 Vue 在 setup 之后赋值（`vue-private.test.ts` 的 `Object.defineProperty` 用例依赖它是 setter 写入）。
