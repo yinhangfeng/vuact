@@ -1,10 +1,13 @@
 import { ref } from 'vue';
+import type { Meta } from '@storybook/vue3-vite';
 import * as portExports from '../../src';
 
-export default {
+const meta: Meta = {
   title: 'Generated/Button',
   component: portExports.Button,
 };
+
+export default meta;
 
 export const Smoke = {
   render: () => ({
@@ -33,7 +36,9 @@ export const ModelModelValue = {
             >
               update modelValue
             </button>
-            <output data-testid="state-model-modelvalue">{value.value}</output>
+            <output data-testid="state-model-modelvalue">
+              {String(value.value) || '∅'}
+            </output>
             <portExports.Button {...(componentProps as any)} />
           </section>
         );

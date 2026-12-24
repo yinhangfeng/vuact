@@ -38,7 +38,7 @@ export const ModelModelValue = {
               update modelValue
             </button>
             <output data-testid="state-model-modelvalue">
-              {value.value?.format('HH:mm')}
+              {String(value.value?.format('HH:mm')) || '∅'}
             </output>
             <portExports.TimePicker {...(componentProps as any)} />
           </section>

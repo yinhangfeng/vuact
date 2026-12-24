@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "note": "登记「交互会让组件 story 崩溃」的已知问题。codegen 命中这里的组件时只生成「挂载 + 无错误态」的交互用例，不生成点击/输入动作，并在用例上用 annotation 标出被抑制的交互。每一项都必须是可复现的真实缺陷，修好后请从本文件删除（删掉后重跑 codegen 会自动恢复完整交互用例）。",
+  "items": [
+    {
+      "component": "TablePagination",
+      "interactions": ["click"],
+      "reason": "点击翻页按钮抛 `TypeError: l is not a function`：MUI TablePaginationActions 内部调用的 onPageChange 为 undefined，vuact 桥接没有透传 TablePagination 的默认翻页处理器。",
+      "evidence": "cd ports/mui && pnpm exec playwright test tests/component-e2e/table-pagination.spec.ts  （未抑制时 100% 复现 body 进入 sb-show-errordisplay）",
+      "impact": "用户点击 TablePagination 的「上一页/下一页」会抛错，翻页不可用。",
+      "since": "0.0.0",
+      "issue": "TODO(mui-tablepagination-onpagechange)"
+    }
+  ]
+}

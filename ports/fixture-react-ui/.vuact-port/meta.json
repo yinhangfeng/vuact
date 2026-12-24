@@ -1,10 +1,10 @@
 {
   "sourcePackage": "@vuact-fixture/react-ui",
-  "generatedAt": "2026-05-23T12:31:54.987Z",
+  "generatedAt": "2026-12-23T16:32:09.801Z",
   "components": [
     {
       "name": "Button",
-      "filePath": "ports/fixture-react-ui/src/components/button.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/fixture-react-ui/src/components/button.ts",
       "configSource": "mixed",
       "inferred": [
         {
@@ -19,12 +19,12 @@
     },
     {
       "name": "DefaultButton",
-      "filePath": "ports/fixture-react-ui/src/components/default-button.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/fixture-react-ui/src/components/default-button.ts",
       "configSource": "none"
     },
     {
       "name": "Upload",
-      "filePath": "ports/fixture-react-ui/src/components/upload.ts",
+      "filePath": "/home/yinhf/work/vuact/ports/fixture-react-ui/src/components/upload.ts",
       "configSource": "manual-review",
       "review": [
         {
@@ -38,7 +38,7 @@
   "reexports": [
     {
       "sourcePath": ".",
-      "filePath": "ports/fixture-react-ui/src/reexports/index.ts"
+      "filePath": "/home/yinhf/work/vuact/ports/fixture-react-ui/src/reexports/index.ts"
     }
   ],
   "needsManualReview": [

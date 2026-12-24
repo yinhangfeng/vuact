@@ -1675,8 +1675,14 @@ test('emitComponentE2eScaffold 默认为每个组件生成 e2e 样板', async ()
     expect(modalSpec).toContain("from '@playwright/test'");
     expect(modalSpec).toContain('page.goto(');
     expect(modalSpec).toContain('iframe.html?id=generated-modal--smoke');
-    // Playwright 没有 test.todo，用 test.fixme 标记待补充。
-    expect(modalSpec).toMatch(/test\.fixme\(/);
+    // 占位策略：不再生成 test.fixme 空壳（会让 skipped 计数虚高且从不运行），
+    // 改为「可执行的最小交互断言 + 显式 backlog」。三件事一起断言：
+    // 1) 文件头声明本文件不生成占位用例；2) 没有任何 fixme/skip 占位；
+    // 3) 确实生成了可自动跑的最小交互用例。
+    expect(modalSpec).toContain('本文件不生成占位用例');
+    expect(modalSpec).not.toMatch(/test\.fixme\(/);
+    expect(modalSpec).toMatch(/最小交互不破坏 story/);
+    expect(modalSpec).toContain('sb-show-errordisplay');
 
     // Storybook 的 title 段不会把 PascalCase 拆成 kebab，e2e 样板必须与
     // generated stories 使用同一套 story id 规则。
@@ -1695,6 +1701,34 @@ test('emitComponentE2eScaffold 默认为每个组件生成 e2e 样板', async ()
     );
     expect(dividerSpec).toContain('iframe.html?id=generated-divider--smoke');
     expect(dividerSpec).toContain('sb-show-errordisplay');
+
+    // 反占位的另一半：确实无法从导出签名推断的组件级交互项，必须落进显式
+    // backlog（json + md），而不是留在 spec 里当 fixme。Modal 有 open model
+    // → 三条可见性相关项；Divider 没有 → 零条。
+    const backlogJson = JSON.parse(
+      await readFile(join(portRoot, '.vuact-port/e2e-backlog.json'), 'utf8')
+    );
+    const modalEntry = backlogJson.components.find(
+      (item) => item.component === 'Modal'
+    );
+    expect(modalEntry.backlog).toHaveLength(3);
+    expect(modalEntry.automated).toEqual([
+      'Modal smoke',
+      'Modal 最小交互不破坏 story',
+    ]);
+    expect(modalEntry.specPath).toBe('tests/component-e2e/modal.spec.ts');
+    const dividerEntry = backlogJson.components.find(
+      (item) => item.component === 'Divider'
+    );
+    expect(dividerEntry.backlog).toEqual([]);
+    expect(backlogJson.componentsWithBacklog).toBe(2); // Modal + AlertTitle
+
+    const backlogMd = await readFile(
+      join(portRoot, '.vuact-port/e2e-backlog.md'),
+      'utf8'
+    );
+    expect(backlogMd).toContain('不再有 `test.fixme` 空占位');
+    expect(backlogMd).toContain('| Modal |');
   } finally {
     await rm(root, { recursive: true, force: true });
   }

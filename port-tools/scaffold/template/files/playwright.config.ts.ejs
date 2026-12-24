@@ -1,4 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
+import {
+  createPreviewBaseURL,
+  createPreviewWebServer,
+} from '../../port-tools/test/src/preview-server.mjs';
+
+// WSLg 注入的 DISPLAY/WAYLAND_DISPLAY 会让 headless Chromium 的 rAF 冻结，
+// Playwright 的可操作性检查会一直卡在 "stable"；headless 测试不需要显示服务。
+delete process.env.DISPLAY;
+delete process.env.WAYLAND_DISPLAY;
+
+// L3 独占端口；同一台机器上跑多个 port 时用 VUACT_L3_PORT 覆盖，避免撞车。
+const PORT = Number(process.env.VUACT_L3_PORT ?? 6006);
 
 export default defineConfig({
   // tests/visual 与 tests/component-e2e 都属于 Playwright L3 范围。
@@ -7,7 +19,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'html',
   use: {
-    baseURL: 'http://127.0.0.1:6006',
+    baseURL: createPreviewBaseURL({ port: PORT }),
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -17,10 +29,8 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: 'pnpm storybook --host 127.0.0.1',
-    url: 'http://127.0.0.1:6006',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  // 跑 `storybook:build` 的静态产物（与发布到 GitHub Pages 的完全一致），
+  // 不再起 dev server；`reuseExistingServer` 固定 false，端口被占用时直接报错，
+  // 而不是静默复用一个可能是别的 port / 上一轮遗留的服务。
+  webServer: createPreviewWebServer({ port: PORT, dir: 'storybook-static' }),
 });

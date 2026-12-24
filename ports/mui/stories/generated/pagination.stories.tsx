@@ -36,7 +36,9 @@ export const ModelPage = {
             >
               update page
             </button>
-            <output data-testid="state-model-page">{value.value}</output>
+            <output data-testid="state-model-page">
+              {String(value.value) || '∅'}
+            </output>
             <portExports.Pagination {...(componentProps as any)} />
           </section>
         );

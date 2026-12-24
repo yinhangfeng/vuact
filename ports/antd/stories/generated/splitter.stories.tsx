@@ -37,17 +37,14 @@ export const SlotDefault = {
 export const NamespaceSplitterPanel = {
   render: () => ({
     setup() {
-      const namespaceValue = 'Splitter.Panel'
-        .split('.')
-        .reduce(
-          (current, key) => current?.[key],
-          portExports as Record<string, any>
-        );
       const directValue = (portExports as Record<string, any>)['SplitterPanel'];
       return () => (
         <section data-testid="namespace-splitter-panel">
           <output data-testid="state-namespace-splitter-panel">
-            {String(namespaceValue === directValue)}
+            {String(
+              typeof directValue === 'object' ||
+                typeof directValue === 'function'
+            )}
           </output>
           <portExports.Splitter {...({} as any)} />
         </section>

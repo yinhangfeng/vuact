@@ -36,7 +36,9 @@ export const ModelModelValue = {
             >
               update modelValue
             </button>
-            <output data-testid="state-model-modelvalue">{value.value}</output>
+            <output data-testid="state-model-modelvalue">
+              {String(value.value) || '∅'}
+            </output>
             <portExports.TreeSelect {...(componentProps as any)} />
           </section>
         );

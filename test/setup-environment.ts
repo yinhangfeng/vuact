@@ -1,4 +1,9 @@
 const NODE_ENV = process.env.NODE_ENV;
+
+// Hydration diagnostics default to `NODE_ENV === 'development'`, so these
+// production-mode suites exercise the *real* production path (diagnostics off).
+// Files that assert on diagnostic output opt in locally with
+// `globalThis.process.env.VUACT_HYDRATION_DIAGNOSTICS = '1'`.
 global.__DEV__ = NODE_ENV === 'development';
 global.__EXTENSION__ = false;
 global.__TEST__ = NODE_ENV === 'test';

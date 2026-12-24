@@ -36,7 +36,9 @@ export const ModelChecked = {
             >
               update checked
             </button>
-            <output data-testid="state-model-checked">{value.value}</output>
+            <output data-testid="state-model-checked">
+              {String(value.value) || '∅'}
+            </output>
             <portExports.Switch {...(componentProps as any)} />
           </section>
         );

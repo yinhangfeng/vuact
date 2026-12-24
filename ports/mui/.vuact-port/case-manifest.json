@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@vuact/mui",
   "sourcePackage": "@mui/material",
-  "generatedAt": "2026-12-23T07:42:28.589Z",
+  "generatedAt": "2026-12-23T16:32:09.559Z",
   "components": [
     {
       "name": "Accordion",

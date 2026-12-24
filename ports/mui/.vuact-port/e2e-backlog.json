@@ -1,0 +1,1016 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "port-tools/codegen",
+  "note": "只登记无法从导出签名自动生成的组件级交互项；smoke 与最小交互由 codegen 直接生成并执行。",
+  "totalComponents": 131,
+  "componentsWithBacklog": 8,
+  "components": [
+    {
+      "component": "Accordion",
+      "specPath": "tests/component-e2e/accordion.spec.ts",
+      "automated": ["Accordion smoke", "Accordion 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "AccordionActions",
+      "specPath": "tests/component-e2e/accordion-actions.spec.ts",
+      "automated": [
+        "AccordionActions smoke",
+        "AccordionActions 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "AccordionDetails",
+      "specPath": "tests/component-e2e/accordion-details.spec.ts",
+      "automated": [
+        "AccordionDetails smoke",
+        "AccordionDetails 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "AccordionSummary",
+      "specPath": "tests/component-e2e/accordion-summary.spec.ts",
+      "automated": [
+        "AccordionSummary smoke",
+        "AccordionSummary 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Alert",
+      "specPath": "tests/component-e2e/alert.spec.ts",
+      "automated": ["Alert smoke", "Alert 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "AlertTitle",
+      "specPath": "tests/component-e2e/alert-title.spec.ts",
+      "automated": ["AlertTitle smoke", "AlertTitle 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "AppBar",
+      "specPath": "tests/component-e2e/app-bar.spec.ts",
+      "automated": ["AppBar smoke", "AppBar 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Autocomplete",
+      "specPath": "tests/component-e2e/autocomplete.spec.ts",
+      "automated": ["Autocomplete smoke", "Autocomplete 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Avatar",
+      "specPath": "tests/component-e2e/avatar.spec.ts",
+      "automated": ["Avatar smoke", "Avatar 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "AvatarGroup",
+      "specPath": "tests/component-e2e/avatar-group.spec.ts",
+      "automated": ["AvatarGroup smoke", "AvatarGroup 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Backdrop",
+      "specPath": "tests/component-e2e/backdrop.spec.ts",
+      "automated": ["Backdrop smoke", "Backdrop 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Badge",
+      "specPath": "tests/component-e2e/badge.spec.ts",
+      "automated": ["Badge smoke", "Badge 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "BottomNavigation",
+      "specPath": "tests/component-e2e/bottom-navigation.spec.ts",
+      "automated": [
+        "BottomNavigation smoke",
+        "BottomNavigation 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "BottomNavigationAction",
+      "specPath": "tests/component-e2e/bottom-navigation-action.spec.ts",
+      "automated": [
+        "BottomNavigationAction smoke",
+        "BottomNavigationAction 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Box",
+      "specPath": "tests/component-e2e/box.spec.ts",
+      "automated": ["Box smoke", "Box 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Breadcrumbs",
+      "specPath": "tests/component-e2e/breadcrumbs.spec.ts",
+      "automated": ["Breadcrumbs smoke", "Breadcrumbs 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Button",
+      "specPath": "tests/component-e2e/button.spec.ts",
+      "automated": ["Button smoke", "Button 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ButtonBase",
+      "specPath": "tests/component-e2e/button-base.spec.ts",
+      "automated": ["ButtonBase smoke", "ButtonBase 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ButtonGroup",
+      "specPath": "tests/component-e2e/button-group.spec.ts",
+      "automated": ["ButtonGroup smoke", "ButtonGroup 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Card",
+      "specPath": "tests/component-e2e/card.spec.ts",
+      "automated": ["Card smoke", "Card 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "CardActionArea",
+      "specPath": "tests/component-e2e/card-action-area.spec.ts",
+      "automated": [
+        "CardActionArea smoke",
+        "CardActionArea 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "CardActions",
+      "specPath": "tests/component-e2e/card-actions.spec.ts",
+      "automated": ["CardActions smoke", "CardActions 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "CardContent",
+      "specPath": "tests/component-e2e/card-content.spec.ts",
+      "automated": ["CardContent smoke", "CardContent 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "CardHeader",
+      "specPath": "tests/component-e2e/card-header.spec.ts",
+      "automated": ["CardHeader smoke", "CardHeader 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "CardMedia",
+      "specPath": "tests/component-e2e/card-media.spec.ts",
+      "automated": ["CardMedia smoke", "CardMedia 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Checkbox",
+      "specPath": "tests/component-e2e/checkbox.spec.ts",
+      "automated": ["Checkbox smoke", "Checkbox 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Chip",
+      "specPath": "tests/component-e2e/chip.spec.ts",
+      "automated": ["Chip smoke", "Chip 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "CircularProgress",
+      "specPath": "tests/component-e2e/circular-progress.spec.ts",
+      "automated": [
+        "CircularProgress smoke",
+        "CircularProgress 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "ClickAwayListener",
+      "specPath": "tests/component-e2e/click-away-listener.spec.ts",
+      "automated": [
+        "ClickAwayListener smoke",
+        "ClickAwayListener 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Collapse",
+      "specPath": "tests/component-e2e/collapse.spec.ts",
+      "automated": ["Collapse smoke", "Collapse 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Container",
+      "specPath": "tests/component-e2e/container.spec.ts",
+      "automated": ["Container smoke", "Container 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "CssBaseline",
+      "specPath": "tests/component-e2e/css-baseline.spec.ts",
+      "automated": ["CssBaseline smoke", "CssBaseline 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Dialog",
+      "specPath": "tests/component-e2e/dialog.spec.ts",
+      "automated": ["Dialog smoke", "Dialog 最小交互不破坏 story"],
+      "backlog": [
+        {
+          "item": "open / visible 切换可见性正确",
+          "reason": "需要组件级「受控可见性 prop + 可见性判定口径」，导出签名里没有"
+        },
+        {
+          "item": "点击 mask 或触发器关闭",
+          "reason": "需要组件级遮罩 / 触发器选择器与关闭语义"
+        },
+        {
+          "item": "键盘交互（Esc / Tab）符合无障碍预期",
+          "reason": "需要组件级焦点管理与键盘契约"
+        }
+      ]
+    },
+    {
+      "component": "DialogActions",
+      "specPath": "tests/component-e2e/dialog-actions.spec.ts",
+      "automated": [
+        "DialogActions smoke",
+        "DialogActions 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "DialogContent",
+      "specPath": "tests/component-e2e/dialog-content.spec.ts",
+      "automated": [
+        "DialogContent smoke",
+        "DialogContent 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "DialogContentText",
+      "specPath": "tests/component-e2e/dialog-content-text.spec.ts",
+      "automated": [
+        "DialogContentText smoke",
+        "DialogContentText 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "DialogTitle",
+      "specPath": "tests/component-e2e/dialog-title.spec.ts",
+      "automated": ["DialogTitle smoke", "DialogTitle 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Divider",
+      "specPath": "tests/component-e2e/divider.spec.ts",
+      "automated": ["Divider smoke", "Divider 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Drawer",
+      "specPath": "tests/component-e2e/drawer.spec.ts",
+      "automated": ["Drawer smoke", "Drawer 最小交互不破坏 story"],
+      "backlog": [
+        {
+          "item": "open / visible 切换可见性正确",
+          "reason": "需要组件级「受控可见性 prop + 可见性判定口径」，导出签名里没有"
+        },
+        {
+          "item": "点击 mask 或触发器关闭",
+          "reason": "需要组件级遮罩 / 触发器选择器与关闭语义"
+        },
+        {
+          "item": "键盘交互（Esc / Tab）符合无障碍预期",
+          "reason": "需要组件级焦点管理与键盘契约"
+        }
+      ]
+    },
+    {
+      "component": "Fab",
+      "specPath": "tests/component-e2e/fab.spec.ts",
+      "automated": ["Fab smoke", "Fab 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Fade",
+      "specPath": "tests/component-e2e/fade.spec.ts",
+      "automated": ["Fade smoke", "Fade 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "FilledInput",
+      "specPath": "tests/component-e2e/filled-input.spec.ts",
+      "automated": ["FilledInput smoke", "FilledInput 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "FormControl",
+      "specPath": "tests/component-e2e/form-control.spec.ts",
+      "automated": ["FormControl smoke", "FormControl 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "FormControlLabel",
+      "specPath": "tests/component-e2e/form-control-label.spec.ts",
+      "automated": [
+        "FormControlLabel smoke",
+        "FormControlLabel 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "FormGroup",
+      "specPath": "tests/component-e2e/form-group.spec.ts",
+      "automated": ["FormGroup smoke", "FormGroup 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "FormHelperText",
+      "specPath": "tests/component-e2e/form-helper-text.spec.ts",
+      "automated": [
+        "FormHelperText smoke",
+        "FormHelperText 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "FormLabel",
+      "specPath": "tests/component-e2e/form-label.spec.ts",
+      "automated": ["FormLabel smoke", "FormLabel 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "GlobalStyles",
+      "specPath": "tests/component-e2e/global-styles.spec.ts",
+      "automated": ["GlobalStyles smoke", "GlobalStyles 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Grid",
+      "specPath": "tests/component-e2e/grid.spec.ts",
+      "automated": ["Grid smoke", "Grid 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Grow",
+      "specPath": "tests/component-e2e/grow.spec.ts",
+      "automated": ["Grow smoke", "Grow 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Icon",
+      "specPath": "tests/component-e2e/icon.spec.ts",
+      "automated": ["Icon smoke", "Icon 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "IconButton",
+      "specPath": "tests/component-e2e/icon-button.spec.ts",
+      "automated": ["IconButton smoke", "IconButton 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ImageList",
+      "specPath": "tests/component-e2e/image-list.spec.ts",
+      "automated": ["ImageList smoke", "ImageList 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ImageListItem",
+      "specPath": "tests/component-e2e/image-list-item.spec.ts",
+      "automated": [
+        "ImageListItem smoke",
+        "ImageListItem 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "ImageListItemBar",
+      "specPath": "tests/component-e2e/image-list-item-bar.spec.ts",
+      "automated": [
+        "ImageListItemBar smoke",
+        "ImageListItemBar 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "InitColorSchemeScript",
+      "specPath": "tests/component-e2e/init-color-scheme-script.spec.ts",
+      "automated": [
+        "InitColorSchemeScript smoke",
+        "InitColorSchemeScript 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Input",
+      "specPath": "tests/component-e2e/input.spec.ts",
+      "automated": ["Input smoke", "Input 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "InputAdornment",
+      "specPath": "tests/component-e2e/input-adornment.spec.ts",
+      "automated": [
+        "InputAdornment smoke",
+        "InputAdornment 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "InputBase",
+      "specPath": "tests/component-e2e/input-base.spec.ts",
+      "automated": ["InputBase smoke", "InputBase 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "InputLabel",
+      "specPath": "tests/component-e2e/input-label.spec.ts",
+      "automated": ["InputLabel smoke", "InputLabel 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "LinearProgress",
+      "specPath": "tests/component-e2e/linear-progress.spec.ts",
+      "automated": [
+        "LinearProgress smoke",
+        "LinearProgress 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Link",
+      "specPath": "tests/component-e2e/link.spec.ts",
+      "automated": ["Link smoke", "Link 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "List",
+      "specPath": "tests/component-e2e/list.spec.ts",
+      "automated": ["List smoke", "List 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ListItem",
+      "specPath": "tests/component-e2e/list-item.spec.ts",
+      "automated": ["ListItem smoke", "ListItem 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ListItemAvatar",
+      "specPath": "tests/component-e2e/list-item-avatar.spec.ts",
+      "automated": [
+        "ListItemAvatar smoke",
+        "ListItemAvatar 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "ListItemButton",
+      "specPath": "tests/component-e2e/list-item-button.spec.ts",
+      "automated": [
+        "ListItemButton smoke",
+        "ListItemButton 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "ListItemIcon",
+      "specPath": "tests/component-e2e/list-item-icon.spec.ts",
+      "automated": ["ListItemIcon smoke", "ListItemIcon 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ListItemSecondaryAction",
+      "specPath": "tests/component-e2e/list-item-secondary-action.spec.ts",
+      "automated": [
+        "ListItemSecondaryAction smoke",
+        "ListItemSecondaryAction 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "ListItemText",
+      "specPath": "tests/component-e2e/list-item-text.spec.ts",
+      "automated": ["ListItemText smoke", "ListItemText 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ListSubheader",
+      "specPath": "tests/component-e2e/list-subheader.spec.ts",
+      "automated": [
+        "ListSubheader smoke",
+        "ListSubheader 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Menu",
+      "specPath": "tests/component-e2e/menu.spec.ts",
+      "automated": ["Menu smoke", "Menu 最小交互不破坏 story"],
+      "backlog": [
+        {
+          "item": "open / visible 切换可见性正确",
+          "reason": "需要组件级「受控可见性 prop + 可见性判定口径」，导出签名里没有"
+        },
+        {
+          "item": "点击 mask 或触发器关闭",
+          "reason": "需要组件级遮罩 / 触发器选择器与关闭语义"
+        },
+        {
+          "item": "键盘交互（Esc / Tab）符合无障碍预期",
+          "reason": "需要组件级焦点管理与键盘契约"
+        }
+      ]
+    },
+    {
+      "component": "MenuItem",
+      "specPath": "tests/component-e2e/menu-item.spec.ts",
+      "automated": ["MenuItem smoke", "MenuItem 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "MenuList",
+      "specPath": "tests/component-e2e/menu-list.spec.ts",
+      "automated": ["MenuList smoke", "MenuList 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "MobileStepper",
+      "specPath": "tests/component-e2e/mobile-stepper.spec.ts",
+      "automated": [
+        "MobileStepper smoke",
+        "MobileStepper 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Modal",
+      "specPath": "tests/component-e2e/modal.spec.ts",
+      "automated": ["Modal smoke", "Modal 最小交互不破坏 story"],
+      "backlog": [
+        {
+          "item": "open / visible 切换可见性正确",
+          "reason": "需要组件级「受控可见性 prop + 可见性判定口径」，导出签名里没有"
+        },
+        {
+          "item": "点击 mask 或触发器关闭",
+          "reason": "需要组件级遮罩 / 触发器选择器与关闭语义"
+        },
+        {
+          "item": "键盘交互（Esc / Tab）符合无障碍预期",
+          "reason": "需要组件级焦点管理与键盘契约"
+        }
+      ]
+    },
+    {
+      "component": "NativeSelect",
+      "specPath": "tests/component-e2e/native-select.spec.ts",
+      "automated": ["NativeSelect smoke", "NativeSelect 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "NoSsr",
+      "specPath": "tests/component-e2e/no-ssr.spec.ts",
+      "automated": ["NoSsr smoke", "NoSsr 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "OutlinedInput",
+      "specPath": "tests/component-e2e/outlined-input.spec.ts",
+      "automated": [
+        "OutlinedInput smoke",
+        "OutlinedInput 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Pagination",
+      "specPath": "tests/component-e2e/pagination.spec.ts",
+      "automated": ["Pagination smoke", "Pagination 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "PaginationItem",
+      "specPath": "tests/component-e2e/pagination-item.spec.ts",
+      "automated": [
+        "PaginationItem smoke",
+        "PaginationItem 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Paper",
+      "specPath": "tests/component-e2e/paper.spec.ts",
+      "automated": ["Paper smoke", "Paper 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Popover",
+      "specPath": "tests/component-e2e/popover.spec.ts",
+      "automated": ["Popover smoke", "Popover 最小交互不破坏 story"],
+      "backlog": [
+        {
+          "item": "open / visible 切换可见性正确",
+          "reason": "需要组件级「受控可见性 prop + 可见性判定口径」，导出签名里没有"
+        },
+        {
+          "item": "点击 mask 或触发器关闭",
+          "reason": "需要组件级遮罩 / 触发器选择器与关闭语义"
+        },
+        {
+          "item": "键盘交互（Esc / Tab）符合无障碍预期",
+          "reason": "需要组件级焦点管理与键盘契约"
+        }
+      ]
+    },
+    {
+      "component": "Popper",
+      "specPath": "tests/component-e2e/popper.spec.ts",
+      "automated": ["Popper smoke", "Popper 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Portal",
+      "specPath": "tests/component-e2e/portal.spec.ts",
+      "automated": ["Portal smoke", "Portal 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Radio",
+      "specPath": "tests/component-e2e/radio.spec.ts",
+      "automated": ["Radio smoke", "Radio 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "RadioGroup",
+      "specPath": "tests/component-e2e/radio-group.spec.ts",
+      "automated": ["RadioGroup smoke", "RadioGroup 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Rating",
+      "specPath": "tests/component-e2e/rating.spec.ts",
+      "automated": ["Rating smoke", "Rating 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ScopedCssBaseline",
+      "specPath": "tests/component-e2e/scoped-css-baseline.spec.ts",
+      "automated": [
+        "ScopedCssBaseline smoke",
+        "ScopedCssBaseline 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Select",
+      "specPath": "tests/component-e2e/select.spec.ts",
+      "automated": ["Select smoke", "Select 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Skeleton",
+      "specPath": "tests/component-e2e/skeleton.spec.ts",
+      "automated": ["Skeleton smoke", "Skeleton 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Slide",
+      "specPath": "tests/component-e2e/slide.spec.ts",
+      "automated": ["Slide smoke", "Slide 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Slider",
+      "specPath": "tests/component-e2e/slider.spec.ts",
+      "automated": ["Slider smoke", "Slider 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Snackbar",
+      "specPath": "tests/component-e2e/snackbar.spec.ts",
+      "automated": ["Snackbar smoke", "Snackbar 最小交互不破坏 story"],
+      "backlog": [
+        {
+          "item": "open / visible 切换可见性正确",
+          "reason": "需要组件级「受控可见性 prop + 可见性判定口径」，导出签名里没有"
+        },
+        {
+          "item": "点击 mask 或触发器关闭",
+          "reason": "需要组件级遮罩 / 触发器选择器与关闭语义"
+        },
+        {
+          "item": "键盘交互（Esc / Tab）符合无障碍预期",
+          "reason": "需要组件级焦点管理与键盘契约"
+        }
+      ]
+    },
+    {
+      "component": "SnackbarContent",
+      "specPath": "tests/component-e2e/snackbar-content.spec.ts",
+      "automated": [
+        "SnackbarContent smoke",
+        "SnackbarContent 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "SpeedDial",
+      "specPath": "tests/component-e2e/speed-dial.spec.ts",
+      "automated": ["SpeedDial smoke", "SpeedDial 最小交互不破坏 story"],
+      "backlog": [
+        {
+          "item": "open / visible 切换可见性正确",
+          "reason": "需要组件级「受控可见性 prop + 可见性判定口径」，导出签名里没有"
+        },
+        {
+          "item": "点击 mask 或触发器关闭",
+          "reason": "需要组件级遮罩 / 触发器选择器与关闭语义"
+        },
+        {
+          "item": "键盘交互（Esc / Tab）符合无障碍预期",
+          "reason": "需要组件级焦点管理与键盘契约"
+        }
+      ]
+    },
+    {
+      "component": "SpeedDialAction",
+      "specPath": "tests/component-e2e/speed-dial-action.spec.ts",
+      "automated": [
+        "SpeedDialAction smoke",
+        "SpeedDialAction 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "SpeedDialIcon",
+      "specPath": "tests/component-e2e/speed-dial-icon.spec.ts",
+      "automated": [
+        "SpeedDialIcon smoke",
+        "SpeedDialIcon 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Stack",
+      "specPath": "tests/component-e2e/stack.spec.ts",
+      "automated": ["Stack smoke", "Stack 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Step",
+      "specPath": "tests/component-e2e/step.spec.ts",
+      "automated": ["Step smoke", "Step 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "StepButton",
+      "specPath": "tests/component-e2e/step-button.spec.ts",
+      "automated": ["StepButton smoke", "StepButton 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "StepConnector",
+      "specPath": "tests/component-e2e/step-connector.spec.ts",
+      "automated": [
+        "StepConnector smoke",
+        "StepConnector 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "StepContent",
+      "specPath": "tests/component-e2e/step-content.spec.ts",
+      "automated": ["StepContent smoke", "StepContent 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "StepIcon",
+      "specPath": "tests/component-e2e/step-icon.spec.ts",
+      "automated": ["StepIcon smoke", "StepIcon 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "StepLabel",
+      "specPath": "tests/component-e2e/step-label.spec.ts",
+      "automated": ["StepLabel smoke", "StepLabel 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Stepper",
+      "specPath": "tests/component-e2e/stepper.spec.ts",
+      "automated": ["Stepper smoke", "Stepper 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "SvgIcon",
+      "specPath": "tests/component-e2e/svg-icon.spec.ts",
+      "automated": ["SvgIcon smoke", "SvgIcon 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "SwipeableDrawer",
+      "specPath": "tests/component-e2e/swipeable-drawer.spec.ts",
+      "automated": [
+        "SwipeableDrawer smoke",
+        "SwipeableDrawer 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Switch",
+      "specPath": "tests/component-e2e/switch.spec.ts",
+      "automated": ["Switch smoke", "Switch 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Tab",
+      "specPath": "tests/component-e2e/tab.spec.ts",
+      "automated": ["Tab smoke", "Tab 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TabScrollButton",
+      "specPath": "tests/component-e2e/tab-scroll-button.spec.ts",
+      "automated": [
+        "TabScrollButton smoke",
+        "TabScrollButton 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Table",
+      "specPath": "tests/component-e2e/table.spec.ts",
+      "automated": ["Table smoke", "Table 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TableBody",
+      "specPath": "tests/component-e2e/table-body.spec.ts",
+      "automated": ["TableBody smoke", "TableBody 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TableCell",
+      "specPath": "tests/component-e2e/table-cell.spec.ts",
+      "automated": ["TableCell smoke", "TableCell 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TableContainer",
+      "specPath": "tests/component-e2e/table-container.spec.ts",
+      "automated": [
+        "TableContainer smoke",
+        "TableContainer 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "TableFooter",
+      "specPath": "tests/component-e2e/table-footer.spec.ts",
+      "automated": ["TableFooter smoke", "TableFooter 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TableHead",
+      "specPath": "tests/component-e2e/table-head.spec.ts",
+      "automated": ["TableHead smoke", "TableHead 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TablePagination",
+      "specPath": "tests/component-e2e/table-pagination.spec.ts",
+      "automated": [
+        "TablePagination smoke",
+        "TablePagination 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "TablePaginationActions",
+      "specPath": "tests/component-e2e/table-pagination-actions.spec.ts",
+      "automated": [
+        "TablePaginationActions smoke",
+        "TablePaginationActions 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "TableRow",
+      "specPath": "tests/component-e2e/table-row.spec.ts",
+      "automated": ["TableRow smoke", "TableRow 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TableSortLabel",
+      "specPath": "tests/component-e2e/table-sort-label.spec.ts",
+      "automated": [
+        "TableSortLabel smoke",
+        "TableSortLabel 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Tabs",
+      "specPath": "tests/component-e2e/tabs.spec.ts",
+      "automated": ["Tabs smoke", "Tabs 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TextField",
+      "specPath": "tests/component-e2e/text-field.spec.ts",
+      "automated": ["TextField smoke", "TextField 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "TextareaAutosize",
+      "specPath": "tests/component-e2e/textarea-autosize.spec.ts",
+      "automated": [
+        "TextareaAutosize smoke",
+        "TextareaAutosize 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "ToggleButton",
+      "specPath": "tests/component-e2e/toggle-button.spec.ts",
+      "automated": ["ToggleButton smoke", "ToggleButton 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "ToggleButtonGroup",
+      "specPath": "tests/component-e2e/toggle-button-group.spec.ts",
+      "automated": [
+        "ToggleButtonGroup smoke",
+        "ToggleButtonGroup 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Toolbar",
+      "specPath": "tests/component-e2e/toolbar.spec.ts",
+      "automated": ["Toolbar smoke", "Toolbar 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Tooltip",
+      "specPath": "tests/component-e2e/tooltip.spec.ts",
+      "automated": ["Tooltip smoke", "Tooltip 最小交互不破坏 story"],
+      "backlog": [
+        {
+          "item": "open / visible 切换可见性正确",
+          "reason": "需要组件级「受控可见性 prop + 可见性判定口径」，导出签名里没有"
+        },
+        {
+          "item": "点击 mask 或触发器关闭",
+          "reason": "需要组件级遮罩 / 触发器选择器与关闭语义"
+        },
+        {
+          "item": "键盘交互（Esc / Tab）符合无障碍预期",
+          "reason": "需要组件级焦点管理与键盘契约"
+        }
+      ]
+    },
+    {
+      "component": "Typography",
+      "specPath": "tests/component-e2e/typography.spec.ts",
+      "automated": ["Typography smoke", "Typography 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "Unstable_TrapFocus",
+      "specPath": "tests/component-e2e/unstable-trap-focus.spec.ts",
+      "automated": [
+        "Unstable_TrapFocus smoke",
+        "Unstable_TrapFocus 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Zoom",
+      "specPath": "tests/component-e2e/zoom.spec.ts",
+      "automated": ["Zoom smoke", "Zoom 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "SliderThumb",
+      "specPath": "tests/component-e2e/slider-thumb.spec.ts",
+      "automated": ["SliderThumb smoke", "SliderThumb 最小交互不破坏 story"],
+      "backlog": []
+    }
+  ]
+}

@@ -37,7 +37,7 @@ export const ModelOpen = {
               update open
             </button>
             <output data-testid="state-model-open">
-              {value.value ? 'after:open' : 'before:open'}
+              {String(value.value ? 'after:open' : 'before:open') || '∅'}
             </output>
             <portExports.Drawer {...(componentProps as any)} />
           </section>

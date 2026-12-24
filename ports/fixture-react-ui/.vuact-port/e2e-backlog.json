@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "port-tools/codegen",
+  "note": "只登记无法从导出签名自动生成的组件级交互项；smoke 与最小交互由 codegen 直接生成并执行。",
+  "totalComponents": 3,
+  "componentsWithBacklog": 0,
+  "components": [
+    {
+      "component": "Button",
+      "specPath": "tests/component-e2e/button.spec.ts",
+      "automated": ["Button smoke", "Button 最小交互不破坏 story"],
+      "backlog": []
+    },
+    {
+      "component": "DefaultButton",
+      "specPath": "tests/component-e2e/default-button.spec.ts",
+      "automated": [
+        "DefaultButton smoke",
+        "DefaultButton 最小交互不破坏 story"
+      ],
+      "backlog": []
+    },
+    {
+      "component": "Upload",
+      "specPath": "tests/component-e2e/upload.spec.ts",
+      "automated": ["Upload smoke", "Upload 最小交互不破坏 story"],
+      "backlog": []
+    }
+  ]
+}

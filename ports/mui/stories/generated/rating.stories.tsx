@@ -36,7 +36,9 @@ export const ModelModelValue = {
             >
               update modelValue
             </button>
-            <output data-testid="state-model-modelvalue">{value.value}</output>
+            <output data-testid="state-model-modelvalue">
+              {String(value.value) || '∅'}
+            </output>
             <portExports.Rating {...(componentProps as any)} />
           </section>
         );

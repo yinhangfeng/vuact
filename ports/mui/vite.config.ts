@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import dts from 'vite-plugin-dts';
+import { createPortableDtsPlugin } from '../../port-tools/shared/src/portable-dts';
 
 const packageRoot = dirname(fileURLToPath(import.meta.url));
 const internalEntryFiles = new Set(['hints.ts', 'imperative.ts']);
@@ -65,6 +65,9 @@ function createExternalMatcher(root: string) {
 }
 
 export default defineConfig({
+  // `public/` 只服务 Storybook（`.storybook/main.ts` 用 staticDirs 直接读盘），
+  // 库构建不应该把示例图片拷进 dist。
+  publicDir: false,
   build: {
     target: 'es2020',
     outDir: 'dist',
@@ -79,14 +82,5 @@ export default defineConfig({
     minify: false,
     emptyOutDir: true,
   },
-  plugins: [
-    dts({
-      entryRoot: 'src',
-      tsconfigPath: join(packageRoot, 'tsconfig.json'),
-      compilerOptions: {
-        noCheck: true,
-        skipLibCheck: true,
-      },
-    }),
-  ],
+  plugins: [createPortableDtsPlugin({ root: packageRoot })],
 });
