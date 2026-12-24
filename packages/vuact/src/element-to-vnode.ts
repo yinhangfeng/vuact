@@ -6,7 +6,7 @@ import {
   Teleport,
   type VNodeProps,
 } from 'vue';
-import { reactStyleToVueStyle } from './style';
+import { reactStyleToVueStyle, reactStyleToVueStyleForSSR } from './style';
 import { reactToVue } from './react-to-vue';
 import { isRawSlots } from './utils/vue';
 import {
@@ -536,13 +536,20 @@ function nativeElementToVNode(
             break;
           case 'style':
             {
-              const style = reactStyleToVueStyle(prop);
+              const style = config?.isSSR
+                ? reactStyleToVueStyleForSSR(prop)
+                : reactStyleToVueStyle(prop);
               if (style != null) vnodeProps.style = style;
             }
             break;
           case 'dangerouslySetInnerHTML':
             if (prop) {
-              vnodeProps.innerHTML = prop.__html;
+              // vue 3.5 的 SSR 只接受字符串 innerHTML（3.6 才 String() 化），
+              // React 的 number / boolean / 带 toString 的对象都要能渲染出来
+              vnodeProps.innerHTML =
+                config?.isSSR && prop.__html != null
+                  ? String(prop.__html)
+                  : prop.__html;
             }
             break;
           default:
@@ -552,7 +559,8 @@ function nativeElementToVNode(
               }
               processEventProp(key, prop, vnodeProps, element.type as string);
             } else {
-              vnodeProps[getAttributeAlias(key)] = prop;
+              vnodeProps[getAttributeAlias(key)] =
+                config?.isSSR && typeof prop === 'bigint' ? String(prop) : prop;
             }
         }
       }
@@ -669,7 +677,11 @@ function nativeElementToVNode(
       if ('defaultValue' in props || 'defaultChecked' in props) {
         vnodeProps = { ...vnodeProps };
         if (props.value == null && props.defaultValue != null) {
-          vnodeProps.value = props.defaultValue;
+          // bigint 在 vue 3.5 的 SSR 属性序列化里会被丢掉，先转字符串
+          vnodeProps.value =
+            typeof props.defaultValue === 'bigint'
+              ? String(props.defaultValue)
+              : props.defaultValue;
         }
         if (props.checked == null && props.defaultChecked != null) {
           vnodeProps.checked = props.defaultChecked;
@@ -872,11 +884,16 @@ function vueComponentElementToVNode(
         vnodeProps.class = prop;
         break;
       case 'style':
-        vnodeProps.style = reactStyleToVueStyle(prop);
+        vnodeProps.style = config?.isSSR
+          ? reactStyleToVueStyleForSSR(prop)
+          : reactStyleToVueStyle(prop);
         break;
       case 'dangerouslySetInnerHTML':
         if (prop) {
-          vnodeProps.innerHTML = prop.__html;
+          vnodeProps.innerHTML =
+            config?.isSSR && prop.__html != null
+              ? String(prop.__html)
+              : prop.__html;
         }
         break;
       default:

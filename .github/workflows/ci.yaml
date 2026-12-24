@@ -77,5 +77,11 @@ jobs:
       - name: Install deps
         run: pnpm install --no-frozen-lockfile
 
-      - name: Core unit tests
-        run: pnpm test:vuact
+      # 三套都跑：3.5 的分歧实际出现在 react18 / react19 的上游用例里
+      # （vendor prefix 序列化、SSR 非字符串 innerHTML / bigint 属性），
+      # 只跑 test:vuact 抓不到
+      - name: Core + upstream suites
+        run: |
+          pnpm test:vuact
+          pnpm test:react18
+          pnpm test:react19
