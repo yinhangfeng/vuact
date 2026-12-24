@@ -1,7 +1,12 @@
 {
   "name": "@vuact/mui",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yinhangfeng/vuact.git",
+    "directory": "ports/mui"
+  },
   "type": "module",
   "sideEffects": false,
   "files": [

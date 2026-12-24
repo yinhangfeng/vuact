@@ -386,6 +386,17 @@ function main() {
   const packed = npmPackDryRun(tempDir);
 
   if (options.dryRun) {
+    console.log('\n===== provenance 相关 manifest 字段 =====');
+    console.log(`name: ${tempManifest.name}@${tempManifest.version}`);
+    console.log(`license: ${tempManifest.license ?? '(缺失)'}`);
+    const repository = tempManifest.repository;
+    const repositoryUrl =
+      typeof repository === 'string' ? repository : repository?.url;
+    console.log(`repository.url: ${repositoryUrl || '(缺失 ⚠)'}`);
+    if (repository && typeof repository === 'object' && repository.directory) {
+      console.log(`repository.directory: ${repository.directory}`);
+    }
+
     console.log('\n===== 展开后的依赖字段 =====');
     for (const field of DEP_FIELDS) {
       const deps = tempManifest[field];

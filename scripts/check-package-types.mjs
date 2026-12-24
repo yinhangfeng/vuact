@@ -43,23 +43,112 @@ const FORBIDDEN_DIST_ENTRIES = [
 
 const ATTW_IGNORED_RULES = ['cjs-resolves-to-esm'];
 
+/**
+ * provenance 校验的硬前提：registry 会拿 OIDC 声明里的仓库 URL 和 manifest 的
+ * `repository.url` 做比对，不一致（或为空）就直接 422 拒绝发布。
+ * 见 https://docs.npmjs.com/generating-provenance-statements
+ */
+const EXPECTED_REPOSITORY_URL = 'https://github.com/yinhangfeng/vuact';
+
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-function discoverPorts() {
-  const portsDir = path.join(REPO_ROOT, 'ports');
-  if (!fs.existsSync(portsDir)) return [];
+/** 把 `git+https://…/vuact.git`、`git@github.com:…`、`git://…` 归一成 https 形式。 */
+function normalizeRepositoryUrl(raw) {
+  if (!raw) return '';
+  let url = String(raw)
+    .trim()
+    .replace(/^git\+/, '')
+    .replace(/^git:\/\//, 'https://')
+    .replace(/\/+$/, '')
+    .replace(/\.git$/, '');
 
-  return fs
-    .readdirSync(portsDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => path.join(portsDir, entry.name))
-    .filter((dir) => fs.existsSync(path.join(dir, 'package.json')))
-    .map((dir) => ({
-      dir,
-      rel: path.relative(REPO_ROOT, dir),
-      manifest: readJson(path.join(dir, 'package.json')),
-    }))
-    .filter((port) => port.manifest.private !== true);
+  const scpLike = /^(?:ssh:\/\/)?git@github\.com[:/](.+)$/.exec(url);
+  if (scpLike) return `https://github.com/${scpLike[1]}`;
+  return url;
+}
+
+/** `packages/*` 与 `ports/*` 下所有非 private 的包（都要能真的发出去）。 */
+function discoverPublishablePackages() {
+  const packages = [];
+  for (const group of ['packages', 'ports']) {
+    const groupDir = path.join(REPO_ROOT, group);
+    if (!fs.existsSync(groupDir)) continue;
+    for (const entry of fs.readdirSync(groupDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const dir = path.join(groupDir, entry.name);
+      const manifestPath = path.join(dir, 'package.json');
+      if (!fs.existsSync(manifestPath)) continue;
+      const manifest = readJson(manifestPath);
+      if (manifest.private === true) continue;
+      packages.push({
+        group,
+        dir,
+        rel: path.relative(REPO_ROOT, dir).replace(/\\/g, '/'),
+        manifest,
+      });
+    }
+  }
+  return packages;
+}
+
+/**
+ * `repository` 元数据断言。缺失时不是「不整洁」，而是发布必然 E422 ——
+ * 这道检查是唯一能在推送 tag 之前发现它的地方（publint / attw / dry-run 都不查）。
+ */
+function checkRepositoryMetadata(packages) {
+  const problems = [];
+  for (const pkg of packages) {
+    const label = `${pkg.manifest.name}（${pkg.rel}）`;
+    const repository = pkg.manifest.repository;
+    const url = typeof repository === 'string' ? repository : repository?.url;
+
+    if (!url) {
+      problems.push(
+        `${label}: 缺少 repository.url。npm provenance 会比对 OIDC 仓库与 ` +
+          `manifest.repository.url，缺失/为空时 registry 直接以 422 E422 拒绝发布` +
+          `（错误原文：Failed to validate repository information: package.json: "repository.url" is ""）。` +
+          `应为 "${EXPECTED_REPOSITORY_URL}"，见 npm provenance 文档。`
+      );
+      continue;
+    }
+
+    const normalized = normalizeRepositoryUrl(url);
+    if (normalized !== EXPECTED_REPOSITORY_URL) {
+      problems.push(
+        `${label}: repository.url = "${url}"，归一化后是 "${normalized}"，` +
+          `与 provenance 期望的 "${EXPECTED_REPOSITORY_URL}" 不一致 —— ` +
+          `registry 会以 422 E422 拒绝（expected to match … from provenance）。`
+      );
+    }
+
+    if (pkg.group === 'ports') {
+      const directory =
+        typeof repository === 'string' ? undefined : repository.directory;
+      if (!directory) {
+        problems.push(
+          `${label}: 端口包必须带 repository.directory（应为 "${pkg.rel}"），` +
+            `否则 npm 页面与源码链接会指到仓库根，也拿不到 monorepo 目录提示。`
+        );
+      } else if (
+        directory.replace(/\\/g, '/').replace(/^\.\//, '') !== pkg.rel
+      ) {
+        problems.push(
+          `${label}: repository.directory = "${directory}"，应为 "${pkg.rel}"。`
+        );
+      }
+    }
+  }
+  return problems;
+}
+
+function discoverPorts() {
+  return discoverPublishablePackages()
+    .filter((pkg) => pkg.group === 'ports')
+    .map((pkg) => ({
+      dir: pkg.dir,
+      rel: pkg.rel,
+      manifest: pkg.manifest,
+    }));
 }
 
 function run(label, command, args, options = {}) {
@@ -101,14 +190,20 @@ function checkDistClean(port) {
   return problems;
 }
 
+const publishable = discoverPublishablePackages();
 const ports = discoverPorts();
-if (ports.length === 0) {
-  console.log('[check-package-types] 没有可发布的 port，跳过。');
-  process.exit(0);
+const failures = checkRepositoryMetadata(publishable);
+const summary = [];
+
+if (publishable.length > 0) {
+  summary.push(
+    `  ✓ repository 元数据：${publishable.map((pkg) => pkg.manifest.name).join(', ')}`
+  );
 }
 
-const failures = [];
-const summary = [];
+if (ports.length === 0) {
+  console.log('[check-package-types] 没有可发布的 port，跳过产物检查。');
+}
 
 for (const port of ports) {
   const label = `${port.manifest.name}（${port.rel}）`;
@@ -160,12 +255,13 @@ if (failures.length) {
   console.error('\x1b[31m[check-package-types] 发布形态检查未通过：\x1b[0m');
   for (const failure of failures) console.error(`  - ${failure}`);
   console.error(
-    '\n这些问题的共同点是「源码 / workspace 内看不出来，只有消费者视角才暴露」，' +
-      '例如 d.ts 相对导入缺 .js、dist 混进 tests、manifest 缺 license。'
+    '\n这些问题的共同点是「源码 / workspace 内看不出来，只有消费者 / registry 视角才暴露」，' +
+      '例如 d.ts 相对导入缺 .js、dist 混进 tests、manifest 缺 license、' +
+      'repository.url 与 provenance 期望不一致（后者会 422 拒绝发布）。'
   );
   process.exit(1);
 }
 
 console.log(
-  `[check-package-types] ${ports.length} 个可发布 port 全部通过：\n${summary.join('\n')}`
+  `[check-package-types] ${publishable.length} 个可发布包、${ports.length} 个 port 产物全部通过：\n${summary.join('\n')}`
 );
