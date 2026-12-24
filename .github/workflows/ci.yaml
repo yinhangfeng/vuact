@@ -3,16 +3,17 @@ name: CI
 # 每个 PR / 分支推送跑一遍静态门禁：
 # - `pnpm check` = oxfmt 格式检查 + 根 typecheck + **port 级 typecheck** + tools 单测 + port L2
 # - 这里刻意不跑 Playwright L3（需要浏览器与静态构建，成本高，交给本地 / 发布前）
+#
+# 主干（main / next）只跑最新稳定版 Vue 的 `check`；其它 Vue 版本线不在这里做矩阵，
+# 而是由 .github/workflows/vue-lines.yml 从 next 生成 ci/vue-<version> 分支，
+# 在那些分支上补跑 test:vuact / react18 / react19（见下面的条件步骤）。
 on:
   push:
     branches:
       - main
       - next
+      - 'ci/vue-*'
   pull_request:
-  # 每周一解析一次「3.5 最新」：3.5 是长期支持线，新的 patch 出来后
-  # 必须在它上面也绿，而不是等有人来报 bug
-  schedule:
-    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -48,49 +49,10 @@ jobs:
       - name: Lint / typecheck / unit
         run: pnpm check
 
-  # 核心单测（test:vuact）与上游套件不在 `pnpm check` 里，而它们依赖 Vue 的内部
-  # 调度契约：3.5 走 trigger() → scheduler，3.6 换成 propagate → notify，flags 位
-  # 也重排过（PAUSED 64 → 256，3.6 新增 STOP 1024）。三条腿：
-  #   3.5      —— 默认线，长期支持（仓库 overrides 也指向它）
-  #   3.5.13   —— peer 声明的下限，只有下限也被覆盖，^3.5.13 才算有依据
-  #   3.6      —— 预览线，vue 3.6 还是 RC
-  #   3.5-latest —— 向 npm 现解析最新 3.5.x（非阻塞），上游新 patch 打红能在 PR 上直接看到；
-  #                定时任务（每周一）兜住长时间没有 PR 的情况。
-  vue-compat:
-    name: vue-compat (${{ matrix.vue }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        vue: ['3.5', '3.5.13', '3.6', '3.5-latest']
-    # 3.5-latest 向 npm 现解析版本，可能被上游新 patch 打红，不阻塞本 PR
-    continue-on-error: ${{ matrix.vue == '3.5-latest' }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Install Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.node-version'
-          cache: 'pnpm'
-
-      - name: Pin Vue ${{ matrix.vue }}
-        run: node scripts/ci/pin-vue-version.mjs ${{ matrix.vue }}
-
-      # overrides 被改写后 lockfile 必然对不上，这里允许重新解析
-      - name: Install deps
-        run: pnpm install --no-frozen-lockfile
-
-      # 三套都跑：3.5 的分歧实际出现在 react18 / react19 的上游用例里
-      # （vendor prefix 序列化、SSR 非字符串 innerHTML / bigint 属性），
-      # 只跑 test:vuact 抓不到
-      - name: Core + upstream suites
+      # 版本线分支由 vue-lines.yml 从 next 生成：overrides 已指向该线的 Vue，
+      # lockfile 也是按那条线生成的，所以这里直接跑上游套件
+      - name: Vue line suites
+        if: startsWith(github.ref_name, 'ci/vue-')
         run: |
           pnpm test:vuact
           pnpm test:react18
