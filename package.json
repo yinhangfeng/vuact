@@ -38,6 +38,8 @@
     "typecheck": "pnpm exec tsc -b --noEmit",
     "typecheck:ports": "pnpm -r --filter './ports/*' typecheck",
     "vue:lines": "node scripts/ci/pin-vue-version.mjs --list",
+    "vue:publish": "node scripts/ci/vue-lines.mjs publish",
+    "vue:run": "node scripts/ci/vue-lines.mjs run",
     "vue:use": "node scripts/ci/pin-vue-version.mjs"
   },
   "simple-git-hooks": {
