@@ -43,3 +43,39 @@ jobs:
       # 避免 @types/react 之类的类型解析漂移悄悄退化成 any。
       - name: Lint / typecheck / unit
         run: pnpm check
+
+  # 核心单测（test:vuact）不在 `pnpm check` 里，而它依赖 Vue 的内部调度契约：
+  # 3.5 走 trigger() → scheduler，3.6 换成 propagate → notify，flags 位也重排过
+  # （PAUSED 64 → 256，3.6 新增 STOP 1024）。只跑一条版本线等于让另一条长期无人验证，
+  # 所以这里按版本线各跑一遍同一份 test:vuact。
+  vue-compat:
+    name: vue-compat (${{ matrix.vue }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        vue: ['3.5', '3.6']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Pin Vue ${{ matrix.vue }}
+        run: node scripts/ci/pin-vue-version.mjs ${{ matrix.vue }}
+
+      # overrides 被改写后 lockfile 必然对不上，这里允许重新解析
+      - name: Install deps
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Core unit tests
+        run: pnpm test:vuact

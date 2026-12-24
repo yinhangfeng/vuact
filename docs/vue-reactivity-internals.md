@@ -64,7 +64,7 @@ if (scheduler) e.notify = () => {
 | `PAUSED` | 64 | 256 |
 | `STOP` | 无此位（`stop()` 只清 `ACTIVE`） | 1024 |
 
-3.6 里 `PAUSED` 从 64 变成 256，`STOP` 从「不存在」变成独占一位——这正是不能硬编码数字的原因，vuact 不直接依赖 `@vue/reactivity`，所以运行时**按位探测**：
+3.6 里 `PAUSED` 从 64 变成 256，`STOP` 从「不存在」变成独占一位——这正是不能硬编码数字的原因。`@vue/reactivity` 虽然在 `peerDependencies` 里（`^3.5.0`），但 vuact 没有从它 import 任何东西；`EffectFlags` 在 3.5 / 3.6 都有导出，属于 reactivity 包的半内部枚举，随时可能改名或移除，而 vuact 真正需要的只是「这一位现在表示暂停/停止」。所以运行时**按位探测**：
 
 `packages/vuact/src/vue-effect-flags.ts` 在模块加载时 `new ReactiveEffect(noop)`，用 Vue 自己的 `pause()` / `stop()` 反推：
 
@@ -94,9 +94,13 @@ vuact 靠两条保证「通知一定会被消费」：
 - 暂停的 effect 不调度、`resume()` 后恢复；停止的 effect 不再调度
 - React 组件（含 `memo`）在 Vue `ref` 变化后更新 DOM
 
-已实测版本：**3.6.0-rc.20**（仓库唯一安装版本）。`EffectFlags` 探测公式另外在 **3.5.24** 手工验证过（`PAUSED = 64`、`STOP = 0`）。
+已实测版本：**3.6.0-rc.20**（仓库默认依赖线）与 **3.5.24**（`pnpm test:vuact` 52 files / 380 passed，两版一致）。`EffectFlags` 探测公式另在 3.5.24 单独验证（`PAUSED = 64`、`STOP = 0`）。
 
-已知缺口：`peerDependencies` 声明 `vue: ^3.5.0`，但 CI 只跑 3.6，3.5 的调度路径没有自动化覆盖。补法是在 CI 里加一条 `pnpm --filter vuact add -D vue@3.5.x` 后跑 `test:vuact` 的矩阵任务（未实现）。
+两条版本线的覆盖方式：`.github/workflows/ci.yaml` 的 `vue-compat` job 用 `scripts/ci/pin-vue-version.mjs` 改写 `pnpm-workspace.yaml` 的 overrides 后各跑一遍 `test:vuact`。默认 `pnpm check` 不跑核心单测，所以这个 job 同时补上了「核心单测从未进 CI」的缺口。
+
+### 3.5 上唯一需要兜底的 api
+
+`packages/vuact-dom/src/render.ts` 在水合前调 `setIsHydratingEnabled(true/false)`，这个导出是 **3.6 才有**的：3.6 直接调 `hydrate()` 前必须显式开启 hydration（`createSSRApp` 内部会设置），而 3.5 的 `hydrate()` 自己管理该状态。因此代码里对它做了存在性判断，3.5 上降级为 noop——没有这个兜底，3.5 下所有水合用例都会抛 `TypeError: setIsHydratingEnabled is not a function`（19 个用例，已实测）。
 
 ## 升级 Vue 时的检查清单
 
