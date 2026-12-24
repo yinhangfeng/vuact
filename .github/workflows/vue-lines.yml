@@ -1,0 +1,121 @@
+name: Vue version lines
+
+# 主干只跟「当前 Vue 最新稳定版」。其它版本线不做 CI 矩阵，而是从 next 切出
+# 按 Vue 版本命名、每次重建并 force push 的分支：
+#
+#   ci/vue-3.5.13      peer 下限（^3.5.13 的依据）
+#   ci/vue-3.6         3.6 线最新（现在是 RC）
+#
+# 每次运行：checkout next → 改 overrides 到该线的 Vue + 按那条线重算 lockfile
+# → 提交 → force push 到分支 → dispatch 该分支的 ci.yaml（`check` + 上游套件）。
+#
+# 为什么要 dispatch：用 GITHUB_TOKEN 推的分支不会触发其它 workflow（GitHub 防止
+# 递归），所以这里显式 `gh workflow run` 一次，并 watch 到结束，让本 workflow 的
+# 结果就等于那条线的测试结果。
+#
+# 加一条线只需要在 matrix.include 里加一行（version 支持具名线 / latest-3.6 这类
+# 动态解析 / 具体版本号，见 scripts/ci/pin-vue-version.mjs）。
+on:
+  push:
+    branches:
+      - next
+    paths:
+      - 'packages/**'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - 'scripts/ci/**'
+      - '.github/workflows/**'
+  schedule:
+    # 每周一：上游发了新的 3.5 / 3.6 patch 也能在当周被发现
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: vue-lines
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: sync (${{ matrix.version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '3.5.13'
+            branch: 'ci/vue-3.5.13'
+          - version: '3.6-latest'
+            branch: 'ci/vue-3.6'
+
+    steps:
+      - name: Checkout next
+        uses: actions/checkout@v7
+        with:
+          ref: next
+          fetch-depth: 1
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Pin Vue ${{ matrix.version }}
+        run: node scripts/ci/pin-vue-version.mjs ${{ matrix.version }}
+
+      # 只要 lockfile，不装依赖：分支上 CI 用 --frozen-lockfile 装
+      - name: Recompute lockfile
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+
+      - name: Commit
+        id: commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            echo "next 已经等于 ${{ matrix.version }}，不建分支"
+            exit 0
+          fi
+          git commit -q -m "chore: pin vue ${{ matrix.version }} (from next@${GITHUB_SHA:0:7})"
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Force push ${{ matrix.branch }}
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          BRANCH: ${{ matrix.branch }}
+        run: git push --force origin "HEAD:refs/heads/$BRANCH"
+
+      # 分支上的 ci.yaml：check + test:vuact / react18 / react19
+      - name: Run branch CI
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ matrix.branch }}
+        run: |
+          set -euo pipefail
+          previous=$(gh run list --workflow ci.yaml --branch "$BRANCH" --limit 1 --json databaseId -q '.[0].databaseId' || true)
+          gh workflow run ci.yaml --ref "$BRANCH"
+          run_id=''
+          for _ in $(seq 1 36); do
+            sleep 10
+            run_id=$(gh run list --workflow ci.yaml --branch "$BRANCH" --limit 1 --json databaseId -q '.[0].databaseId' || true)
+            if [ -n "$run_id" ] && [ "$run_id" != "$previous" ]; then
+              break
+            fi
+            run_id=''
+          done
+          if [ -z "$run_id" ]; then
+            echo "没有等到 $BRANCH 上的 ci.yaml 启动" >&2
+            exit 1
+          fi
+          gh run watch "$run_id" --exit-status --interval 20

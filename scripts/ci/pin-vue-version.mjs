@@ -2,19 +2,23 @@
 /**
  * 切换仓库的 Vue 家族版本线。
  *
+ * 分支模型：主干（next）跟「当前 Vue 最新稳定版」，其它版本线由
+ * .github/workflows/vue-lines.yml 从 next 切出 `ci/vue-<version>` 分支，
+ * 每次重建并 force push；分支上跑 `check` + 上游套件。本脚本是那条流水线
+ * 与本地调试共用的「改 overrides」入口。
+ *
  * 为什么是「改写 overrides + 重装」而不是「同装多份、按需 alias」：Vue 内部
  * 全走裸说明符互相引用（vue → @vue/runtime-dom → @vue/runtime-core →
  * @vue/reactivity / @vue/shared），并以自己的实例做 identity 判断
  * （instanceof、全局 devtools hook、effect 归属）。同装多份再按运行时 alias
  * 拼一个「混血」依赖图，很容易出现两份 reactivity 同时生效的假绿/假红。
- * 因此版本线只在安装层切换：一份 lockfile 对应一条线，`pnpm vue:use` 改写
- * overrides，切回来就是把 lockfile 与 overrides 一起恢复。
+ * 因此版本线只在安装层切换：一份 lockfile 对应一条线。
  *
- * 用法（等价于 `pnpm vue:use <line>`）：
- *   node scripts/ci/pin-vue-version.mjs 3.5          # 默认线：3.5 最新（长期支持）
- *   node scripts/ci/pin-vue-version.mjs 3.5.13       # peer 下限，CI 单独一条 leg
- *   node scripts/ci/pin-vue-version.mjs 3.6          # 3.6 预览线
- *   node scripts/ci/pin-vue-version.mjs 3.6.0-rc.20  # 任意具体版本
+ * 用法（本地等价于 `pnpm vue:use <line>`）：
+ *   node scripts/ci/pin-vue-version.mjs 3.5          # 具名：当前最新稳定 3.5
+ *   node scripts/ci/pin-vue-version.mjs 3.5.13       # 具体版本（peer 下限）
+ *   node scripts/ci/pin-vue-version.mjs 3.6          # 具名：3.6 预览线
+ *   node scripts/ci/pin-vue-version.mjs 3.6-latest   # 向 npm 解析最新 3.6.x
  *   node scripts/ci/pin-vue-version.mjs 3.5-latest   # 向 npm 解析最新 3.5.x
  *   node scripts/ci/pin-vue-version.mjs --list       # 看当前版本与可用版本线
  *
@@ -137,8 +141,14 @@ function listLines() {
 
 function resolveTarget(raw) {
   const arg = raw.trim();
-  if (arg === '3.5-latest' || arg === 'latest-3.5') {
-    return latestMatching((version) => /^3\.5\.\d+$/.test(version), '3.5.x');
+  // `3.6-latest` / `latest-3.6`：向 npm 解析该 minor 的最新版本（含 RC 这类预发布）
+  const latest = arg.match(/^(?:latest-)?(\d+\.\d+)(?:-latest)?$/);
+  if (latest) {
+    const minor = latest[1];
+    return latestMatching(
+      (version) => version.startsWith(`${minor}.`),
+      `${minor}.x`
+    );
   }
   if (arg in LINES) {
     return LINES[arg];
@@ -148,7 +158,7 @@ function resolveTarget(raw) {
   }
   throw new Error(
     `无法识别的版本线 "${raw}"。可用：${Object.keys(LINES).join(' / ')} / ` +
-      '3.5-latest / 具体版本号'
+      '3.5-latest / 3.6-latest / 具体版本号'
   );
 }
 

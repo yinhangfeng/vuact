@@ -258,7 +258,7 @@ pnpm test
 
 `pnpm check` 是发布门禁：oxfmt + 根 typecheck + port typecheck + peer 范围断言 + tools 单测 + port L2。`pnpm test` 跑全量，含 Playwright L3，耗时十几分钟。
 
-Vue 版本线：仓库默认装 3.5 最新版；`pnpm vue:use 3.6` 把当前安装切到 3.6 预览线，`pnpm vue:lines` 列出可选版本线。为什么在安装层切换而不是同装两份做 alias，见 [docs/vue-reactivity-internals.md](docs/vue-reactivity-internals.md)。
+Vue 版本线：`next` 跟当前最新稳定版；其它线（`3.5.13` 这个 peer 下限、3.6 预览）放在 `ci/vue-*` 分支上，由 `.github/workflows/vue-lines.yml` 每次从 `next` 重新生成并 force push，然后在分支上跑 `check` 与上游套件。本地可用 `pnpm vue:use 3.6` 切换安装、`pnpm vue:lines` 查看版本线。为什么在安装层切换而不是同装两份做 alias，见 [docs/vue-reactivity-internals.md](docs/vue-reactivity-internals.md)。
 
 **发布门禁只有 `pnpm check` 加上构建目标包 —— L3 不进发布链路。**
 
