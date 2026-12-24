@@ -213,7 +213,7 @@ pnpm examples
 ```
 
 ## Compatibility
-- Vuact currently targets React 16–18, and already implements most React 19 features
+- Vuact currently targets React 16–19
 - Vuact ships ESM only, while React is CJS; you may hit CJS-imports-ESM issues, so please use a modern bundler
 - Vuact renders recursively through Vue rather than React Fiber, so concurrent rendering, interruption/replay, and exact commit/effect timing are not fully equivalent; this can affect `useInsertionEffect`, `getSnapshotBeforeUpdate`, Suspense, transitions, and `flushSync`
 - DOM events use Vue/standard browser semantics rather than React's complete SyntheticEvent behavior; event delegation and synthesized events such as `input`/`change` may differ

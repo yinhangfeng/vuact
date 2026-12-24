@@ -208,7 +208,7 @@ pnpm examples
 ```
 
 ## 兼容性
-- Vuact 目前主要兼容 React 16-18，同时已经实现 React19 的大部分特性
+- Vuact 目前主要兼容 React 16–19
 - Vuact 只发布了 esm 版本而 React 是 cjs 的，可能会碰到 cjs 引用 esm 的问题，请使用现代构建工具
 - Vuact 通过 Vue 递归渲染而不是 React Fiber 工作，因此并发渲染、中断/重放以及精确的 commit/effect 时序无法完全一致，可能影响 `useInsertionEffect`、`getSnapshotBeforeUpdate`、Suspense、transition 和 `flushSync`
 - DOM 事件基于 Vue 和标准浏览器事件语义，并未完整复刻 React SyntheticEvent；事件委托及 `input`/`change` 等合成行为可能存在差异
