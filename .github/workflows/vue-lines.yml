@@ -68,54 +68,11 @@ jobs:
           node-version-file: '.node-version'
           cache: 'pnpm'
 
-      - name: Pin Vue ${{ matrix.version }}
-        run: node scripts/ci/pin-vue-version.mjs ${{ matrix.version }}
-
-      # 只要 lockfile，不装依赖：分支上 CI 用 --frozen-lockfile 装
-      - name: Recompute lockfile
-        run: pnpm install --lockfile-only --no-frozen-lockfile
-
-      - name: Commit
-        id: commit
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          if git diff --cached --quiet; then
-            echo 'changed=false' >> "$GITHUB_OUTPUT"
-            echo "next 已经等于 ${{ matrix.version }}，不建分支"
-            exit 0
-          fi
-          git commit -q -m "chore: pin vue ${{ matrix.version }} (from next@${GITHUB_SHA:0:7})"
-          echo 'changed=true' >> "$GITHUB_OUTPUT"
-
-      - name: Force push ${{ matrix.branch }}
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          BRANCH: ${{ matrix.branch }}
-        run: git push --force origin "HEAD:refs/heads/$BRANCH"
-
-      # 分支上的 ci.yaml：check + test:vuact / react18 / react19
-      - name: Run branch CI
-        if: steps.commit.outputs.changed == 'true'
+      # 生成分支的逻辑与本地共用一份实现：
+      #   node scripts/ci/vue-lines.mjs publish <line> --branch <branch>
+      # 它会 pin overrides → pnpm install --lockfile-only → 提交 → force push，
+      # 再 dispatch 该分支的 ci.yaml 并 watch 到结束。
+      - name: Publish ${{ matrix.branch }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BRANCH: ${{ matrix.branch }}
-        run: |
-          set -euo pipefail
-          previous=$(gh run list --workflow ci.yaml --branch "$BRANCH" --limit 1 --json databaseId -q '.[0].databaseId' || true)
-          gh workflow run ci.yaml --ref "$BRANCH"
-          run_id=''
-          for _ in $(seq 1 36); do
-            sleep 10
-            run_id=$(gh run list --workflow ci.yaml --branch "$BRANCH" --limit 1 --json databaseId -q '.[0].databaseId' || true)
-            if [ -n "$run_id" ] && [ "$run_id" != "$previous" ]; then
-              break
-            fi
-            run_id=''
-          done
-          if [ -z "$run_id" ]; then
-            echo "没有等到 $BRANCH 上的 ci.yaml 启动" >&2
-            exit 1
-          fi
-          gh run watch "$run_id" --exit-status --interval 20
+        run: node scripts/ci/vue-lines.mjs publish ${{ matrix.version }} --branch ${{ matrix.branch }}
