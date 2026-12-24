@@ -42,7 +42,7 @@ import { Button, Space } from '@vuact/antd';
 
 ## 当前限制
 
-- **不支持 deep import**：只暴露主入口 `.` 与 `./package.json`。antd 通过通配子路径公开的 `./dist/*`、`./es/*`、`./lib/*`、`./locale/*` 四类入口均为 `unsupported-temporary`（对应 `TODO(vuact-port-deep-import)`），`import Button from '@vuact/antd/es/button'` 这类写法不生效。
+- **不支持 deep import**：只暴露主入口 `.` 与 `./package.json`。antd 通过通配子路径公开的 `./dist/*`、`./es/*`、`./lib/*`、`./locale/*` 四类入口均为 `unsupported-temporary`（对应 `TODO(vuact-port-deep-import)`），`import Button from '@vuact/antd/es/button'` 这类写法不生效。完整的未支持入口以仓库内 `.vuact-port/meta.json` 为准（由 codegen 生成，随上游版本更新）。
 - **受控关闭语义待 review**：`Drawer` 用 `onClose`、`Modal` 用 `onCancel` 表达关闭意图，不是标准 `open` / `onOpenChange` 受控回调。在 Vue 里这仍然可用，但是否满足 Vue 使用者对受控组件的预期尚未定论。
 - **只对齐主入口导出面**：样式副作用入口、UMD 资源与 locale 直通暂未覆盖，需要样式资源时仍从 `antd` 自己取。
 
