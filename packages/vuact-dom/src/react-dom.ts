@@ -42,7 +42,10 @@ import {
   preinitModule,
 } from './resource-hints';
 
-const browser = function browser(reason?: unknown) {
+const browser = function browser(reason?: unknown): {
+  $$typeof: symbol;
+  _reason: unknown;
+} {
   return {
     $$typeof: REACT_RECOVERABLE_TYPE,
     _reason: reason,
@@ -80,6 +83,8 @@ export {
   unstable_batchedUpdates,
   unstable_createEventHandle,
   useFormStatus,
+  // React 19 renamed useFormState to useActionState. Keep the historical
+  // useFormState name as a compatibility shim alias for the old API.
   useActionState as useFormState,
   version,
 };

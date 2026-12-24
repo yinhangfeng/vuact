@@ -847,6 +847,8 @@ function vueComponentElementToVNode(
   ssrVTState?: SSRViewTransitionState
 ) {
   const props = element.props;
+  // React element props 视为不可变：这里每次转换都重建 vnodeProps，
+  // 不在原 props / 已缓存 vnode 上原地修改，避免跨渲染的缓存失效问题。
   const vnodeProps: Record<string, any> = {};
   if (element.key != null) {
     vnodeProps.key = element.key;
@@ -928,8 +930,6 @@ function reactComponentElementToVNode(
   element: any,
   ssrVTState?: SSRViewTransitionState
 ) {
-  const cachedComponent = (element.type as VuactComponentTypeInner)
-    ._$vue_component;
   if (__DEV__) {
     (globalThis as any).__VUACT_BENCH_RECORD__?.(
       'reactComponentElementToVNode.calls'
@@ -939,11 +939,6 @@ function reactComponentElementToVNode(
         'reactComponentElementToVNode.withKey'
       );
     }
-    (globalThis as any).__VUACT_BENCH_RECORD__?.(
-      cachedComponent
-        ? 'reactComponentElementToVNode.cacheHit'
-        : 'reactComponentElementToVNode.cacheMiss'
-    );
   }
   const treeContext = getActiveTreeContext();
   const vnode = createVNode(

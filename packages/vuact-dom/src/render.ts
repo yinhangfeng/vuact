@@ -24,6 +24,7 @@ import {
   getDocumentSingletonElement,
 } from './fragment-instance';
 import {
+  isHydrationDiagnosticsEnabled,
   captureHydrationSnapshot,
   captureVNodeHydrationArtifacts,
   reportHydrationMismatches,
@@ -36,6 +37,22 @@ import {
 import { warnHoistableNativeElement } from './components/document-metadata';
 
 let globalIdPrefix = 0;
+
+// Shared application context reused by every root. Each `createApp(...)` call
+// allocates an app instance; the Vue runtime only needs `_context` for the root
+// vnode, so a single lazily created context avoids leaking one app per root.
+let sharedAppContext: AppContext | null = null;
+
+function getSharedAppContext(): AppContext {
+  if (!sharedAppContext) {
+    sharedAppContext = createApp({ render: () => null })._context;
+  }
+  return sharedAppContext;
+}
+
+export function getRootAppContext(vAppContext?: AppContext): AppContext {
+  return vAppContext ?? getSharedAppContext();
+}
 
 export function setupIdPrefix(prefix?: string) {
   const instance = getCurrentInstance() as any;
@@ -65,8 +82,31 @@ export interface VuactRootErrorOptions {
   ) => void;
 }
 
-export function installRootErrorHandler(appContext: AppContext) {
+// Resolve the per-root options attached to the Vue root instance/vnode.
+// `exposedInstance` may be the internal instance or a vnode wrapper whose
+// inner instance lives on `_`; the reader in vuact only unwraps `$`, and its
+// config fallback can retain a stale previous root's options, so prefer the
+// per-root instance/vnode options before consulting the reader or config.
+function resolveRootOptions(exposedInstance: any): any {
+  const inst = exposedInstance?._ ?? exposedInstance?.$ ?? exposedInstance;
+  const rootInst = inst?.root || inst;
+  const perRoot =
+    rootInst?.__vuactRootOptions || rootInst?.vnode?.__vuactRootOptions;
+  if (perRoot) {
+    return perRoot;
+  }
+  return getRootOptionsFromVueInstance(exposedInstance);
+}
+
+export function installRootErrorHandler(
+  appContext: AppContext,
+  rootErrorOptions?: VuactRootErrorOptions
+) {
   const config = appContext.config as any;
+  // Note: the per-root options are stamped on the root vnode/instance, not on
+  // the shared app config. The app context is reused across roots, so writing
+  // the options there would leak one root's callbacks into another root's
+  // error resolution.
   if (config.__vuactErrorHandlerInstalled) {
     return;
   }
@@ -77,9 +117,7 @@ export function installRootErrorHandler(appContext: AppContext) {
     exposedInstance: any,
     info: string
   ) => {
-    const rootOptions =
-      getRootOptionsFromVueInstance(exposedInstance) ||
-      config.__vuactRootOptions;
+    const rootOptions = resolveRootOptions(exposedInstance);
     const errorInfo = {
       componentStack: getComponentStackFromVueInstance(exposedInstance),
     };
@@ -554,20 +592,31 @@ export function _render(
     options?.identifierPrefix,
     options?.rootErrorOptions
   );
-  const appContext =
-    options?.vAppContext ?? createApp({ render: () => null })._context;
-  installRootErrorHandler(appContext);
+  const appContext = getRootAppContext(options?.vAppContext);
+  installRootErrorHandler(appContext, options?.rootErrorOptions);
   root.appContext = appContext;
   const namespace = resolveRootNamespace(container);
   if (options?.isHydrate && !isDocumentContainer) {
     // Capture the server markup before Vue starts patching so client mismatch
     // diagnostics can report what was actually rendered on the server.
-    const serverSnapshot = container
-      ? captureHydrationSnapshot(container as Node)
-      : null;
+    // Diagnostics default to NODE_ENV === 'development' (see
+    // isHydrationDiagnosticsEnabled); production skips snapshot capture, the
+    // per-element `_$vuact` marking pass and mismatch reporting entirely —
+    // unless explicitly enabled via VUACT_HYDRATION_DIAGNOSTICS=1.
+    // One gate decision for the whole hydration: every capture/marking/report
+    // step below must be skipped together when diagnostics are off.
+    const hydrateDiagnosticsEnabled = isHydrationDiagnosticsEnabled();
+    const serverSnapshot =
+      hydrateDiagnosticsEnabled && container
+        ? captureHydrationSnapshot(container as Node)
+        : null;
     const hydrationPreservedComments = new Set<Node>();
     const serverTextLayouts = new Map<Element, ServerTextLayoutEntry[]>();
-    if (container && (container as Node).nodeType === 1) {
+    if (
+      hydrateDiagnosticsEnabled &&
+      container &&
+      (container as Node).nodeType === 1
+    ) {
       captureServerTextLayouts(container as Element, serverTextLayouts);
     }
     const restoreHydrationMarkers = container
@@ -587,7 +636,11 @@ export function _render(
         restoreHydrationMarkers?.();
       }
     };
-    if (container && (container as Node).nodeType === 1) {
+    if (
+      hydrateDiagnosticsEnabled &&
+      container &&
+      (container as Node).nodeType === 1
+    ) {
       const elements = [container as Element].concat(
         Array.from((container as Element).querySelectorAll('*'))
       );
@@ -602,6 +655,13 @@ export function _render(
       }
     }
     // vue 3.6 直接调用 hydrate 前需要显式开启 hydration（createSSRApp 内部会设置）
+    let hydrationEnabledRestored = false;
+    const restoreHydratingEnabled = () => {
+      if (!hydrationEnabledRestored) {
+        hydrationEnabledRestored = true;
+        setIsHydratingEnabled(false);
+      }
+    };
     try {
       setIsHydratingEnabled(true);
       // Vue emits a generic dev warning when hydration patches mismatches.
@@ -613,6 +673,11 @@ export function _render(
           args.length === 1 &&
           args[0] === 'Hydration completed but contains mismatches.'
         ) {
+          // 诊断开启时由结构化报告（reportHydrationMismatches）接管这条泛化告警；
+          // 关闭时保留它，避免生产构建/显式关闭场景下水合失败完全静默。
+          if (!hydrateDiagnosticsEnabled) {
+            originalConsoleError.apply(console, args as any);
+          }
           return;
         }
         originalConsoleError.apply(console, args as any);
@@ -638,6 +703,7 @@ export function _render(
           hydrationIdScopeOpen = false;
         }
         restoreHydrationMarkerComments();
+        restoreHydratingEnabled();
         throw err;
       }
       const finishHydration = () => {
@@ -646,6 +712,7 @@ export function _render(
           hydrationIdScopeOpen = false;
         }
         restoreHydrationMarkerComments();
+        restoreHydratingEnabled();
         cleanupHydrationDom(
           root,
           (container as Node) ?? null,
@@ -690,7 +757,7 @@ export function _render(
       } else {
         Promise.resolve().then(finishHydration);
       }
-      if (container) {
+      if (hydrateDiagnosticsEnabled && container) {
         cleanupHydrationDom(
           root,
           container as Node,
@@ -709,10 +776,22 @@ export function _render(
         );
       }
     } catch (err) {
+      restoreHydratingEnabled();
       options?.rootErrorOptions?.onRecoverableError?.(err, {
         componentStack: '',
       });
-      (vRender as any)(root, container, namespace);
+      // A failed hydration may have left partially patched nodes alongside the
+      // old SSR markup. Unmount the stale root and drop the partial/old DOM
+      // before remounting the full client tree so the fallback does not keep
+      // stale server nodes or a broken component instance around.
+      const fallbackContainer = isDocumentContainer
+        ? renderContainer
+        : container;
+      (vRender as any)(null, fallbackContainer, namespace);
+      if (fallbackContainer) {
+        fallbackContainer.innerHTML = '';
+      }
+      (vRender as any)(root, fallbackContainer, namespace);
     }
     if (root.component) {
       (root.component as any).__vuactRootOptions = options?.rootErrorOptions;
@@ -785,8 +864,13 @@ export const unmountComponentAtNode: typeof ReactDOM.unmountComponentAtNode =
       resetDocumentSingletonState(documentContainer);
       (documentContainer as any).__vuactDocumentRenderContainer = undefined;
       const documentElement = documentContainer.documentElement;
-      if (documentElement && documentElement.parentNode === documentContainer) {
-        documentContainer.removeChild(documentElement);
+      if (documentElement) {
+        // Legacy unmountComponentAtNode semantics (React 18): removing the
+        // document root detaches <html> entirely. The modern root.unmount API
+        // in root.ts retains singleton nodes instead.
+        if (documentElement.parentNode === documentContainer) {
+          documentContainer.removeChild(documentElement);
+        }
       }
     }
     return true;

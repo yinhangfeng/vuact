@@ -1,6 +1,11 @@
 import type { VuactInternalInstance } from './types';
 
-function getComponentName(componentType: any): string | null {
+/**
+ * 共享的组件名解析逻辑：优先取 displayName，其次 name；
+ * 兼容函数组件、forwardRef/memo 包装组件（`.type`/`.render`）。
+ * 供错误栈、owner stack 等多处复用，避免各处规则漂移。
+ */
+export function resolveComponentName(componentType: any): string | null {
   if (!componentType) {
     return null;
   }
@@ -45,7 +50,7 @@ export function getComponentStackFromVueInstance(vInstance: any): string {
     const internal: VuactInternalInstance | undefined =
       current._$vuactInternalInstance;
     if (internal) {
-      const name = getComponentName(internal.componentType);
+      const name = resolveComponentName(internal.componentType);
       if (name) {
         lines.push(`\n    in ${name} (at **)`);
       }

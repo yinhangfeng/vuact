@@ -17,7 +17,9 @@ describe('React 19 public api additions', () => {
     expect(cached).not.toBe(fn);
     expect(cached(1, 2)).toBe(3);
     expect(fn).toHaveBeenCalledWith(1, 2);
-    expect(cacheSignal()).toBeNull();
+    const signal = cacheSignal();
+    expect(signal).toBeInstanceOf(AbortSignal);
+    expect(signal.aborted).toBe(false);
     expect(() => {
       React.startTransition(() => React.addTransitionType('navigation'));
     }).not.toThrow();

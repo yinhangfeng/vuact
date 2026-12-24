@@ -1,10 +1,4 @@
-import {
-  createApp,
-  createVNode,
-  nextTick,
-  render as vRender,
-  type AppContext,
-} from 'vue';
+import { createVNode, nextTick, render as vRender, type AppContext } from 'vue';
 import type {
   Container,
   RootOptions,
@@ -37,9 +31,11 @@ import {
   captureHydrationSnapshot,
   captureVNodeHydrationArtifacts,
   reportHydrationMismatches,
+  isHydrationDiagnosticsEnabled,
 } from './hydration-diagnostics';
 import {
   _render,
+  getRootAppContext,
   resolveRootNamespace,
   setupIdPrefix,
   unmountComponentAtNode,
@@ -158,8 +154,8 @@ export function createRoot(
   });
 
   const rootVNode = createVNode(VuactAsyncRoot);
-  const appContext = vAppContext ?? createApp({ render: () => null })._context;
-  installRootErrorHandler(appContext);
+  const appContext = getRootAppContext(vAppContext);
+  installRootErrorHandler(appContext, rootErrorOptions);
   rootVNode.appContext = appContext;
   (rootVNode as any).__vuactRootOptions = rootErrorOptions;
   const namespace = resolveRootNamespace(container);
@@ -220,6 +216,18 @@ export function createRoot(
       isUnmounted = true;
       if (isDocumentContainer) {
         (vRender as any)(null, renderContainer);
+        // Symmetric cleanup with unmountComponentAtNode: release the document
+        // singleton managers and drop the detached render container reference.
+        resetDocumentSingletonState(containerDocument!);
+        (containerDocument as any).__vuactDocumentRenderContainer = undefined;
+        const documentElement = containerDocument!.documentElement;
+        if (documentElement) {
+          if ((containerDocument as any).__vuactDocumentElementOwned) {
+            if (documentElement.parentNode === containerDocument) {
+              containerDocument!.removeChild(documentElement);
+            }
+          }
+        }
       } else {
         unmountComponentAtNode(container);
       }
@@ -233,7 +241,9 @@ export function createRoot(
 
 function findRootTopNode(rootVNode: any): Node | null {
   let vnode: any = rootVNode?.component?.subTree;
-  for (let depth = 0; vnode && depth < 20; depth++) {
+  const visited = new Set<any>();
+  while (vnode && !visited.has(vnode)) {
+    visited.add(vnode);
     const el = vnode.el;
     if (el && el.nodeType) {
       return el as Node;
@@ -271,28 +281,36 @@ export function hydrateRoot(
     const documentContainer = container as unknown as Document;
     const serverRootNode =
       documentContainer.documentElement ?? (documentContainer as Node);
-    const serverSnapshot = captureHydrationSnapshot(serverRootNode);
     const root = createRoot(container as any, options as RootOptionsWithVuact);
     root.render(initialChildren);
-    void nextTick(() => {
-      const artifacts = captureVNodeHydrationArtifacts(
-        (root as any).__vuactRootVNode
-      );
-      reportHydrationMismatches(
-        serverSnapshot,
-        documentContainer.documentElement ?? (documentContainer as Node),
-        options
-          ? {
-              onCaughtError: options.onCaughtError,
-              onUncaughtError: options.onUncaughtError,
-              onRecoverableError: options.onRecoverableError,
-            }
-          : undefined,
-        artifacts.snapshots,
-        true,
-        artifacts.display
-      );
-    });
+    // Hydration mismatch diagnostics default to NODE_ENV === 'development'
+    // (overridable via VUACT_HYDRATION_DIAGNOSTICS / VUACT_DISABLE_HYDRATION_
+    // DIAGNOSTICS); when off, the whole snapshot/diff path below is skipped.
+    // Wait for the committed update (nextTick resolves after the Vue flush)
+    // before capturing the client vnode artifacts so the DOM reflects the
+    // committed tree deterministically.
+    if (isHydrationDiagnosticsEnabled()) {
+      const serverSnapshot = captureHydrationSnapshot(serverRootNode);
+      void nextTick(() => {
+        const artifacts = captureVNodeHydrationArtifacts(
+          (root as any).__vuactRootVNode
+        );
+        reportHydrationMismatches(
+          serverSnapshot,
+          documentContainer.documentElement ?? (documentContainer as Node),
+          options
+            ? {
+                onCaughtError: options.onCaughtError,
+                onUncaughtError: options.onUncaughtError,
+                onRecoverableError: options.onRecoverableError,
+              }
+            : undefined,
+          artifacts.snapshots,
+          true,
+          artifacts.display
+        );
+      });
+    }
     return root;
   }
   const rootOptions = options as RootOptionsWithVuact | undefined;

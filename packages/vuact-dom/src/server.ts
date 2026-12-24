@@ -6,9 +6,13 @@ import type { ReactNode } from 'react';
 import {
   appendBootstrapScripts,
   createServerStreamSession,
-  renderServerAsync,
   renderServerSync,
+  type PostponedState,
 } from './server-render';
+// The Web Streams implementation lives in `server.browser.ts`. That module is
+// env-neutral (it only depends on the Streams Standard and the shared SSR
+// helpers) and is deliberately reused by this Node entry for
+// `renderToReadableStream`; there is no Node-specific Web Stream build here.
 import { renderToReadableStream as renderToReadableStreamBrowser } from './server.browser';
 
 export interface BootstrapScriptDescriptor {
@@ -25,6 +29,8 @@ export interface RenderToPipeableStreamOptions {
   bootstrapScripts?: Array<string | BootstrapScriptDescriptor>;
   bootstrapModules?: Array<string | BootstrapScriptDescriptor>;
   progressiveChunkSize?: number;
+  /** External abort signal wired into the session's abort chain. */
+  signal?: AbortSignal;
   onShellReady?: () => void;
   onShellError?: (error: unknown) => void;
   onAllReady?: () => void;
@@ -75,41 +81,100 @@ export function renderToStaticMarkup(
   return renderServerSync(element, options, true);
 }
 
+function normalizeError(error: unknown): Error {
+  if (error instanceof Error) {
+    return error;
+  }
+  const normalized = new Error(String(error));
+  (normalized as any).cause = error;
+  return normalized;
+}
+
 function createNodeStream(
   element: ReactNode,
   options?: ServerOptions,
   staticMarkup = false
 ): Readable {
+  const opts = options as any;
   const stream = new Readable({
     read() {},
   });
-  Promise.resolve()
-    .then(() =>
-      staticMarkup
-        ? renderToStaticMarkup(element, options)
-        : renderToNodeStreamHTML(element, options)
-    )
-    .then(
-      (html) => {
-        stream.push(html);
-        stream.push(null);
-      },
-      (error) => {
-        stream.destroy(
-          error instanceof Error ? error : new Error(String(error))
-        );
-      }
-    );
-  return stream;
-}
+  let shellHTML: string | null = null;
+  let finalHTML: string | null = null;
+  let wroteShell = false;
+  let finalWritten = false;
+  let settled = false;
+  const pendingUpdates: string[] = [];
 
-async function renderToNodeStreamHTML(
-  element: ReactNode,
-  options?: ServerOptions
-): Promise<string> {
-  // renderToString is synchronous for synchronous trees. Use the async Vue
-  // renderer for streams so suspended/async component setups can finish.
-  return renderServerAsync(element, options);
+  const destroyWithCause = (error: unknown) => {
+    if (settled) {
+      return;
+    }
+    settled = true;
+    const normalized = normalizeError(error);
+    if (typeof opts?.onError === 'function') {
+      opts.onError(normalized, { componentStack: '' });
+    }
+    if (!stream.destroyed) {
+      // Preserve the original failure as `cause` on the destroyed stream.
+      stream.destroy(normalized);
+    }
+  };
+
+  const session = createServerStreamSession(element, {
+    identifierPrefix: options?.identifierPrefix,
+    namespaceURI: (options as RenderToPipeableStreamOptions)?.namespaceURI,
+    progressiveChunkSize: (options as RenderToPipeableStreamOptions)
+      ?.progressiveChunkSize,
+    signal: (options as RenderToPipeableStreamOptions)?.signal,
+    onError: opts?.onError,
+    onUpdate(updateHTML) {
+      pendingUpdates.push(updateHTML);
+      flush();
+    },
+  });
+
+  const flush = () => {
+    if (settled) {
+      return;
+    }
+    if (finalHTML !== null && !wroteShell) {
+      wroteShell = true;
+      finalWritten = true;
+      settled = true;
+      stream.push(appendBootstrapScripts(finalHTML, options as any));
+      stream.push(null);
+      return;
+    }
+    if (shellHTML !== null && !wroteShell) {
+      wroteShell = true;
+      stream.push(shellHTML);
+    }
+    if (wroteShell && pendingUpdates.length > 0) {
+      for (const update of pendingUpdates.splice(0, pendingUpdates.length)) {
+        stream.push(update);
+      }
+    }
+    if (finalHTML !== null && !finalWritten) {
+      finalWritten = true;
+      settled = true;
+      const bootstrap = appendBootstrapScripts('', options as any);
+      if (wroteShell && bootstrap) {
+        stream.push(bootstrap);
+      }
+      stream.push(null);
+    }
+  };
+
+  session.shell.then((html) => {
+    shellHTML = html;
+    flush();
+  }, destroyWithCause);
+  session.final.then((html) => {
+    finalHTML = html;
+    flush();
+  }, destroyWithCause);
+  return stream;
 }
 
 export function renderToNodeStream(
@@ -128,12 +193,23 @@ export function renderToStaticNodeStream(
 
 export function renderToPipeableStream(
   element: ReactNode,
-  options: RenderToPipeableStreamOptions = {}
+  options: RenderToPipeableStreamOptions = {},
+  postponedSeed?: PostponedState | null
 ): PipeableStream {
   const pendingUpdates: string[] = [];
+  let sessionErrored = false;
   const session = createServerStreamSession(element, {
     identifierPrefix: options.identifierPrefix,
-    onError: options.onError,
+    namespaceURI: options.namespaceURI,
+    progressiveChunkSize: options.progressiveChunkSize,
+    signal: options.signal,
+    postponed: postponedSeed ?? null,
+    onError(error, errorInfo) {
+      sessionErrored = true;
+      if (typeof options.onError === 'function') {
+        options.onError(error, errorInfo);
+      }
+    },
     onUpdate(updateHTML) {
       pendingUpdates.push(updateHTML);
       scheduleWrite();
@@ -183,7 +259,8 @@ export function renderToPipeableStream(
       finalWritten = true;
       shellWritten = true;
       finished = true;
-      destination.end(appendBootstrapScripts(finalHTML, options));
+      detachExternalSignal();
+      destination.end(appendBootstrapScripts(finalHTML, options as any));
       return;
     }
     if (shellHTML !== null && !shellWritten) {
@@ -200,13 +277,14 @@ export function renderToPipeableStream(
     if (finalHTML !== null && !finalWritten) {
       finalWritten = true;
       finished = true;
+      detachExternalSignal();
       if (wroteAnything) {
-        const bootstrap = appendBootstrapScripts('', options);
+        const bootstrap = appendBootstrapScripts('', options as any);
         if (bootstrap) {
           destination.write(bootstrap);
         }
       } else {
-        destination.write(appendBootstrapScripts(finalHTML, options));
+        destination.write(appendBootstrapScripts(finalHTML, options as any));
       }
       destination.end();
     }
@@ -220,6 +298,47 @@ export function renderToPipeableStream(
     Promise.resolve().then(maybeWrite);
   };
 
+  // The session is the single source of `onError` notifications for render
+  // failures/aborts (it reports through the wrapped callback above). This
+  // helper only normalizes the error and invokes onFatalError, avoiding a
+  // duplicate onError call when shell/final rejects.
+  const reportFatal = (error: unknown) => {
+    const normalized = normalizeError(error);
+    if (typeof options.onFatalError === 'function') {
+      options.onFatalError(normalized);
+    }
+    return normalized;
+  };
+
+  const externalSignal = options.signal;
+  let externalAbortListener: (() => void) | null = null;
+  const detachExternalSignal = () => {
+    if (externalSignal && externalAbortListener) {
+      externalSignal.removeEventListener('abort', externalAbortListener);
+      externalAbortListener = null;
+    }
+  };
+  if (externalSignal) {
+    externalAbortListener = () => {
+      if (finished || shellFailed || earlyAbortPending !== null) {
+        return;
+      }
+      const reason =
+        externalSignal.reason !== undefined
+          ? externalSignal.reason
+          : new DOMException('The render was aborted.', 'AbortError');
+      earlyAbortPending = reason;
+      session.abort(reason);
+    };
+    if (externalSignal.aborted) {
+      externalAbortListener();
+    } else {
+      externalSignal.addEventListener('abort', externalAbortListener, {
+        once: true,
+      });
+    }
+  }
+
   session.shell.then(
     (html) => {
       if (earlyAbortPending !== null) {
@@ -227,15 +346,16 @@ export function renderToPipeableStream(
         earlyAbortPending = null;
         shellFailed = true;
         finished = true;
-        const normalized =
-          abortReason instanceof Error
-            ? abortReason
-            : new Error(String(abortReason));
-        if (typeof options.onError === 'function') {
+        detachExternalSignal();
+        const normalized = normalizeError(abortReason);
+        if (typeof options.onError === 'function' && !sessionErrored) {
           options.onError(normalized, errorInfo);
         }
         if (typeof options.onShellError === 'function') {
           options.onShellError(normalized);
+        }
+        if (typeof options.onFatalError === 'function') {
+          options.onFatalError(normalized);
         }
         if (destination) {
           (destination as any).destroy(normalized);
@@ -251,24 +371,44 @@ export function renderToPipeableStream(
         return;
       }
       shellFailed = true;
+      detachExternalSignal();
+      const normalized = reportFatal(error);
       if (typeof options.onShellError === 'function') {
-        options.onShellError(error);
+        options.onShellError(normalized);
       }
       if (destination) {
-        const normalized =
-          error instanceof Error ? error : new Error(String(error));
         (destination as any).destroy(normalized);
       }
     }
   );
   session.final.then(
     (html) => {
+      if (shellFailed || earlyAbortPending !== null) {
+        return;
+      }
       finalHTML = html;
       notifyAllReady();
       scheduleWrite();
     },
-    () => {
-      // Shell failure is reported through onShellError.
+    (error) => {
+      // A rejection after the shell has been sent is a fatal error: tear the
+      // destination down with the error (preserving its cause) and surface it
+      // through onError/onFatalError instead of hanging the stream.
+      if (shellFailed) {
+        return;
+      }
+      detachExternalSignal();
+      const normalized = reportFatal(error);
+      finished = true;
+      if (!shellReadyNotified) {
+        shellFailed = true;
+        if (typeof options.onShellError === 'function') {
+          options.onShellError(normalized);
+        }
+      }
+      if (destination) {
+        (destination as any).destroy(normalized);
+      }
     }
   );
 
@@ -318,6 +458,27 @@ export function renderToPipeableStream(
   };
 }
 
+/**
+ * Resume a previously prerendered tree from its postponed boundary descriptors,
+ * streaming the result through a pipeable Node stream.
+ *
+ * Design tradeoff: Vuact's SSR renders through the Vue server renderer, so an
+ * in-flight suspended component cannot be serialized and continued from the
+ * postponed seed the way React 19's Fizz continuation can. The postponed seed
+ * is carried into the session state for boundary matching; rendering otherwise
+ * follows the normal pipeable flow.
+ */
+export function resumeToPipeableStream(
+  element: ReactNode,
+  postponed: PostponedState | null,
+  options: RenderToPipeableStreamOptions = {}
+): PipeableStream {
+  return renderToPipeableStream(element, options, postponed);
+}
+
+/** Alias for {@link resumeToPipeableStream}, matching the React 19 server API. */
+export const resume = resumeToPipeableStream;
+
 export function renderToReadableStream(
   element: ReactNode,
   options: RenderToReadableStreamOptions = {}
@@ -334,5 +495,7 @@ export default {
   renderToNodeStream,
   renderToStaticNodeStream,
   renderToPipeableStream,
+  resumeToPipeableStream,
+  resume,
   renderToReadableStream,
 };

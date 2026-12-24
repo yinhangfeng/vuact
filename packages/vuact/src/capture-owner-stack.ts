@@ -1,5 +1,6 @@
 import { currentRenderingInstance } from './render-context';
 import type { VuactInternalInstance, VuactOwner } from './types';
+import { resolveComponentName } from './error-info';
 
 const OWNER_STACK_LIMIT = 500;
 
@@ -23,7 +24,7 @@ function getComponentName(owner: VuactOwner): string | null {
   if (!componentType) {
     return null;
   }
-  return componentType.displayName || componentType.name || 'UnknownOwner';
+  return resolveComponentName(componentType) ?? 'UnknownOwner';
 }
 
 export function captureOwnerStack(): string | null {

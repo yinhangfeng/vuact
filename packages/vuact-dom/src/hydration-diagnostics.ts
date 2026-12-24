@@ -129,14 +129,18 @@ function serializeVNodeStyle(value: any): string | undefined {
   if (typeof value !== 'object') {
     return undefined;
   }
-  return Object.keys(value)
-    .map((key) => {
-      const cssName = key
-        .replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-        .replace(/^ms-/, '-ms-');
-      return `${cssName}: ${value[key]}`;
-    })
-    .join('; ');
+  const parts: string[] = [];
+  for (const key of Object.keys(value)) {
+    const cssValue = styleValueToCss(key, value[key]);
+    if (cssValue === undefined) {
+      continue;
+    }
+    const cssName = key
+      .replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+      .replace(/^ms-/, '-ms-');
+    parts.push(`${cssName}: ${cssValue}`);
+  }
+  return parts.join('; ');
 }
 
 function vnodePropsToAttrs(props: any): Record<string, string> {
@@ -152,8 +156,7 @@ function vnodePropsToAttrs(props: any): Record<string, string> {
       rawKey === 'innerHTML' ||
       rawKey === 'dangerouslySetInnerHTML' ||
       rawKey.startsWith('__') ||
-      rawKey.startsWith('on') ||
-      rawKey.startsWith('onUpdate')
+      rawKey.startsWith('on')
     ) {
       continue;
     }
@@ -528,7 +531,8 @@ function collectVNodeHydrationArtifactsInternal(
       vnode.children,
       seen,
       owners,
-      rawPropsOverride
+      rawPropsOverride,
+      suppressedHosts
     );
   }
   // Component vnode: descend into the rendered subtree.
@@ -1608,6 +1612,25 @@ function parseStyleAttr(value: string): Record<string, string> {
   return style;
 }
 
+/**
+ * Shared numeric/unitless resolution so the vnode style serializer
+ * (`serializeVNodeStyle`) and the server snapshot normalizer
+ * (`normalizeStyleObject`) agree on when a `px` suffix is appended. Keys in
+ * `UNITLESS_STYLE_PROPS` and CSS custom properties (`--*`) keep their raw
+ * numeric value; everything else gets a `px` suffix.
+ */
+function styleValueToCss(key: string, value: unknown): string | undefined {
+  if (value == null || value === false || value === '') {
+    return undefined;
+  }
+  if (typeof value === 'number' && value !== 0) {
+    if (!UNITLESS_STYLE_PROPS.has(key) && !key.startsWith('--')) {
+      return `${value}px`;
+    }
+  }
+  return String(value).trim();
+}
+
 function normalizeStyleObject(
   style: Record<string, unknown> | null | undefined
 ): Record<string, string> {
@@ -1616,17 +1639,10 @@ function normalizeStyleObject(
     return normalized;
   }
   for (const key of Object.keys(style)) {
-    const raw = (style as any)[key];
-    if (raw == null || raw === false || raw === '') {
-      continue;
+    const cssValue = styleValueToCss(key, (style as any)[key]);
+    if (cssValue !== undefined) {
+      normalized[key] = cssValue;
     }
-    if (typeof raw === 'number' && raw !== 0) {
-      if (!UNITLESS_STYLE_PROPS.has(key) && !key.startsWith('--')) {
-        normalized[key] = raw + 'px';
-        continue;
-      }
-    }
-    normalized[key] = String(raw).trim();
   }
   return normalized;
 }
@@ -2160,6 +2176,41 @@ function buildConsolidatedMessage(
   return `${header}${HYDRATION_MISMATCH_EXPLANATION}${tree}${details}`;
 }
 
+/**
+ * Whether hydration mismatch diagnostics are active.
+ *
+ * Diagnostics capture a full client-side snapshot of the hydrated tree
+ * (`querySelectorAll('*')` + per-element `_$vuact` bookkeeping) and diff it
+ * against the server snapshot, which is by far the most expensive part of a
+ * hydration in this package. It is therefore a development-time facility:
+ *
+ * - default: enabled only when `process.env.NODE_ENV === 'development'`
+ *   (production defaults to off so hydration stays on the cheap path);
+ * - `VUACT_HYDRATION_DIAGNOSTICS=1` forces it on (e.g. production staging
+ *   builds that want recoverable-error details);
+ * - `VUACT_DISABLE_HYDRATION_DIAGNOSTICS=1` forces it off and wins over both;
+ * - browser bundles without a `process` shim can opt in through the global
+ *   `__VUACT_HYDRATION_DIAGNOSTICS__ = true` flag.
+ */
+export function isHydrationDiagnosticsEnabled(): boolean {
+  const g = globalThis as any;
+  const env = g.process?.env as Record<string, string | undefined> | undefined;
+  // 强制关闭优先于一切（含 SSR 与浏览器）。
+  if (env?.VUACT_DISABLE_HYDRATION_DIAGNOSTICS === '1') {
+    return false;
+  }
+  // 不依赖 process 的显式开关：浏览器包/打包器注入 process 空心对象时也能用。
+  if (g.__VUACT_HYDRATION_DIAGNOSTICS__ === true) {
+    return true;
+  }
+  if (env?.VUACT_HYDRATION_DIAGNOSTICS === '1') {
+    return true;
+  }
+  // 默认仅开发环境开启；没有 process（浏览器运行时）时默认关闭。
+  return env?.NODE_ENV === 'development';
+}
+export const diagnosticsEnabled = isHydrationDiagnosticsEnabled;
+
 export function reportHydrationMismatches(
   serverSnapshot: SnapshotNode | null,
   container: Node,
@@ -2168,7 +2219,7 @@ export function reportHydrationMismatches(
   compareAsElementRoot = false,
   clientDisplayTree?: ClientDisplayNode[]
 ): boolean {
-  if (!serverSnapshot) {
+  if (!isHydrationDiagnosticsEnabled() || !serverSnapshot) {
     return false;
   }
   const clientSnapshot = captureHydrationSnapshot(container);

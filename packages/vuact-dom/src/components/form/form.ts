@@ -105,8 +105,11 @@ export default defineComponent({
   name: 'Form',
   props: {
     action: {
-      type: [String, Function] as PropType<string | ((data: FormData) => any)>,
-      required: true,
+      type: [String, Function] as PropType<
+        string | ((data: FormData) => any) | null
+      >,
+      required: false,
+      default: null,
     },
   },
   inheritAttrs: false,
@@ -183,7 +186,7 @@ export default defineComponent({
           typeof (submitter as any)._$formAction === 'function';
         const formData = excludeSubmitter
           ? new FormData(form)
-          : new FormData(form, submitter ?? undefined);
+          : new FormData(form, submitter ?? null);
         formStatusContext.value = {
           pending: true,
           data: formData,

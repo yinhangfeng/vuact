@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
 import {
   appendBootstrapScripts,
+  applyNamespaceURI,
   escapeHtmlAttribute,
+  escapeInlineJSON,
   renderServerStaticPrerender,
   type BootstrapStreamOptions,
+  type PostponedState,
 } from './server-render';
+export type { PostponedState } from './server-render';
 import {
   buildSSRResourceHeaders,
   createSSRResourceState,
@@ -16,6 +20,8 @@ export interface StaticRenderOptions extends BootstrapStreamOptions {
   identifierPrefix?: string;
   namespaceURI?: string;
   progressiveChunkSize?: number;
+  /** Max Suspense resolution passes before prerendering bails out loudly. */
+  maxSuspensePasses?: number;
   signal?: AbortSignal;
   onHeaders?: (headers: Record<string, string>) => void;
   importMap?: Record<string, unknown>;
@@ -26,12 +32,13 @@ export interface StaticRenderOptions extends BootstrapStreamOptions {
 }
 
 export interface StaticResult {
-  postponed: null;
+  postponed: PostponedState | null;
   prelude: ReadableStream;
 }
 
 export interface StaticRenderOutput {
   html: string;
+  postponed: PostponedState | null;
   releaseLifetime: () => void;
 }
 
@@ -69,7 +76,11 @@ export async function renderStaticHTMLWithLifetime(
     if (typeof options.onError === 'function') {
       options.onError(reason, { componentStack: '' });
     }
-    return { html: '', releaseLifetime: () => {} };
+    return {
+      html: '',
+      postponed: { version: 1, boundaries: [] },
+      releaseLifetime: () => {},
+    };
   }
 
   let lifetimeController: AbortController | undefined;
@@ -101,12 +112,21 @@ export async function renderStaticHTMLWithLifetime(
     );
     const restoreResources = enterSSRResourceState(resources);
     let html: string;
+    let postponed: PostponedState | null;
     try {
-      html = await renderServerStaticPrerender(
+      const result = await renderServerStaticPrerender(
         element,
         { identifierPrefix: options.identifierPrefix },
-        { signal: renderSignal, onError: options.onError }
+        {
+          signal: renderSignal,
+          namespaceURI: options.namespaceURI,
+          progressiveChunkSize: options.progressiveChunkSize,
+          maxSuspensePasses: options.maxSuspensePasses,
+          onError: options.onError,
+        }
       );
+      html = result.html;
+      postponed = result.postponed;
     } finally {
       restoreResources();
     }
@@ -120,7 +140,7 @@ export async function renderStaticHTMLWithLifetime(
       }
     }
     if (html === '') {
-      return { html: '', releaseLifetime };
+      return { html: '', postponed, releaseLifetime };
     }
     const preambleParts: string[] = [];
     const preloadTags = renderSSRResourcePreloadTags(resources);
@@ -132,14 +152,16 @@ export async function renderStaticHTMLWithLifetime(
         ? ` nonce="${escapeHtmlAttribute(options.nonce)}"`
         : '';
       preambleParts.push(
-        `<script type="importmap"${nonce}>${JSON.stringify(options.importMap)}</script>`
+        `<script type="importmap"${nonce}>${escapeInlineJSON(options.importMap)}</script>`
       );
     }
+    html = applyNamespaceURI(html, options.namespaceURI);
     if (preambleParts.length > 0) {
       html = injectPreamble(html, preambleParts.join(''));
     }
     return {
       html: appendBootstrapScripts(html, options),
+      postponed,
       releaseLifetime,
     };
   } catch (error) {
@@ -158,6 +180,41 @@ export async function renderStaticHTML(
   const result = await renderStaticHTMLWithLifetime(element, options);
   result.releaseLifetime();
   return result.html;
+}
+
+/**
+ * Resume a previously prerendered tree from its postponed boundary descriptors.
+ *
+ * Design tradeoff: Vuact's SSR pipeline renders through the Vue server
+ * renderer, so an in-flight suspended component cannot be serialized and
+ * rehydrated from the postponed seed the way React 19's Fizz continuation can.
+ * This entry performs a fresh prerender pass and carries the supplied
+ * postponed descriptors through the result; boundaries listed in the seed
+ * stay reported as postponed until their thenables settle in a later pass.
+ */
+export function normalizePostponed(
+  postponed: PostponedState | null | undefined
+): PostponedState | null {
+  const boundaries = postponed?.boundaries ?? [];
+  return boundaries.length > 0 ? { version: 1, boundaries } : null;
+}
+
+export async function resumeAndPrerender(
+  element: ReactNode,
+  postponed: PostponedState | null,
+  options: StaticRenderOptions = {}
+): Promise<StaticResult> {
+  const output = await renderStaticHTMLWithLifetime(element, options);
+  const seedBoundaries = postponed?.boundaries ?? [];
+  const freshBoundaries = output.postponed?.boundaries ?? [];
+  const merged: PostponedState = {
+    version: 1,
+    boundaries: [...seedBoundaries, ...freshBoundaries],
+  };
+  return {
+    postponed: normalizePostponed(merged),
+    prelude: createStaticReadableStream(output.html, output.releaseLifetime),
+  };
 }
 
 export function createStaticReadableStream(

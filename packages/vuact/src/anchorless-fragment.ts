@@ -277,6 +277,23 @@ function normalizeFragmentChild(child: any): VNode {
       ? child
       : cloneVNode(child);
   }
+  if (typeof child === 'symbol') {
+    // 与 React 一致：Symbol 不是合法的渲染子节点，给出明确错误而非静默渲染
+    throw new Error(
+      'Objects are not valid as a Vuact/React child (found: symbol). ' +
+        'If you meant to render a collection of children, wrap it in an Array.'
+    );
+  }
+  if (typeof child === 'object' && child.nodeType == null) {
+    // 普通对象（非 VNode、非 DOM 节点）不是合法的 Fragment 子节点，
+    // 与 React 一致抛出明确错误，避免渲染成 "[object Object]"。
+    const keys = Object.keys(child).slice(0, 5).join(', ');
+    throw new Error(
+      'Objects are not valid as a Vuact/React child (found: object with keys ' +
+        keys +
+        '). If you meant to render a collection of children, wrap it in an Array.'
+    );
+  }
   return createVNode(Text, null, String(child));
 }
 

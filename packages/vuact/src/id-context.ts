@@ -110,6 +110,24 @@ export function getComponentIdRenderState(scope: { state: IdRenderState }) {
   return scope.state;
 }
 
+/**
+ * Run `fn` inside a fresh component-id render scope, restoring the previous
+ * render state and tree context on exit. Production-safe enter/exit wrapper
+ * used to isolate one render pass / SSR request from module-level state.
+ */
+export function withComponentIdRender<T>(
+  mode: IdGenerationMode,
+  context: TreeContext,
+  fn: () => T
+): T {
+  const scope = beginComponentIdRender(mode, context);
+  try {
+    return fn();
+  } finally {
+    endComponentIdRender(scope);
+  }
+}
+
 export function getActiveTreeContext(): TreeContext {
   return activeTreeContext;
 }
@@ -164,6 +182,14 @@ export function isHydratingIds(): boolean {
   return activeHydrationScopes > 0;
 }
 
+/**
+ * Test/SSR teardown only. Remaining app-level limitation: `globalClientIdCounter`
+ * is process-global, so client-mode ids stay unique across roots but the
+ * counter is never reset in production. Concurrent SSR render passes must
+ * wrap their work in `beginComponentIdRender`/`endComponentIdRender` (or
+ * `withComponentIdRender`) so `activeRenderState`/`activeTreeContext` are
+ * restored instead of leaking between requests.
+ */
 export function resetUseIdStateForTests() {
   activeRenderState = undefined;
   activeTreeContext = emptyTreeContext;

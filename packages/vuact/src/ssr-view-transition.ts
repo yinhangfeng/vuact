@@ -24,13 +24,13 @@ export interface SSRViewTransitionState {
 }
 
 const NO_SCOPE = 0;
-const FALLBACK_SCOPE = 0b0000100;
-const EXIT_SCOPE = 0b0001000;
-const ENTER_SCOPE = 0b0010000;
-const UPDATE_SCOPE = 0b0100000;
-const APPEARING_SCOPE = 0b1000000;
-const PARENT_EXIT_SCOPE = 0b10000000;
-const PARENT_ENTER_SCOPE = 0b100000000;
+export const FALLBACK_SCOPE = 0b0000100;
+export const EXIT_SCOPE = 0b0001000;
+export const ENTER_SCOPE = 0b0010000;
+export const UPDATE_SCOPE = 0b0100000;
+export const APPEARING_SCOPE = 0b1000000;
+export const PARENT_EXIT_SCOPE = 0b10000000;
+export const PARENT_ENTER_SCOPE = 0b100000000;
 const SUBTREE_SCOPE = ~(ENTER_SCOPE | EXIT_SCOPE);
 
 export const SSRViewTransitionContextKey: InjectionKey<SSRViewTransitionState> =
@@ -40,6 +40,15 @@ let activeSSRVTState: SSRViewTransitionState | undefined;
 
 export function getActiveSSRVTState(): SSRViewTransitionState | undefined {
   return activeSSRVTState;
+}
+
+/**
+ * Clear the module-level active SSR ViewTransition state. Intended for test
+ * isolation and SSR teardown; concurrent render passes should still wrap their
+ * render in `withActiveSSRVTState` so state is restored rather than leaked.
+ */
+export function resetSSRViewTransitionForTests(): void {
+  activeSSRVTState = undefined;
 }
 
 export function withActiveSSRVTState<T>(

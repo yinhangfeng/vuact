@@ -10,6 +10,26 @@
 
 'use strict';
 
+// 本文件断言 React 的 hydration mismatch 告警文案，依赖 vuact 的结构化水合诊断。
+// 测试 harness 以 NODE_ENV=production 运行（生产默认关闭诊断），因此在此显式开启，
+// 等价于真实开发会话；afterAll 还原以免污染同 worker 的其它文件。
+const vuactHydrationDiagnosticsPrev = (globalThis as any).process?.env
+  ?.VUACT_HYDRATION_DIAGNOSTICS;
+if ((globalThis as any).process?.env) {
+  (globalThis as any).process.env.VUACT_HYDRATION_DIAGNOSTICS = '1';
+}
+afterAll(() => {
+  const env = (globalThis as any).process?.env;
+  if (!env) {
+    return;
+  }
+  if (vuactHydrationDiagnosticsPrev === undefined) {
+    delete env.VUACT_HYDRATION_DIAGNOSTICS;
+  } else {
+    env.VUACT_HYDRATION_DIAGNOSTICS = vuactHydrationDiagnosticsPrev;
+  }
+});
+
 let React;
 let ReactDOM;
 let ReactDOMClient;

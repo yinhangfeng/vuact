@@ -25,8 +25,67 @@ export function escapeHtmlAttribute(value: unknown) {
   return String(value)
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+/**
+ * Attach the requested document/root namespace declaration to the first root
+ * element when a non-default `namespaceURI` was supplied.
+ *
+ * Shared by the static prerender path (`static-core.ts`) and the streaming
+ * path (`finalizeStreamHTML`), so both honor `namespaceURI` identically.
+ */
+export function applyNamespaceURI(html: string, namespaceURI?: string): string {
+  if (!namespaceURI) {
+    return html;
+  }
+  const match = /^([\s\S]*?<)([a-zA-Z][^\s/>]*)([^>]*)/.exec(html);
+  if (!match) {
+    return html;
+  }
+  const [, before, tag, attrs] = match;
+  if (/\sxmlns=/.test(attrs)) {
+    return html;
+  }
+  return (
+    before +
+    tag +
+    ` xmlns="${escapeHtmlAttribute(namespaceURI)}"` +
+    attrs +
+    html.slice(match[0].length)
+  );
+}
+
+/**
+ * Escape the body of an inline classic `<script>` block.
+ *
+ * Mirrors React Fizz: `<script` / `</script>` sequences are neutralized so the
+ * injected source cannot close the block; HTML-comment delimiters and the
+ * U+2028 / U+2029 are deliberately left untouched in classic scripts: they
+ * are valid line terminators in JS source (and React Fizz does the same).
+ */
+export function escapeInlineClassicScript(source: unknown): string {
+  return String(source)
+    .replace(
+      /(<\/|<)(s)(cript)/gi,
+      (_match, prefix: string, s: string, rest: string) =>
+        prefix + (s === 's' ? '\\u0073' : '\\u0053') + rest
+    )
+    .replace(/<!--/g, '<\\!--')
+    .replace(/-->/g, '\\-->');
+}
+
+/**
+ * Serialize a value for an inline `<script type="importmap">` (or module
+ * script) body. JSON is stringified first, then `<` and the U+2028 / U+2029
+ * separators are escaped as JSON unicode escapes, matching React Fizz.
+ */
+export function escapeInlineJSON(value: unknown): string {
+  return JSON.stringify(value).replace(/[<\u2028\u2029]/g, (ch) =>
+    ch === '<' ? '\\u003c' : ch === '\u2028' ? '\\u2028' : '\\u2029'
+  );
 }
 
 function renderBootstrapScriptTag(
@@ -120,7 +179,7 @@ export function appendBootstrapScripts(
       ? ` nonce="${escapeHtmlAttribute(options.nonce)}"`
       : '';
     tags.push(
-      `<script${nonce} id="${escapeHtmlAttribute(shellId)}">${options.bootstrapScriptContent}</script>`
+      `<script${nonce} id="${escapeHtmlAttribute(shellId)}">${escapeInlineClassicScript(options.bootstrapScriptContent)}</script>`
     );
   }
   for (const script of options.bootstrapScripts || []) {
@@ -198,6 +257,12 @@ export interface SSRSuspenseState {
   abortHandled?: boolean;
   signal?: AbortSignal;
   abortedBeforeSuspend?: boolean;
+  /** Document/root namespace requested by the caller (SVG/MathML/XML). */
+  namespaceURI?: string;
+  /** Chunk size used to slice progressive boundary updates before writing. */
+  progressiveChunkSize?: number;
+  /** Postponed boundary descriptors carried over from a previous prerender. */
+  postponed?: PostponedState | null;
 }
 
 function isThenableValue(value: unknown): value is PromiseLike<unknown> {
@@ -576,6 +641,10 @@ export async function renderServerAsync(
 
 export interface StaticPrerenderOptions {
   signal?: AbortSignal;
+  namespaceURI?: string;
+  progressiveChunkSize?: number;
+  /** Max Suspense resolution passes before the prerender bails out loudly. */
+  maxSuspensePasses?: number;
   onError?: (
     error: unknown,
     errorInfo: { componentStack?: string }
@@ -670,8 +739,9 @@ export async function renderServerStaticPrerender(
   element: ReactNode,
   options?: ServerOptions,
   staticOptions?: StaticPrerenderOptions
-): Promise<string> {
+): Promise<{ html: string; postponed: PostponedState }> {
   const signal = staticOptions?.signal;
+  const maxPasses = staticOptions?.maxSuspensePasses ?? MAX_SSR_SUSPENSE_PASSES;
   const state = createSSRSuspenseState();
   state.staticPrerender = true;
   state.tempSuspended = new Set();
@@ -680,6 +750,24 @@ export async function renderServerStaticPrerender(
   state.pendingEntries = [];
   state.onError = staticOptions?.onError;
   state.signal = signal;
+  state.namespaceURI = staticOptions?.namespaceURI;
+  state.progressiveChunkSize = staticOptions?.progressiveChunkSize;
+
+  const toPostponed = (entries: SSRPendingEntry[]): PostponedState => {
+    const seen = new Set<number>();
+    const boundaries: PostponedBoundary[] = [];
+    for (const entry of entries) {
+      if (entry.settled || entry.boundaryId < 0 || seen.has(entry.boundaryId)) {
+        continue;
+      }
+      seen.add(entry.boundaryId);
+      boundaries.push({
+        boundaryId: entry.boundaryId,
+        status: entry.rejected ? 'rejected' : 'pending',
+      });
+    }
+    return { version: 1, boundaries };
+  };
   state.prewarmFallbacks = true;
   state.prewarmedBoundaries = new Set();
   state.prewarmFallback = (fallbackVNode: any, parent: any) => {
@@ -749,11 +837,11 @@ export async function renderServerStaticPrerender(
   if (signal?.aborted) {
     const reason = getAbortReason(signal);
     reportStaticPrerenderError(state, reason);
-    return '';
+    return { html: '', postponed: { version: 1, boundaries: [] } };
   }
 
   let html = '';
-  for (let pass = 0; pass < MAX_SSR_SUSPENSE_PASSES; pass++) {
+  for (let pass = 0; pass < maxPasses; pass++) {
     state.counter = 0;
     state.changed = false;
     state.pendingEntries = [];
@@ -771,7 +859,7 @@ export async function renderServerStaticPrerender(
       if (pending.length === 0 || state.abortedBeforeSuspend) {
         const reason = getAbortReason(signal);
         reportStaticPrerenderError(state, reason);
-        return '';
+        return { html: '', postponed: toPostponed(pending) };
       }
     }
     if (pending.length === 0) {
@@ -823,7 +911,7 @@ export async function renderServerStaticPrerender(
       const rootEntries = pending.filter((entry) => entry.boundaryId < 0);
       if (rootEntries.length > 0) {
         reportStaticPrerenderError(state, abortReason);
-        return '';
+        return { html: '', postponed: toPostponed(pending) };
       }
 
       const entriesByBoundary = new Map<number, SSRPendingEntry[]>();
@@ -858,7 +946,10 @@ export async function renderServerStaticPrerender(
       if (fallbackPass.errors.length > 0) {
         throw fallbackPass.errors[0];
       }
-      return finalizeServerHTML(html, true);
+      return {
+        html: finalizeServerHTML(html, true),
+        postponed: toPostponed(pending),
+      };
     }
 
     for (const id of pendingBoundaryIds) {
@@ -887,17 +978,50 @@ export async function renderServerStaticPrerender(
       continue;
     }
   }
-  return finalizeServerHTML(html, true);
+  // The Suspense boundary never settled within the configured pass budget.
+  // Surface this loudly instead of silently emitting incomplete markup.
+  const unresolved = state.pendingEntries || [];
+  if (unresolved.some((entry) => !entry.settled)) {
+    const limitError = new Error(
+      `Exceeded max ${maxPasses} SSR Suspense passes while prerendering; markup is incomplete.`
+    );
+    reportStaticPrerenderError(state, limitError);
+    throw limitError;
+  }
+  return {
+    html: finalizeServerHTML(html, true),
+    postponed: toPostponed(unresolved),
+  };
 }
 
 export interface ServerStreamOptions {
   identifierPrefix?: string;
+  namespaceURI?: string;
+  progressiveChunkSize?: number;
   signal?: AbortSignal;
+  /** Postponed boundary descriptors carried over from a previous prerender (resume). */
+  postponed?: PostponedState | null;
   onUpdate?: (updateHTML: string) => void;
   onError?: (
     error: unknown,
     errorInfo: { componentStack?: string }
   ) => string | void;
+}
+
+/** A suspended boundary captured while prerendering; serializable for resume. */
+export interface PostponedBoundary {
+  boundaryId: number;
+  status: 'pending' | 'rejected';
+}
+
+/**
+ * Serializable description of the boundaries that were still suspended when
+ * prerendering finished. `resumeAndPrerender` / `resumeToPipeableStream` take
+ * this shape to continue rendering those boundaries.
+ */
+export interface PostponedState {
+  version: 1;
+  boundaries: PostponedBoundary[];
 }
 
 export interface StreamBoundaryUpdate {
@@ -947,23 +1071,6 @@ const STREAM_REVEAL_RUNTIME =
   'try{document.startViewTransition(function(){swap()})}catch(e){swap()}' +
   '}else{swap()}' +
   '};';
-
-export function splitStreamingBoundaryHTML(html: string): {
-  cleanHTML: string;
-  updates: StreamBoundaryUpdate[];
-} {
-  const updates: StreamBoundaryUpdate[] = [];
-  const regex = /<!--\$B:(\d+)-->([\s\S]*?)<!--\/\$B:\1-->/g;
-  let match: RegExpExecArray | null;
-  while ((match = regex.exec(html)) !== null) {
-    updates.push({ id: Number(match[1]), html: match[2] });
-  }
-  if (updates.length === 0) {
-    return { cleanHTML: html, updates };
-  }
-  const cleanHTML = html.replace(regex, '<!--$-->$2<!--/$-->');
-  return { cleanHTML, updates };
-}
 
 export function buildStreamingUpdateHTML(
   updates: StreamBoundaryUpdate[]
@@ -1233,6 +1340,9 @@ export function createServerStreamSession(
   state.rootSuspenseLists = [];
   state.revealedBoundaries = new Set();
   state.onError = options.onError;
+  state.namespaceURI = options.namespaceURI;
+  state.progressiveChunkSize = options.progressiveChunkSize;
+  state.postponed = options.postponed;
 
   const abortListeners = new Set<() => void>();
   const cancelSignal = {
@@ -1261,21 +1371,45 @@ export function createServerStreamSession(
     },
   };
   const userSignal = options.signal;
+  const userAbortListener = () => {
+    cancelSignal.abort(userSignal!.reason);
+  };
   if (userSignal) {
     if (userSignal.aborted) {
       cancelSignal.abort(userSignal.reason);
     } else {
-      userSignal.addEventListener(
-        'abort',
-        () => {
-          cancelSignal.abort(userSignal.reason);
-        },
-        { once: true }
-      );
+      userSignal.addEventListener('abort', userAbortListener, { once: true });
     }
   }
+  // Detach the caller's signal listener once the session reaches a terminal
+  // state so the abort handler does not linger after the stream finished.
+  const detachUserSignal = () => {
+    if (userSignal) {
+      userSignal.removeEventListener('abort', userAbortListener);
+    }
+  };
   const signal = cancelSignal as unknown as AbortSignal;
   state.signal = signal;
+
+  // progressiveChunkSize slices progressive boundary updates into bounded
+  // chunks before they are handed to the consumer's onUpdate callback. A
+  // non-positive value leaves updates intact (default behavior).
+  const progressiveChunkSize =
+    options.progressiveChunkSize && options.progressiveChunkSize > 0
+      ? Math.floor(options.progressiveChunkSize)
+      : 0;
+  const emitChunked = (html: string) => {
+    if (typeof options.onUpdate !== 'function') {
+      return;
+    }
+    if (progressiveChunkSize === 0) {
+      options.onUpdate(html);
+      return;
+    }
+    for (let i = 0; i < html.length; i += progressiveChunkSize) {
+      options.onUpdate(html.slice(i, i + progressiveChunkSize));
+    }
+  };
 
   let shellResolved = false;
   let finalResolved = false;
@@ -1302,7 +1436,15 @@ export function createServerStreamSession(
   const resolveFinalOnce = (html: string) => {
     if (!finalResolved) {
       finalResolved = true;
+      detachUserSignal();
       resolveFinal(html);
+    }
+  };
+  const rejectFinalOnce = (error: unknown) => {
+    if (!finalResolved) {
+      finalResolved = true;
+      detachUserSignal();
+      rejectFinal(error);
     }
   };
 
@@ -1332,15 +1474,22 @@ export function createServerStreamSession(
     if (canceled || finalResolved || cancelSignal.aborted) {
       return;
     }
+    detachUserSignal();
     cancelSignal.abort(reason);
   };
 
+  // `namespaceURI` used to be plumbed into the streaming session but never
+  // consumed; apply it to the shell/final document HTML here (same helper the
+  // static prerender path uses) so <html>/<svg> roots get their xmlns.
   const finalizeStreamHTML = (html: string) =>
-    finalizeServerHTML(
-      stripSuspenseListLoggingMarkers(html),
-      false,
-      true,
-      true
+    applyNamespaceURI(
+      finalizeServerHTML(
+        stripSuspenseListLoggingMarkers(html),
+        false,
+        true,
+        true
+      ),
+      state.namespaceURI
     );
 
   const notifySettlement = () => {
@@ -1627,8 +1776,8 @@ export function createServerStreamSession(
         updates.push({ id, html: entry.html });
       }
     }
-    if (updates.length > 0 && typeof options.onUpdate === 'function') {
-      options.onUpdate(buildStreamingUpdateHTML(updates));
+    if (updates.length > 0) {
+      emitChunked(buildStreamingUpdateHTML(updates));
     }
   };
 
@@ -1720,17 +1869,32 @@ export function createServerStreamSession(
         unresolved.push(entry);
       }
     }
-    const hasRootPending = unresolved.some((entry) => entry.boundaryId < 0);
-    for (const entry of unresolved) {
+    const rootEntries = unresolved.filter((entry) => entry.boundaryId < 0);
+    const hasRootPending = rootEntries.length > 0;
+    // Root-level pending entries are reported once each.
+    for (const entry of rootEntries) {
       notifyError(entry.rejected ? entry.reason : abortReason);
-      if (entry.boundaryId >= 0) {
-        state.suspended.add(entry.boundaryId);
-        const cacheEntry = state.boundaryCache!.get(entry.boundaryId);
-        if (cacheEntry?.status === 'pending') {
-          cacheEntry.status = 'errored';
-          cacheEntry.pending = undefined;
-          cacheEntry.retry = false;
-        }
+    }
+    // Aggregate boundary entries by boundaryId so a suspended boundary with
+    // several pending thenables surfaces only one onError callback.
+    const byBoundary = new Map<number, SSRPendingEntry[]>();
+    for (const entry of unresolved) {
+      if (entry.boundaryId < 0) {
+        continue;
+      }
+      const list = byBoundary.get(entry.boundaryId) || [];
+      list.push(entry);
+      byBoundary.set(entry.boundaryId, list);
+    }
+    for (const [id, entries] of byBoundary) {
+      const rejectedEntry = entries.find((entry) => entry.rejected);
+      notifyError(rejectedEntry ? rejectedEntry.reason : abortReason);
+      state.suspended.add(id);
+      const cacheEntry = state.boundaryCache!.get(id);
+      if (cacheEntry?.status === 'pending') {
+        cacheEntry.status = 'errored';
+        cacheEntry.pending = undefined;
+        cacheEntry.retry = false;
       }
     }
     if (hasRootPending) {
@@ -1796,10 +1960,7 @@ export function createServerStreamSession(
     if (!shellResolved) {
       rejectShell(error);
     }
-    if (!finalResolved) {
-      finalResolved = true;
-      rejectFinal(error);
-    }
+    rejectFinalOnce(error);
   }
 
   Promise.resolve().then(async () => {
@@ -1977,10 +2138,7 @@ export function createServerStreamSession(
       if (!shellResolved) {
         rejectShell(error);
       }
-      if (!finalResolved) {
-        finalResolved = true;
-        rejectFinal(error);
-      }
+      rejectFinalOnce(error);
     }
   });
 

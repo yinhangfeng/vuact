@@ -19,7 +19,11 @@ import type {
   VuactComponentInternalInstance,
   VuactContext,
 } from './types';
-import { REACT_CONSUMER_TYPE, REACT_CONTEXT_TYPE } from './symbols';
+import {
+  REACT_CONSUMER_TYPE,
+  REACT_CONTEXT_TYPE,
+  REACT_PROVIDER_TYPE,
+} from './symbols';
 import { vueToReact } from './vue-to-react';
 import { currentRenderingInstance } from './render-context';
 
@@ -58,7 +62,6 @@ export function useGlobalChildContext(
 }
 
 let contextIndex = 0;
-let hasWarnedAboutUsingNoValuePropOnContextProvider = false;
 
 export function createContext<T>(defaultValue: T): Context<T> {
   const contextId = '$c_' + contextIndex++;
@@ -73,12 +76,20 @@ export function createContext<T>(defaultValue: T): Context<T> {
         },
       },
       setup: (props, { slots }) => {
+        const instance = getCurrentInstance();
+        // Vue 中声明过的 prop 始终 `in props`，无法用 `'value' in props` 判断
+        // 是否漏传；因此直接检查 vnode 上实际传入的 props。
+        const passedProps = (instance?.vnode?.props || {}) as Record<
+          string,
+          any
+        >;
+        // 告警按 context 实例去重：每个 context 最多告一次，而不是全进程只告一次
         if (
           __DEV__ &&
-          !('value' in props) &&
-          !hasWarnedAboutUsingNoValuePropOnContextProvider
+          !('value' in passedProps) &&
+          !(context as any)._$warnedNoValueProp
         ) {
-          hasWarnedAboutUsingNoValuePropOnContextProvider = true;
+          (context as any)._$warnedNoValueProp = true;
           console.error(
             'The `value` prop is required for the `<Context.Provider>`. ' +
               'Did you misspell it or forget to pass it?'
@@ -97,7 +108,10 @@ export function createContext<T>(defaultValue: T): Context<T> {
     render(this: VuactComponent<React.ConsumerProps<T>>) {
       const provider =
         this._$internalInstance!.globalContext.providers[contextId];
-      return this.props.children?.(provider ? provider.value : defaultValue);
+      // React 语义：仅在没有 Provider 时才使用 defaultValue
+      return this.props.children?.(
+        provider == null ? defaultValue : provider.value
+      );
     }
   };
 
@@ -109,8 +123,15 @@ export function createContext<T>(defaultValue: T): Context<T> {
     value: defaultValue,
   };
   context.Consumer = Consumer;
+  // React 19: <Context.Provider> 就是 Context 本身（Provider === Context）。
+  // context 通过 spread 继承了 Vue 包装组件的 `_$origin_vue_component`，
+  // 因此 `createElement(Theme.Provider, { value })` 仍会走 Provider 组件渲染，
+  // 同时保留 Context 元素的 `$$typeof === REACT_CONTEXT_TYPE`。
   context.Provider = context as unknown as Context<T>['Provider'];
-
+  (context as any)._context = context;
+  // 保留旧版兼容：Provider 包装器（内部组件）可被识别为 Provider。
+  Provider.$$typeof = REACT_PROVIDER_TYPE;
+  Provider._context = context;
   Consumer.$$typeof = REACT_CONSUMER_TYPE;
   Consumer._context = context;
   return context;
@@ -124,7 +145,8 @@ export function readContext<T = any>(context: VuactContext<T>) {
       ._$vuactInternalInstance;
   }
   const provider = instance!.globalContext.providers[context._id];
-  return provider ? provider.value : context._defaultValue;
+  // React 语义：仅在没有 Provider 时才使用 defaultValue
+  return provider == null ? context._defaultValue : provider.value;
 }
 
 export function isContext(obj: any): obj is VuactContext<any> {
@@ -158,10 +180,17 @@ export function provideContext<T>(
  */
 export function injectContext<T>(context: Context<T>) {
   const globalContext = useGlobalContext();
+  const contextId = (context as VuactContext<T>)._id;
 
   return computed(() => {
-    return (globalContext.providers[(context as VuactContext<T>)._id]?.value ??
-      (context as VuactContext<T>)._defaultValue) as T;
+    const provider = globalContext.providers[contextId];
+    // React 语义：只有“不存在 Provider”时才回退 defaultValue；
+    // Provider 显式提供 null/undefined 时应透传该值，不能再回退到 defaultValue。
+    return (
+      provider == null
+        ? (context as VuactContext<T>)._defaultValue
+        : provider.value
+    ) as T;
   });
 }
 

@@ -43,8 +43,15 @@ export function useRenderContext() {
   return context;
 }
 
-export function provideRendereContext() {
+/**
+ * 创建并注入一个新的渲染上下文（commit/unmount 队列等）。
+ * 正确拼写为 `provideRenderContext`；历史拼写 `provideRendereContext` 作为兼容别名保留。
+ */
+export function provideRenderContext() {
   const context = createRenderContext();
   provide(RenderInjectionKey, context);
   return context;
 }
+
+/** @deprecated 拼写有误，保留兼容别名，请改用 `provideRenderContext` */
+export const provideRendereContext = provideRenderContext;

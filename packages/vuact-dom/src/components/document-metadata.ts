@@ -311,8 +311,8 @@ function validateLinkPropsForStyleResource(snap: Snapshot) {
   console.error(
     `React encountered a <link rel="stylesheet" href="${snap.href}" ... /> with a \`precedence\` prop that` +
       ` also included ${withArticlePhrase}. The presence of loading and error handlers indicates an intent to manage` +
-      ' the stylesheet loading state from your from your Component code and React will not hoist or' +
-      ' deduplicate this stylesheet. If your intent was to have React hoist and deduplciate this stylesheet' +
+      ' the stylesheet loading state from your Component code and React will not hoist or' +
+      ' deduplicate this stylesheet. If your intent was to have React hoist and deduplicate this stylesheet' +
       ` using the \`precedence\` prop remove the ${includedPropsWithCount}, otherwise remove the \`precedence\` prop.`
   );
 }
@@ -572,6 +572,46 @@ function updateHoistedElement(
   setElementContent(element, snap, doc);
 }
 
+function findExistingNormalElement(
+  doc: Document,
+  snap: Snapshot
+): HTMLElement | null {
+  const elements = Array.from(doc.querySelectorAll(snap.tag)) as HTMLElement[];
+  for (const element of elements) {
+    let matches = true;
+    for (const name of Object.keys(snap.attrs)) {
+      if (name === 'style' || isEventProp(name)) {
+        continue;
+      }
+      const value = snap.attrs[name];
+      if (value === undefined || value === null || value === false) {
+        continue;
+      }
+      const expected = value === true ? '' : String(value);
+      if (element.getAttribute(name) !== expected) {
+        matches = false;
+        break;
+      }
+    }
+    if (!matches) {
+      continue;
+    }
+    if (snap.tag === 'title' || snap.tag === 'style') {
+      if (snap.innerHTML !== undefined) {
+        if (element.innerHTML !== snap.innerHTML) {
+          matches = false;
+        }
+      } else if (element.textContent !== snap.text) {
+        matches = false;
+      }
+    }
+    if (matches) {
+      return element;
+    }
+  }
+  return null;
+}
+
 function acquireNormal(doc: Document, snap: Snapshot): NormalEntry {
   const state = getDocumentState(doc);
   let entry = state.normal.get(snap.key);
@@ -584,6 +624,17 @@ function acquireNormal(doc: Document, snap: Snapshot): NormalEntry {
   }
   if (entry) {
     entry.refs++;
+    return entry;
+  }
+  // Adopt a matching element that already exists in the document (e.g. one
+  // rendered by SSR) instead of creating a duplicate hoisted node.
+  const existing = findExistingNormalElement(doc, snap);
+  if (existing) {
+    const listeners: Map<string, EventListener> =
+      (existing as any).__vuactListeners || new Map();
+    (existing as any).__vuactListeners = listeners;
+    entry = { element: existing, refs: 1 };
+    state.normal.set(snap.key, entry);
     return entry;
   }
   const { element, listeners } = createHoistedElement(doc, snap);

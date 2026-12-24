@@ -1,27 +1,31 @@
 import type { ReactNode } from 'react';
 import {
   createStaticReadableStream,
+  normalizePostponed,
   renderStaticHTMLWithLifetime,
+  resumeAndPrerender,
+  type PostponedState,
   type StaticRenderOptions,
   type StaticResult,
 } from './static-core';
 
-export type { StaticRenderOptions, StaticResult };
+export type { StaticRenderOptions, StaticResult, PostponedState };
 
 export async function prerender(
   element: ReactNode,
   options?: StaticRenderOptions
 ): Promise<StaticResult> {
-  const { html, releaseLifetime } = await renderStaticHTMLWithLifetime(
-    element,
-    options
-  );
+  const { html, postponed, releaseLifetime } =
+    await renderStaticHTMLWithLifetime(element, options);
   return {
-    postponed: null,
+    postponed: normalizePostponed(postponed),
     prelude: createStaticReadableStream(html, releaseLifetime),
   };
 }
 
+export { resumeAndPrerender };
+
 export default {
   prerender,
+  resumeAndPrerender,
 };

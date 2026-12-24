@@ -487,16 +487,19 @@ function getAttachOptions(
   };
 }
 
-function normalizeListenerOptions(
-  opts: EventListenerOptionsOrUseCapture
-): string {
-  if (opts == null) {
-    return 'c=0';
-  }
-  if (typeof opts === 'boolean') {
-    return `c=${opts ? '1' : '0'}`;
-  }
-  return `c=${(opts as AddEventListenerOptions).capture ? '1' : '0'}`;
+function getCaptureFlag(options: EventListenerOptionsOrUseCapture): boolean {
+  if (typeof options === 'boolean') return options;
+  if (options == null) return false;
+  return !!(options as EventListenerOptions).capture;
+}
+
+function listenerOptionsEqual(
+  a: EventListenerOptionsOrUseCapture,
+  b: EventListenerOptionsOrUseCapture
+): boolean {
+  // DOM spec: listener identity is (type, callback, capture). passive/once/
+  // signal do not participate in add/remove matching.
+  return getCaptureFlag(a) === getCaptureFlag(b);
 }
 
 function setFocusIfFocusable(
@@ -799,13 +802,12 @@ class DOMFragmentInstance {
     if (!listeners) {
       return -1;
     }
-    const normalized = normalizeListenerOptions(optionsOrUseCapture);
     for (let i = 0; i < listeners.length; i++) {
       const item = listeners[i];
       if (
         item.type === type &&
         item.listener === listener &&
-        normalizeListenerOptions(item.optionsOrUseCapture) === normalized
+        listenerOptionsEqual(item.optionsOrUseCapture, optionsOrUseCapture)
       ) {
         return i;
       }
@@ -913,11 +915,15 @@ class DOMFragmentInstance {
     }
     const listeners = this._eventListeners;
     if ((listeners !== null && listeners.length > 0) || !event.bubbles) {
-      const ownerDocument = parentNode.ownerDocument ?? document;
-      const temp =
+      // Resolve the owner document explicitly: a Document has no
+      // `ownerDocument`, and the temp node must not be inserted into a
+      // Document/DocumentFragment (which do not accept arbitrary children).
+      const ownerDocument =
         parentNode.nodeType === 9
-          ? (parentNode as Document).createComment('')
-          : ownerDocument.createTextNode('');
+          ? (parentNode as Document)
+          : (parentNode.ownerDocument ??
+            (typeof document !== 'undefined' ? document : null));
+      const temp = (ownerDocument ?? document).createTextNode('');
       if (listeners) {
         for (const record of listeners) {
           temp.addEventListener(
@@ -938,7 +944,9 @@ class DOMFragmentInstance {
       if (event.bubbles) {
         temp.addEventListener(event.type, stopAtFragment);
       }
-      parentNode.appendChild(temp);
+      // Keep the temp node detached: inserting it into the host parent is only
+      // needed to simulate DOM bubbling, and the parent is dispatched a clone
+      // of the event below.
       const cancelable = temp.dispatchEvent(event);
       if (event.bubbles) {
         temp.removeEventListener(event.type, stopAtFragment);
@@ -952,7 +960,6 @@ class DOMFragmentInstance {
           );
         }
       }
-      parentNode.removeChild(temp);
       if (event.bubbles && !stoppedBySelf) {
         const parentEvent = cloneEventForBubbling(event);
         const parentCancelable = parentNode.dispatchEvent(parentEvent);

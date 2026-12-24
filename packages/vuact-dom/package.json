@@ -44,7 +44,8 @@
     },
     "./server.edge": {
       "import": "./src/server.browser.ts"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "main": "./src/index.ts",
   "files": [
@@ -81,9 +82,9 @@
   "publishConfig": {
     "exports": {
       ".": {
-        "types": "./dist/.d.ts",
-        "import": "./dist/.js",
-        "module": "./dist/.js"
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "module": "./dist/index.js"
       },
       "./client": {
         "types": "./dist/client.d.ts",
@@ -129,7 +130,8 @@
         "types": "./dist/server.browser.d.ts",
         "import": "./dist/server.browser.js",
         "module": "./dist/server.browser.js"
-      }
+      },
+      "./package.json": "./package.json"
     },
     "main": "./dist/index.js"
   }

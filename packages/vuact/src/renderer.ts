@@ -10,7 +10,6 @@ import {
 } from './event';
 import getAttributeAlias from './get-attribute-alias';
 import { globalConfig } from './config';
-import { enableTrustedTypesIntegration } from './feature-flags';
 
 /**
  * 扩展 vue rendererOptions，实现部分对齐 react-dom
@@ -86,8 +85,13 @@ export function setupRenderer() {
             nextValue != null &&
             typeof nextValue !== 'function' &&
             typeof nextValue !== 'string' &&
-            !enableTrustedTypesIntegration
+            typeof nextValue !== 'object' &&
+            typeof nextValue !== 'bigint'
           ) {
+            // 基础类型（number 等）归一化为字符串；object 保留原值以透传
+            // Trusted Types（TrustedHTML/TrustedScriptURL 等），与 React 行为一致。
+            nextValue = String(nextValue);
+          } else if (typeof nextValue === 'bigint') {
             nextValue = String(nextValue);
           }
           Object.defineProperty(el, '_$formAction', {

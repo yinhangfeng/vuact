@@ -81,6 +81,8 @@ export async function renderToReadableStream(
 
   const session = createServerStreamSession(element, {
     identifierPrefix: options.identifierPrefix,
+    namespaceURI: options.namespaceURI,
+    progressiveChunkSize: options.progressiveChunkSize,
     signal: lifetimeController?.signal,
     onError: options.onError,
     onUpdate(updateHTML) {
@@ -113,6 +115,14 @@ export async function renderToReadableStream(
   // Allow an already-resolved final promise to settle before deciding whether
   // the stream should be emitted as one unit.
   await Promise.resolve();
+  if (signal?.aborted) {
+    releaseLifetime();
+    const reason = getReason();
+    if (typeof options.onError === 'function') {
+      options.onError(reason, { componentStack: '' });
+    }
+    throw reason;
+  }
 
   let streamCanceled = false;
   let sentShell = false;
