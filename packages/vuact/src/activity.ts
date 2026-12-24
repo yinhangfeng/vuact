@@ -20,6 +20,10 @@ export function injectActivityHidden(): ComputedRef<boolean> | null {
 }
 
 const hiddenElementCounts = new WeakMap<HTMLElement, number>();
+// Preserve the original inline `display` value before the first hide so that
+// restore brings the element back to its authored style instead of forcing
+// `display: ''`.
+const hiddenElementOriginals = new WeakMap<HTMLElement, string | null>();
 
 function collectActivityRootElements(
   vnode: any,
@@ -86,10 +90,11 @@ function hideRootElement(element: HTMLElement, owned: Set<HTMLElement>) {
   }
   owned.add(element);
   const count = hiddenElementCounts.get(element) ?? 0;
-  hiddenElementCounts.set(element, count + 1);
   if (count === 0) {
+    hiddenElementOriginals.set(element, element.style.display);
     element.style.display = 'none';
   }
+  hiddenElementCounts.set(element, count + 1);
 }
 
 function showRootElement(element: HTMLElement, owned: Set<HTMLElement>) {
@@ -99,7 +104,9 @@ function showRootElement(element: HTMLElement, owned: Set<HTMLElement>) {
   const count = hiddenElementCounts.get(element) ?? 0;
   if (count <= 1) {
     hiddenElementCounts.delete(element);
-    element.style.display = '';
+    const original = hiddenElementOriginals.get(element);
+    hiddenElementOriginals.delete(element);
+    element.style.display = original ?? '';
   } else {
     hiddenElementCounts.set(element, count - 1);
   }
@@ -123,6 +130,21 @@ function syncActivityVisibility(
   }
 }
 
+/**
+ * Activity keeps its subtree mounted but hidden. State (refs, component
+ * state, DOM nodes) is retained because the subtree is not unmounted; the
+ * root host elements are hidden via inline `display`.
+ *
+ * Behavior notes / limitations:
+ * - Effects already running inside a hidden subtree are cleaned up on the
+ *   next render when the Activity hidden state is observed; new effects are
+ *   not scheduled while hidden.
+ * - `useDeferredValue` timers are not paused while hidden; the deferred value
+ *   still converges in the background.
+ * - Nested Activities share a hidden-reference count: an element hidden by an
+ *   outer Activity stays hidden until the outer Activity restores it, even if
+ *   an inner Activity already restored its own reference.
+ */
 const VuactActivityComponent = defineComponent({
   name: 'Activity',
   props: {

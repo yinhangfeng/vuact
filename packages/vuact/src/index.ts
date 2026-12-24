@@ -21,7 +21,11 @@ export {
 } from './id-context';
 export { vNodeToElement } from './vnode-to-element';
 export { isVuactComponentInstance } from './utils/vuact';
-export { useRenderContext, provideRendereContext } from './render-context';
+export {
+  useRenderContext,
+  provideRenderContext,
+  provideRendereContext,
+} from './render-context';
 export { nextTick };
 export { withCapturedOwnerStack } from './capture-owner-stack';
 export { injectActivityHidden } from './activity';

@@ -60,7 +60,15 @@ import {
 const vuactVersion =
   typeof __PACKAGE_VERSION__ !== 'undefined' ? __PACKAGE_VERSION__ : '0.0.0';
 
+/**
+ * React 19 的 `startGestureTransition` 在 vuact 中尚未实现，这里仅作为
+ * React API 表面兼容的占位导出（placeholder）。
+ *
+ * 注意：它不是“空操作”，调用时总会抛出错误；调用方不应依赖它执行任何
+ * 手势转场逻辑。待 enableGestureTransition 能力落地后再替换为真实实现。
+ */
 function unstable_startGestureTransition(): never {
+  // 保持与既有公共 API 测试一致的错误文案，同时在上方 JSDoc 说明占位语义。
   throw new Error(
     'startGestureTransition should not be exported when the enableGestureTransition flag is off.'
   );

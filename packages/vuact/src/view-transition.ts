@@ -95,6 +95,9 @@ interface ViewTransitionHandle {
   props: ViewTransitionProps;
   instance: ReturnType<typeof createViewTransitionInstance>;
   autoName: string | null;
+  // Transition types captured at mark time (mount/update/unmount) so a later
+  // flush does not read stale types from an already-finished transition.
+  types: string[];
 }
 
 const handleByInstance = new WeakMap<
@@ -198,6 +201,10 @@ function scheduleFlush() {
   queueMicrotask(flushViewTransitions);
 }
 
+function typesFor(handle: ViewTransitionHandle, fallback: string[]): string[] {
+  return handle.types.length ? handle.types : fallback;
+}
+
 function invokeCallback(
   handle: ViewTransitionHandle,
   callback: ViewTransitionCallback | undefined,
@@ -206,7 +213,7 @@ function invokeCallback(
   if (typeof callback !== 'function') {
     return;
   }
-  callback(getHandleInstance(handle), activeTypes);
+  callback(getHandleInstance(handle), typesFor(handle, activeTypes));
 }
 
 function buildChildrenMap(handles: Set<ViewTransitionHandle>) {
@@ -255,6 +262,7 @@ function runParentRelay(
     }
     for (const child of children) {
       const props = child.props;
+      const childTypes = typesFor(child, activeTypes);
       const classProp =
         direction === 'enter' ? props.parentEnter : props.parentExit;
       const handler =
@@ -269,15 +277,15 @@ function runParentRelay(
         const className = getViewTransitionClassName(
           props.default,
           classProp,
-          activeTypes
+          childTypes
         );
         if (className === 'none') {
           relay = false;
         } else if (hasHandler) {
-          invokeCallback(child, handler, activeTypes);
+          invokeCallback(child, handler, childTypes);
         }
       } else if (hasHandler) {
-        invokeCallback(child, handler, activeTypes);
+        invokeCallback(child, handler, childTypes);
       }
       if (relay) {
         walk(child);
@@ -287,6 +295,19 @@ function runParentRelay(
   walk(outer);
 }
 
+/**
+ * Flush timing (M-B3):
+ * - Handles are recorded on mount/update/unmount, then the flush runs in a
+ *   post-commit microtask. The exit/enter/update callbacks are invoked inside
+ *   the browser's `update` lifecycle: the old snapshot has already been
+ *   captured, DOM/class mutations happen in `update`, and the new snapshot is
+ *   taken afterward.
+ * - If the browser `startViewTransition` API is unavailable, the callbacks
+ *   run synchronously right after commit.
+ * - Vuact commits the DOM before this flush, so the old snapshot cannot
+ *   capture the pre-commit DOM; this matches the Vue-interop architecture and
+ *   is a documented limitation rather than a timing bug.
+ */
 function runViewTransitionUpdate(callbacks: () => void) {
   const doc = typeof document !== 'undefined' ? document : null;
   const startViewTransition = doc && (doc as any).startViewTransition;
@@ -354,7 +375,7 @@ function flushViewTransitions() {
     const className = getViewTransitionClassName(
       exitingHandle.props.default,
       exitingHandle.props.share,
-      activeTypes
+      typesFor(exitingHandle, activeTypes)
     );
     if (className === 'none') {
       continue;
@@ -370,58 +391,61 @@ function flushViewTransitions() {
   const callbacks = () => {
     for (const handle of exitedTopLevel) {
       const paired = pairedExiting.get(handle);
+      const handleTypes = typesFor(handle, activeTypes);
       if (paired) {
         const className = getViewTransitionClassName(
           handle.props.default,
           handle.props.share,
-          activeTypes
+          handleTypes
         );
         if (className !== 'none') {
-          invokeCallback(handle, handle.props.onShare, activeTypes);
+          invokeCallback(handle, handle.props.onShare, handleTypes);
         }
         continue;
       }
       const exitClass = getViewTransitionClassName(
         handle.props.default,
         handle.props.exit,
-        activeTypes
+        handleTypes
       );
       if (exitClass === 'none') {
         continue;
       }
-      invokeCallback(handle, handle.props.onExit, activeTypes);
-      runParentRelay(handle, exitedChildren, 'exit', activeTypes);
+      invokeCallback(handle, handle.props.onExit, handleTypes);
+      runParentRelay(handle, exitedChildren, 'exit', handleTypes);
     }
 
     for (const handle of enteredTopLevel) {
       if (pairedEntering.has(handle)) {
         continue;
       }
+      const handleTypes = typesFor(handle, activeTypes);
       const enterClass = getViewTransitionClassName(
         handle.props.default,
         handle.props.enter,
-        activeTypes
+        handleTypes
       );
       if (enterClass === 'none') {
         continue;
       }
-      invokeCallback(handle, handle.props.onEnter, activeTypes);
-      runParentRelay(handle, enteredChildren, 'enter', activeTypes);
+      invokeCallback(handle, handle.props.onEnter, handleTypes);
+      runParentRelay(handle, enteredChildren, 'enter', handleTypes);
     }
 
     for (const handle of updated) {
       if (entered.has(handle) || exited.has(handle)) {
         continue;
       }
+      const handleTypes = typesFor(handle, activeTypes);
       const updateClass = getViewTransitionClassName(
         handle.props.default,
         handle.props.update,
-        activeTypes
+        handleTypes
       );
       if (updateClass === 'none') {
         continue;
       }
-      invokeCallback(handle, handle.props.onUpdate, activeTypes);
+      invokeCallback(handle, handle.props.onUpdate, handleTypes);
     }
   };
 
@@ -502,6 +526,7 @@ const VuactViewTransitionComponent = defineComponent({
       props: props as any,
       instance: createViewTransitionInstance(null),
       autoName: null,
+      types: [],
     };
     handle.parentHandle = findParentHandle(vInstance);
     handleByInstance.set(vInstance, handle);
@@ -510,6 +535,7 @@ const VuactViewTransitionComponent = defineComponent({
       if (!isTransitionContext(vInstance)) {
         return;
       }
+      handle.types = getActiveTransitionTypes() ?? [];
       pending.entered.add(handle);
       scheduleFlush();
     });
@@ -521,6 +547,7 @@ const VuactViewTransitionComponent = defineComponent({
       if (pending.entered.has(handle) || pending.exited.has(handle)) {
         return;
       }
+      handle.types = getActiveTransitionTypes() ?? [];
       pending.updated.add(handle);
       scheduleFlush();
     });
@@ -529,6 +556,7 @@ const VuactViewTransitionComponent = defineComponent({
       if (!isTransitionContext(vInstance)) {
         return;
       }
+      handle.types = getActiveTransitionTypes() ?? [];
       pending.updated.delete(handle);
       pending.exited.add(handle);
       scheduleFlush();

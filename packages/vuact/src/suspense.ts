@@ -8,6 +8,7 @@ import {
   KeepAlive,
   provide,
   onErrorCaptured,
+  onBeforeUnmount,
   onMounted,
   onUpdated,
   shallowRef,
@@ -192,6 +193,7 @@ const VSuspense = defineComponent({
     let preserveSuspension = false;
     let committedChildren: any = undefined;
     let pendingCommittedChildren: any = undefined;
+    let unmounted = false;
     const resourceChecker = (config as any)?.checkSuspenseResource as
       | ((vnode: any) => PromiseLike<void> | null)
       | undefined;
@@ -229,6 +231,9 @@ const VSuspense = defineComponent({
         props.suspenseCallback(thenableSet);
       }
       const onFinish = () => {
+        if (unmounted) {
+          return;
+        }
         markTransitionSuspenseResolved(thenable);
         thenableSet.delete(thenable);
         if (thenableSet.size === 0) {
@@ -268,6 +273,14 @@ const VSuspense = defineComponent({
       if (pendingCommittedChildren !== undefined) {
         committedChildren = pendingCommittedChildren;
       }
+    });
+
+    onBeforeUnmount(() => {
+      // Detach pending thenables so their settled callbacks cannot retry or
+      // force-update instances that are already unmounted.
+      unmounted = true;
+      finishCallbacks = [];
+      thenableSet.clear();
     });
 
     function onError(error: any, instance?: ComponentPublicInstance | null) {
@@ -422,6 +435,9 @@ const VSuspense = defineComponent({
       }
 
       const onFinish = () => {
+        if (unmounted) {
+          return;
+        }
         markTransitionSuspenseResolved(error);
         thenableSet.delete(error);
         if (thenableSet.size === 0) {

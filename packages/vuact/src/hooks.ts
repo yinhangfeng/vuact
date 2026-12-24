@@ -36,7 +36,6 @@ import {
   _isInTransition,
 } from './transition';
 import { isThenable, resolveThenable } from './thenable';
-import { EMPTY_FUNC } from './constants';
 import { isContext, readContext } from './context';
 
 export enum HookType {
@@ -596,6 +595,17 @@ export const useDebugValue: typeof React.useDebugValue = function useDebugValue<
   // TODO
 };
 
+function resolveIdentifierPrefix(vInstance: any): string {
+  let current = vInstance;
+  while (current) {
+    if (current._$vuactIdentifierPrefix) {
+      return current._$vuactIdentifierPrefix;
+    }
+    current = current.parent;
+  }
+  return vInstance?.root?._$vuactIdentifierPrefix ?? '';
+}
+
 export const useId: typeof React.useId = function useId() {
   const hook = nextHook(HookType.Id, true)!;
   let value = hook.value;
@@ -603,10 +613,7 @@ export const useId: typeof React.useId = function useId() {
     const vInstance = (
       currentRenderingInstance as VuactInternalFunctionInstance
     ).vInstance as any;
-    const identifierPrefix =
-      vInstance?.root?._$vuactIdentifierPrefix ??
-      vInstance?._$vuactIdentifierPrefix ??
-      '';
+    const identifierPrefix = resolveIdentifierPrefix(vInstance);
     value = hook.value = generateUseId(identifierPrefix);
   } else {
     // Keep the per-component hook count in sync so SSR/hydration knows this
@@ -932,13 +939,24 @@ export const useActionState: typeof React.useActionState =
             ErrorCodes.RENDER_FUNCTION
           );
           if (isThenable(actionResult)) {
-            actionResult.then((nextState: any) => {
-              hook.pendingState = [nextState];
-              if (!isInTransition) {
-                commit();
+            actionResult.then(
+              (nextState: any) => {
+                hook.pendingState = [nextState];
+                if (!isInTransition) {
+                  commit();
+                }
+                nextDispatch();
+              },
+              (reason: any) => {
+                // A rejected action resets the pending state, and cancels all
+                // queued actions (React semantics: subsequent dispatches after
+                // an action error must not run).
+                hook.pendingState = undefined;
+                hook.value = [hook.value[0], dispatch, false];
+                queue.length = 0;
+                instance.enqueueForceUpdate();
               }
-              nextDispatch();
-            }, EMPTY_FUNC);
+            );
             return actionResult as any;
           } else {
             if (actionSyncCallSuccess) {
@@ -1006,11 +1024,26 @@ export function useMemoCache(size: number): Array<any> {
       data[i] = REACT_MEMO_CACHE_SENTINEL;
     }
     hook.value = data;
-  } else if (__DEV__ && hook.value.length !== size) {
-    console.error(
-      'Expected a constant size argument for each invocation of useMemoCache. ' +
-        `The previous cache was allocated with size ${hook.value.length} but size ${size} was requested.`
-    );
+  } else {
+    const data = hook.value;
+    if (data.length !== size) {
+      if (__DEV__) {
+        console.error(
+          'Expected a constant size argument for each invocation of useMemoCache. ' +
+            `The previous cache was allocated with size ${data.length} but size ${size} was requested.`
+        );
+      }
+      // Prod-safe resize: grow with sentinel entries or truncate in place
+      // instead of leaving out-of-bounds reads that return undefined where a
+      // sentinel is expected.
+      if (size > data.length) {
+        for (let i = data.length; i < size; ++i) {
+          data[i] = REACT_MEMO_CACHE_SENTINEL;
+        }
+      } else {
+        data.length = size;
+      }
+    }
   }
   return hook.value;
 }

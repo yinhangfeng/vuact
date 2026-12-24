@@ -3,6 +3,13 @@ import type { ComponentInternalInstance } from 'vue';
 import { isThenable } from './thenable';
 import { reportGlobalError } from './utils/utils';
 
+/**
+ * App-level limitation: transition state is module-global (one in-flight
+ * transition tree per JS context). It is isolated between tests via
+ * `resetTransitionsForTests()`. Concurrent SSR render passes must not interleave
+ * transitions; each render pass should finish its transition work before the
+ * next pass starts.
+ */
 export let _isInTransition = false;
 let runningCount = 0;
 let activeTransitionTypes: Set<string> | null = null;
@@ -53,14 +60,30 @@ export function startTransitionWithCallback(
 
   try {
     const scopeResult = scope();
-    if (activeTransitionTypes) {
-      lastTransitionTypes = Array.from(activeTransitionTypes);
-    }
-    activeTransitionTypes = previousTransitionTypes;
-    _isInTransition = false;
     if (isThenable(scopeResult)) {
-      scopeResult.then(_onTransitionFinish, _onTransitionError);
+      // Keep the active transition types alive until the async scope settles
+      // so types added in a continuation are not lost. `_isInTransition`
+      // still flips back to false synchronously, matching the sync path.
+      scopeResult.then(
+        () => {
+          if (activeTransitionTypes) {
+            lastTransitionTypes = Array.from(activeTransitionTypes);
+          }
+          activeTransitionTypes = previousTransitionTypes;
+          _onTransitionFinish();
+        },
+        (error: any) => {
+          activeTransitionTypes = previousTransitionTypes;
+          _onTransitionError(error);
+        }
+      );
+      _isInTransition = false;
     } else {
+      if (activeTransitionTypes) {
+        lastTransitionTypes = Array.from(activeTransitionTypes);
+      }
+      activeTransitionTypes = previousTransitionTypes;
+      _isInTransition = false;
       _onTransitionFinish();
     }
   } catch (err: any) {
@@ -152,6 +175,25 @@ const viewTransitionUpdateCounts = new Map<object, number>();
  * ViewTransition lifecycle eligibility. Kept separate from
  * transitionUpdateCounts, which also controls Suspense retention semantics.
  */
+function schedulePostFlushCleanup(
+  counts: Map<object, number>,
+  instance: ComponentInternalInstance
+) {
+  // Two microtasks: the first lets Vue's queued flush run, the second keeps
+  // the mark visible through post-render commit hooks (onMounted/onUpdated).
+  // queuePostFlushCb fires too early relative to React act/commit timing.
+  queueMicrotask(() => {
+    queueMicrotask(() => {
+      const count = counts.get(instance) ?? 0;
+      if (count <= 1) {
+        counts.delete(instance);
+      } else {
+        counts.set(instance, count - 1);
+      }
+    });
+  });
+}
+
 export function markViewTransitionUpdate(
   instance: ComponentInternalInstance | null | undefined
 ) {
@@ -162,16 +204,7 @@ export function markViewTransitionUpdate(
     instance,
     (viewTransitionUpdateCounts.get(instance) ?? 0) + 1
   );
-  queueMicrotask(() => {
-    queueMicrotask(() => {
-      const count = viewTransitionUpdateCounts.get(instance) ?? 0;
-      if (count <= 1) {
-        viewTransitionUpdateCounts.delete(instance);
-      } else {
-        viewTransitionUpdateCounts.set(instance, count - 1);
-      }
-    });
-  });
+  schedulePostFlushCleanup(viewTransitionUpdateCounts, instance);
 }
 
 export function isViewTransitionUpdateInstance(instance: any): boolean {
@@ -190,18 +223,7 @@ export function markTransitionUpdate(
     (transitionUpdateCounts.get(instance) ?? 0) + 1
   );
   markViewTransitionUpdate(instance);
-  // Two microtasks ensure cleanup runs after Vue's queued flush (which is
-  // itself a microtask), even when markTransitionUpdate runs before enqueue.
-  queueMicrotask(() => {
-    queueMicrotask(() => {
-      const count = transitionUpdateCounts.get(instance) ?? 0;
-      if (count <= 1) {
-        transitionUpdateCounts.delete(instance);
-      } else {
-        transitionUpdateCounts.set(instance, count - 1);
-      }
-    });
-  });
+  schedulePostFlushCleanup(transitionUpdateCounts, instance);
 }
 
 export function getTransitionUpdateVersion() {

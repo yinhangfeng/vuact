@@ -1,6 +1,23 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import React, { act } from 'vuact';
 import { createRoot, hydrateRoot } from '../root';
+
+// Diagnostics default to `NODE_ENV === 'development'`; this file asserts on
+// their output, so it opts in explicitly (the rest of the suite runs the real
+// production default, i.e. diagnostics off).
+const runtimeEnv = ((globalThis as any).process?.env ?? {}) as Record<
+  string,
+  string | undefined
+>;
+const previousOptIn = runtimeEnv.VUACT_HYDRATION_DIAGNOSTICS;
+runtimeEnv.VUACT_HYDRATION_DIAGNOSTICS = '1';
+afterAll(() => {
+  if (previousOptIn === undefined) {
+    delete runtimeEnv.VUACT_HYDRATION_DIAGNOSTICS;
+  } else {
+    runtimeEnv.VUACT_HYDRATION_DIAGNOSTICS = previousOptIn;
+  }
+});
 
 describe('client hydration diagnostics', () => {
   const roots: Array<{ unmount(): void }> = [];

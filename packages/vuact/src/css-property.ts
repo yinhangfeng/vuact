@@ -1,5 +1,10 @@
 /**
  * CSS properties which accept numbers but are not in units of "px".
+ *
+ * 这是 vuact 侧无单位样式属性的单一数据源（single source of truth）。
+ * 样式归一化、 hydration 诊断（hydration-diagnostics.ts）等需要判断
+ * “某个样式属性是否无单位”的地方，应复用这里导出的 `isUnitlessNumber`
+ * / `isUnitlessProperty`，不要再各自维护一份列表，避免两处漂移。
  */
 export const isUnitlessNumber: Record<string, true> = {
   animationIterationCount: true,
@@ -72,3 +77,11 @@ Object.keys(isUnitlessNumber).forEach(function (prop) {
     isUnitlessNumber[prefixKey(prefix, prop)] = isUnitlessNumber[prop];
   });
 });
+
+/**
+ * 判断给定的样式属性名是否为无单位属性（数值不需要追加 `px`）。
+ * 对外复用的谓词：调用方无需直接遍历 `isUnitlessNumber` 表。
+ */
+export function isUnitlessProperty(propertyName: string): boolean {
+  return !!isUnitlessNumber[propertyName];
+}

@@ -3,6 +3,7 @@ import {
   createVNode,
   defineComponent,
   getCurrentInstance,
+  onBeforeUnmount,
   shallowRef,
   triggerRef,
 } from 'vue';
@@ -16,19 +17,39 @@ import type { VuactComponentTypeInner, VuactElement } from './types';
 import { resolveThenable, type Thenable } from './thenable';
 import { reactToVue } from './react-to-vue';
 
+function makeRejectedThenable(reason: any): Thenable<{ default: any }> {
+  return {
+    then() {},
+    status: 'rejected',
+    reason,
+  } as Thenable<{ default: any }>;
+}
+
 export const lazy: typeof React.lazy = function lazy(load) {
   let thenable:
     | Thenable<{
         default: any;
       }>
     | undefined;
+  // Whether the lazy component is currently mounted. The closure thenable is
+  // reused across plain re-renders; a retry only happens after an unmount
+  // (explicit remount), matching React's remount-retry semantics.
+  let mounted = false;
+
   const Lazy = defineComponent({
     $$typeof: REACT_LAZY_TYPE,
     inheritAttrs: false,
     _result: null,
     setup(_, { attrs }) {
-      if (!thenable || thenable.status === 'rejected') {
-        const loaded = load();
+      if (!thenable || (!mounted && thenable.status === 'rejected')) {
+        let loaded: Thenable<{ default: any }>;
+        try {
+          loaded = load();
+        } catch (reason) {
+          // A synchronous throw from the loader must still enter the rejected
+          // state machine instead of escaping the Suspense boundary.
+          loaded = makeRejectedThenable(reason);
+        }
         thenable = loaded;
         if ((thenable as any).status === undefined) {
           (thenable as any).status = 'pending';
@@ -54,11 +75,17 @@ export const lazy: typeof React.lazy = function lazy(load) {
           thenable.reason = reason;
         }
       }
+
       const instance = getCurrentInstance()!;
       const updateRef = shallowRef(0);
       (instance as any)._$forceUpdate = () => {
         triggerRef(updateRef);
       };
+
+      mounted = true;
+      onBeforeUnmount(() => {
+        mounted = false;
+      });
 
       return () => {
         updateRef.value;

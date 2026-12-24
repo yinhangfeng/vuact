@@ -14,6 +14,7 @@ type SingletonTag = 'html' | 'head' | 'body';
 interface OwnerState {
   props: Record<string, any>;
   owner: object;
+  htmlMode: boolean;
 }
 
 interface ManagerState {
@@ -158,6 +159,10 @@ function applySingletonProps(
 
   // Style properties are tracked individually so external style changes on the
   // persistent singleton element are retained when React releases it.
+  // Precedence note: these are applied as inline styles on the singleton
+  // element, so they override author stylesheet rules; only properties React
+  // managed are rolled back on release, while externally added style
+  // properties are left in place.
   const nextStyle: Record<string, string> = {};
   const rawStyle = rawProps.style;
   if (typeof rawStyle === 'string') {
@@ -307,7 +312,7 @@ function createDocumentSingleton(tag: SingletonTag) {
       const isFirstOwner = manager.owners.length === 0;
       const hadExistingOwner = !isFirstOwner;
       const existingChildNodes = new Set(Array.from(el.childNodes));
-      manager.owners.push({ props: {}, owner });
+      manager.owners.push({ props: {}, owner, htmlMode: false });
       if (manager.owners.length > 1) {
         warnDuplicateSingleton(tag);
       }
@@ -339,10 +344,11 @@ function createDocumentSingleton(tag: SingletonTag) {
         const rawProps =
           ((attrs as any).__vuactReactProps as Record<string, any>) || {};
         const entry = manager.owners.find((item) => item.owner === owner);
+        const hasDangerous = 'dangerouslySetInnerHTML' in rawProps;
         if (entry) {
           entry.props = rawProps;
+          entry.htmlMode = hasDangerous;
         }
-        const hasDangerous = 'dangerouslySetInnerHTML' in rawProps;
         htmlMode = hasDangerous;
         if (hasDangerous) {
           const value = rawProps.dangerouslySetInnerHTML;
@@ -380,10 +386,17 @@ function createDocumentSingleton(tag: SingletonTag) {
       });
       onUpdated(sync);
       onUnmounted(() => {
-        if (htmlMode && manager.owners.length === 1) {
+        const index = manager.owners.findIndex((item) => item.owner === owner);
+        const releasing = index !== -1 ? manager.owners[index] : undefined;
+        const remainingHtmlMode = manager.owners.some(
+          (item, i) => i !== index && item.htmlMode
+        );
+        // Roll back imperatively injected HTML only when the releasing owner
+        // owned it and no remaining owner still manages innerHTML; a
+        // remaining htmlMode owner keeps its own innerHTML untouched.
+        if (releasing?.htmlMode && !remainingHtmlMode) {
           el.innerHTML = '';
         }
-        const index = manager.owners.findIndex((item) => item.owner === owner);
         if (index !== -1) {
           manager.owners.splice(index, 1);
         }
