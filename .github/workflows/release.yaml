@@ -80,11 +80,13 @@ jobs:
           echo "dist_tag=${DIST_TAG}" >> "$GITHUB_OUTPUT"
           echo "publishing ${VERSION} with dist-tag ${DIST_TAG}"
 
-      # npm publish 不认识 pnpm 的 workspace: 协议，展开动作与校验现在统一在
-      # scripts/release/publish-package.mjs 里（与 ports 共用一份实现）：
-      #   - 展开按「目标包自己的版本」算，而不是本包版本（ports 的 vuact peer 依赖这条）；
-      #   - 在临时副本里改 manifest，不再原地改 CI 的 checkout；
-      #   - 打包后在产物层面校验 exports / main / types / 入口 d.ts 的 re-export。
+      # 发布只走 pnpm：workspace: 协议展开、publishConfig 入口字段改写、files 过滤
+      # 都是 pnpm 的原生行为，脚本不再自己改 manifest（npm publish 兼容层已删除）。
+      # scripts/release/publish-package.mjs（与 ports 共用一份实现）负责：
+      #   - private / 占位版本 / 版本等于 tag 的 fail-closed 校验；
+      #   - `pnpm pack` 出真实 tarball，在产物层面校验 exports / main / types /
+      #     入口 d.ts 的 re-export；
+      #   - `pnpm publish <tarball>`，发布的就是校验过的那个产物。
       # 这里保留「两包版本必须等于 tag」的 fail-closed 校验与 dist-tag 推导。
       - name: Publish
         env:

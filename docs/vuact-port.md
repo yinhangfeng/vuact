@@ -1009,8 +1009,9 @@ dist-tag 推导两边一致：`*-alpha.*`→`alpha`、`*-beta.*`→`beta`、`*-r
 - `release-ports.yaml`：只服务 port，`resolve` job 从 `GITHUB_REF_NAME` 判前缀决定发布
   哪些目录，`publish` job 跑 `pnpm check` + 构建 + 逐包调用同一份脚本。
 - 发布动作本身只有一份实现：`scripts/release/publish-package.mjs`（private / 占位版本 /
-  dist-tag 校验、按目标包版本展开 `workspace:`、临时副本里改 manifest、打包后在**产物
-  层面**校验 exports 与入口 d.ts 的 re-export）。
+  dist-tag 校验 → `pnpm pack` 出真实 tarball 并在**产物层面**校验 exports 与入口 d.ts 的
+  re-export → `pnpm publish <tarball>`，发布的就是校验过的那个产物）。`workspace:` 展开与
+  `publishConfig` 入口字段改写由 pnpm 原生完成，脚本不再自己改 manifest。
 
 #### `workflow_dispatch` 只用于重试
 
@@ -1051,7 +1052,7 @@ npm 上 `@vuact/antd` / `@vuact/mui` 已经被占位包占了 **`0.0.0-stage`** 
 **`0.0.1-alpha.0`** 两个版本号。已发布的版本号不可覆盖，所以：
 
 - 真实首发必须用**比 `0.0.1-alpha.0` 更大**的版本，建议 **`0.1.0-alpha.0`**；
-- **不要**为了「干净」把版本改成 `0.0.1-alpha.0` 重试 —— 发布脚本会先 `npm view`
+- **不要**为了「干净」把版本改成 `0.0.1-alpha.0` 重试 —— 发布脚本会先 `pnpm view`
   命中已存在版本、打印 `already published; skipping.` 后退出 0，看起来「成功」但
   实际什么都没发，packument 里仍是占位包；
 - 仓库里的 `version: "0.0.0"` 是**占位值**，`publish-package.mjs` 会 fail-closed 拦住

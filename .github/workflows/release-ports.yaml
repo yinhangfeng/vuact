@@ -24,8 +24,9 @@ name: Release ports
 #   Environment: Release
 #
 # 发布动作本身在 scripts/release/publish-package.mjs（与 core 共用同一份脚本）：
-# 它负责 private/占位版本/dist-tag 校验、按「目标包版本」展开 workspace: 协议、
-# 在临时副本里改 manifest、打包后在产物层面校验 exports 与入口 d.ts 的 re-export。
+# private/占位版本/dist-tag 校验 → `pnpm pack` 出真实 tarball 并在产物层面校验
+# exports 与入口 d.ts 的 re-export → `pnpm publish <tarball>`。
+# workspace: 展开与 publishConfig 入口字段改写由 pnpm 原生完成，脚本不自己改 manifest。
 
 on:
   push:
