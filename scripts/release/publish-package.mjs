@@ -22,7 +22,10 @@
  *    devDependencies 里的 workspace: 是私有包引用，不进入消费者安装关系，保持原样。
  * 6. **在临时副本里改 manifest**：绝不原地改工作区文件（CI 上改了会污染 checkout，
  *    本地 dry-run 也会把仓库弄脏）。
- * 7. **dry-run 在打包产物层面校验 exports**：断言 exports 里每条 path 都真实出现在
+ * 7. **`publishConfig` 的入口字段必须自己搬**：npm publish 不认
+ *    `publishConfig.exports/main`（只有 pnpm 会改写到顶层），0.3.0 就是因此在
+ *    产物里留了 `./src/*.ts` 入口而 `files` 只带 dist，消费者无法解析。
+ * 8. **dry-run 在打包产物层面校验 exports**：断言 exports 里每条 path 都真实出现在
  *    `npm pack --dry-run --json` 的文件清单里。源码层面「字段写对了」不代表产物里有
  *    那个文件（vuact-dom 的 `./dist/.js` 就是这么漏出去的）。
  */
@@ -41,6 +44,23 @@ const ALLOWED_DIST_TAGS = ['alpha', 'beta', 'rc', 'next', 'latest'];
 
 /** 只有这三个字段会进入消费者安装关系，需要展开 workspace 协议。 */
 const DEP_FIELDS = ['dependencies', 'peerDependencies', 'optionalDependencies'];
+
+/**
+ * `publishConfig` 里会被 pnpm 搬到顶层的「入口字段」。
+ *
+ * **npm publish 不会做这个搬运**（只认 registry / tag / access / provenance /
+ * directory），所以 0.3.0 发出去的包 exports 还指着 `./src/*.ts`，而 `files`
+ * 只带 `dist/`，消费者 import 直接解析失败。这里显式模拟 pnpm 的行为。
+ */
+const PUBLISH_CONFIG_ENTRY_FIELDS = [
+  'main',
+  'module',
+  'types',
+  'browser',
+  'exports',
+  'imports',
+  'bin',
+];
 
 const fail = (message) => {
   console.error(`\x1b[31m[publish-package] ${message}\x1b[0m`);
@@ -188,6 +208,22 @@ function assertNoWorkspaceLeft(manifest, dir) {
       }
     }
   }
+}
+
+/**
+ * 把 `publishConfig` 的入口字段搬到顶层，模拟 `pnpm publish` 的改写。
+ * 返回被覆盖的字段名，便于日志与测试断言。
+ */
+export function applyPublishConfig(manifest) {
+  const publishConfig = manifest.publishConfig;
+  if (!publishConfig) return [];
+  const applied = [];
+  for (const field of PUBLISH_CONFIG_ENTRY_FIELDS) {
+    if (publishConfig[field] === undefined) continue;
+    manifest[field] = publishConfig[field];
+    applied.push(field);
+  }
+  return applied;
 }
 
 // ===== exports 校验 =====
@@ -362,6 +398,7 @@ function main() {
   const tempManifest = JSON.parse(fs.readFileSync(tempManifestPath, 'utf8'));
   const { notes } = expandWorkspaceProtocol(tempManifest, workspaceManifests);
   assertNoWorkspaceLeft(tempManifest, name);
+  const appliedEntryFields = applyPublishConfig(tempManifest);
   fs.writeFileSync(
     tempManifestPath,
     `${JSON.stringify(tempManifest, null, 2)}\n`
@@ -381,6 +418,15 @@ function main() {
     }
   } else {
     info('workspace 协议展开：无需展开（三个依赖字段里没有 workspace:）');
+  }
+  if (appliedEntryFields.length) {
+    info(
+      `publishConfig 入口字段已搬到顶层（npm 不会自动搬）：${appliedEntryFields.join(', ')}`
+    );
+  } else {
+    info(
+      'publishConfig 入口字段：无需搬运（没有 publishConfig 或未声明入口字段）'
+    );
   }
 
   const packed = npmPackDryRun(tempDir);
@@ -525,4 +571,9 @@ function main() {
   info(`✓ published ${name}@${version}`);
 }
 
-main();
+/** 直接执行时才跑 CLI；测试 import 时不应触发发布流程。 */
+const invokedDirectly =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (invokedDirectly) main();
