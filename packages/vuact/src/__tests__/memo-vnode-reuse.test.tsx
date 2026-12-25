@@ -12,6 +12,9 @@ import {
   useId,
   useState,
 } from 'vuact';
+import { REACT_PORTAL_TYPE } from '../symbols';
+import { Suspense } from '../suspense';
+import { Activity } from '../react';
 import { globalConfig } from '../config';
 import { shouldTrackMemoReuse } from '../element-to-vnode';
 import { currentRenderingInstance } from '../render-context';
@@ -33,6 +36,10 @@ function useReuse(mode: 'off' | 'shallow' = 'shallow') {
 function trackReuseHits() {
   const hits = { count: 0 };
   const previous = (globalThis as any).__VUACT_BENCH_RECORD__;
+  // 命中打点在 __DEV__ 下才生效，测试进程默认 NODE_ENV=test 会静默关掉，
+  // 不打开的话所有「未复用」断言都会假通过。
+  const previousDev = (globalThis as any).__DEV__;
+  (globalThis as any).__DEV__ = true;
   (globalThis as any).__VUACT_BENCH_RECORD__ = (name?: string) => {
     if (name === 'memo.reuse.hit') {
       hits.count++;
@@ -42,6 +49,7 @@ function trackReuseHits() {
     hits,
     restore: () => {
       (globalThis as any).__VUACT_BENCH_RECORD__ = previous;
+      (globalThis as any).__DEV__ = previousDev;
     },
   };
 }
@@ -709,6 +717,291 @@ describe('memoVNodeReuse 的跨位置与 id', () => {
     await nextTick();
     // 复用命中后子组件不重渲染，id 保持不变
     expect(readIds()).toEqual(firstIds);
+
+    unmount();
+  });
+});
+
+function portal(key: string, containerInfo: Element, children: any): any {
+  return {
+    $$typeof: REACT_PORTAL_TYPE,
+    key,
+    containerInfo,
+    children,
+  };
+}
+
+describe('memoVNodeReuse 与 Portal / 多容器', () => {
+  let targets: HTMLElement[] = [];
+
+  function makeTarget() {
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    targets.push(el);
+    return el;
+  }
+
+  afterEach(() => {
+    for (const el of targets) {
+      el.remove();
+    }
+    targets = [];
+  });
+
+  it('嵌套 portal 里的 memo 子节点更新后仍在正确容器里', async () => {
+    useReuse('shallow');
+    const tick = ref(0);
+    const outerTarget = makeTarget();
+    const innerTarget = makeTarget();
+
+    const Row = memo(function Row(props: { label: string }) {
+      return createElement('span', null, props.label);
+    });
+
+    function App() {
+      tick.value;
+      return createElement(
+        'div',
+        null,
+        portal(
+          'outer',
+          outerTarget,
+          portal(
+            'inner',
+            innerTarget,
+            createElement(Row, { key: 'a', label: 'A' })
+          )
+        )
+      );
+    }
+
+    const { unmount } = mount(h(r2v(App) as any));
+    expect(innerTarget.textContent).toBe('A');
+    expect(outerTarget.textContent).toBe('');
+
+    const { hits, restore } = trackReuseHits();
+    tick.value = 1;
+    await nextTick();
+
+    // 同一容器（内层 portal）里位置和 props 都没变 → 复用，DOM 不变
+    expect(hits.count).toBe(1);
+    expect(innerTarget.textContent).toBe('A');
+    expect(outerTarget.textContent).toBe('');
+
+    restore();
+    unmount();
+  });
+
+  it('两个 portal 互换 memo 子节点后 DOM 仍然正确', async () => {
+    useReuse('shallow');
+    const swapped = ref(false);
+    const t1 = makeTarget();
+    const t2 = makeTarget();
+
+    const Row = memo(function Row(props: { label: string }) {
+      return createElement('span', null, props.label);
+    });
+
+    function App() {
+      const a = createElement(Row, { key: 'a', label: 'A' });
+      const b = createElement(Row, { key: 'b', label: 'B' });
+      // 两个 portal 的目标容器固定，只在它们之间交换子节点：
+      // 子节点换了容器就不能复用，必须重新挂到新容器里
+      return createElement(
+        'div',
+        null,
+        portal('p1', t1, swapped.value ? b : a),
+        portal('p2', t2, swapped.value ? a : b)
+      );
+    }
+
+    const { unmount } = mount(h(r2v(App) as any));
+    expect(t1.textContent).toBe('A');
+    expect(t2.textContent).toBe('B');
+
+    swapped.value = true;
+    await nextTick();
+    expect(t1.textContent).toBe('B');
+    expect(t2.textContent).toBe('A');
+
+    swapped.value = false;
+    await nextTick();
+    expect(t1.textContent).toBe('A');
+    expect(t2.textContent).toBe('B');
+
+    unmount();
+  });
+
+  it('三个容器轮转 memo 子节点后 DOM 仍然正确', async () => {
+    useReuse('shallow');
+    const round = ref(0);
+    const t1 = makeTarget();
+    const t2 = makeTarget();
+    const t3 = makeTarget();
+
+    const Row = memo(function Row(props: { label: string }) {
+      return createElement('span', null, props.label);
+    });
+
+    function App() {
+      const items = [
+        createElement(Row, { key: 'a', label: 'A' }),
+        createElement(Row, { key: 'b', label: 'B' }),
+        createElement(Row, { key: 'c', label: 'C' }),
+      ];
+      const shift = round.value % 3;
+      const rotated = [...items.slice(shift), ...items.slice(0, shift)];
+      return createElement(
+        'div',
+        null,
+        portal('p1', t1, rotated[0]),
+        portal('p2', t2, rotated[1]),
+        portal('p3', t3, rotated[2])
+      );
+    }
+
+    const { unmount } = mount(h(r2v(App) as any));
+    expect([t1.textContent, t2.textContent, t3.textContent]).toEqual([
+      'A',
+      'B',
+      'C',
+    ]);
+
+    round.value = 1;
+    await nextTick();
+    expect([t1.textContent, t2.textContent, t3.textContent]).toEqual([
+      'B',
+      'C',
+      'A',
+    ]);
+
+    round.value = 2;
+    await nextTick();
+    expect([t1.textContent, t2.textContent, t3.textContent]).toEqual([
+      'C',
+      'A',
+      'B',
+    ]);
+
+    round.value = 3;
+    await nextTick();
+    expect([t1.textContent, t2.textContent, t3.textContent]).toEqual([
+      'A',
+      'B',
+      'C',
+    ]);
+
+    unmount();
+  });
+});
+
+describe('memoVNodeReuse 与 Suspense / Activity', () => {
+  it('Suspense 挂起再恢复后 memo 子节点内容正确，恢复后可复用', async () => {
+    useReuse('shallow');
+    let resolved = false;
+    let notifier: (() => void) | null = null;
+    const tick = ref(0);
+
+    const Row = memo(function Row(props: { label: string }) {
+      return createElement('span', { className: 'row' }, props.label);
+    });
+
+    function Gate() {
+      if (!resolved) {
+        throw {
+          then(resolve: () => void) {
+            notifier = () => {
+              resolved = true;
+              resolve();
+            };
+          },
+        };
+      }
+      return createElement(
+        'div',
+        null,
+        createElement(Row, { key: 'a', label: 'A' })
+      );
+    }
+
+    function App() {
+      tick.value;
+      return createElement(
+        'div',
+        null,
+        createElement(
+          Suspense as any,
+          { fallback: createElement('i', { className: 'fb' }, 'loading') },
+          createElement(Gate, { key: 'g' })
+        )
+      );
+    }
+
+    const { container, unmount } = mount(h(r2v(App) as any));
+    await nextTick();
+    expect(container.innerHTML).toContain('loading');
+
+    (notifier as any)();
+    for (let i = 0; i < 10; i++) {
+      await nextTick();
+      await Promise.resolve();
+    }
+
+    const rows = () =>
+      Array.from(container.querySelectorAll('.row')).map(
+        (el) => el.textContent
+      );
+    expect(rows()).toEqual(['A']);
+
+    const { hits, restore } = trackReuseHits();
+    tick.value = 1;
+    await nextTick();
+    // 恢复之后父级再渲染，同容器同 props 仍然可以复用
+    expect(hits.count).toBe(1);
+    expect(rows()).toEqual(['A']);
+
+    restore();
+    unmount();
+  });
+
+  it('Activity 隐藏期间不改 DOM，恢复后 memo 子节点仍然正确', async () => {
+    useReuse('shallow');
+    const mode = ref<'hidden' | 'visible'>('visible');
+    const label = ref('A');
+
+    const Row = memo(function Row(props: { label: string }) {
+      return createElement('span', { className: 'row' }, props.label);
+    });
+
+    function App() {
+      return createElement(
+        'div',
+        null,
+        createElement(
+          Activity as any,
+          { mode: mode.value },
+          createElement(Row, { key: 'a', label: label.value })
+        )
+      );
+    }
+
+    const { container, unmount } = mount(h(r2v(App) as any));
+    const row = () => container.querySelector('.row') as HTMLElement | null;
+    expect(row()?.textContent).toBe('A');
+
+    mode.value = 'hidden';
+    await nextTick();
+    expect(row()?.textContent).toBe('A');
+    expect(row()?.style.display).toBe('none');
+
+    mode.value = 'visible';
+    await nextTick();
+    expect(row()?.style.display).toBe('');
+    expect(row()?.textContent).toBe('A');
+
+    label.value = 'B';
+    await nextTick();
+    expect(row()?.textContent).toBe('B');
 
     unmount();
   });

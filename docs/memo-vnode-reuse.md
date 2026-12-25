@@ -41,7 +41,8 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 
 - 同一容器内 keyed 重排、中间插入删除导致下标变化，仍然复用，DOM 的移动交给 Vue 的 keyed patch；
 - 换容器（两个兄弟容器互换子节点、父级根元素类型切换）时容器身份不同，直接不复用——否则同一个 vnode 对象会被 patch 到两个位置。这个场景有专门用例；
-- 转换时拿不到容器身份的地方（组件自己返回的根节点、`Activity` / `Suspense` 之外的 slot 求值路径）一律不复用，宁可不省也不猜。
+- 转换时拿不到容器身份的地方（组件自己返回的根节点、`Activity` / `Suspense` 之外的 slot 求值路径）一律不复用，宁可不省也不猜；
+- portal 的容器身份取 portal 元素自身在父级里的位置，不看 `containerInfo`。因此 portal 换 `to`（目标容器变化）时子节点仍会命中同一条缓存，此时按「不一定复用」处理更稳妥；另外 vuact 目前对 Teleport 换 `to` 本来就不会移动已有内容（`'off'` 与 `'shallow'` 表现一致），这是既有行为，与本次改动无关。
 
 明确的行为差异：
 
@@ -96,6 +97,8 @@ globalConfig.memoVNodeReuse = 'shallow';
 VUACT_MEMO_REUSE=1 pnpm benchmark:node-framework -- --ops select,delete,update --iterations 9
 ```
 
-单测：`packages/vuact/src/__tests__/memo-vnode-reuse.test.tsx`，覆盖复用命中、关闭对照、props 变化、context 穿透、非 memo 子节点、重复 key、keyed 重排、key 移除、ref 变化、带 state 的挂载/卸载；以及关闭条件（自定义 compare、`memo(class)`、内部 scu、`defaultProps`、无 key）、SSR/hydration 关闭、父级根类型切换、兄弟容器互换、`useId` 不重复。
+单测：`packages/vuact/src/__tests__/memo-vnode-reuse.test.tsx`，覆盖复用命中、关闭对照、props 变化、context 穿透、非 memo 子节点、重复 key、keyed 重排、key 移除、ref 变化、带 state 的挂载/卸载；以及关闭条件（自定义 compare、`memo(class)`、内部 scu、`defaultProps`、无 key）、SSR/hydration 关闭、父级根类型切换、兄弟容器互换、`useId` 不重复；跨结构位置再补嵌套 portal、两个 portal 互换子节点、三个容器轮转，以及 Suspense 挂起再恢复（含恢复后仍可复用）、Activity 隐藏/恢复。
+
+写命中相关的断言时注意：「是否复用」靠转换层打的 `memo.reuse.hit` 事件统计，该打点在 `__DEV__` 下才生效，而测试进程的 `NODE_ENV` 是 `test`。用例里需要临时把 `globalThis.__DEV__` 置为 `true`（`trackReuseHits()` 已经做了这件事），否则所有「未复用」断言都会假通过。
 
 兼容性回归：`pnpm test:vuact`、`pnpm test:react18`、`pnpm test:react19`（把 `globalConfig.memoVNodeReuse` 临时改成 `'shallow'` 跑一遍），以及 `pnpm test:ports`。
