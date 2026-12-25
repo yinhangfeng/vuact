@@ -64,6 +64,17 @@ pnpm deps:publish react --dry-run    # 只生成提交，不 push、不开 PR
 
 `deps:run` 与 `vue:run` 一样要求工作区干净，结束时把 `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` / `node_modules` 恢复到跑之前那条线。
 
+## 仓库设置（换仓库时要检查）
+
+流水线用 `GITHUB_TOKEN` 开 PR，需要在仓库 Settings → Actions → General 里勾上 **Allow GitHub Actions to create and approve pull requests**；只写 `permissions: pull-requests: write` 不够，没勾时 `gh pr create` 会直接报 `GitHub Actions is not permitted to create or approve pull requests`。用 API 一次性打开：
+
+```sh
+gh api -X PUT repos/<owner>/<repo>/actions/permissions/workflow \
+  -F can_approve_pull_request_reviews=true -f default_workflow_permissions=read
+```
+
+另外两个 job 里各有一个 `Install deps`（`pnpm install --frozen-lockfile`）步骤：脚本启动就 `import semver`，而 `publish` 的 `pnpm install --lockfile-only` 不装 `node_modules`，少了这一步会 `Cannot find package 'semver'`。
+
 ## 加一条线
 
 1. `scripts/ci/dep-tracks.mjs`：在 `TRACKS` / `TRACK_BRANCH` / `TRACK_TITLE` 里加名字，写一个 `plan<Track>(registry)` 返回 `{ version, detail, overrides, devDeps, block }`，把它接进 `planTrack`；
