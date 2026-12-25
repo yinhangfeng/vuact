@@ -1,0 +1,64 @@
+name: React types
+
+# `@types/react` / `@types/react-dom` 的 peer 是 `>=18.0.0`（见 packages/*/package.json），
+# 但仓库同一时间只装一条线：main 上装 18，依赖更新流水线跟到最新（现在是 19）。
+# 这条 workflow 把两条线各自拉起来跑一遍类型门禁，保证「装 18 的类型」和「装 19 的类型」
+# 都能编译——即上游可以给我们 18 的类型消费者，也可以给 19 的。
+#
+# 版本不在 workflow 里写死：`update-deps.mjs apply react --major <n>` 会按 npm 上该大
+# 版本的最新版解析（rc 更新时取 rc），连配套的 react-reconciler / @types/react-reconciler
+# / scheduler 一起钉住，和依赖更新流水线共用同一份解析逻辑。
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: react-types-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        react: ['18', '19']
+
+    name: types (react ${{ matrix.react }})
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+
+      # 改根 overrides + 根 devDependencies，只算 lockfile（不装）
+      - name: Pin react ${{ matrix.react }}
+        run: node scripts/ci/update-deps.mjs apply react --major ${{ matrix.react }}
+
+      - name: Install pinned deps
+        run: pnpm install --frozen-lockfile
+
+      # 只跑类型：行为语义由 ci.yaml 的上游套件负责（那两个项目用的是当前装的那条线）
+      - name: Typecheck
+        run: |
+          pnpm typecheck
+          pnpm typecheck:ports

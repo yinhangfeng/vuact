@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  chooseMajorTarget,
   chooseTarget,
   newest,
   pickReconciler,
@@ -241,6 +242,65 @@ describe('planReact', () => {
       })
     );
     expect(plan.block).toContain('@types/react');
+  });
+});
+
+describe('chooseMajorTarget', () => {
+  const registry = fakeRegistry({
+    tags: { react: { latest: '19.3.1', rc: '19.4.0-rc.1' } },
+    versions: { react: ['18.3.1', '19.3.1', '19.4.0-rc.1', '20.0.0-rc.2'] },
+  });
+
+  it('只看指定大版本，rc 更新时取 rc', () => {
+    expect(chooseMajorTarget(registry, 19)).toBe('19.4.0-rc.1');
+    expect(chooseMajorTarget(registry, 18)).toBe('18.3.1');
+  });
+
+  it('该大版本没有版本时抛错', () => {
+    expect(() => chooseMajorTarget(registry, 21)).toThrow('react 21.x');
+  });
+});
+
+describe('planReact --major（18/19 双线门禁）', () => {
+  const registry = fakeRegistry({
+    versions: {
+      react: ['18.3.1', '19.3.1'],
+      '@types/react': ['18.3.29', '19.3.4'],
+      '@types/react-dom': ['18.3.7', '19.3.0'],
+      scheduler: ['0.23.2', '0.28.0'],
+      'react-reconciler': ['0.29.2', '0.34.0'],
+      '@types/react-reconciler': ['0.28.9', '0.34.1'],
+    },
+    fields: {
+      'react-dom@18.3.1#dependencies': { scheduler: '^0.23.2' },
+      'react-dom@19.3.1#dependencies': { scheduler: '^0.28.0' },
+      'react-reconciler@0.29.2#peerDependencies': { react: '^18.3.1' },
+      'react-reconciler@0.34.0#peerDependencies': { react: '^19.3.0' },
+    },
+  });
+
+  it('钉 18 时配套包也回到 18 线', () => {
+    const plan = planReact(registry, { major: 18 });
+    expect(plan.version).toBe('18.3.1');
+    expect(plan.overrides).toEqual({
+      react: '18.3.1',
+      'react-dom': '18.3.1',
+      '@types/react': '18.3.29',
+      '@types/react-dom': '18.3.7',
+    });
+    expect(plan.devDeps).toEqual({
+      '@types/react': '^18.3.29',
+      'react-reconciler': '0.29.2',
+      '@types/react-reconciler': '0.28.9',
+      scheduler: '0.23.2',
+    });
+  });
+
+  it('钉 19 时配套包在 19 线', () => {
+    const plan = planReact(registry, { major: 19 });
+    expect(plan.version).toBe('19.3.1');
+    expect(plan.devDeps['react-reconciler']).toBe('0.34.0');
+    expect(plan.devDeps.scheduler).toBe('0.28.0');
   });
 });
 

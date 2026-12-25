@@ -16,8 +16,11 @@ import {
   endHydrationIdScope,
   type VuactConfig,
 } from 'vuact';
-import type { Container, Renderer } from 'react-dom';
-import type ReactDOM from 'react-dom';
+import type {
+  Container,
+  Renderer,
+  UnmountComponentAtNode,
+} from './react-dom-types';
 import {
   createDOMFragmentInstance,
   getDocumentSingletonElement,
@@ -849,8 +852,8 @@ export const hydrate: Renderer = function hydrate(
   });
 };
 
-export const unmountComponentAtNode: typeof ReactDOM.unmountComponentAtNode =
-  function unmountComponentAtNode(container: Element | DocumentFragment) {
+export const unmountComponentAtNode: UnmountComponentAtNode =
+  function unmountComponentAtNode(container: Container) {
     const renderContainer =
       (container as any)?.__vuactDocumentRenderContainer ?? container;
     if (!(renderContainer as any)?._vnode) {

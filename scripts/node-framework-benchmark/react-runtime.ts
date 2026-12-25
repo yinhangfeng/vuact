@@ -1,4 +1,11 @@
 import Reconciler from 'react-reconciler';
+// 优先级与 RootTag 的数值两代不一样（React 18: DefaultEventPriority=16，
+// React 19: 32），硬编码必然在另一条线上调度到 NoLane，所以直接读装着的这份。
+import {
+  ConcurrentRoot,
+  DefaultEventPriority,
+  LegacyRoot,
+} from 'react-reconciler/constants';
 import {
   createHostOperations,
   createHostRoot,
@@ -19,9 +26,6 @@ import {
   type RuntimeOptions,
 } from './runtime';
 
-const LegacyRoot = 0;
-const DefaultEventPriority = 16;
-
 export async function createReactRuntime(
   options: RuntimeOptions = {}
 ): Promise<BenchmarkRuntime> {
@@ -32,17 +36,58 @@ export async function createReactRuntime(
   const reactPackageName = 'react';
   const React = (await import(reactPackageName)) as unknown as ReactLike;
   const initialState = createInitialState({ seed: options.seed ?? 1 });
-  const reconciler = createReactReconciler(host);
-  const container = reconciler.createContainer(
-    root,
-    LegacyRoot,
-    null,
-    false,
-    null,
-    '',
-    reportRecoverableError,
-    null
-  );
+  // `flushSync` 通过宿主的 set/getCurrentUpdatePriority 把优先级（Discrete）
+  // 传进 reconciler；这两个必须真的读写同一个槽，写死成默认值会让更新排到
+  // DefaultLane，sync flush 拿不到它。
+  const updatePriority = { current: 0 }; // 0 = NoEventPriority
+  const reconciler = createReactReconciler(host, updatePriority);
+  // React 19（react-reconciler 0.34）动了这两个 API：
+  // - `createContainer` 从 8 个参数扩到 11 个（拆出 onUncaughtError / onCaughtError，
+  //   并加了 onDefaultTransitionIndicator）；
+  // - `flushSync` 改名成 `flushSyncFromReconciler`。
+  // 这个基准脚本要能在两代 reconciler 下都跑，所以按能力探测走两套调用。
+  const isReconciler19 =
+    typeof (reconciler as any).flushSyncFromReconciler === 'function';
+  // React 19 删掉了 legacy root（`ReactDOM.render` 那套），只能建 concurrent root；
+  // 同步语义靠下面每次 update 都包一层 flushSync 来保证，18 保留原来的 legacy root，
+  // 免得动到既有的基准口径。
+  const rootTag = isReconciler19 ? ConcurrentRoot : LegacyRoot;
+  const createContainer = reconciler.createContainer as unknown as (
+    ...args: any[]
+  ) => ReturnType<typeof reconciler.createContainer>;
+  const container = isReconciler19
+    ? createContainer(
+        root,
+        rootTag,
+        null,
+        false,
+        null,
+        '',
+        reportUncaughtError,
+        reportCaughtError,
+        reportRecoverableError,
+        () => {},
+        null
+      )
+    : createContainer(
+        root,
+        rootTag,
+        null,
+        false,
+        null,
+        '',
+        reportRecoverableError,
+        null
+      );
+
+  function flushSync(run: () => void) {
+    const reconcilerApi = reconciler as any;
+    if (typeof reconcilerApi.flushSyncFromReconciler === 'function') {
+      reconcilerApi.flushSyncFromReconciler(run);
+    } else {
+      reconcilerApi.flushSync(run);
+    }
+  }
 
   function flush() {
     reconciler.flushPassiveEffects();
@@ -52,7 +97,7 @@ export async function createReactRuntime(
     runtime: 'react',
     controller,
     async renderInitial() {
-      reconciler.flushSync(() => {
+      flushSync(() => {
         reconciler.updateContainer(
           createBenchmarkElement(React, { initialState, controller }),
           container,
@@ -66,7 +111,7 @@ export async function createReactRuntime(
       if (typeof (controller as any).dispatch !== 'function') {
         throw new Error('React benchmark runtime dispatch is not ready');
       }
-      reconciler.flushSync(() => {
+      flushSync(() => {
         (controller as any).dispatch(action);
       });
       flush();
@@ -100,7 +145,10 @@ export async function createReactRuntime(
   };
 }
 
-function createReactReconciler(host: ReturnType<typeof createHostOperations>) {
+function createReactReconciler(
+  host: ReturnType<typeof createHostOperations>,
+  updatePriority: { current: number }
+) {
   return Reconciler({
     supportsMutation: true,
     supportsPersistence: false,
@@ -158,14 +206,16 @@ function createReactReconciler(host: ReturnType<typeof createHostOperations>) {
     removeChildFromContainer(_parent: HostParent, child: HostChild) {
       host.remove(child);
     },
-    commitUpdate(
-      instance: HostElement,
-      updatePayload: PropPatch[],
-      _type: string,
-      _oldProps: Record<string, unknown>,
-      _newProps: Record<string, unknown>
-    ) {
-      for (const patch of updatePayload) {
+    // React 18: commitUpdate(instance, updatePayload, type, oldProps, newProps)
+    // React 19: commitUpdate(instance, type, oldProps, newProps, handle) —— 19 去掉了
+    // prepareUpdate，差异要在 commitUpdate 里自己算。两种签名都接。
+    commitUpdate(...args: any[]) {
+      const instance = args[0] as HostElement;
+      const payload = Array.isArray(args[1]) ? (args[1] as PropPatch[]) : null;
+      const oldProps = (payload ? args[3] : args[2]) as Record<string, unknown>;
+      const newProps = (payload ? args[4] : args[3]) as Record<string, unknown>;
+      const patches = payload ?? diffProps(oldProps, newProps) ?? [];
+      for (const patch of patches) {
         host.patchProp(
           instance,
           patch.key,
@@ -190,6 +240,16 @@ function createReactReconciler(host: ReturnType<typeof createHostOperations>) {
     unhideTextInstance: () => {},
     detachDeletedInstance: () => {},
     getCurrentEventPriority: () => DefaultEventPriority,
+    // React 19（reconciler 0.34）把 update priority 也交给宿主；18 的 legacy root
+    // 不读这两个，所以直接跟着 reconciler 自己的读写走即可。
+    getCurrentUpdatePriority: () => updatePriority.current,
+    setCurrentUpdatePriority: (priority: number) => {
+      updatePriority.current = priority;
+    },
+    resolveUpdatePriority: () =>
+      updatePriority.current !== 0
+        ? updatePriority.current
+        : DefaultEventPriority,
     beforeActiveInstanceBlur: () => {},
     afterActiveInstanceBlur: () => {},
     preparePortalMount: () => {},
@@ -251,4 +311,13 @@ function reportRecoverableError(error: unknown) {
   } else {
     console.error(error);
   }
+}
+
+// React 19 的 createContainer 把错误回调拆成三个；基准脚本只需要别把错误吞掉。
+function reportUncaughtError(error: unknown) {
+  console.error('[benchmark] uncaught', error);
+}
+
+function reportCaughtError(error: unknown) {
+  console.error('[benchmark] caught', error);
 }

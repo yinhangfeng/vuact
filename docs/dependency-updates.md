@@ -25,6 +25,14 @@
 2. **Vue 的 fork 是硬约束**：`@vuact/runtime-dom` 必须与 Vue 同版本（vuact 依赖 fork 额外导出的 `rendererOptions`）。解析不到 `<vue>-vuact.N` 时这条线标成 `blocked`：不建分支，只在 step summary 和一个 `deps:blocked` issue 里说明，等 fork 发布后下一轮自动继续。
 3. **React 配套包跟着反查**：`@types/*` 取同 major 的最新版；`react-reconciler` 从高到低找第一个 `peerDependencies.react` 接受目标 React 的版本（比手写映射表可靠）；`scheduler` 取 `react-dom@<目标>` 的 `dependencies.scheduler` 范围内最新版。
 
+`react` 线还可以用 `--major <n>` 把目标钉在某个大版本里（同一套「latest 与 rc 取新」的规则，只是候选池限定在 `n.x`）：
+
+```sh
+node scripts/ci/update-deps.mjs apply react --major 18   # 切到 react 18 线（含配套包）
+```
+
+它给下面这条双线门禁用的，也是本地复现「装 18 的类型」最省事的办法。
+
 ## 流程
 
 ```
@@ -43,6 +51,20 @@ plan → publish（deps/<track> 分支 + PR）→ gate → merge（squash）
 - **不 dispatch ci.yaml**：用 `GITHUB_TOKEN` 推的分支不会真正跑起别的 workflow（GitHub 防递归——PR 上最多留一个没有 job 的 run，或卡在 `action_required`），所以门禁直接在本 workflow 里跑，口径与 `ci.yaml` 的 `check` + 上游套件一致。squash 合入的那次提交同理不会触发 `ci.yaml`，内容已经在这里验过一遍。
 - **不做自动回滚**：门禁红就留在 PR 上（打 `deps:red` 并评论失败的那条命令），下一次运行重跑；把「要不要合一个红的版本」留给人。
 
+## React 18/19 双线类型门禁
+
+`peerDependencies` 承诺的是 `@types/react: >=18.0.0`（见 `packages/vuact/package.json`），但仓库同一时间只装一条线：`main` 上装 18，这条流水线把它跟到最新的 19。所以「装 18 的类型」和「装 19 的类型」都必须能编译——不能等到下游有人用 18 的类型装包时才发现编译不过。
+
+`.github/workflows/react-types.yml` 就干这一件事：matrix `react: ['18', '19']`，各自 `apply react --major <n>` 之后跑 `pnpm typecheck` + `pnpm typecheck:ports`（只做类型，行为语义由 `ci.yaml` 的上游套件负责）。版本不写死，跟着 npm 上该大版本的最新版走，和流水线共用同一份解析逻辑。
+
+源码为此做过的适配（要点）：
+
+- **DOM 类型自持**：`@types/react-dom` 19 删了 `findDOMNode` / `unmountComponentAtNode` / `Container` / `Renderer`，vuact-dom 把它们定义在 `packages/vuact-dom/src/react-dom-types.ts` 里，不再 `typeof ReactDOM.xxx` 借上游类型；
+- **`FormStatus` 自持**：19 的 `FormStatus` 是判别联合（pending 时 `action` 不允许 `null`），和 vuact-dom 的运行时机对不上，改成同文件里的本地接口；
+- **`Component.refs`**：19 删了 `Component.refs`，`VuactComponent` 自己声明 `refs: Record<string, any>`；
+- **reconciler 双代**：benchmark 的 host config 用 `react-reconciler/constants` 里的常量（18 的 `DefaultEventPriority` 是 16、19 是 32，写死会排到 NoLane），`createContainer` 按 `flushSyncFromReconciler` 是否存在分 8/11 参两条路，19 走 `ConcurrentRoot`（19 删了 legacy root），`commitUpdate` 用可变参数吃两代不同的签名；
+- **测试基座**：`test/matchers/reactTestMatchers.js` 用真 `react-dom` 渲染期望树，19 只认 `Symbol.for('react.transitional.element')`，所以按 `react.version` 递归换元素符号。
+
 ## 失败与阻塞
 
 | 情况 | 结果 |
@@ -60,6 +82,7 @@ pnpm deps:plan --track vue           # 只看一条
 pnpm deps:run vue                    # 换版本 → 装 → 跑门禁 → 恢复工作区
 pnpm deps:run react --level full     # 连 ports L1–L4 一起跑
 pnpm deps:publish react --dry-run    # 只生成提交，不 push、不开 PR
+node scripts/ci/update-deps.mjs apply react --major 18   # 切到 18 线（双线门禁同款）
 ```
 
 `deps:run` 与 `vue:run` 一样要求工作区干净，结束时把 `pnpm-workspace.yaml` / `package.json` / `pnpm-lock.yaml` / `node_modules` 恢复到跑之前那条线。

@@ -76,7 +76,9 @@ describe('H1/A3 ref unwrap 统一与形状', () => {
   it('setRef passes the raw value through to callback refs (React convention)', () => {
     const { host } = makeInstanceHost();
     const values: any[] = [];
-    const callbackRef = (value: any) => values.push(value);
+    const callbackRef = (value: any) => {
+      values.push(value);
+    };
 
     setRef(callbackRef, host);
     expect(values).toEqual([host]);

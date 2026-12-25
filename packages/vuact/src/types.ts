@@ -90,6 +90,11 @@ export interface VuactComponent<P = {}, S = {}, SS = any> extends Component<
   props: Readonly<P>;
   _$internalInstance?: VuactInternalClassInstance;
   updater: UpdateQueue;
+  /**
+   * React 18 的 `Component` 带 `refs`，19 把它从类型里删了。我们自己声明一份，
+   * 免得 `this.refs = ...` 在 19 的类型下编译不过（运行时行为不变）。
+   */
+  refs: Record<string, any>;
   render(props?: any, context?: any): ReactNode;
   getChildContext?: () => any;
   isMounted(): boolean;

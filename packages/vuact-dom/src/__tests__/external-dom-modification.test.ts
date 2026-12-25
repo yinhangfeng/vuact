@@ -5,7 +5,7 @@ import { createRoot } from 'vuact-dom/client';
 describe('external dom modification test', () => {
   it('should not throw when external clear empty dom', async () => {
     function Foo() {
-      const ref1 = useRef<HTMLElement>();
+      const ref1 = useRef<HTMLElement | null>(null);
       const [flag1, setFlag1] = useState(false);
       useEffect(() => {
         // 外部修改了 dom，清空了 div
