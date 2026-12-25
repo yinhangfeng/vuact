@@ -33,6 +33,17 @@ export const TRACKS = ['vue', 'react'];
 export const TRACK_BRANCH = { vue: 'deps/vue', react: 'deps/react' };
 export const TRACK_TITLE = { vue: 'Vue', react: 'React' };
 
+/** PR 标题里带目标版本：目标版本变了就是「另一件事」，要换一个 PR */
+export function prTitle(track, version) {
+  return `chore(deps): ${TRACK_TITLE[track]} → ${version}`;
+}
+
+/** 从旧 PR 标题反解目标版本；解析不出来时返回 null（当作同版本，不换 PR） */
+export function prTargetVersion(title) {
+  const match = /→\s*(\S+)\s*$/.exec(title ?? '');
+  return match ? match[1] : null;
+}
+
 export const WORKSPACE_FILE = 'pnpm-workspace.yaml';
 export const MANIFEST_FILE = 'package.json';
 

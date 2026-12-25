@@ -17,8 +17,10 @@ name: Dependency updates
 # （GitHub 防递归），所以门禁直接在本 workflow 里跑，口径见 scripts/ci/update-deps.mjs
 # 的 GATES：check + 三条上游套件 + build，`full` 再补 ports L1–L4。
 #
-# 失败不重试、不自动回滚：PR 留在原地并打 `deps:red`，下一次运行（或手动
-# dispatch）会从 main 重建同一分支再跑一遍。
+# 失败不重试、不自动回滚：PR 留在原地并打 `deps:red`。下一次运行会从 main
+# 重建同一分支：内容变了（main 动了 / 目标版本变了）就重跑门禁；内容与上一轮
+# 完全一致且上一轮红在门禁上，就跳过重跑（要强制重跑用 workflow_dispatch 的
+# force）。目标版本变了会关掉旧 PR、在同一个分支上开一个新的。
 on:
   schedule:
     # 每天 22:00 UTC = 06:00（北京时间），结果早上就能看到
@@ -39,6 +41,10 @@ on:
         default: false
       dry_run:
         description: 只生成提交并跑门禁，不 push、不开 PR、不合并
+        type: boolean
+        default: false
+      force:
+        description: 忽略「内容没变就跳过」的短路（上一轮红也要重跑一遍）
         type: boolean
         default: false
 
@@ -121,7 +127,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
-          node scripts/ci/update-deps.mjs publish --track ${{ matrix.track }} --branch deps/${{ matrix.track }} ${{ inputs.dry_run && '--dry-run' || '' }}
+          node scripts/ci/update-deps.mjs publish --track ${{ matrix.track }} --branch deps/${{ matrix.track }} ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.force && '--force' || '' }}
 
       # 以下门禁与 ci.yaml 的 `check` + 上游套件同口径，另外补 build；
       # 分步写是为了在 PR 失败时能直接看出是哪一条红的。

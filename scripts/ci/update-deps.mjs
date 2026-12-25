@@ -23,17 +23,21 @@
  *       要求工作区干净，结束时把 overrides / lockfile / node_modules
  *       恢复到跑之前那条线，可以反复跑。
  *
- *   publish <track> [--branch deps/<track>] [--base main] [--dry-run]
+ *   publish <track> [--branch deps/<track>] [--base main] [--dry-run] [--force]
  *       从 origin/<base> 切一份 → apply → 提交 → force push 到 <branch>
  *       → 开或更新 PR。`--dry-run` 只生成提交，不 push、不开 PR。
  *       被上游阻塞（比如 fork 还没发）时只写 step summary / issue。
+ *       内容与上一轮完全一致、且上一轮门禁红（PR 上挂着 `deps:red`）时跳过
+ *       重跑，只写 summary；`--force` 取消这个短路。
+ *       目标版本变了（PR 标题里的版本与这次不同）时，关掉旧 PR，在同一个分支
+ *       上开一个新的——PR 只代表一个目标版本。
  *
  *   gate [--level standard|full]
  *       CI 门禁：`pnpm install --frozen-lockfile` + 各套件。失败时把失败的
  *       那一条写进 .deps/gate.json，交给 report 步骤评论 PR。
  *
  *   merge <track>
- *       校验 PR head == 本地 HEAD 后 squash 合并并删除分支。
+ *       校验 PR head == 本地 HEAD、摘掉 `deps:red` 后 squash 合并并删除分支。
  *
  *   report <track>
  *       门禁失败时：写 step summary、给 PR 打 `deps:red`、评论失败的那条
@@ -56,6 +60,8 @@ import {
   TRACKS,
   TRACK_BRANCH,
   TRACK_TITLE,
+  prTargetVersion,
+  prTitle,
   MANIFEST_FILE,
   WORKSPACE_FILE,
   createNpmRegistry,
@@ -222,6 +228,69 @@ function findOpenPr(branch) {
   ]);
 }
 
+/** 分支上上一轮的 tree；分支不存在时返回 null */
+function branchTree(branch) {
+  try {
+    sh('git', [
+      'fetch',
+      '--quiet',
+      'origin',
+      `+refs/heads/${branch}:refs/remotes/origin/${branch}`,
+    ]);
+  } catch {
+    return null;
+  }
+  try {
+    return git('rev-parse', `refs/remotes/origin/${branch}^{tree}`);
+  } catch {
+    return null;
+  }
+}
+
+function prHasLabel(number, label) {
+  try {
+    const raw = capture('gh', [
+      'pr',
+      'view',
+      String(number),
+      '--json',
+      'labels',
+      '-q',
+      '[.labels[].name] | join(",")',
+    ]);
+    return raw.split(',').includes(label);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 上一轮是不是红在「门禁」上（而不是 install / publish / merge）。
+ * 只有门禁红才值得跳过重跑：install 挂多半是网络抖动、merge 挂是接口问题，
+ * 这两种第二天该重试。
+ */
+function lastFailureIsGate(number) {
+  try {
+    const body = capture('gh', [
+      'pr',
+      'view',
+      String(number),
+      '--json',
+      'comments',
+      '-q',
+      '.comments[-1].body // ""',
+    ]);
+    const match = /门禁失败：`([^`]+)`/.exec(body);
+    if (!match) {
+      return false;
+    }
+    const command = match[1];
+    return command.startsWith('pnpm ') && !command.startsWith('pnpm install');
+  } catch {
+    return false;
+  }
+}
+
 function prBody(track, plan, head) {
   const rows = plan.changes.map(
     (change) =>
@@ -244,10 +313,37 @@ function prBody(track, plan, head) {
 }
 
 function ensurePr(track, { branch, base, plan, head }) {
-  const title = `chore(deps): ${TRACK_TITLE[track]} → ${plan.version}`;
+  const title = prTitle(track, plan.version);
   const body = prBody(track, plan, head);
-  const existing = findOpenPr(branch);
-  let number = existing;
+  let number = findOpenPr(branch);
+  let replaced = null;
+  if (number) {
+    const current = capture('gh', [
+      'pr',
+      'view',
+      String(number),
+      '--json',
+      'title',
+      '-q',
+      '.title',
+    ]);
+    const currentVersion = prTargetVersion(current);
+    if (currentVersion && currentVersion !== plan.version) {
+      // 目标版本换了：旧 PR 代表的是一个已经过期的决策，关掉；同一个分支上开新的
+      sh('gh', [
+        'pr',
+        'close',
+        String(number),
+        '--comment',
+        `目标版本已从 \`${currentVersion}\` 变为 \`${plan.version}\`，本 PR 过期关闭；同一个分支 \`${branch}\` 上会开一个新 PR。`,
+      ]);
+      console.log(
+        `[deps] 目标版本 ${currentVersion} → ${plan.version}，关闭过期 PR #${number}`
+      );
+      replaced = number;
+      number = null;
+    }
+  }
   if (number) {
     sh('gh', ['pr', 'edit', number, '--title', title, '--body', body]);
     console.log(`[deps] 更新已有 PR #${number}`);
@@ -274,6 +370,19 @@ function ensurePr(track, { branch, base, plan, head }) {
       '.number',
     ]);
     console.log(`[deps] 新建 PR #${number}`);
+  }
+  if (replaced) {
+    try {
+      sh('gh', [
+        'pr',
+        'comment',
+        String(replaced),
+        '--body',
+        `已由 #${number} 接替（目标版本 \`${plan.version}\`）。`,
+      ]);
+    } catch {
+      // 交叉引用失败不影响主流程
+    }
   }
   ensureLabel('deps', '1f6feb', '自动依赖更新');
   ensureLabel(`deps:${track}`, '0e8a16', `${TRACK_TITLE[track]} 依赖线`);
@@ -486,11 +595,12 @@ function commitMessage(track, plan) {
     .join(', ')}`;
 }
 
-function cmdPublish(track, { branch, base, dryRun }) {
+function cmdPublish(track, { branch, base, dryRun, force }) {
   assertCleanTree('publish');
   branch = branch || TRACK_BRANCH[track];
   setOutput('changed', 'false');
   setOutput('pushed', 'false');
+  setOutput('skipped', 'false');
 
   sh('git', [
     'fetch',
@@ -548,6 +658,32 @@ function cmdPublish(track, { branch, base, dryRun }) {
   ]);
   const head = git('rev-parse', 'HEAD');
   console.log(`[deps] ${branch} ← ${head.slice(0, 7)}（${message}）`);
+
+  // 同内容重跑短路：tree 与分支上一轮完全一致（目标版本没变、main 也没变），
+  // 且上一轮门禁是红的（PR 上还挂着 deps:red），这一轮重跑只会得到同样的红。
+  // 跳过门禁，等 main 或目标版本变化、或者人工 --force。
+  if (!dryRun && !force) {
+    const previous = branchTree(branch);
+    if (previous && previous === git('rev-parse', 'HEAD^{tree}')) {
+      const pr = findOpenPr(branch);
+      if (pr && prHasLabel(pr, 'deps:red') && lastFailureIsGate(pr)) {
+        console.log(
+          `[deps] 内容与上一轮一致且上一轮门禁失败（PR #${pr}），跳过重跑`
+        );
+        summary(
+          [
+            `### 依赖更新：${track}`,
+            '',
+            `⏭ 目标仍是 ${plan.version}，内容与上一轮完全一致（tree \`${previous.slice(0, 12)}\`），且上一轮门禁失败——跳过重跑。`,
+            '',
+            'main 或目标版本一变就会自动重跑；要强制重跑用 `workflow_dispatch` 勾上 `force`。',
+          ].join('\n')
+        );
+        setOutput('skipped', 'true');
+        return;
+      }
+    }
+  }
 
   if (dryRun) {
     console.log('[deps] --dry-run：不 push、不开 PR');
@@ -633,6 +769,12 @@ function cmdMerge(track) {
       `[deps] PR #${state.pr} 的 head（${head}）与验证过的提交（${local}）不一致，拒绝合并`
     );
     process.exit(1);
+  }
+  try {
+    // 红的标记在合并成功后就是错的，摘掉；没有这个标签时 gh 会报错，忽略
+    sh('gh', ['pr', 'edit', String(state.pr), '--remove-label', 'deps:red']);
+  } catch {
+    // 标签不在就算了
   }
   sh('gh', ['pr', 'merge', String(state.pr), '--squash', '--delete-branch']);
   summary(
@@ -733,7 +875,7 @@ function requireTrack() {
 
 if (!command || command === '--help' || command === '-h') {
   console.error(
-    'usage: node scripts/ci/update-deps.mjs <plan|apply|run|publish|gate|merge|report> [track] [--track <track>] [--major <n>] [--level standard|full] [--branch <name>] [--base main] [--dry-run] [--github-output]'
+    'usage: node scripts/ci/update-deps.mjs <plan|apply|run|publish|gate|merge|report> [track] [--track <track>] [--major <n>] [--level standard|full] [--branch <name>] [--base main] [--dry-run] [--force] [--github-output]'
   );
   process.exit(command ? 0 : 2);
 }
@@ -753,6 +895,7 @@ if (command === 'plan') {
     branch: flagValue('--branch', undefined),
     base: flagValue('--base', 'main'),
     dryRun: flags.includes('--dry-run'),
+    force: flags.includes('--force'),
   });
 } else if (command === 'gate') {
   cmdGate(flagValue('--level', 'standard'));
