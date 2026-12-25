@@ -6,14 +6,14 @@ packages:
   - playground
   - examples
 overrides:
-  '@types/react': ^18.0.0
-  '@types/react-dom': ^18.0.0
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
   '@vue/reactivity': 3.6.0-rc.20
   '@vue/runtime-dom': npm:@vuact/runtime-dom@3.6.0-rc.20-vuact.0
   '@vue/runtime-vapor>@vue/runtime-dom:peer': 3.6.0-rc.20-vuact.0
   '@vue/server-renderer': 3.6.0-rc.20
-  react: ^18.0.0
-  react-dom: ^18.0.0
+  react: 19.3.1
+  react-dom: 19.3.1
   vue: 3.6.0-rc.20
 allowBuilds:
   core-js-pure: true
