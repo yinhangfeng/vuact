@@ -90,6 +90,26 @@ globalConfig.memoVNodeReuse = 'shallow';
 
 改用「容器 + key」判定后在同一台机器复测（`--iterations 9`，同一 CLI，关闭 vs 开启）：select 11.35→1.21ms、delete 11.36→1.10ms、update 12.45→3.07ms。keyed 重排、中间插入删除仍复用（容器没变），只有换容器才失效。
 
+## js-framework-benchmark（真实 DOM）
+
+`pnpm benchmark:jfb --full`，vuact 条目为 `keyed/vuact-hooks-use-transition`（upstream `afe7c118`）。同一台机器上先跑关闭态、再跑开启态（`--iterations` 为官方默认 25），单次有机器抖动，看方向：
+
+| 操作 | 关闭 | 开启 | 开启/关闭 | React（同批） |
+| --- | ---: | ---: | ---: | ---: |
+| 01_run1k | 110.7 | 102.1 | 0.92 | 88.0 |
+| 02_replace1k | 127.9 | 116.2 | 0.91 | 93.1 |
+| 03_update10th1k_x16 | 133.5 | 91.2 | 0.68 | 94.2 |
+| 04_select1k | 84.9 | 22.2 | 0.26 | 43.6 |
+| 05_swap1k | 134.2 | 77.0 | 0.57 | 363.7 |
+| 06_remove-one-1k | 85.5 | 57.1 | 0.67 | 61.7 |
+| 07_create10k | 1118 | 999.1 | 0.89 | 963.7 |
+| 08_create1k-after1k_x2 | 146.1 | 116.6 | 0.80 | 105.2 |
+| 09_clear1k_x8 | 73.8 | 71.8 | 0.97 | 52.9 |
+
+单看 `script` 段（去掉 layout/paint 噪声）：select 73.7→10.7ms、swap 67.1→10.6ms、remove 31.8→5.0ms、update 76.6→28.8ms，命中复用的那几行确实没再走组件更新管线。
+
+注意这个条目用的是**自定义 `compare`**（`prevProps.selected === nextProps.selected && prevProps.item === nextProps.item`）。一期实现只支持内置 `shallowEqual` 时，这里一次都不会命中、数字与关闭态完全一样；现在比较谓词与 `memo` 保持一致，才拿到上面的收益。
+
 ## 验证
 
 ```bash
