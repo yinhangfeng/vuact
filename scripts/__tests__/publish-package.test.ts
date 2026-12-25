@@ -69,23 +69,20 @@ describe('collectRequiredPaths', () => {
 
 describe('assertNoWorkspaceLeft', () => {
   it('依赖字段里残留 workspace: 时报错并列出全部条目', () => {
-    expect(() =>
-      assertNoWorkspaceLeft({
-        dependencies: { a: 'workspace:*' },
-        peerDependencies: { b: 'workspace:^' },
-        optionalDependencies: { c: '^1.0.0' },
-      })
-    ).toThrow(PublishError);
+    const manifestWithWorkspace = {
+      dependencies: { a: 'workspace:*' },
+      peerDependencies: { b: 'workspace:^' },
+    };
 
-    try {
-      assertNoWorkspaceLeft({
-        dependencies: { a: 'workspace:*' },
-        peerDependencies: { b: 'workspace:^' },
-      });
-    } catch (error) {
-      expect(error.message).toContain('dependencies.a = workspace:*');
-      expect(error.message).toContain('peerDependencies.b = workspace:^');
-    }
+    expect(() => assertNoWorkspaceLeft(manifestWithWorkspace)).toThrow(
+      PublishError
+    );
+    expect(() => assertNoWorkspaceLeft(manifestWithWorkspace)).toThrow(
+      /dependencies\.a = workspace:\*/
+    );
+    expect(() => assertNoWorkspaceLeft(manifestWithWorkspace)).toThrow(
+      /peerDependencies\.b = workspace:\^/
+    );
   });
 
   it('devDependencies 不参与产物解析，不拦截', () => {
