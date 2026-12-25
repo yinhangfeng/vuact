@@ -54,13 +54,6 @@ declare global {
   }
 
   namespace ReactDOM {
-    interface FormStatus {
-      pending: boolean;
-      data: FormData | null;
-      method: string | null;
-      action: string | ((formData: FormData) => void | Promise<void>) | null;
-    }
-
     interface PreloadOptions {
       as: string;
       crossOrigin?: string;

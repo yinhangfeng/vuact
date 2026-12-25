@@ -1,9 +1,9 @@
 import type { ReactInstance } from 'react';
-import type ReactDOM from 'react-dom';
 import { isVuactComponentInstance } from 'vuact';
 import { Teleport, isVNode, type VNode, type VNodeArrayChildren } from 'vue';
+import type { FindDOMNode } from './react-dom-types';
 
-export const findDOMNode: typeof ReactDOM.findDOMNode = function findDOMNode(
+export const findDOMNode: FindDOMNode = function findDOMNode(
   instance: ReactInstance | null | undefined
 ): Element | null | Text {
   if (instance == null) {
