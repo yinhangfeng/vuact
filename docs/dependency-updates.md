@@ -40,7 +40,7 @@ plan → publish（deps/<track> 分支 + PR）→ gate → merge（squash）
 
 - **固定分支 + 每次 force push**：不需要 rebase，PR 永远等于「main 在这个版本下的样子」，和 `ci/vue-*` 版本线同一思路。
 - **两条线串行**（`max-parallel: 1`）：它们改同一个 `pnpm-lock.yaml`，并行跑会让后合并的那条冲突；串行时第二条线从已合入的新 `main` 重新切。
-- **不 dispatch ci.yaml**：用 `GITHUB_TOKEN` 推的分支不会触发其它 workflow（GitHub 防递归），所以门禁直接在本 workflow 里跑，口径与 `ci.yaml` 的 `check` + 上游套件一致。
+- **不 dispatch ci.yaml**：用 `GITHUB_TOKEN` 推的分支不会真正跑起别的 workflow（GitHub 防递归——PR 上最多留一个没有 job 的 run，或卡在 `action_required`），所以门禁直接在本 workflow 里跑，口径与 `ci.yaml` 的 `check` + 上游套件一致。squash 合入的那次提交同理不会触发 `ci.yaml`，内容已经在这里验过一遍。
 - **不做自动回滚**：门禁红就留在 PR 上（打 `deps:red` 并评论失败的那条命令），下一次运行重跑；把「要不要合一个红的版本」留给人。
 
 ## 失败与阻塞
