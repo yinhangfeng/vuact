@@ -418,9 +418,10 @@ describe('memoVNodeReuse 的关闭条件', () => {
     }
   });
 
-  it('不复用带自定义 compare 的 memo 组件', async () => {
+  it('自定义 compare 返回相等时复用，返回不等时不复用', async () => {
     useReuse('shallow');
     const tick = ref(0);
+    const variant = ref(1);
     let compareCalls = 0;
     let childInstance: any;
 
@@ -431,7 +432,8 @@ describe('memoVNodeReuse 的关闭条件', () => {
       },
       () => {
         compareCalls++;
-        return true;
+        // 奇数轮认为是「没变」，偶数轮认为是「变了」
+        return variant.value % 2 === 1;
       }
     );
 
@@ -449,11 +451,21 @@ describe('memoVNodeReuse 的关闭条件', () => {
 
     tick.value = 1;
     await nextTick();
-
-    // 自定义 compare 的组件仍走「新建 vnode + wrapper 里调 compare」那条路
-    expect(childInstance.vInstance.vnode).not.toBe(firstVNode);
+    // compare 说相等 → 直接复用上一轮 vnode
+    expect(childInstance.vInstance.vnode).toBe(firstVNode);
     expect(compareCalls).toBe(1);
     expect(container.innerHTML).toBe('<div><span>x</span></div>');
+
+    variant.value = 2;
+    const { hits, restore } = trackReuseHits();
+    tick.value = 2;
+    await nextTick();
+    // compare 说不等 → 不复用，走原来的比较 + 重渲染
+    expect(hits.count).toBe(0);
+    expect(childInstance.vInstance.vnode).not.toBe(firstVNode);
+    expect(compareCalls).toBe(2);
+    expect(container.innerHTML).toBe('<div><span>x</span></div>');
+    restore();
 
     unmount();
   });

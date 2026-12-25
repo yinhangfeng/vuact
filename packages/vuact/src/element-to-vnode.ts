@@ -1055,8 +1055,8 @@ export function shouldTrackMemoReuse(config: VuactConfig | undefined): boolean {
 /**
  * 当前是否满足复用条件，满足时返回缓存所属的父内部实例。
  *
- * 刻意保守：只覆盖 `memo(Comp)`（未传自定义 compare、内部不走 `memo.ts` 的
- * nested 包装）+ 有 key 的节点，且在 SSR / hydration 阶段整体关闭。
+ * 刻意保守：覆盖 `memo(Comp)`（含自定义 compare，比较谓词与 memo 自身一致）
+ * 但不覆盖 `memo.ts` 的 nested 包装，且要求节点有 key；SSR / hydration 阶段整体关闭。
  */
 function getMemoReuseParent(
   config: VuactConfig | undefined
@@ -1067,10 +1067,6 @@ function getMemoReuseParent(
 function canReuseMemoVNode(element: any): boolean {
   const type = element.type;
   if (!type || type.$$typeof !== REACT_MEMO_TYPE) {
-    return false;
-  }
-  // 自定义 compare 的调用时机与子组件更新阶段绑定，一期不开
-  if (type.compare != null) {
     return false;
   }
   const inner = type.type;
@@ -1122,7 +1118,13 @@ function lookupMemoReuseVNode(
   }
   let same: boolean;
   try {
-    same = shallowEqual(entry.element.props, element.props);
+    // 带自定义 compare 时以它为准（true 表示 props 等价、不重渲染），
+    // 与 wrapper 里 beforeUpdate 的判定保持同一个谓词，调用次数仍是每轮一次
+    const compare = type.compare;
+    same =
+      compare != null
+        ? compare(entry.element.props, element.props) === true
+        : shallowEqual(entry.element.props, element.props);
   } catch {
     // 比较抛错时放弃复用，让原路径重新比较并抛出，保持错误归因不变
     return undefined;

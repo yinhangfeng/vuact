@@ -31,7 +31,7 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 参与复用的条件（全部满足）：
 
 - `element.type.$$typeof === REACT_MEMO_TYPE`；
-- 没有自定义 `compare`（一期只覆盖内置 `shallowEqual`）；
+- 比较谓词与 `memo` 自己一致：有 `compare` 就用它（返回 `true` 视为 props 等价），否则用内置 `shallowEqual`；
 - 内部组件不是 class、`type` 不为空、没有 `shouldComponentUpdate`、没有 `defaultProps`（与 `memo.ts` 的 `nested` 分支同一套判定，那几个都会被包一层 `createBaseElementWithDefaultProps`）；
 - element 有 `key`；
 - **所在容器与上一轮相同**（见下）；
@@ -48,7 +48,7 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 
 - 复用时子组件拿到的 `element` 停留在上一轮对象（props 浅相等，值等价；`_owner`、owner stack 显示的是旧 owner）；
 - 复用命中时 wrapper 的 `beforeUpdate` / `updated` 整条链路都不执行，因此：`pendingEffects` 的同步 flush 推迟到异步队列或下一次真实更新（effect 提交晚一帧）、`oldElement` 不会被清空、`force` 不会重置、vnode 上旧的 props 会多保留一轮。这几条只是时序/持有差异，不改变最终渲染结果；
-- 每轮每个子节点最多比较一次；
+- 每轮每个子节点最多比较一次（`compare` / `shallowEqual` 都只调一次）；
 - `shallowEqual` 抛错时放弃复用，让原路径重新比较并抛出，错误归因不变；
 - 同一轮出现重复 key 时，第二次不再复用，避免同一个 vnode 对象被挂到两个位置；
 - 卸载的子节点不会留在缓存里：条目只在本轮实际转换时写入，`prev` 轮换即丢弃。
@@ -71,7 +71,7 @@ import { globalConfig } from 'vuact';
 globalConfig.memoVNodeReuse = 'shallow';
 ```
 
-默认是 `'off'`，行为与未引入该能力时完全一致。
+默认开启（`'shallow'`）；设为 `'off'` 可以完全回到未引入该能力时的行为，用于对照排查。SSR / hydration 阶段内部会自动关闭。
 
 ## 实测（Node-only framework benchmark，1000 行 keyed）
 

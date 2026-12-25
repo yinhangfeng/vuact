@@ -81,7 +81,7 @@ export const globalConfig: VuactConfig = {
   vuactRendererEnabled: false,
   transformVNodeProps: true,
   refAsProp: enableRefAsProp,
-  memoVNodeReuse: 'off',
+  memoVNodeReuse: 'shallow',
 };
 
 const configInjectionKey: InjectionKey<VuactConfig> =
