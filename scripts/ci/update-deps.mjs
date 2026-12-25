@@ -167,11 +167,11 @@ function runUrl() {
   return `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`;
 }
 
-function resolvePlans(only = 'all') {
+function resolvePlans(only = 'all', options = {}) {
   const registry = createNpmRegistry();
   const current = readCurrent(ROOT);
   const tracks = only === 'all' ? TRACKS : [only];
-  return tracks.map((track) => planTrack(track, registry, current));
+  return tracks.map((track) => planTrack(track, registry, current, options));
 }
 
 function primaryFrom(plan) {
@@ -346,8 +346,8 @@ function notifyBlocked(track, plan) {
   }
 }
 
-function cmdPlan({ track = 'all', githubOutput = false }) {
-  const plans = resolvePlans(track);
+function cmdPlan({ track = 'all', githubOutput = false, major = null }) {
+  const plans = resolvePlans(track, { major });
   const rows = plans.map((plan) => ({
     track: plan.track,
     current: primaryFrom(plan) ?? plan.current?.overrides?.[plan.track] ?? '',
@@ -433,8 +433,8 @@ function runSuites(suites) {
   }
 }
 
-function cmdApply(track) {
-  const plan = resolvePlans(track)[0];
+function cmdApply(track, { major = null } = {}) {
+  const plan = resolvePlans(track, { major })[0];
   if (plan.status === 'blocked') {
     throw new Error(`${track} 被上游阻塞：${plan.block}`);
   }
@@ -733,7 +733,7 @@ function requireTrack() {
 
 if (!command || command === '--help' || command === '-h') {
   console.error(
-    'usage: node scripts/ci/update-deps.mjs <plan|apply|run|publish|gate|merge|report> [track] [--track <track>] [--level standard|full] [--branch <name>] [--base main] [--dry-run] [--github-output]'
+    'usage: node scripts/ci/update-deps.mjs <plan|apply|run|publish|gate|merge|report> [track] [--track <track>] [--major <n>] [--level standard|full] [--branch <name>] [--base main] [--dry-run] [--github-output]'
   );
   process.exit(command ? 0 : 2);
 }
@@ -742,9 +742,10 @@ if (command === 'plan') {
   cmdPlan({
     track: track ?? 'all',
     githubOutput: flags.includes('--github-output'),
+    major: flagValue('--major', null),
   });
 } else if (command === 'apply') {
-  cmdApply(requireTrack());
+  cmdApply(requireTrack(), { major: flagValue('--major', null) });
 } else if (command === 'run') {
   cmdRun(requireTrack(), flagValue('--level', 'standard'));
 } else if (command === 'publish') {

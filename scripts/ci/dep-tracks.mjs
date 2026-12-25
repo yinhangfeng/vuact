@@ -220,8 +220,27 @@ export function pickTypesReconciler(versions, reconcilerVersion) {
   );
 }
 
-export function planReact(registry) {
-  const target = chooseTarget(registry.distTags('react'));
+/**
+ * 指定大版本里的目标版本（latest 与 rc 取新），给 18/19 双线门禁钉版本用。
+ * 和 `chooseTarget` 同一套语义，只是把候选池限制在 `major` 里。
+ */
+export function chooseMajorTarget(registry, major) {
+  const pool = registry
+    .versions('react')
+    .filter(
+      (version) => semver.valid(version) && semver.major(version) === major
+    );
+  const target = newest(pool, { prerelease: true });
+  if (!target) {
+    throw new Error(`npm 上没有 react ${major}.x`);
+  }
+  return target;
+}
+
+export function planReact(registry, { major } = {}) {
+  const target = major
+    ? chooseMajorTarget(registry, Number(major))
+    : chooseTarget(registry.distTags('react'));
   const typesReact = newestForMajor(registry.versions('@types/react'), target);
   const typesReactDom = newestForMajor(
     registry.versions('@types/react-dom'),
@@ -322,8 +341,9 @@ function diffPlan(plan, current) {
   return changes;
 }
 
-export function planTrack(track, registry, current) {
-  const plan = track === 'vue' ? planVue(registry) : planReact(registry);
+export function planTrack(track, registry, current, options = {}) {
+  const plan =
+    track === 'vue' ? planVue(registry) : planReact(registry, options);
   const changes = diffPlan(plan, current);
   const status = plan.block
     ? 'blocked'

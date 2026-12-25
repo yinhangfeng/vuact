@@ -9,9 +9,9 @@ Vuact 是面向 Vue 3 的 React 运行时兼容层，用 Vue 运行时模拟 Rea
 技术栈与运行约束：
 
 - 仓库是 ESM-only 的 TypeScript / Vue / React monorepo。
-- Vue 版本通过根 `pnpm.overrides` 固定到 `3.5.x`，其中 `@vue/runtime-dom` 指向 `@vuact/runtime-dom`。
-- React / React DOM 通过 overrides 固定到 React 18 系列，测试中会按场景 alias 到 Vuact 实现。
-- `@types/react` / `@types/react-dom` 通过 overrides 固定到 18 系列，避免被传递依赖升级。
+- Vue 版本通过根 `pnpm.overrides` 决定（`main` 上是 `3.5.x`，依赖更新流水线会跟到最新稳定版 / RC），其中 `@vue/runtime-dom` 指向同版本的 `@vuact/runtime-dom` fork。
+- React / React DOM 同样由根 overrides 决定（`main` 上默认 18 系列，流水线会跟到最新，当前是 19），测试中会按场景 alias 到 Vuact 实现。
+- `@types/react` / `@types/react-dom` 通过 overrides 跟 react 的大版本走；源码必须同时能在 18 和 19 的类型下编译（`.github/workflows/react-types.yml` 每天/每个 PR 各跑一遍），peer 仍是 `>=18.0.0`。
 
 ## 目录地图
 
@@ -115,6 +115,8 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 - `vuact` 项目通过 `testAliasPlugin()` 只在 `__tests__/react-` 相关用例中将 React 入口 alias 到 Vuact 源码。
 - port 的 L2 Vitest 配置必须与 L3 Storybook 一样接管 React runtime：保留 React/Vuact alias，排除真实 `react` / `react-dom` 预构建，并用 `ssr.noExternal` 与必要的 ESM 入口 alias 让 React UI 依赖经过 Vite 解析。遇到 `Invalid hook call` 时先看栈是否进入 `react/cjs/react.development.js`，若是则优先修 externalization/CJS 入口，不要直接归因为 Vuact runtime 限制。
 
+- 类型要双线兼容：`@types/react` 18 与 19 的差异（`ReactDOM.findDOMNode`、`Component.refs`、`FormStatus` 等）不能靠 `skipLibCheck` 或断言糊过去，DOM 面的类型自持在 `packages/vuact-dom/src/react-dom-types.ts`。
+
 验证选择（按改动范围选择最小可行验证）：
 
 - 文档或注释改动：仍需运行 `pnpm check`（oxfmt 也会检查 Markdown 格式）。
@@ -122,6 +124,7 @@ pnpm port:test -- --port <lib>                                 # 执行 L1-L4 �
 - `port-tools/` 改动：运行相关工具测试、至少一个 fixture port 的 L1-L4，并运行 `pnpm check`。
 - `ports/<lib>` 改动：运行该 port 的 L1-L4、构建检查和 `pnpm check`。
 - 示例站点改动：运行 `pnpm --filter examples examples:build`，最后运行 `pnpm check`。
+- 动到 `@types/react` / react-dom 类型面：再确认另一条线也过（`node scripts/ci/update-deps.mjs apply react --major 18` 后 `pnpm typecheck`，或用 `--major 19` 反向验证）。
 
 测试编写约定：
 
