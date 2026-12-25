@@ -16,8 +16,8 @@ peer 约束（`peerDependencies`）：
 
 | 包 | 范围 |
 | --- | --- |
-| `vuact` | `^0.3.0-alpha.0` |
-| `vuact-dom` | `^0.3.0-alpha.0` |
+| `vuact` | `^0.3.0` |
+| `vuact-dom` | `^0.3.0` |
 | `vue` | `^3.5.0` |
 | `@mui/material` | `^9.6.0` |
 | `@emotion/react` | `^11.5.0` |
@@ -57,5 +57,5 @@ import { Button, Stack } from '@vuact/mui';
 ## 版本与发布
 
 - 通道：只发 `alpha`，`latest` 暂不可用，alpha 之间 API 会变。
-- 当前已发布：`0.1.0-alpha.1`（`alpha` dist-tag）。
+- 当前已发布：`0.1.0-alpha.2`（`alpha` dist-tag）。
 - tag 命名空间：`mui-v*`，推 tag 触发 `.github/workflows/release-ports.yaml`，认证走 npm Trusted Publishing（OIDC）。
