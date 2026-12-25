@@ -36,7 +36,7 @@ import {
   type VuePropsTransformConfig,
 } from './vnode-to-element';
 import type { VueInteropConfig } from './vue-interop';
-import { elementToVNode } from './element-to-vnode';
+import { elementToVNode, shouldTrackMemoReuse } from './element-to-vnode';
 import { isSuspendedEffect } from './vue-effect-flags';
 import { createAnchorlessFragment } from './anchorless-fragment';
 import {
@@ -582,7 +582,8 @@ export function reactToVue<C extends VuactReactComponentType>(
         let result: any;
         try {
           const renderComponentAndChildren = () => {
-            if (config.memoVNodeReuse === 'shallow') {
+            // 与查缓存用的是同一个判定，SSR / hydration 下不再白轮换
+            if (shouldTrackMemoReuse(config)) {
               // 每轮转换轮换一次 memo vnode 缓存：本轮没有再出现的条目随 prev
               // 一起被丢弃，因此不需要额外清理，也不会持有已卸载的子树
               internalInstance.memoVNodeReusePrev =

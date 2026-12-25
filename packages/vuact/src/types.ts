@@ -110,6 +110,12 @@ export interface MemoVNodeReuseEntry {
   /** 生成该 vnode 时用的 element，也是下次比较的基准 */
   element: VuactElement;
   vnode: any;
+  /**
+   * 该节点所属容器的身份（容器的 tree context）。同一个容器内 keyed 重排可以
+   * 复用；换容器时不能，否则同一个 vnode 对象会被 patch 到两个位置。
+   */
+  containerId: number;
+  containerOverflow: string;
 }
 
 export interface VuactInternalInstance extends VuactOwner {

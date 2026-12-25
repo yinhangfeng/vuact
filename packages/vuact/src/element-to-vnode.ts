@@ -709,11 +709,9 @@ function nativeElementToVNode(
       : undefined;
 
   if (hasChildrenSource) {
-    children = elementToVNode(
-      childrenSource,
-      renderContext,
-      config,
-      childVTState
+    // 子节点属于「当前元素」这个容器，容器身份取它自己的 tree context
+    children = withMemoReuseScope(captureMemoReuseScope(), () =>
+      elementToVNode(childrenSource, renderContext, config, childVTState)
     );
     if (isVNode(children)) {
       children = [children];
@@ -761,11 +759,8 @@ function fragmentElementToVNode(
   let children: any;
   const elementProps = element.props;
   if (elementProps.children != null) {
-    children = elementToVNode(
-      elementProps.children,
-      renderContext,
-      config,
-      ssrVTState
+    children = withMemoReuseScope(captureMemoReuseScope(), () =>
+      elementToVNode(elementProps.children, renderContext, config, ssrVTState)
     );
     if (!Array.isArray(children)) {
       children = [children];
@@ -809,11 +804,8 @@ function portalElementToVNode(
         'Render them conditionally so that they only appear on the client render.'
     );
   }
-  const children = elementToVNode(
-    element.children,
-    renderContext,
-    config,
-    ssrVTState
+  const children = withMemoReuseScope(captureMemoReuseScope(), () =>
+    elementToVNode(element.children, renderContext, config, ssrVTState)
   );
   return createVNode(
     Teleport,
@@ -831,15 +823,19 @@ function reactPropToSlot(
   config?: VuactConfig
 ) {
   const treeContext = getActiveTreeContext();
+  // slot 内容是延迟求值的，容器身份要跟 tree context 一起快照，求值期间恢复
+  const scope = captureMemoReuseScope();
   if (typeof prop === 'function') {
     return (...args: any[]) => {
       return withTreeContext(treeContext, () =>
-        elementToVNode(prop(...args), renderContext, config)
+        withMemoReuseScope(scope, () =>
+          elementToVNode(prop(...args), renderContext, config)
+        )
       );
     };
   }
   const vnode = withTreeContext(treeContext, () =>
-    elementToVNode(prop, renderContext, config)
+    withMemoReuseScope(scope, () => elementToVNode(prop, renderContext, config))
   );
   return () => vnode;
 }
@@ -850,9 +846,12 @@ function elementToSlot(
   config?: VuactConfig
 ) {
   const treeContext = getActiveTreeContext();
+  const scope = captureMemoReuseScope();
   return () => {
     return withTreeContext(treeContext, () =>
-      elementToVNode(element, renderContext, config)
+      withMemoReuseScope(scope, () =>
+        elementToVNode(element, renderContext, config)
+      )
     );
   };
 }
@@ -971,6 +970,9 @@ function reactComponentElementToVNode(
       if (__DEV__) {
         (globalThis as any).__VUACT_BENCH_RECORD__?.('memo.reuse.hit');
       }
+      // 命中复用就不会走到下面的「消费比较基准」分支，这里显式清空，
+      // 免得把上一轮的基准留给下一个元素
+      memoReuseBase = undefined;
       return reusedVNode;
     }
   }
@@ -1007,23 +1009,59 @@ function reactComponentElementToVNode(
 let memoReuseBase: VuactElement | undefined;
 
 /**
+ * 当前正在转换子节点的「容器」身份：容器的 tree context（它是谁的子节点、
+ * 在同级里排第几）。缓存按「容器 + key」命中，而不是整棵树的绝对位置：
+ * - 同一个容器内 keyed 重排 / 中间插入删除时下标会变，但仍应复用（由 Vue 的
+ *   keyed patch 负责 move）；
+ * - 换了容器（两个兄弟容器互换子节点、父级根类型切换）时容器身份不同，不能
+ *   复用，否则同一个 vnode 对象会被 patch 到两个位置。
+ */
+type MemoReuseScope = { id: number; overflow: string };
+
+let memoReuseContainer: MemoReuseScope | undefined;
+
+function captureMemoReuseScope(): MemoReuseScope {
+  const context = getActiveTreeContext();
+  return { id: context.id, overflow: context.overflow };
+}
+
+function withMemoReuseScope<T>(
+  scope: MemoReuseScope | undefined,
+  fn: () => T
+): T {
+  const previous = memoReuseContainer;
+  memoReuseContainer = scope;
+  try {
+    return fn();
+  } finally {
+    memoReuseContainer = previous;
+  }
+}
+
+/**
+ * 是否维护 memo vnode 复用缓存。查缓存和每轮轮换都用这一个判定，避免两边
+ * 条件漂移（只在轮换侧判断会让 SSR / hydration 下白轮换一次空缓存）。
+ *
+ * vnode 上的 `__vuactTreeContext` 与渲染位置绑定，复用会让 useId 的树上下文
+ * 停留在旧位置，所以 SSR / hydration 阶段整体关闭；client 模式 id 来自全局
+ * 计数器，不受影响。
+ */
+export function shouldTrackMemoReuse(config: VuactConfig | undefined): boolean {
+  return (
+    config?.memoVNodeReuse === 'shallow' && !config.isSSR && !isHydratingIds()
+  );
+}
+
+/**
  * 当前是否满足复用条件，满足时返回缓存所属的父内部实例。
  *
- * 刻意保守：只覆盖 `memo(Comp)`（未传自定义 compare、内部不是 class 也没有
- * scu）+ 有 key 的节点，且在 SSR / hydration 阶段整体关闭。
+ * 刻意保守：只覆盖 `memo(Comp)`（未传自定义 compare、内部不走 `memo.ts` 的
+ * nested 包装）+ 有 key 的节点，且在 SSR / hydration 阶段整体关闭。
  */
 function getMemoReuseParent(
   config: VuactConfig | undefined
 ): VuactInternalInstance | undefined {
-  if (config?.memoVNodeReuse !== 'shallow' || config.isSSR) {
-    return undefined;
-  }
-  // vnode 上的 __vuactTreeContext 与渲染位置绑定，复用会让 useId 的树上下文
-  // 停留在旧位置，hydration / SSR 期间直接不启用
-  if (isHydratingIds()) {
-    return undefined;
-  }
-  return currentRenderingInstance;
+  return shouldTrackMemoReuse(config) ? currentRenderingInstance : undefined;
 }
 
 function canReuseMemoVNode(element: any): boolean {
@@ -1036,10 +1074,15 @@ function canReuseMemoVNode(element: any): boolean {
     return false;
   }
   const inner = type.type;
-  // memo 包 class / 有 shouldComponentUpdate 的组件走 memo.ts 的 nested 分支
+  // 与 memo.ts 的 nested 分支保持同一套判定：memo 包 class、自带
+  // shouldComponentUpdate、带 defaultProps 的组件都会被包一层
+  // createBaseElementWithDefaultProps，走那条路径时 element 与 props 的对应
+  // 关系不由这里保证，统一不复用
   if (
+    inner == null ||
     isReactClassComponent(inner) ||
-    typeof inner?.prototype?.shouldComponentUpdate === 'function'
+    inner.prototype?.shouldComponentUpdate != null ||
+    inner.defaultProps != null
   ) {
     return false;
   }
@@ -1054,9 +1097,23 @@ function lookupMemoReuseVNode(
   if (!prev || element.key == null || !canReuseMemoVNode(element)) {
     return undefined;
   }
+  const container = memoReuseContainer;
+  if (!container) {
+    // 不在任何容器里转换（比如组件自己返回的根节点、slot 之外的地方）时
+    // 没有可靠的位置信息，直接不复用
+    return undefined;
+  }
   const type = element.type;
   const entry = prev.get(type)?.get(element.key);
   if (!entry || entry.element.ref !== element.ref) {
+    return undefined;
+  }
+  // 容器必须没变：key 相同的节点换个容器时，旧 vnode 已经挂在别处，复用会让
+  // 同一个 vnode 对象被 patch 到两个位置
+  if (
+    entry.containerId !== container.id ||
+    entry.containerOverflow !== container.overflow
+  ) {
     return undefined;
   }
   // 同一轮里出现重复 key 时不复用，避免同一个 vnode 对象被挂到两个位置
@@ -1071,6 +1128,9 @@ function lookupMemoReuseVNode(
     return undefined;
   }
   if (!same) {
+    // 挂上「已经比过、结论是不相等」的基准，供 wrapper 的 beforeUpdate 采信。
+    // 经 slot 延迟求值的子树（Activity / Suspense 包裹）里这个基准可能来不及
+    // 被消费，链首仍是链首 element，最坏退化成逐轮比较，不会做出错误决策。
     memoReuseBase = entry.element;
     return undefined;
   }
@@ -1083,10 +1143,16 @@ function recordMemoReuseEntry(
   vnode: any,
   parent: VuactInternalInstance
 ) {
-  if (element.key == null || !canReuseMemoVNode(element)) {
+  const container = memoReuseContainer;
+  if (element.key == null || !container || !canReuseMemoVNode(element)) {
     return;
   }
-  putMemoReuseEntry(parent, element.type, element.key, { element, vnode });
+  putMemoReuseEntry(parent, element.type, element.key, {
+    element,
+    vnode,
+    containerId: container.id,
+    containerOverflow: container.overflow,
+  });
 }
 
 function putMemoReuseEntry(

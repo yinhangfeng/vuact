@@ -24,7 +24,7 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 - 转换时按 `(type, key)` 查 `prev`，`ref` 相等且 props 浅相等就返回旧 vnode，并把条目原样带进 `cur`；
 - 未命中（props 不相等）时把「比较基准 element」挂到新 vnode 的 `__vuactMemoPreChecked` 上，wrapper 的 `beforeUpdate` 见到 `preCheckedBase === oldElement` 就不再调一次 compare。
 
-代码位置：`element-to-vnode.ts`（`reactComponentElementToVNode` / `lookupMemoReuseVNode`）、`react-to-vue.ts`（轮换）、`function-internal-instance.ts`（消费 pre-checked 标记）。
+代码位置：`element-to-vnode.ts`（`reactComponentElementToVNode` / `lookupMemoReuseVNode` / `withMemoReuseScope`）、`react-to-vue.ts`（轮换，与查缓存共用 `shouldTrackMemoReuse` 判定）、`function-internal-instance.ts`（消费 pre-checked 标记）。
 
 ## 语义与边界
 
@@ -32,17 +32,27 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 
 - `element.type.$$typeof === REACT_MEMO_TYPE`；
 - 没有自定义 `compare`（一期只覆盖内置 `shallowEqual`）；
-- 内部组件不是 class、也没有 `shouldComponentUpdate`（避开 `memo.ts` 的 `nested` 分支）；
+- 内部组件不是 class、`type` 不为空、没有 `shouldComponentUpdate`、没有 `defaultProps`（与 `memo.ts` 的 `nested` 分支同一套判定，那几个都会被包一层 `createBaseElementWithDefaultProps`）；
 - element 有 `key`；
+- **所在容器与上一轮相同**（见下）；
 - `config.memoVNodeReuse === 'shallow'`，且不在 SSR / hydration 阶段。
+
+缓存键是「容器身份 + `type` + `key`」，容器身份取该容器的 `tree context`（它是谁的子节点、在同级里排第几）：
+
+- 同一容器内 keyed 重排、中间插入删除导致下标变化，仍然复用，DOM 的移动交给 Vue 的 keyed patch；
+- 换容器（两个兄弟容器互换子节点、父级根元素类型切换）时容器身份不同，直接不复用——否则同一个 vnode 对象会被 patch 到两个位置。这个场景有专门用例；
+- 转换时拿不到容器身份的地方（组件自己返回的根节点、`Activity` / `Suspense` 之外的 slot 求值路径）一律不复用，宁可不省也不猜。
 
 明确的行为差异：
 
 - 复用时子组件拿到的 `element` 停留在上一轮对象（props 浅相等，值等价；`_owner`、owner stack 显示的是旧 owner）；
+- 复用命中时 wrapper 的 `beforeUpdate` / `updated` 整条链路都不执行，因此：`pendingEffects` 的同步 flush 推迟到异步队列或下一次真实更新（effect 提交晚一帧）、`oldElement` 不会被清空、`force` 不会重置、vnode 上旧的 props 会多保留一轮。这几条只是时序/持有差异，不改变最终渲染结果；
 - 每轮每个子节点最多比较一次；
 - `shallowEqual` 抛错时放弃复用，让原路径重新比较并抛出，错误归因不变；
 - 同一轮出现重复 key 时，第二次不再复用，避免同一个 vnode 对象被挂到两个位置；
 - 卸载的子节点不会留在缓存里：条目只在本轮实际转换时写入，`prev` 轮换即丢弃。
+
+收益边界：`Activity` / `LegacyHidden` / `ViewTransition` / `Suspense` 包住的子树是经 slot 延迟求值的，容器身份随 slot 一起快照，能复用但省下的只是子节点那一轮更新；如果 memo 子节点正好是某个组件自己返回的根节点（没有容器），则完全不参与复用。
 
 不受影响（走子组件自己的响应式依赖，与父级 vnode 无关）：
 
@@ -77,6 +87,8 @@ globalConfig.memoVNodeReuse = 'shallow';
 
 单跑一次有 ±2x 的机器抖动，跨进程数字不能直接比；要看差别请用同一进程内的交错 A/B（见下）。clear 不受影响，因为它是卸载路径。
 
+改用「容器 + key」判定后在同一台机器复测（`--iterations 9`，同一 CLI，关闭 vs 开启）：select 11.35→1.21ms、delete 11.36→1.10ms、update 12.45→3.07ms。keyed 重排、中间插入删除仍复用（容器没变），只有换容器才失效。
+
 ## 验证
 
 ```bash
@@ -84,6 +96,6 @@ globalConfig.memoVNodeReuse = 'shallow';
 VUACT_MEMO_REUSE=1 pnpm benchmark:node-framework -- --ops select,delete,update --iterations 9
 ```
 
-单测：`packages/vuact/src/__tests__/memo-vnode-reuse.test.tsx`，覆盖复用命中、关闭对照、props 变化、context 穿透、非 memo 子节点、重复 key、keyed 重排、key 移除、ref 变化、带 state 的挂载/卸载。
+单测：`packages/vuact/src/__tests__/memo-vnode-reuse.test.tsx`，覆盖复用命中、关闭对照、props 变化、context 穿透、非 memo 子节点、重复 key、keyed 重排、key 移除、ref 变化、带 state 的挂载/卸载；以及关闭条件（自定义 compare、`memo(class)`、内部 scu、`defaultProps`、无 key）、SSR/hydration 关闭、父级根类型切换、兄弟容器互换、`useId` 不重复。
 
 兼容性回归：`pnpm test:vuact`、`pnpm test:react18`、`pnpm test:react19`（把 `globalConfig.memoVNodeReuse` 临时改成 `'shallow'` 跑一遍），以及 `pnpm test:ports`。
