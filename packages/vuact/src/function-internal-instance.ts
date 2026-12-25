@@ -38,12 +38,18 @@ function beforeUpdate(
   }
 
   const memoCompareStartedAt = __DEV__ ? performance.now() : 0;
+  // 开了 memoVNodeReuse 时，转换层可能已经拿「上一轮 element ↔ 本轮 element」
+  // 比较过一次。只有比较基准与这里的 oldElement 是同一个对象时才采信，
+  // 否则退回正常比较，保证语义不依赖转换层的缓存状态。
+  const preCheckedBase = (this.vInstance.vnode as any)?.__vuactMemoPreChecked;
   const shouldSkipRender =
     !!oldElement &&
     !!this.shouldComponentUpdate &&
     (element !== oldElement || !this.force) &&
     // renderEffect.dirty 为 true 代表 render 函数内有 reactive 触发了重新渲染，不需要走 shouldComponentUpdate
     !this.renderEffect.dirty &&
+    // 转换层已判定两者不相等，避免重复调用 compare
+    preCheckedBase !== oldElement &&
     this.shouldComponentUpdate(
       oldElement.props,
       props,

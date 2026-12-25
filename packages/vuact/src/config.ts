@@ -31,6 +31,20 @@ export interface VuactConfig {
    */
   refAsProp?: boolean;
   /**
+   * memo 子节点的 vnode 复用策略
+   *
+   * - `off`（默认）：不做父级提前判定，memo 比较放在子组件 wrapper 的
+   *   beforeUpdate 里执行
+   * - `shallow`：父组件转换 element 时，对 keyed 的 `memo(Comp)`（未传自定义
+   *   compare、且内部不是 class / 没有 scu）做一次浅比较；命中时直接复用上一轮
+   *   的 vnode，让 vue 的 patch 走 `n1 === n2` 提前返回，跳过整轮子组件更新
+   *
+   * `shallow` 只在 client 渲染下生效：SSR / hydration 阶段会关闭，因为 vnode
+   * 上带的 `__vuactTreeContext` 与渲染位置绑定，复用会让 `useId` 的树上下文
+   * 停留在旧位置。
+   */
+  memoVNodeReuse?: 'off' | 'shallow';
+  /**
    * 创建 FragmentInstance 的渲染器实现
    */
   createFragmentInstance?: (host: any) => any;
@@ -67,6 +81,7 @@ export const globalConfig: VuactConfig = {
   vuactRendererEnabled: false,
   transformVNodeProps: true,
   refAsProp: enableRefAsProp,
+  memoVNodeReuse: 'off',
 };
 
 const configInjectionKey: InjectionKey<VuactConfig> =

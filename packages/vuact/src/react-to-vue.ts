@@ -582,6 +582,13 @@ export function reactToVue<C extends VuactReactComponentType>(
         let result: any;
         try {
           const renderComponentAndChildren = () => {
+            if (config.memoVNodeReuse === 'shallow') {
+              // 每轮转换轮换一次 memo vnode 缓存：本轮没有再出现的条目随 prev
+              // 一起被丢弃，因此不需要额外清理，也不会持有已卸载的子树
+              internalInstance.memoVNodeReusePrev =
+                internalInstance.memoVNodeReuseCur;
+              internalInstance.memoVNodeReuseCur = undefined;
+            }
             const rendered = renderEffect.run();
             const idState = getComponentIdRenderState(idScope);
             const childTreeContext =

@@ -106,6 +106,12 @@ export interface VuactComponent<P = {}, S = {}, SS = any> extends Component<
   ): boolean;
 }
 
+export interface MemoVNodeReuseEntry {
+  /** 生成该 vnode 时用的 element，也是下次比较的基准 */
+  element: VuactElement;
+  vnode: any;
+}
+
 export interface VuactInternalInstance extends VuactOwner {
   componentType: any;
   enqueueUpdate: () => void;
@@ -122,6 +128,17 @@ export interface VuactInternalInstance extends VuactOwner {
   activityHidden?: { readonly value: boolean } | null;
   // 是否跳过本次渲染 (scu 返回 false)
   renderSkipped?: boolean;
+  /**
+   * memo 子节点 vnode 复用缓存（仅 config.memoVNodeReuse === 'shallow' 时维护）
+   *
+   * 每轮转换后 `prev = cur`、`cur = undefined`，没在本轮再次出现的条目随
+   * `prev` 一起被丢弃，因此缓存不会持有已卸载的子树，也不需要手动清理。
+   *
+   * 两层 Map：type → key → entry。key 为空（未传 key）或重复 key 的子节点
+   * 不参与复用。
+   */
+  memoVNodeReusePrev?: Map<any, Map<any, MemoVNodeReuseEntry>>;
+  memoVNodeReuseCur?: Map<any, Map<any, MemoVNodeReuseEntry>>;
 
   renderEffect: ReactiveEffect;
 

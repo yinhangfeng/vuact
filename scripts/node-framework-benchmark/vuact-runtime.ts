@@ -27,7 +27,11 @@ export async function createVuactRuntime(
   const vuactPackageName = 'vuact';
   const Vuact = (await import(vuactPackageName)) as unknown as ReactLike & {
     reactToVue(component: any): any;
+    globalConfig: { memoVNodeReuse?: 'off' | 'shallow' };
   };
+  // A/B：VUACT_MEMO_REUSE=1 打开 memo 子节点 vnode 复用
+  Vuact.globalConfig.memoVNodeReuse =
+    process.env.VUACT_MEMO_REUSE === '1' ? 'shallow' : 'off';
   const root = createHostRoot();
   const host = createHostOperations(root);
   const marks = installMarkRecorder(Boolean(options.profile));

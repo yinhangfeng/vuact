@@ -12,6 +12,7 @@ import { isRawSlots } from './utils/vue';
 import {
   REACT_ACTIVITY_TYPE,
   REACT_LEGACY_HIDDEN_TYPE,
+  REACT_MEMO_TYPE,
   REACT_PORTAL_TYPE,
   REACT_SUSPENSE_LIST_TYPE,
   REACT_VIEW_TRANSITION_TYPE,
@@ -19,7 +20,9 @@ import {
 } from './symbols';
 import { isOn, processEventProp } from './event';
 import { reactRefToVueRef } from './ref';
-import type { RenderContext } from './render-context';
+import { currentRenderingInstance, type RenderContext } from './render-context';
+import { isReactClassComponent } from './utils/react';
+import { shallowEqual } from './utils/shallow-equal';
 import { Fragment, VuactFragment } from './fragment';
 import { createAnchorlessFragment } from './anchorless-fragment';
 import { syncComponentVNodeEl } from './component-el';
@@ -37,8 +40,10 @@ import getAttributeAlias from './get-attribute-alias';
 import { REACT_VNODE_PROPS_PROTO, SLOT_PROP_PREFIX } from './constants';
 import type {
   MaybeElements,
+  MemoVNodeReuseEntry,
   VuactComponentTypeInner,
   VuactElement,
+  VuactInternalInstance,
   VuactPortal,
 } from './types';
 import type { VuactConfig } from './config';
@@ -46,6 +51,7 @@ import { isThenable, resolveThenable } from './thenable';
 import { readContext, isContext } from './context';
 import {
   getActiveTreeContext,
+  isHydratingIds,
   pushTreeContext,
   withTreeContext,
 } from './id-context';
@@ -292,7 +298,7 @@ export function elementToVNode(
         'elementToVNode.reactComponent'
       );
     }
-    return reactComponentElementToVNode(element, activeVTState);
+    return reactComponentElementToVNode(element, activeVTState, config);
   }
 
   if (typeof element === 'boolean') {
@@ -945,7 +951,8 @@ function vueComponentElementToVNode(
 
 function reactComponentElementToVNode(
   element: any,
-  ssrVTState?: SSRViewTransitionState
+  ssrVTState?: SSRViewTransitionState,
+  config?: VuactConfig
 ) {
   if (__DEV__) {
     (globalThis as any).__VUACT_BENCH_RECORD__?.(
@@ -955,6 +962,16 @@ function reactComponentElementToVNode(
       (globalThis as any).__VUACT_BENCH_RECORD__?.(
         'reactComponentElementToVNode.withKey'
       );
+    }
+  }
+  const parent = getMemoReuseParent(config);
+  if (parent) {
+    const reusedVNode = lookupMemoReuseVNode(element, parent);
+    if (reusedVNode) {
+      if (__DEV__) {
+        (globalThis as any).__VUACT_BENCH_RECORD__?.('memo.reuse.hit');
+      }
+      return reusedVNode;
     }
   }
   const treeContext = getActiveTreeContext();
@@ -971,7 +988,123 @@ function reactComponentElementToVNode(
   if (ssrVTState !== undefined) {
     attachVNodeSSRVTState(vnode, ssrVTState);
   }
+  if (parent) {
+    const comparedBase = memoReuseBase;
+    if (comparedBase !== undefined) {
+      // 转换层已经用这一对 element 比较过且结论是不相等，wrapper 里不必再比一次
+      (vnode as any).__vuactMemoPreChecked = comparedBase;
+    }
+    memoReuseBase = undefined;
+    recordMemoReuseEntry(element, vnode, parent);
+  }
   return syncComponentVNodeEl(vnode);
+}
+
+/**
+ * `lookupMemoReuseVNode` 的输出：命中了缓存条目但 props 不相等时的「上一轮
+ * element」。调用方读完立刻清空，不做跨调用持有。
+ */
+let memoReuseBase: VuactElement | undefined;
+
+/**
+ * 当前是否满足复用条件，满足时返回缓存所属的父内部实例。
+ *
+ * 刻意保守：只覆盖 `memo(Comp)`（未传自定义 compare、内部不是 class 也没有
+ * scu）+ 有 key 的节点，且在 SSR / hydration 阶段整体关闭。
+ */
+function getMemoReuseParent(
+  config: VuactConfig | undefined
+): VuactInternalInstance | undefined {
+  if (config?.memoVNodeReuse !== 'shallow' || config.isSSR) {
+    return undefined;
+  }
+  // vnode 上的 __vuactTreeContext 与渲染位置绑定，复用会让 useId 的树上下文
+  // 停留在旧位置，hydration / SSR 期间直接不启用
+  if (isHydratingIds()) {
+    return undefined;
+  }
+  return currentRenderingInstance;
+}
+
+function canReuseMemoVNode(element: any): boolean {
+  const type = element.type;
+  if (!type || type.$$typeof !== REACT_MEMO_TYPE) {
+    return false;
+  }
+  // 自定义 compare 的调用时机与子组件更新阶段绑定，一期不开
+  if (type.compare != null) {
+    return false;
+  }
+  const inner = type.type;
+  // memo 包 class / 有 shouldComponentUpdate 的组件走 memo.ts 的 nested 分支
+  if (
+    isReactClassComponent(inner) ||
+    typeof inner?.prototype?.shouldComponentUpdate === 'function'
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function lookupMemoReuseVNode(
+  element: any,
+  parent: VuactInternalInstance
+): any {
+  const prev = parent.memoVNodeReusePrev;
+  if (!prev || element.key == null || !canReuseMemoVNode(element)) {
+    return undefined;
+  }
+  const type = element.type;
+  const entry = prev.get(type)?.get(element.key);
+  if (!entry || entry.element.ref !== element.ref) {
+    return undefined;
+  }
+  // 同一轮里出现重复 key 时不复用，避免同一个 vnode 对象被挂到两个位置
+  if (parent.memoVNodeReuseCur?.get(type)?.has(element.key)) {
+    return undefined;
+  }
+  let same: boolean;
+  try {
+    same = shallowEqual(entry.element.props, element.props);
+  } catch {
+    // 比较抛错时放弃复用，让原路径重新比较并抛出，保持错误归因不变
+    return undefined;
+  }
+  if (!same) {
+    memoReuseBase = entry.element;
+    return undefined;
+  }
+  putMemoReuseEntry(parent, type, element.key, entry);
+  return entry.vnode;
+}
+
+function recordMemoReuseEntry(
+  element: any,
+  vnode: any,
+  parent: VuactInternalInstance
+) {
+  if (element.key == null || !canReuseMemoVNode(element)) {
+    return;
+  }
+  putMemoReuseEntry(parent, element.type, element.key, { element, vnode });
+}
+
+function putMemoReuseEntry(
+  parent: VuactInternalInstance,
+  type: any,
+  key: any,
+  entry: MemoVNodeReuseEntry
+) {
+  let cur = parent.memoVNodeReuseCur;
+  if (!cur) {
+    cur = parent.memoVNodeReuseCur = new Map();
+  }
+  let bucket = cur.get(type);
+  if (!bucket) {
+    bucket = new Map();
+    cur.set(type, bucket);
+  }
+  bucket.set(key, entry);
 }
 
 function _createVNode(type: any, props: any, children: any, ref: any) {
