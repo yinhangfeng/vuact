@@ -49,7 +49,31 @@ plan → publish（deps/<track> 分支 + PR）→ gate → merge（squash）
 - **固定分支 + 每次 force push**：不需要 rebase，PR 永远等于「main 在这个版本下的样子」，和 `ci/vue-*` 版本线同一思路。
 - **两条线串行**（`max-parallel: 1`）：它们改同一个 `pnpm-lock.yaml`，并行跑会让后合并的那条冲突；串行时第二条线从已合入的新 `main` 重新切。
 - **不 dispatch ci.yaml**：用 `GITHUB_TOKEN` 推的分支不会真正跑起别的 workflow（GitHub 防递归——PR 上最多留一个没有 job 的 run，或卡在 `action_required`），所以门禁直接在本 workflow 里跑，口径与 `ci.yaml` 的 `check` + 上游套件一致。squash 合入的那次提交同理不会触发 `ci.yaml`，内容已经在这里验过一遍。
-- **不做自动回滚**：门禁红就留在 PR 上（打 `deps:red` 并评论失败的那条命令），下一次运行重跑；把「要不要合一个红的版本」留给人。
+- **不做自动回滚**：门禁红就留在 PR 上（打 `deps:red` 并评论失败的那条命令）；把「要不要合一个红的版本」留给人。
+
+## 重跑策略：同一个 PR，不重复跑同一件失败的事
+
+PR 的语义是「这条支线此刻该升级成什么」，所以分支固定（`deps/vue` / `deps/react`），版本变了也不换分支。但「换不换 PR」和「要不要重跑」是两件事：
+
+**① 内容没变 + 上一轮红在门禁 → 跳过重跑。**
+
+`publish` 提交完会先算 tree，和分支上一轮比对：
+
+- tree 一致（= 目标版本没变、`main` 也没动）**且** PR 上还挂着 `deps:red` **且** 最后一条失败评论是门禁命令（`pnpm check` / `pnpm test:*` / `pnpm build`）→ 直接退出，只写 step summary「跳过重跑」；
+- 为什么限定「门禁红」：`pnpm install` 挂多半是网络抖动、`merge` 挂是接口问题，这两种第二天该重试，不该被短路掉；
+- 只要 `main` 或目标版本变化，tree 就变了，自动恢复正常重跑；想强制重跑用 `workflow_dispatch` 勾 `force`（等价于 `publish --force`）。
+
+**② 目标版本变了 → 关掉旧 PR，同一个分支上开一个新的。**
+
+旧 PR 代表的是一个已经过期的决策，留着只会让人以为「19.3.1 还没处理」。`publish` 从旧 PR 标题里反解目标版本（`chore(deps): React → 19.3.1`），和这次算出来的不同就：
+
+1. `gh pr close <旧> --comment 「目标版本已从 X 变为 Y，本 PR 过期关闭」`；
+2. 在同一个分支 `deps/react` 上新开一个 PR（分支复用，force push 覆盖）；
+3. 给旧 PR 补一条「已由 #<新> 接替」的交叉引用。
+
+标题解析不出来（比如人手改过标题）时当作「同版本」，直接更新原 PR，不制造新 PR。
+
+顺带：门禁通过后 `merge` 会先摘掉 `deps:red` 再合并，避免「修好后合进去还带着红标签」。
 
 ## React 18/19 双线类型门禁
 
@@ -70,6 +94,8 @@ plan → publish（deps/<track> 分支 + PR）→ gate → merge（squash）
 | 情况 | 结果 |
 | --- | --- |
 | 门禁失败 | PR 留在原地，打 `deps:red`，评论失败命令 + run 链接；同一 head 只评论一次 |
+| 第二天内容没变、上一轮红在门禁 | 跳过重跑，只写 summary（`force` 可强制重跑） |
+| 第二天目标版本变了 | 关掉旧 PR（附说明），同一个分支上开新 PR，旧 PR 里留「已由 #N 接替」 |
 | 依赖已追平 | 不建分支；如果还挂着旧 PR，自动关闭并删分支 |
 | fork 没发 | 不建分支；step summary + `deps:blocked` issue（同一标题只开一个） |
 | `publish` / 安装失败 | 同样走 `Report failure` 步骤写 summary；有 PR 就评论 |
@@ -82,6 +108,7 @@ pnpm deps:plan --track vue           # 只看一条
 pnpm deps:run vue                    # 换版本 → 装 → 跑门禁 → 恢复工作区
 pnpm deps:run react --level full     # 连 ports L1–L4 一起跑
 pnpm deps:publish react --dry-run    # 只生成提交，不 push、不开 PR
+node scripts/ci/update-deps.mjs publish --track react --force   # 忽略「内容没变」的短路
 node scripts/ci/update-deps.mjs apply react --major 18   # 切到 18 线（双线门禁同款）
 ```
 

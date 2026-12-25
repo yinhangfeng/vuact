@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   chooseMajorTarget,
   chooseTarget,
+  prTargetVersion,
+  prTitle,
   newest,
   pickReconciler,
   pickTypesReconciler,
@@ -242,6 +244,19 @@ describe('planReact', () => {
       })
     );
     expect(plan.block).toContain('@types/react');
+  });
+});
+
+describe('PR 标题与目标版本', () => {
+  it('标题带目标版本，能从标题反解出来', () => {
+    const title = prTitle('react', '19.3.1');
+    expect(title).toBe('chore(deps): React → 19.3.1');
+    expect(prTargetVersion(title)).toBe('19.3.1');
+  });
+
+  it('解析不出来时返回 null（当作同版本，不换 PR）', () => {
+    expect(prTargetVersion('人手改过的标题')).toBeNull();
+    expect(prTargetVersion(undefined)).toBeNull();
   });
 });
 
