@@ -7,6 +7,7 @@ import {
   makeIssue,
   readPortFiles,
 } from './utils.js';
+import { resolveRecordedPath } from '../../shared/src/port-paths.js';
 
 function listGeneratedWrappers(dir) {
   if (!existsSync(dir)) {
@@ -46,9 +47,9 @@ function hasR2VSecondArg(source) {
 
 export async function runL1({ portRoot }) {
   const { meta } = await readPortFiles(portRoot);
-  // meta 中记录的 filePath 相对 workspace 根目录；端口测试从端口目录执行，需要显式解析。
+  // meta 记录的是相对端口根目录的路径；历史 meta 写的是本机绝对路径，这里兼容解析。
   const workspaceRoot = findWorkspaceRoot(portRoot);
-  const resolveMetaPath = (filePath) => resolve(workspaceRoot, filePath);
+  const resolveMetaPath = (filePath) => resolveRecordedPath(portRoot, filePath);
   const toDisplayPath = (filePath) => relative(workspaceRoot, filePath);
   const issues = [];
   const seenFiles = new Map();
@@ -59,7 +60,14 @@ export async function runL1({ portRoot }) {
       ? resolveMetaPath(component.filePath)
       : undefined;
     if (!componentFilePath || !existsSync(componentFilePath)) {
-      issues.push(makeIssue(`组件 wrapper 文件不存在`, component.name));
+      issues.push(
+        makeIssue(
+          `组件 wrapper 文件不存在`,
+          component.filePath
+            ? `${component.name}（meta 记录：${component.filePath}）`
+            : component.name
+        )
+      );
       continue;
     }
 

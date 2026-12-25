@@ -236,16 +236,17 @@ async function main() {
       packageRoot: resolve(outDir, '..'),
       manifest,
     });
+    const packageRoot = resolve(outDir, '..');
     await writeMeta(
-      resolve(outDir, '..', '.vuact-port', 'meta.json'),
+      resolve(packageRoot, '.vuact-port', 'meta.json'),
       createMeta({
+        portRoot: packageRoot,
         sourcePackage: importSource,
         manifest,
         components,
         reexports,
       })
     );
-    const packageRoot = resolve(outDir, '..');
     const portPackageName = await loadPortPackageName(packageRoot);
     const caseManifest = createCaseManifest({
       packageName: portPackageName,

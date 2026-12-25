@@ -4,127 +4,127 @@
   "components": [
     {
       "name": "Affix",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/affix.ts",
+      "filePath": "src/components/affix.ts",
       "configSource": "manual"
     },
     {
       "name": "Alert",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/alert.ts",
+      "filePath": "src/components/alert.ts",
       "configSource": "manual"
     },
     {
       "name": "Anchor",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/anchor.ts",
+      "filePath": "src/components/anchor.ts",
       "configSource": "none"
     },
     {
       "name": "App",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/app.ts",
+      "filePath": "src/components/app.ts",
       "configSource": "manual"
     },
     {
       "name": "AutoComplete",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/auto-complete.ts",
+      "filePath": "src/components/auto-complete.ts",
       "configSource": "manual"
     },
     {
       "name": "Avatar",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/avatar.ts",
+      "filePath": "src/components/avatar.ts",
       "configSource": "none"
     },
     {
       "name": "AvatarGroup",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/avatar-group.ts",
+      "filePath": "src/components/avatar-group.ts",
       "configSource": "manual"
     },
     {
       "name": "BackTop",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/back-top.ts",
+      "filePath": "src/components/back-top.ts",
       "configSource": "manual"
     },
     {
       "name": "Badge",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/badge.ts",
+      "filePath": "src/components/badge.ts",
       "configSource": "manual"
     },
     {
       "name": "BorderBeam",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/border-beam.ts",
+      "filePath": "src/components/border-beam.ts",
       "configSource": "manual"
     },
     {
       "name": "Breadcrumb",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/breadcrumb.ts",
+      "filePath": "src/components/breadcrumb.ts",
       "configSource": "none"
     },
     {
       "name": "Button",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/button.ts",
+      "filePath": "src/components/button.ts",
       "configSource": "manual"
     },
     {
       "name": "Calendar",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/calendar.ts",
+      "filePath": "src/components/calendar.ts",
       "configSource": "none"
     },
     {
       "name": "Card",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/card.ts",
+      "filePath": "src/components/card.ts",
       "configSource": "manual"
     },
     {
       "name": "Carousel",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/carousel.ts",
+      "filePath": "src/components/carousel.ts",
       "configSource": "manual"
     },
     {
       "name": "Cascader",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/cascader.ts",
+      "filePath": "src/components/cascader.ts",
       "configSource": "none"
     },
     {
       "name": "Checkbox",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/checkbox.ts",
+      "filePath": "src/components/checkbox.ts",
       "configSource": "manual"
     },
     {
       "name": "Col",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/col.ts",
+      "filePath": "src/components/col.ts",
       "configSource": "manual"
     },
     {
       "name": "Collapse",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/collapse.ts",
+      "filePath": "src/components/collapse.ts",
       "configSource": "none"
     },
     {
       "name": "ColorPicker",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/color-picker.ts",
+      "filePath": "src/components/color-picker.ts",
       "configSource": "none"
     },
     {
       "name": "ConfigProvider",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/config-provider.ts",
+      "filePath": "src/components/config-provider.ts",
       "configSource": "manual"
     },
     {
       "name": "DatePicker",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/date-picker.ts",
+      "filePath": "src/components/date-picker.ts",
       "configSource": "manual"
     },
     {
       "name": "Descriptions",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/descriptions.ts",
+      "filePath": "src/components/descriptions.ts",
       "configSource": "none"
     },
     {
       "name": "Divider",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/divider.ts",
+      "filePath": "src/components/divider.ts",
       "configSource": "manual"
     },
     {
       "name": "Drawer",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/drawer.ts",
+      "filePath": "src/components/drawer.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -135,102 +135,102 @@
     },
     {
       "name": "Dropdown",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/dropdown.ts",
+      "filePath": "src/components/dropdown.ts",
       "configSource": "manual"
     },
     {
       "name": "Empty",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/empty.ts",
+      "filePath": "src/components/empty.ts",
       "configSource": "manual"
     },
     {
       "name": "Flex",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/flex.ts",
+      "filePath": "src/components/flex.ts",
       "configSource": "manual"
     },
     {
       "name": "FloatButton",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/float-button.ts",
+      "filePath": "src/components/float-button.ts",
       "configSource": "manual"
     },
     {
       "name": "FloatButtonBackTop",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/float-button-back-top.ts",
+      "filePath": "src/components/float-button-back-top.ts",
       "configSource": "none"
     },
     {
       "name": "Form",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/form.ts",
+      "filePath": "src/components/form.ts",
       "configSource": "manual"
     },
     {
       "name": "Image",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/image.ts",
+      "filePath": "src/components/image.ts",
       "configSource": "none"
     },
     {
       "name": "Input",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/input.ts",
+      "filePath": "src/components/input.ts",
       "configSource": "manual"
     },
     {
       "name": "InputNumber",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/input-number.ts",
+      "filePath": "src/components/input-number.ts",
       "configSource": "manual"
     },
     {
       "name": "Layout",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout.ts",
+      "filePath": "src/components/layout.ts",
       "configSource": "manual"
     },
     {
       "name": "LayoutSider",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout-sider.ts",
+      "filePath": "src/components/layout-sider.ts",
       "configSource": "manual"
     },
     {
       "name": "LayoutHeader",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout-header.ts",
+      "filePath": "src/components/layout-header.ts",
       "configSource": "manual"
     },
     {
       "name": "LayoutContent",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout-content.ts",
+      "filePath": "src/components/layout-content.ts",
       "configSource": "manual"
     },
     {
       "name": "LayoutFooter",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/layout-footer.ts",
+      "filePath": "src/components/layout-footer.ts",
       "configSource": "manual"
     },
     {
       "name": "List",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/list.ts",
+      "filePath": "src/components/list.ts",
       "configSource": "none"
     },
     {
       "name": "Listy",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/listy.ts",
+      "filePath": "src/components/listy.ts",
       "configSource": "none"
     },
     {
       "name": "Masonry",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/masonry.ts",
+      "filePath": "src/components/masonry.ts",
       "configSource": "none"
     },
     {
       "name": "Mentions",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/mentions.ts",
+      "filePath": "src/components/mentions.ts",
       "configSource": "manual"
     },
     {
       "name": "Menu",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/menu.ts",
+      "filePath": "src/components/menu.ts",
       "configSource": "none"
     },
     {
       "name": "Modal",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/modal.ts",
+      "filePath": "src/components/modal.ts",
       "configSource": "mixed",
       "review": [
         {
@@ -241,199 +241,199 @@
     },
     {
       "name": "Pagination",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/pagination.ts",
+      "filePath": "src/components/pagination.ts",
       "configSource": "none"
     },
     {
       "name": "Popconfirm",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/popconfirm.ts",
+      "filePath": "src/components/popconfirm.ts",
       "configSource": "manual"
     },
     {
       "name": "Popover",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/popover.ts",
+      "filePath": "src/components/popover.ts",
       "configSource": "manual"
     },
     {
       "name": "Progress",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/progress.ts",
+      "filePath": "src/components/progress.ts",
       "configSource": "none"
     },
     {
       "name": "QRCode",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/qrcode.ts",
+      "filePath": "src/components/qrcode.ts",
       "configSource": "none"
     },
     {
       "name": "Radio",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/radio.ts",
+      "filePath": "src/components/radio.ts",
       "configSource": "manual"
     },
     {
       "name": "Rate",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/rate.ts",
+      "filePath": "src/components/rate.ts",
       "configSource": "manual"
     },
     {
       "name": "Result",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/result.ts",
+      "filePath": "src/components/result.ts",
       "configSource": "manual"
     },
     {
       "name": "Row",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/row.ts",
+      "filePath": "src/components/row.ts",
       "configSource": "manual"
     },
     {
       "name": "Segmented",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/segmented.ts",
+      "filePath": "src/components/segmented.ts",
       "configSource": "manual"
     },
     {
       "name": "Select",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/select.ts",
+      "filePath": "src/components/select.ts",
       "configSource": "manual"
     },
     {
       "name": "Skeleton",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/skeleton.ts",
+      "filePath": "src/components/skeleton.ts",
       "configSource": "manual"
     },
     {
       "name": "Slider",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/slider.ts",
+      "filePath": "src/components/slider.ts",
       "configSource": "manual"
     },
     {
       "name": "Space",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/space.ts",
+      "filePath": "src/components/space.ts",
       "configSource": "manual"
     },
     {
       "name": "Spin",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/spin.ts",
+      "filePath": "src/components/spin.ts",
       "configSource": "manual"
     },
     {
       "name": "Splitter",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/splitter.ts",
+      "filePath": "src/components/splitter.ts",
       "configSource": "manual"
     },
     {
       "name": "SplitterPanel",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/splitter-panel.ts",
+      "filePath": "src/components/splitter-panel.ts",
       "configSource": "manual"
     },
     {
       "name": "Statistic",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/statistic.ts",
+      "filePath": "src/components/statistic.ts",
       "configSource": "none"
     },
     {
       "name": "Steps",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/steps.ts",
+      "filePath": "src/components/steps.ts",
       "configSource": "none"
     },
     {
       "name": "Switch",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/switch.ts",
+      "filePath": "src/components/switch.ts",
       "configSource": "manual"
     },
     {
       "name": "Table",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/table.ts",
+      "filePath": "src/components/table.ts",
       "configSource": "none"
     },
     {
       "name": "Tabs",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tabs.ts",
+      "filePath": "src/components/tabs.ts",
       "configSource": "manual"
     },
     {
       "name": "Tag",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tag.ts",
+      "filePath": "src/components/tag.ts",
       "configSource": "manual"
     },
     {
       "name": "TimePicker",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/time-picker.ts",
+      "filePath": "src/components/time-picker.ts",
       "configSource": "manual"
     },
     {
       "name": "Timeline",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/timeline.ts",
+      "filePath": "src/components/timeline.ts",
       "configSource": "none"
     },
     {
       "name": "Tooltip",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tooltip.ts",
+      "filePath": "src/components/tooltip.ts",
       "configSource": "manual"
     },
     {
       "name": "Tour",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tour.ts",
+      "filePath": "src/components/tour.ts",
       "configSource": "manual"
     },
     {
       "name": "Transfer",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/transfer.ts",
+      "filePath": "src/components/transfer.ts",
       "configSource": "none"
     },
     {
       "name": "Tree",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tree.ts",
+      "filePath": "src/components/tree.ts",
       "configSource": "none"
     },
     {
       "name": "TreeSelect",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/tree-select.ts",
+      "filePath": "src/components/tree-select.ts",
       "configSource": "manual"
     },
     {
       "name": "Typography",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography.ts",
+      "filePath": "src/components/typography.ts",
       "configSource": "manual"
     },
     {
       "name": "TypographyTitle",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography-title.ts",
+      "filePath": "src/components/typography-title.ts",
       "configSource": "manual"
     },
     {
       "name": "TypographyParagraph",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography-paragraph.ts",
+      "filePath": "src/components/typography-paragraph.ts",
       "configSource": "manual"
     },
     {
       "name": "TypographyText",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography-text.ts",
+      "filePath": "src/components/typography-text.ts",
       "configSource": "manual"
     },
     {
       "name": "TypographyLink",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/typography-link.ts",
+      "filePath": "src/components/typography-link.ts",
       "configSource": "manual"
     },
     {
       "name": "Upload",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/upload.ts",
+      "filePath": "src/components/upload.ts",
       "configSource": "manual"
     },
     {
       "name": "UploadDragger",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/upload-dragger.ts",
+      "filePath": "src/components/upload-dragger.ts",
       "configSource": "manual"
     },
     {
       "name": "Watermark",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/components/watermark.ts",
+      "filePath": "src/components/watermark.ts",
       "configSource": "manual"
     }
   ],
   "reexports": [
     {
       "sourcePath": ".",
-      "filePath": "/home/yinhf/work/vuact/ports/antd/src/reexports/index.ts"
+      "filePath": "src/reexports/index.ts"
     }
   ],
   "needsManualReview": [

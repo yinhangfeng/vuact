@@ -582,6 +582,7 @@ codegen 必须从目标库 `.d.ts` 读取组件 props，并为常见受控组件
 - `src/components/**` 的 codegen 产物**进 git**，可审计、可 PR review
 - `src/reexports/**` 的 codegen 产物**进 git**，用于审计非组件直通导出
 - `.vuact-port/meta.json` 进 git，不进 npm 产物
+- `meta.json` 的 `filePath` 一律**相对端口目录**（如 `src/components/affix.ts`），禁止写入本机绝对路径：文件进 git 后要在 worktree、其他 checkout、其他机器上都可校验，绝对路径会让 L1 把全部 wrapper 判成「陈旧」
 - `.vuact-port/export-manifest.json` 进 git，不进 npm 产物
 - `.vuact-port/export-hints.ts` 是手写文件，进 git
 - `hints.ts` 是手写文件，进 git
