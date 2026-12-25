@@ -47,7 +47,7 @@ pnpm typecheck
 
 - 新增依赖时优先使用 workspace 现有版本和根 overrides；不要随意绕过 Vue / React 的版本固定。
 - 如果依赖安装或构建需要调整 workspace 范围，先检查 `pnpm-workspace.yaml`。
-- 不要修改 `pnpm.overrides` 中的 React / Vue 版本，除非有明确升级 spec。
+- 不要手改 `pnpm.overrides` 里的 React / Vue 版本：升级走 `pnpm deps:run <track>` 或 `.github/workflows/deps-update.yml`，它只改安装层（overrides + 根 devDependencies），**不动** `dependencies` / `peerDependencies`。规则见 [docs/dependency-updates.md](./docs/dependency-updates.md)。
 
 ## 常用命令
 
@@ -64,6 +64,9 @@ pnpm check:all        # 完整门禁：oxfmt --check + typecheck + 所有测试
 pnpm format           # oxfmt --write，统一代码风格
 pnpm lint             # oxlint --fix
 pnpm clean            # 清理所有包的构建产物
+pnpm deps:plan        # 看 vue / react 两条依赖线该跟到哪个版本
+pnpm deps:run vue     # 本地跑一条线：换版本 → 装 → 门禁 → 恢复工作区
+pnpm deps:publish react --branch deps/react --dry-run  # 只生成提交，不 push
 ```
 
 开发与示例：

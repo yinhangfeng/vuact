@@ -1,0 +1,180 @@
+name: Dependency updates
+
+# 把仓库「安装层」的 devDeps 跟到 npm 上的最新版本（稳定版或 RC），
+# 跑完门禁后自动 squash 合入 main；发布用的 dependencies / peerDependencies 不动。
+#
+# 两条线（定义见 scripts/ci/dep-tracks.mjs）：
+#   vue    vue 家族 + 同版本的 @vuact/runtime-dom fork
+#   react  react 家族 + react-reconciler / @types/react-reconciler / scheduler
+#
+# 目标版本 = max(npm 的 latest, npm 的 rc)：3.6.0 还在 RC 时主干就跟 RC，
+# 3.6.0 正式版发布后自动切到正式版（semver 认为正式版比同号 RC 新）。
+#
+# 为什么两条线串行（max-parallel: 1）：它们改同一个 pnpm-lock.yaml，
+# 并行跑会让后合并的那条 PR 冲突；串行时第二条线从已合入的新 main 重新切。
+#
+# 为什么 PR 不触发 ci.yaml：用 GITHUB_TOKEN 推的分支不会触发其它 workflow
+# （GitHub 防递归），所以门禁直接在本 workflow 里跑，口径见 scripts/ci/update-deps.mjs
+# 的 GATES：check + 三条上游套件 + build，`full` 再补 ports L1–L4。
+#
+# 失败不重试、不自动回滚：PR 留在原地并打 `deps:red`，下一次运行（或手动
+# dispatch）会从 main 重建同一分支再跑一遍。
+on:
+  schedule:
+    # 每天 22:00 UTC = 06:00（北京时间），结果早上就能看到
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 只跑哪条线
+        type: choice
+        options:
+          - all
+          - vue
+          - react
+        default: all
+      full:
+        description: 门禁额外跑 ports L1–L4（需要 Playwright，成本高）
+        type: boolean
+        default: false
+      dry_run:
+        description: 只生成提交并跑门禁，不 push、不开 PR、不合并
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+# 同一时间只允许一条流水线跑：两条同时改 lockfile 会互相打架
+concurrency:
+  group: deps-update
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      # 脚本要 import semver（解析 latest / rc / peer 范围），所以先装依赖。
+      # 只装 main 的既有 lockfile，不在这里改版本。
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+
+      # 只查 npm：已经最新的线不放进 matrix，update 直接不跑
+      - name: Resolve targets
+        id: plan
+        run: >-
+          node scripts/ci/update-deps.mjs plan --track "${{ inputs.track || 'all' }}" --github-output
+
+  update:
+    needs: plan
+    if: needs.plan.outputs.matrix != ''
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      # publish 要 import semver（解析目标版本），所以先装 main 的依赖；
+      # 它只跑 `pnpm install --lockfile-only`，不会把 node_modules 换成新版本，
+      # 真正按新 lockfile 安装的是下面的 Install (frozen) 步骤。
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+
+      # 改 overrides / 根 devDeps → 重算 lockfile → 提交 → force push → 开/更新 PR。
+      # 被上游阻塞（fork 没发）时只写 step summary，不建分支。
+      - name: Publish bump branch
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          node scripts/ci/update-deps.mjs publish --track ${{ matrix.track }} --branch deps/${{ matrix.track }} ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # 以下门禁与 ci.yaml 的 `check` + 上游套件同口径，另外补 build；
+      # 分步写是为了在 PR 失败时能直接看出是哪一条红的。
+      - name: Install (frozen)
+        id: install
+        if: steps.publish.outputs.changed == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Check
+        id: check
+        if: steps.publish.outputs.changed == 'true'
+        run: pnpm check
+
+      - name: Test vuact
+        id: vuact
+        if: steps.publish.outputs.changed == 'true'
+        run: pnpm test:vuact
+
+      - name: Test react18
+        id: react18
+        if: steps.publish.outputs.changed == 'true'
+        run: pnpm test:react18
+
+      - name: Test react19
+        id: react19
+        if: steps.publish.outputs.changed == 'true'
+        run: pnpm test:react19
+
+      - name: Build
+        id: build
+        if: steps.publish.outputs.changed == 'true'
+        run: pnpm build
+
+      # 可选的全量门禁：ports 的 L1–L4（Storybook + Playwright）。
+      # 默认不跑：要下浏览器，成本高且 L3 偶发 flaky，会把自动合并卡死。
+      - name: Ports L1-L4
+        id: ports
+        if: steps.publish.outputs.changed == 'true' && inputs.full
+        run: |
+          pnpm --dir ports/antd exec playwright install --with-deps chromium
+          pnpm test:ports
+
+      - name: Merge
+        id: merge
+        if: steps.publish.outputs.changed == 'true' && steps.publish.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/ci/update-deps.mjs merge --track ${{ matrix.track }}
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPS_OUTCOMES: >-
+            {"publish":"${{ steps.publish.outcome }}", "install":"${{ steps.install.outcome }}", "check":"${{ steps.check.outcome }}", "test:vuact":"${{ steps.vuact.outcome }}", "test:react18":"${{ steps.react18.outcome }}", "test:react19":"${{ steps.react19.outcome }}", "build":"${{ steps.build.outcome }}", "test:ports":"${{ steps.ports.outcome }}", "merge":"${{ steps.merge.outcome }}"}
+        run: node scripts/ci/update-deps.mjs report --track ${{ matrix.track }}

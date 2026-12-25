@@ -46,3 +46,5 @@ playground/src/js-framework-benchmark
 /ports/test-lib
 ports/*/.vuact-port/upstream/
 /logs
+# deps-update 流水线在 CI 工作区里写的状态文件
+/.deps

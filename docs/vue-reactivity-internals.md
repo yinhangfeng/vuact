@@ -96,13 +96,15 @@ vuact 靠两条保证「通知一定会被消费」：
 
 ### 版本线
 
-`peerDependencies` 声明 `^3.5.13`，覆盖 **3.5（长期支持线）** 与 **3.6（预览线）**。**主干（`next`）只跟当前 Vue 最新稳定版**（现在是 `3.5.48`）；其他版本线不占用主干，也不做 CI 矩阵，而是从 `next` 切出、按 Vue 版本命名的分支：
+`peerDependencies` 声明 `^3.5.13`，覆盖 **3.5（长期支持线）** 与 **3.6（预览线）**。**主干（`next` / `main`）的安装版本由 [依赖更新流水线](./dependency-updates.md) 跟到最新**（稳定版或 RC，当前值看 `pnpm deps:plan`），发布声明始终是 `^3.5.13`；其他版本线不占用主干，也不做 CI 矩阵，而是从主干切出、按 Vue 版本命名的分支：
 
 | 分支 | Vue | 角色 |
 | --- | --- | --- |
-| `next` / `main` | `3.5.48` + `@vuact/runtime-dom@3.5.48-vuact.0` | 主干，最新稳定版 |
+| `next` / `main` | 由 `deps-update` 跟最新（稳定版 / RC，含同版本 fork） | 主干，安装层最新 |
 | `ci/vue-3.5.13` | `3.5.13` + `3.5.13-vuact.2` | peer 下限——下限不被覆盖，`^3.5.13` 就没有依据 |
 | `ci/vue-3.6` | 向 npm 解析最新 3.6.x（现在 `3.6.0-rc.20` + `3.6.0-rc.20-vuact.0`） | 预览线 |
+
+`ci/vue-*` 负责「这条线还兼容吗」，`deps-update` 负责「主干装到最新了吗」：前者只生成分支、不碰主干，后者在门禁全绿后自动合入 `main`。两者共用同一套「改 overrides + 重算 lockfile」的语义。
 
 这些分支由 `.github/workflows/vue-lines.yml` 生成，**每次都是 `next` + 改 overrides + 重算 lockfile 后 force push**，所以永远等于「主干在这个 Vue 版本下的样子」，不需要 rebase。触发时机：推 `next`（限 `packages/**` / `pnpm-workspace.yaml` / `pnpm-lock.yaml` / `scripts/ci/**` / workflow 改动）、每周一、手动 dispatch。
 
