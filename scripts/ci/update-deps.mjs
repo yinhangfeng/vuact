@@ -62,6 +62,7 @@ import {
   TRACK_TITLE,
   prTargetVersion,
   prTitle,
+  shouldSkipRerun,
   MANIFEST_FILE,
   WORKSPACE_FILE,
   createNpmRegistry,
@@ -662,27 +663,32 @@ function cmdPublish(track, { branch, base, dryRun, force }) {
   // 同内容重跑短路：tree 与分支上一轮完全一致（目标版本没变、main 也没变），
   // 且上一轮门禁是红的（PR 上还挂着 deps:red），这一轮重跑只会得到同样的红。
   // 跳过门禁，等 main 或目标版本变化、或者人工 --force。
-  if (!dryRun && !force) {
-    const previous = branchTree(branch);
-    if (previous && previous === git('rev-parse', 'HEAD^{tree}')) {
-      const pr = findOpenPr(branch);
-      if (pr && prHasLabel(pr, 'deps:red') && lastFailureIsGate(pr)) {
-        console.log(
-          `[deps] 内容与上一轮一致且上一轮门禁失败（PR #${pr}），跳过重跑`
-        );
-        summary(
-          [
-            `### 依赖更新：${track}`,
-            '',
-            `⏭ 目标仍是 ${plan.version}，内容与上一轮完全一致（tree \`${previous.slice(0, 12)}\`），且上一轮门禁失败——跳过重跑。`,
-            '',
-            'main 或目标版本一变就会自动重跑；要强制重跑用 `workflow_dispatch` 勾上 `force`。',
-          ].join('\n')
-        );
-        setOutput('skipped', 'true');
-        return;
-      }
-    }
+  const previousTree = branchTree(branch);
+  const existingPr = findOpenPr(branch);
+  if (
+    shouldSkipRerun({
+      dryRun,
+      force,
+      previousTree,
+      headTree: git('rev-parse', 'HEAD^{tree}'),
+      hasRed: Boolean(existingPr) && prHasLabel(existingPr, 'deps:red'),
+      lastFailureIsGate: Boolean(existingPr) && lastFailureIsGate(existingPr),
+    })
+  ) {
+    console.log(
+      `[deps] 内容与上一轮一致且上一轮门禁失败（PR #${existingPr}），跳过重跑`
+    );
+    summary(
+      [
+        `### 依赖更新：${track}`,
+        '',
+        `⏭ 目标仍是 ${plan.version}，内容与上一轮完全一致（tree \`${previousTree.slice(0, 12)}\`），且上一轮门禁失败——跳过重跑。`,
+        '',
+        'main 或目标版本一变就会自动重跑；要强制重跑用 `workflow_dispatch` 勾上 `force`。',
+      ].join('\n')
+    );
+    setOutput('skipped', 'true');
+    return;
   }
 
   if (dryRun) {

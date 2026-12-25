@@ -7,6 +7,7 @@ import {
   chooseTarget,
   prTargetVersion,
   prTitle,
+  shouldSkipRerun,
   newest,
   pickReconciler,
   pickTypesReconciler,
@@ -244,6 +245,40 @@ describe('planReact', () => {
       })
     );
     expect(plan.block).toContain('@types/react');
+  });
+});
+
+describe('shouldSkipRerun', () => {
+  const same = {
+    previousTree: 'tree-a',
+    headTree: 'tree-a',
+    hasRed: true,
+    lastFailureIsGate: true,
+  };
+
+  it('内容一致且上一轮红在门禁上 → 跳过', () => {
+    expect(shouldSkipRerun(same)).toBe(true);
+  });
+
+  it('内容变了（main 动了 / 目标版本变了）→ 不跳过', () => {
+    expect(shouldSkipRerun({ ...same, headTree: 'tree-b' })).toBe(false);
+  });
+
+  it('上一轮不是门禁失败（install / publish / merge）→ 不跳过', () => {
+    expect(shouldSkipRerun({ ...same, lastFailureIsGate: false })).toBe(false);
+  });
+
+  it('PR 上没有 deps:red → 不跳过', () => {
+    expect(shouldSkipRerun({ ...same, hasRed: false })).toBe(false);
+  });
+
+  it('force 或 dry-run → 不跳过', () => {
+    expect(shouldSkipRerun({ ...same, force: true })).toBe(false);
+    expect(shouldSkipRerun({ ...same, dryRun: true })).toBe(false);
+  });
+
+  it('分支还不存在（没有上一轮 tree）→ 不跳过', () => {
+    expect(shouldSkipRerun({ ...same, previousTree: null })).toBe(false);
   });
 });
 

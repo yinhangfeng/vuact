@@ -38,6 +38,38 @@ export function prTitle(track, version) {
   return `chore(deps): ${TRACK_TITLE[track]} → ${version}`;
 }
 
+/**
+ * 同内容重跑短路：内容与上一轮完全一致、上一轮红在门禁上时，这一轮不用再跑。
+ * 纯判断，方便单测；调用方负责取 tree / 标签 / 失败评论。
+ *
+ * @param {{
+ *   dryRun?: boolean,
+ *   force?: boolean,
+ *   previousTree?: string | null,
+ *   headTree?: string | null,
+ *   hasRed?: boolean,
+ *   lastFailureIsGate?: boolean,
+ * }} [options]
+ */
+export function shouldSkipRerun({
+  dryRun = false,
+  force = false,
+  previousTree = null,
+  headTree = null,
+  hasRed = false,
+  lastFailureIsGate = false,
+} = {}) {
+  return Boolean(
+    !dryRun &&
+    !force &&
+    previousTree &&
+    headTree &&
+    previousTree === headTree &&
+    hasRed &&
+    lastFailureIsGate
+  );
+}
+
 /** 从旧 PR 标题反解目标版本；解析不出来时返回 null（当作同版本，不换 PR） */
 export function prTargetVersion(title) {
   const match = /→\s*(\S+)\s*$/.exec(title ?? '');
