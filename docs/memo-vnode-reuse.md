@@ -42,7 +42,8 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 - 同一容器内 keyed 重排、中间插入删除导致下标变化，仍然复用，DOM 的移动交给 Vue 的 keyed patch；
 - 换容器（两个兄弟容器互换子节点、父级根元素类型切换）时容器身份不同，直接不复用——否则同一个 vnode 对象会被 patch 到两个位置。这个场景有专门用例；
 - 转换时拿不到容器身份的地方（组件自己返回的根节点、`Activity` / `Suspense` 之外的 slot 求值路径）一律不复用，宁可不省也不猜；
-- portal 的容器身份取 portal 元素自身在父级里的位置，不看 `containerInfo`。因此 portal 换 `to`（目标容器变化）时子节点仍会命中同一条缓存，此时按「不一定复用」处理更稳妥；另外 vuact 目前对 Teleport 换 `to` 本来就不会移动已有内容（`'off'` 与 `'shallow'` 表现一致），这是既有行为，与本次改动无关。
+- 缓存归属的渲染实例必须和「当前正在渲染的实例」一致：`reactPropToSlot` 这类延迟求值的闭包只快照了容器身份，如果它被 Vue 组件在自己的 render 里展开（例如用 `v2r` 把 Vue 组件放进 React 树），捕获时的实例和求值时的实例不是同一个，此时既不读也不写缓存；
+- portal 的容器身份取 portal 元素自身在父级里的位置，不看 `containerInfo`。因此 portal 换 `to`（目标容器变化）时子节点仍会命中同一条缓存；实测 Teleport 换 `to` 会把已有内容移动到新容器（`'off'` 与 `'shallow'` 表现一致），内容本身等价，`'off'` / `'shallow'` 结果相同，只是这类命中不带来收益，按「不一定复用」理解即可。
 
 明确的行为差异：
 
@@ -51,7 +52,7 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 - 每轮每个子节点最多比较一次（`compare` / `shallowEqual` 都只调一次）；
 - `shallowEqual` / `compare` 抛错时放弃复用，让原路径重新比较并抛出，错误归因不变（见下节，`compare` 会因此多调用一次）；
 - 同一轮出现重复 key 时，第二次不再复用，避免同一个 vnode 对象被挂到两个位置；
-- 卸载的子节点不会留在缓存里：条目只在本轮实际转换时写入，`prev` 轮换即丢弃。
+- 卸载的子节点至多再留一轮：条目只在本轮实际转换时写入，卸载当轮 `prev` 里还会留着旧条目，要下一次轮换（也就是下一轮父渲染）才清掉；留下的条目不会被复用，只是持有到那一轮为止。
 
 收益边界：`Activity` / `LegacyHidden` / `ViewTransition` / `Suspense` 包住的子树是经 slot 延迟求值的，容器身份随 slot 一起快照，能复用但省下的只是子节点那一轮更新；如果 memo 子节点正好是某个组件自己返回的根节点（没有容器），则完全不参与复用。
 

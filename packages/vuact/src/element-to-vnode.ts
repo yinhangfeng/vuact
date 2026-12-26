@@ -1016,13 +1016,26 @@ let memoReuseBase: VuactElement | undefined;
  * - 换了容器（两个兄弟容器互换子节点、父级根类型切换）时容器身份不同，不能
  *   复用，否则同一个 vnode 对象会被 patch 到两个位置。
  */
-type MemoReuseScope = { id: number; overflow: string };
+type MemoReuseScope = {
+  id: number;
+  overflow: string;
+  /**
+   * 捕获时的渲染实例。`reactPropToSlot` 这类延迟求值的闭包只快照了容器身份，
+   * 如果它被 Vue 组件在自己的 render 里展开，此时 `currentRenderingInstance`
+   * 已经换人（或者已经被清空），缓存会挂到别的实例上。归属对不上时一律不复用。
+   */
+  owner: VuactInternalInstance | undefined;
+};
 
 let memoReuseContainer: MemoReuseScope | undefined;
 
 function captureMemoReuseScope(): MemoReuseScope {
   const context = getActiveTreeContext();
-  return { id: context.id, overflow: context.overflow };
+  return {
+    id: context.id,
+    overflow: context.overflow,
+    owner: currentRenderingInstance,
+  };
 }
 
 function withMemoReuseScope<T>(
@@ -1094,9 +1107,10 @@ function lookupMemoReuseVNode(
     return undefined;
   }
   const container = memoReuseContainer;
-  if (!container) {
+  if (!container || container.owner !== parent) {
     // 不在任何容器里转换（比如组件自己返回的根节点、slot 之外的地方）时
-    // 没有可靠的位置信息，直接不复用
+    // 没有可靠的位置信息，直接不复用；容器是上一轮捕获、却在别的渲染实例里
+    // 求值（延迟 slot 被 Vue 组件展开）时缓存归属不可信，同样不复用
     return undefined;
   }
   const type = element.type;
@@ -1151,7 +1165,12 @@ function recordMemoReuseEntry(
   parent: VuactInternalInstance
 ) {
   const container = memoReuseContainer;
-  if (element.key == null || !container || !canReuseMemoVNode(element)) {
+  if (
+    element.key == null ||
+    !container ||
+    container.owner !== parent ||
+    !canReuseMemoVNode(element)
+  ) {
     return;
   }
   putMemoReuseEntry(parent, element.type, element.key, {

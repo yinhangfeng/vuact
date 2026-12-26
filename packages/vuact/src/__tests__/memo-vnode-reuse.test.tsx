@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { h, nextTick, ref, render } from 'vue';
+import { defineComponent, h, nextTick, ref, render } from 'vue';
 import {
   beginHydrationIdScope,
   Component,
@@ -11,6 +11,7 @@ import {
   useContext,
   useId,
   useState,
+  v2r,
 } from 'vuact';
 import { REACT_PORTAL_TYPE } from '../symbols';
 import { Suspense } from '../suspense';
@@ -1300,6 +1301,114 @@ describe('memoVNodeReuse 与 Portal / 多容器', () => {
     ]);
 
     unmount();
+  });
+});
+
+describe('memoVNodeReuse 与 Vue 组件宿主', () => {
+  it('延迟求值的 slot 在 Vue 组件里展开时不复用，渲染结果与关闭时一致', async () => {
+    // 用 v2r 把 Vue 组件放进 React 树：children 会变成 slot，由 Vue 组件在
+    // 自己的 render 里展开，此时转换层捕获的渲染实例和求值时的实例对不上，
+    // 缓存归属不可信 —— 必须退化成「不参与复用」
+    const outcome: Record<string, string[]> = {};
+
+    for (const mode of ['off', 'shallow'] as const) {
+      useReuse(mode);
+      const tick = ref(0);
+      const renders: string[] = [];
+      const { hits, restore } = trackReuseHits();
+
+      const Row = memo(function Row(props: { label: string }) {
+        renders.push(props.label);
+        return createElement('span', null, props.label);
+      });
+
+      const VueHost = defineComponent({
+        setup(_props, { slots }) {
+          return () =>
+            h(
+              'div',
+              { class: 'host' },
+              slots.default ? slots.default() : undefined
+            );
+        },
+      });
+      const VueHostReact: any = v2r(VueHost);
+
+      function App() {
+        const n = tick.value;
+        return createElement(
+          'section',
+          null,
+          createElement(
+            VueHostReact,
+            null,
+            createElement(Row, { key: 'a', label: `v${n}` })
+          )
+        );
+      }
+
+      const { container, unmount } = mount(h(r2v(App) as any));
+      tick.value = 1;
+      await nextTick();
+
+      expect(hits.count, mode).toBe(0);
+      expect(renders.length, mode).toBe(2);
+      outcome[mode] = [container.innerHTML];
+      restore();
+      unmount();
+    }
+
+    expect(outcome.shallow).toEqual(outcome.off);
+    expect(outcome.shallow![0]).toBe(
+      '<section><div class="host"><span>v1</span></div></section>'
+    );
+  });
+});
+
+describe('memoVNodeReuse 与 Portal 换 to', () => {
+  it('portal 换目标容器时内容跟着移动，开启与关闭结果一致', async () => {
+    const outcome: Record<string, string[]> = {};
+
+    for (const mode of ['off', 'shallow'] as const) {
+      useReuse(mode);
+      const tick = ref(0);
+      const boxA = document.createElement('div');
+      const boxB = document.createElement('div');
+      document.body.append(boxA, boxB);
+
+      const Row = memo(function Row(props: { label: string }) {
+        return createElement('span', null, props.label);
+      });
+
+      function App() {
+        const n = tick.value;
+        return createElement(
+          'div',
+          null,
+          portal(
+            'k1',
+            n === 0 ? boxA : boxB,
+            createElement(Row, { key: 'p', label: `v${n}` })
+          )
+        );
+      }
+
+      const container = document.createElement('div');
+      render(h(r2v(App) as any), container);
+      expect(boxA.innerHTML, mode).toBe('<span>v0</span>');
+
+      tick.value = 1;
+      await nextTick();
+      outcome[mode] = [boxA.innerHTML, boxB.innerHTML];
+
+      render(null, container);
+      boxA.remove();
+      boxB.remove();
+    }
+
+    // 目标容器变化时内容会整体搬到新容器，两种模式一致
+    expect(outcome.off).toEqual(['', '<span>v1</span>']);
+    expect(outcome.shallow).toEqual(outcome.off);
   });
 });
 

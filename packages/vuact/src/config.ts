@@ -33,11 +33,15 @@ export interface VuactConfig {
   /**
    * memo 子节点的 vnode 复用策略
    *
-   * - `off`（默认）：不做父级提前判定，memo 比较放在子组件 wrapper 的
-   *   beforeUpdate 里执行
-   * - `shallow`：父组件转换 element 时，对 keyed 的 `memo(Comp)`（未传自定义
-   *   compare、且内部不是 class / 没有 scu）做一次浅比较；命中时直接复用上一轮
-   *   的 vnode，让 vue 的 patch 走 `n1 === n2` 提前返回，跳过整轮子组件更新
+   * - `off`：不做父级提前判定，memo 比较放在子组件 wrapper 的 beforeUpdate
+   *   里执行
+   * - `shallow`（默认）：父组件转换 element 时，对 keyed 的 `memo(Comp)` 做一次
+   *   比较（有自定义 `compare` 就用它，否则用 `shallowEqual`，与 memo.ts 的
+   *   shouldComponentUpdate 同一套谓词）；命中时直接复用上一轮的 vnode，让 vue
+   *   的 patch 走 `n1 === n2` 提前返回，跳过整轮子组件更新。
+   *   以下情况不参与复用：内部组件是 class、带 `shouldComponentUpdate`、带
+   *   `defaultProps`（都会走 memo.ts 的 nested 包装）、没有 `key`、换容器、
+   *   延迟求值的 slot 在别的渲染实例里展开
    *
    * `shallow` 只在 client 渲染下生效：SSR / hydration 阶段会关闭，因为 vnode
    * 上带的 `__vuactTreeContext` 与渲染位置绑定，复用会让 `useId` 的树上下文
