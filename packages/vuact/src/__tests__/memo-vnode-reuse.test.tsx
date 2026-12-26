@@ -599,6 +599,320 @@ describe('memoVNodeReuse 的关闭条件', () => {
   });
 });
 
+describe('memoVNodeReuse 与自定义 compare 的兼容性', () => {
+  it('每轮父渲染只调用一次 compare，开启与关闭一致', async () => {
+    for (const mode of ['off', 'shallow'] as const) {
+      useReuse(mode);
+      const tick = ref(0);
+      let compareCalls = 0;
+      let renders = 0;
+      let childInstance: any;
+
+      const Row = memo(
+        function Row() {
+          renders++;
+          childInstance = currentRenderingInstance;
+          return createElement('span', null, 'x');
+        },
+        () => {
+          compareCalls++;
+          return true;
+        }
+      );
+
+      function App() {
+        tick.value;
+        return createElement('div', null, createElement(Row, { key: 'a' }));
+      }
+
+      const { container, unmount } = mount(h(r2v(App) as any));
+      const firstVNode = childInstance.vInstance.vnode;
+
+      tick.value = 1;
+      await nextTick();
+      expect(compareCalls, mode).toBe(1);
+      expect(renders, mode).toBe(1);
+
+      tick.value = 2;
+      await nextTick();
+      expect(compareCalls, mode).toBe(2);
+      // 两种模式下 compare 说相等都不会重渲染子组件
+      expect(renders, mode).toBe(1);
+      if (mode === 'shallow') {
+        expect(childInstance.vInstance.vnode).toBe(firstVNode);
+      }
+      expect(container.innerHTML, mode).toBe('<div><span>x</span></div>');
+
+      unmount();
+    }
+  });
+
+  it('compare 只在父级传入新 element 时调用，子组件自身更新不调用', async () => {
+    useReuse('shallow');
+    const tick = ref(0);
+    let compareCalls = 0;
+    let renders = 0;
+    let bump: (() => void) | undefined;
+
+    const Row = memo(
+      function Row() {
+        renders++;
+        const [count, setCount] = useState(0);
+        bump = () => setCount((n: number) => n + 1);
+        return createElement('span', null, String(count));
+      },
+      () => {
+        compareCalls++;
+        return true;
+      }
+    );
+
+    function App() {
+      tick.value;
+      return createElement('div', null, createElement(Row, { key: 'a' }));
+    }
+
+    const { container, unmount } = mount(h(r2v(App) as any));
+
+    bump!();
+    await nextTick();
+    // 自更新没有新 element，compare 不该被调用，但渲染要正常发生
+    expect(compareCalls).toBe(0);
+    expect(renders).toBe(2);
+    expect(container.innerHTML).toBe('<div><span>1</span></div>');
+
+    tick.value = 1;
+    bump!();
+    await nextTick();
+    // 父 + 子同一批次：compare 只按父渲染记一次，子状态更新照样生效
+    expect(compareCalls).toBe(1);
+    expect(renders).toBe(3);
+    expect(container.innerHTML).toBe('<div><span>2</span></div>');
+
+    unmount();
+  });
+
+  it('命中会跳过中间轮次，prevProps 始终是上一次真正渲染的 props', async () => {
+    // 关闭复用：beforeUpdate 每轮都会更新 this.element，被跳过那轮的 props
+    // 会成为下一轮的比较基准；开启复用后基准停在最后一次真正渲染的 props 上，
+    // 与 React memo 的 memoizedProps 语义一致。
+    const seen: Record<string, any[][]> = {};
+
+    for (const mode of ['off', 'shallow'] as const) {
+      useReuse(mode);
+      const tick = ref(0);
+      const calls: any[][] = [];
+      seen[mode] = calls;
+
+      const Row = memo(
+        function Row(props: { label: string }) {
+          return createElement('span', null, props.label);
+        },
+        (prev: any, next: any) => {
+          calls.push([prev, next]);
+          return prev.label === next.label;
+        }
+      );
+
+      function App() {
+        tick.value;
+        return createElement(
+          'div',
+          null,
+          createElement(Row, { key: 'a', label: 'x' })
+        );
+      }
+
+      const { unmount } = mount(h(r2v(App) as any));
+
+      tick.value = 1;
+      await nextTick();
+      tick.value = 2;
+      await nextTick();
+
+      expect(calls.length, mode).toBe(2);
+      unmount();
+    }
+
+    // 第二轮被跳过（label 相等），第三轮的 prev 身份才是分歧点
+    expect(seen.off![1]![0]).toBe(seen.off![0]![1]);
+    expect(seen.shallow![1]![0]).toBe(seen.shallow![0]![0]);
+    expect(seen.shallow![1]![0]).not.toBe(seen.shallow![0]![1]);
+  });
+
+  it('compare 抛错时放弃复用，错误仍从子组件更新路径抛出', async () => {
+    for (const mode of ['off', 'shallow'] as const) {
+      useReuse(mode);
+      const tick = ref(0);
+      let compareCalls = 0;
+      let renders = 0;
+
+      const Row = memo(
+        function Row() {
+          renders++;
+          return createElement('span', null, 'x');
+        },
+        () => {
+          compareCalls++;
+          throw new Error(`boom-${mode}`);
+        }
+      );
+
+      function App() {
+        tick.value;
+        return createElement('div', null, createElement(Row, { key: 'a' }));
+      }
+
+      const { container, unmount } = mount(h(r2v(App) as any));
+
+      tick.value = 1;
+      let error: any;
+      // prod 构建下 Vue 只把错误打到 console.error，dev 下会从 nextTick 抛出，
+      // 两种都算「错误照常冒出来」，这里把两边都收一下
+      const logged: string[] = [];
+      const originalError = console.error;
+      console.error = (...args: any[]) => {
+        logged.push(args.map((arg) => String(arg)).join(' '));
+      };
+      try {
+        await nextTick();
+      } catch (err) {
+        error = err;
+      } finally {
+        console.error = originalError;
+      }
+
+      expect(`${error?.message ?? ''} ${logged.join(' ')}`, mode).toContain(
+        `boom-${mode}`
+      );
+      // 转换层比较抛错后回退到原路径，由子组件再比较一次并抛出，
+      // 所以开启复用时会多一次调用（只在 compare 本身抛错的场景）
+      expect(compareCalls, mode).toBe(mode === 'shallow' ? 2 : 1);
+      // 抛错打断的位置随构建模式不同（dev 直接中断 beforeUpdate，prod 抛完继续渲染），
+      // 但最终 DOM 不该被破坏
+      expect(renders, mode).toBeLessThanOrEqual(2);
+      expect(container.innerHTML, mode).toBe('<div><span>x</span></div>');
+
+      unmount();
+    }
+  });
+
+  it('compare 返回真值（非 true）也按相等处理', async () => {
+    useReuse('shallow');
+    const tick = ref(0);
+    let childInstance: any;
+
+    const Row = memo(
+      function Row() {
+        childInstance = currentRenderingInstance;
+        return createElement('span', null, 'x');
+      },
+      // memo.ts 里是 `if (propsEqual)`，非布尔真值同样代表「相等」
+      (() => 1) as any
+    );
+
+    function App() {
+      tick.value;
+      return createElement('div', null, createElement(Row, { key: 'a' }));
+    }
+
+    const { container, unmount } = mount(h(r2v(App) as any));
+    const firstVNode = childInstance.vInstance.vnode;
+
+    const { hits, restore } = trackReuseHits();
+    tick.value = 1;
+    await nextTick();
+
+    expect(hits.count).toBe(1);
+    expect(childInstance.vInstance.vnode).toBe(firstVNode);
+    expect(container.innerHTML).toBe('<div><span>x</span></div>');
+
+    restore();
+    unmount();
+  });
+
+  it('ref 变化时不复用，也不会调用 compare', async () => {
+    useReuse('shallow');
+    const tick = ref(0);
+    let compareCalls = 0;
+    let renders = 0;
+    let childInstance: any;
+    const refA = { current: null };
+    const refB = { current: null };
+
+    const Row = memo(
+      function Row() {
+        renders++;
+        childInstance = currentRenderingInstance;
+        return createElement('span', null, 'x');
+      },
+      () => {
+        compareCalls++;
+        return true;
+      }
+    );
+
+    function App() {
+      return createElement(
+        'div',
+        null,
+        createElement(Row as any, { key: 'a', ref: tick.value ? refB : refA })
+      );
+    }
+
+    const { container, unmount } = mount(h(r2v(App) as any));
+    const firstVNode = childInstance.vInstance.vnode;
+
+    tick.value = 1;
+    await nextTick();
+
+    // memo 的 scu 先判 ref 再看 compare，所以 ref 变化时 compare 不会被调用
+    expect(compareCalls).toBe(0);
+    expect(renders).toBe(2);
+    expect(childInstance.vInstance.vnode).not.toBe(firstVNode);
+    expect(container.innerHTML).toBe('<div><span>x</span></div>');
+
+    unmount();
+  });
+
+  it('带 compare 的 memo 子组件不会挡住 context 更新', async () => {
+    useReuse('shallow');
+    const Ctx = createContext('default');
+    const value = ref('v1');
+    let renders = 0;
+    let seen: string | undefined;
+
+    const Child = memo(
+      function Child() {
+        renders++;
+        seen = useContext(Ctx);
+        return createElement('span', null, seen);
+      },
+      () => true
+    );
+
+    function App() {
+      return createElement(
+        Ctx.Provider,
+        { value: value.value },
+        createElement(Child, { key: 'a' })
+      );
+    }
+
+    const { container, unmount } = mount(h(r2v(App) as any));
+    expect(container.innerHTML).toBe('<span>v1</span>');
+
+    value.value = 'v2';
+    await nextTick();
+
+    expect(seen).toBe('v2');
+    expect(renders).toBe(2);
+    expect(container.innerHTML).toBe('<span>v2</span>');
+
+    unmount();
+  });
+});
+
 describe('memoVNodeReuse 的跨位置与 id', () => {
   it('父级根元素类型切换后 memo 子节点跟着重挂', async () => {
     useReuse('shallow');

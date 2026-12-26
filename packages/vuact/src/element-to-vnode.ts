@@ -1118,13 +1118,18 @@ function lookupMemoReuseVNode(
   }
   let same: boolean;
   try {
-    // 带自定义 compare 时以它为准（true 表示 props 等价、不重渲染），
-    // 与 wrapper 里 beforeUpdate 的判定保持同一个谓词，调用次数仍是每轮一次
+    // 带自定义 compare 时以它为准，判定口径与 memo.ts 里的
+    // shouldComponentUpdate 逐字对齐：先看 ref（上面已判等），再用
+    // `compare ? compare(prev, next) : shallowEqual(...)` 的结果取真值。
+    //
+    // 语义差异：compare 现在提前到父组件转换阶段调用，每轮父渲染一次；
+    // 不开复用时的路径只在子组件真正更新时才调用（props 浅相等时 Vue 根本
+    // 不会更新子组件，compare 不会被调用）。React 也是在父级 reconciler 里
+    // 调用 compare，所以这里反而更贴近 React；但 compare 必须是纯函数。
     const compare = type.compare;
-    same =
-      compare != null
-        ? compare(entry.element.props, element.props) === true
-        : shallowEqual(entry.element.props, element.props);
+    same = compare
+      ? !!compare(entry.element.props, element.props)
+      : shallowEqual(entry.element.props, element.props);
   } catch {
     // 比较抛错时放弃复用，让原路径重新比较并抛出，保持错误归因不变
     return undefined;

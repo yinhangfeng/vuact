@@ -49,7 +49,7 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 - 复用时子组件拿到的 `element` 停留在上一轮对象（props 浅相等，值等价；`_owner`、owner stack 显示的是旧 owner）；
 - 复用命中时 wrapper 的 `beforeUpdate` / `updated` 整条链路都不执行，因此：`pendingEffects` 的同步 flush 推迟到异步队列或下一次真实更新（effect 提交晚一帧）、`oldElement` 不会被清空、`force` 不会重置、vnode 上旧的 props 会多保留一轮。这几条只是时序/持有差异，不改变最终渲染结果；
 - 每轮每个子节点最多比较一次（`compare` / `shallowEqual` 都只调一次）；
-- `shallowEqual` 抛错时放弃复用，让原路径重新比较并抛出，错误归因不变；
+- `shallowEqual` / `compare` 抛错时放弃复用，让原路径重新比较并抛出，错误归因不变（见下节，`compare` 会因此多调用一次）；
 - 同一轮出现重复 key 时，第二次不再复用，避免同一个 vnode 对象被挂到两个位置；
 - 卸载的子节点不会留在缓存里：条目只在本轮实际转换时写入，`prev` 轮换即丢弃。
 
@@ -62,6 +62,25 @@ Node-only benchmark（1000 行 keyed 列表）里这部分是 select / delete �
 - keyed 重排：复用的 vnode 仍是同一个对象，Vue 按 key 配对后执行 move。
 
 之所以在 SSR / hydration 期间关闭：vnode 上的 `__vuactTreeContext` 与渲染位置绑定，复用会让 `useId` 的树上下文停在旧位置。client 模式的 id 来自全局计数器，不受影响。
+
+## 自定义 `compare` 的兼容性
+
+带 `compare` 的 memo 组件，复用前后的判定谓词是同一个（`compare ? compare(prev, next) : shallowEqual(...)`，取真值，与 `memo.ts` 的 `shouldComponentUpdate` 逐字一致），差别只在于调用位置和基准对象：
+
+| | 关闭复用 | 开启复用 |
+| --- | --- | --- |
+| 调用位置 | 子组件的 `beforeUpdate`（子组件自己的更新 job 里） | 父组件转换 element 阶段，命中则子组件不再更新 |
+| 每轮父渲染调用次数 | 1 | 1（命中/不命中都是 1，靠 `__vuactMemoPreChecked` 抑制重复比较） |
+| 子组件自身 `setState` | 不调用（`element` 没变） | 不调用 |
+| `prev` 指向 | 上一轮 element 的 props（含被跳过的轮次） | 上一次**真正渲染**的 props（跳过的轮次不推进基准） |
+| `compare` 抛错 | 抛一次 | 转换层先抛一次（被吞掉后回退），子组件更新时再抛一次，最终错误与归因不变 |
+
+- 调用次数与 React 对齐：React 也在父级 reconciliation 里调用 `compare`，`prevProps` 就是 `memoizedProps`（bailout 不更新它）。开启复用后 vuact 的 `prev` 语义反而更贴近 React；关闭复用时会拿到被跳过轮次的 props，这一点只在 `compare` 不纯或只比较部分 key 时才可能观察到。
+- 时序提前了：`compare` 现在在父组件 render 期间同步执行，早于子组件更新 job。因此 `compare` 必须是纯函数（React 同样要求），不要在里面读外部可变状态或产生副作用。
+- ref 变化时不会调用 `compare`（`memo.ts` 的 `shouldComponentUpdate` 先判 ref 直接返回 `true`），转换层也会因为 ref 不等而跳过复用。
+- 命中复用不会挡住子组件自身的 `setState`、`useContext` 更新：它们走子组件自己的响应式依赖，复用只跳过父级那次 props patch。
+
+以上行为都有对应用例（`packages/vuact/src/__tests__/memo-vnode-reuse.test.tsx` 里的「与自定义 compare 的兼容性」分组）。
 
 ## 用法
 
