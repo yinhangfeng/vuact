@@ -145,4 +145,125 @@ describe('callback ref 附着时机与 React 一致', () => {
     expect(renders).toBeLessThanOrEqual(3);
     expect(container.innerHTML).toBe('<a href="#" data-node="y">x</a>');
   });
+
+  it('ref 返回 cleanup 时，卸载 → 重新挂载靠新的 cleanup 收尾（StrictMode 双挂载形态）', async () => {
+    const calls: string[] = [];
+    const shared = (el: any) => {
+      calls.push(el ? 'attach' : 'null');
+      return () => {
+        calls.push('cleanup');
+      };
+    };
+
+    function App() {
+      return createElement('div', { ref: shared }, 'x');
+    }
+
+    // StrictMode 在 vuact 里是透传，这里手工做「挂载 → 卸载 → 再挂载」
+    const first = mount(h(r2v(App) as any));
+    expect(calls).toEqual(['attach']);
+    first.unmount();
+    expect(calls).toEqual(['attach', 'cleanup']);
+
+    const second = mount(h(r2v(App) as any));
+    expect(calls).toEqual(['attach', 'cleanup', 'attach']);
+
+    calls.length = 0;
+    second.unmount();
+    // 重新挂载后的 cleanup 是这一轮新记的，不能因为上一轮已经清空就丢掉
+    expect(calls).toEqual(['cleanup']);
+  });
+
+  it('同 ref + 换 key 重建元素：先跑旧节点的 cleanup，再附着新节点', async () => {
+    const calls: string[] = [];
+    const key = vueRef(0);
+    const shared = (el: any) => {
+      if (el == null) {
+        calls.push('null');
+        return;
+      }
+      const id = el.dataset.id;
+      calls.push('attach:' + id);
+      return () => {
+        calls.push('cleanup:' + id);
+      };
+    };
+
+    function App() {
+      return createElement('div', {
+        key: key.value,
+        ref: shared,
+        'data-id': key.value,
+      });
+    }
+
+    const { unmount } = mount(h(r2v(App) as any));
+    expect(calls).toEqual(['attach:0']);
+
+    calls.length = 0;
+    key.value = 1;
+    await nextTick();
+    expect(calls).toEqual(['cleanup:0', 'attach:1']);
+
+    calls.length = 0;
+    unmount();
+    expect(calls).toEqual(['cleanup:1']);
+  });
+
+  it('对象 ref（{current}）经同一 wrapper 仍然写元素、卸载写 null', async () => {
+    const node: { current: any } = { current: null };
+
+    function App() {
+      return createElement('div', { ref: node }, 'x');
+    }
+
+    const { container, unmount } = mount(h(r2v(App) as any));
+    expect(node.current).toBe(container.firstElementChild);
+    expect(node.current?.tagName).toBe('DIV');
+
+    unmount();
+    expect(node.current).toBeNull();
+  });
+
+  // 已知偏差：React 逐 fiber 记账，删掉先附着的兄弟只跑它自己的 cleanup；
+  // Vue 的 ref 回调卸载时只给 null、拿不到是哪个节点，这里只能按「后附着先卸载」
+  // 摊还，于是 cleanup 会错位落到还挂着的兄弟上。等哪天能拿到卸载的 vnode 再修，
+  // 届时这条 it.fails 会因为「意外通过」而报错，提醒把断言翻正。
+  it.fails('已知偏差：先卸载先附着的兄弟时，cleanup 应只跑它自己的（React 语义）', async () => {
+    const calls: string[] = [];
+    const shown = vueRef(1);
+    const shared = (el: any) => {
+      if (el == null) {
+        calls.push('null');
+        return;
+      }
+      const id = el.textContent;
+      calls.push('attach:' + id);
+      return () => {
+        calls.push('cleanup:' + id);
+      };
+    };
+
+    function App() {
+      return createElement(
+        'div',
+        null,
+        shown.value ? createElement('a', { key: 'a', ref: shared }, 'A') : null,
+        createElement('b', { key: 'b', ref: shared }, 'B')
+      );
+    }
+
+    const { unmount } = mount(h(r2v(App) as any));
+    expect(calls).toEqual(['attach:A', 'attach:B']);
+
+    // 先附着的 A 先卸载：React 只跑 cleanup:A
+    calls.length = 0;
+    shown.value = 0;
+    await nextTick();
+    expect(calls).toEqual(['cleanup:A']);
+
+    calls.length = 0;
+    unmount();
+    expect(calls).toEqual(['cleanup:B']);
+  });
 });

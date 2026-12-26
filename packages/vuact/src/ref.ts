@@ -66,13 +66,17 @@ export function reactRefToVueRef(
     // Vue 的 ref 回调在卸载时只给 null、不告诉我们是哪个节点，所以按「后附着先卸载」
     // 的顺序摊还：常见形态（后来插入的兄弟先移除、整棵树按顺序卸载）与 React 一致，
     // 至少不会丢 cleanup，也不会把剩余节点的卸载吞掉。
-    const detach = (value: any) => {
+    //
+    // 已知限制：同一个**返回 cleanup** 的 callback ref 被 ≥2 个兄弟共享、且先附着的
+    // 那个先卸载时，cleanup 会错位落到还挂着的兄弟上（React 逐 fiber 记账不会错）。
+    // Vue 的 ref 回调拿不到卸载的 vnode，这里只能按顺序摊还，做不到逐节点精确；
+    // 真要这种共享，别让 ref 返回 cleanup（退回 ref(null)），或者各节点用自己的 ref。
+    // 用例见 `__tests__/ref-attach-parity.test.tsx` 里的 it.fails。
+    const detach = (cleanup?: () => void) => {
       if (!isCallbackRef) {
         setRef(ref, null);
         return;
       }
-      const cleanup = cleanups.get(value);
-      cleanups.delete(value);
       if (cleanup) {
         cleanup();
       } else {
@@ -99,10 +103,16 @@ export function reactRefToVueRef(
           return;
         }
         const value = attached.pop();
+        // 记账立刻摘掉，别把节点和 cleanup 留在（可能是长期存活的）ref 上：
+        // commit 队列在渲染抛错时会被整队丢弃（react-to-vue.ts 的 finally），
+        // 那个 job 不跑，晚删就等于把 DOM 节点和它的 cleanup 闭包一直挂着。
+        const cleanup = cleanups.get(value);
+        cleanups.delete(value);
+        const job = () => detach(cleanup);
         if (renderContext?.currentUpdateRootInstance) {
-          renderContext.beforeCommitQueue.push(() => detach(value));
+          renderContext.beforeCommitQueue.push(job);
         } else {
-          detach(value);
+          job();
         }
         return;
       }
