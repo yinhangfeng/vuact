@@ -11,6 +11,14 @@ import {
 import getAttributeAlias from './get-attribute-alias';
 import { globalConfig } from './config';
 
+/** React commitMount 里会自动聚焦的标签白名单（其他标签拿到 autoFocus 也不聚焦） */
+const AUTO_FOCUS_TAGS: Record<string, boolean> = {
+  BUTTON: true,
+  INPUT: true,
+  SELECT: true,
+  TEXTAREA: true,
+};
+
 /**
  * 扩展 vue rendererOptions，实现部分对齐 react-dom
  */
@@ -78,6 +86,27 @@ export function setupRenderer() {
           // `@vue/runtime-com` 中只有 style 需要 prevValue，且只需要 prevValue 的 keys 所以 prevValue 不需要处理
           nextValue = reactStyleToVueStyle(nextValue);
           break;
+        case 'autoFocus':
+          // React 把 autoFocus 当特殊 prop：**不落 DOM 属性**，只在挂载时 focus()。
+          // 若透传给 patchProp，会写成 autofocus="false"，而 HTML 布尔属性只看
+          // 是否存在，结果页面里所有 autoFocus={false} 的输入框都会被浏览器自动
+          // 聚焦（MUI 表单里非常常见），进而误触 onFocus 逻辑。
+          // 另外 React 只在 commitMount 里对白名单标签聚焦，带 tabIndex 的 div
+          // 之类拿到 autoFocus 也不会被聚焦。
+          if (
+            nextValue &&
+            prevValue == null &&
+            AUTO_FOCUS_TAGS[(el as Element).tagName]
+          ) {
+            // 挂载期 patchProp 时元素还没进文档，focus 放到 flush 之后
+            Vue.queuePostFlushCb(() => {
+              const target = el as HTMLElement;
+              if (target.isConnected && typeof target.focus === 'function') {
+                target.focus();
+              }
+            });
+          }
+          return;
         case 'formAction':
           if (typeof nextValue === 'symbol' || typeof nextValue === 'boolean') {
             nextValue = null;
