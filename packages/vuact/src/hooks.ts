@@ -18,6 +18,7 @@ import type {
 import type React from 'react';
 import type { VuactContext, VuactInternalFunctionInstance } from './types';
 import { generateUseId, recordUseIdHook } from './id-context';
+import type { RenderContext } from './render-context';
 import {
   currentRenderingInstance,
   setCurrentRenderingInstance,
@@ -90,6 +91,8 @@ export interface BaseReducerHook<
   pendingActions: Action[];
   pendingActionIndex: number;
   pendingTransition?: boolean;
+  /** commit 阶段批到的 action（见 batchCommitPhaseState） */
+  pendingCommitActions?: Action[];
 }
 
 export interface StateHook<State = any> extends BaseReducerHook<
@@ -227,6 +230,76 @@ function baseReducerOnRenderError(this: BaseReducerHook) {
   this.pendingActionIndex = 0;
 }
 
+/**
+ * React 语义：commit 阶段（ref 回调、layout effect）里的 setState 会被批处理，排空
+ * commit 队列后统一判定一次；整批的净结果与上次渲染相同时直接丢弃、不触发重渲染。
+ *
+ * 少了这一步，「ref 回调里 setState」的组件（MUI Tooltip 的 `setChildNode`）碰上每次
+ * 渲染都新建函数 ref 的子组件（react-router 的 `Link` 用 `mergeRefs`）就会无限递归：
+ * detach(null) 与 attach(el) 是两次 setState，中间那次 null 触发重渲染，重渲染又新建
+ * ref，Vue 最终报 `Maximum recursive updates exceeded`。
+ *
+ * @returns 更新是否已被收进 commit 批次（true 表示调用方不用再走普通 dispatch）
+ */
+function batchCommitPhaseState(
+  instance: VuactInternalFunctionInstance,
+  hook: BaseReducerHook,
+  action: any
+) {
+  const renderContext = instance.renderContext;
+  if (!renderContext?.flushingCommit) {
+    return false;
+  }
+  (hook.pendingCommitActions ??= []).push(action);
+  const entries = (renderContext.pendingCommitStateEntries ??= []);
+  if (!entries.some((entry) => entry.hook === hook)) {
+    entries.push({ hook, instance });
+  }
+  return true;
+}
+
+/** commit 队列排空后调用：合并批到的 setState，净结果没变就丢弃整批 */
+export function flushCommitPhaseStateUpdates(renderContext: RenderContext) {
+  const entries = renderContext.pendingCommitStateEntries;
+  renderContext.pendingCommitStateEntries = undefined;
+  if (!entries?.length) {
+    return;
+  }
+  for (const { hook, instance } of entries) {
+    const actions = hook.pendingCommitActions;
+    hook.pendingCommitActions = undefined;
+    if (!actions?.length) {
+      continue;
+    }
+    const isReducer = hook.type === HookType.Reducer;
+    // 已有普通待处理更新时并入其中，交给下一轮 render 一起处理
+    if (hook.pendingActions.length && !hook.pendingTransition) {
+      hook.pendingActions.push(...actions);
+      instance.enqueueForceUpdate();
+      continue;
+    }
+    const reducer = (hook as ReducerHook).reducer;
+    const currentState = hook.nextValue ? hook.nextValue[0] : hook.value[0];
+    let nextState = currentState;
+    for (const action of actions) {
+      nextState = isReducer
+        ? reducer!(nextState, action)
+        : typeof action === 'function'
+          ? action(nextState)
+          : action;
+    }
+    if (Object.is(nextState, currentState)) {
+      continue;
+    }
+    if (isReducer) {
+      hook.pendingActions.push(...actions);
+    } else {
+      hook.pendingActions.push(nextState);
+    }
+    instance.enqueueForceUpdate();
+  }
+}
+
 function baseReducerOnUpdated(this: StateHook) {
   if (this.nextValue) {
     this.value = this.nextValue;
@@ -263,6 +336,9 @@ export const useState: typeof React.useState = function useState<S>(
     };
     pushHook(hook);
     function dispatch(action: SetStateAction<S>) {
+      if (batchCommitPhaseState(instance, hook, action)) {
+        return;
+      }
       if (!hook.pendingActions.length) {
         const currentState = hook.nextValue ? hook.nextValue[0] : hook.value[0];
         const nextState =
@@ -337,6 +413,9 @@ export const useReducer = function useReducer<S, A>(
     };
     pushHook(hook);
     function dispatch(action: A) {
+      if (batchCommitPhaseState(instance, hook!, action)) {
+        return;
+      }
       hook.pendingActions.push(action);
       if (_isInTransition) {
         hook.pendingTransition = true;

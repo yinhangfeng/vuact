@@ -1,5 +1,8 @@
 import { inject, provide, type InjectionKey } from 'vue';
-import type { VuactInternalInstance } from './types';
+import type {
+  VuactInternalFunctionInstance,
+  VuactInternalInstance,
+} from './types';
 import type { SchedulerJob } from './scheduler';
 
 export let currentRenderingInstance: VuactInternalInstance | undefined;
@@ -20,6 +23,31 @@ export interface RenderContext {
   commitQueue: SchedulerJob[];
   currentUnmountRootInstance?: VuactInternalInstance;
   unmountQueue: SchedulerJob[];
+  /**
+   * 正在排空 commit 队列（ref 的 attach/detach 就在这里落地）。
+   *
+   * React 会把 commit 阶段的 setState 批处理成一次更新，并且「净结果与上次渲染相同」时
+   * 直接跳过重渲染；ref 回调里 `setState` 的组件（MUI Tooltip 的 `setChildNode`）遇到
+   * 「ref 每次渲染都换新」的写法（react-router 的 `Link`）时正是靠这个不进入无限递归。
+   */
+  flushingCommit?: boolean;
+  /** commit 阶段收到的 setState，待排空结束后统一判定 */
+  pendingCommitStateEntries?: Array<{
+    hook: BaseReducerHookLike;
+    instance: VuactInternalFunctionInstance;
+  }>;
+}
+
+/** 只用到 pendingActions/nextValue/value 这几个字段，避免 render-context 依赖 hooks 模块 */
+export interface BaseReducerHookLike {
+  type: number;
+  value: any;
+  nextValue?: any;
+  pendingActions: any[];
+  pendingActionIndex: number;
+  pendingTransition?: boolean;
+  pendingCommitActions?: any[];
+  reducer?: (state: any, action: any) => any;
 }
 
 const RenderInjectionKey: InjectionKey<RenderContext> = Symbol.for(

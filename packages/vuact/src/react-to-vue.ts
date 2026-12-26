@@ -44,6 +44,7 @@ import {
   currentRenderingInstance,
   setCurrentRenderingInstance,
 } from './render-context';
+import { flushCommitPhaseStateUpdates } from './hooks';
 import { setupClassInternalInstance } from './class-internal-instance';
 import { setupFunctionInternalInstance } from './function-internal-instance';
 import { fixExternalDomModification } from './fix-external-dom-modification';
@@ -482,28 +483,38 @@ export function reactToVue<C extends VuactReactComponentType>(
                     renderContext.currentUpdateRootInstance === internalInstance
                   ) {
                     renderContext.currentUpdateRootInstance = undefined;
-                    const beforeCommitQueue = renderContext.beforeCommitQueue;
-                    if (beforeCommitQueue.length) {
-                      renderContext.beforeCommitQueue = [];
-                      for (const job of beforeCommitQueue) {
-                        callWithErrorHandling(
-                          job,
-                          job.vInstance,
-                          ErrorCodes.RENDER_FUNCTION
-                        );
+                    // 排空 commit 队列期间收到的 setState 先攒着，排空后统一判定：
+                    // 净结果与上次渲染相同就整批丢弃（React 的批量语义，见 hooks.ts
+                    // 的 batchCommitPhaseState）
+                    renderContext.flushingCommit = true;
+                    try {
+                      const beforeCommitQueue = renderContext.beforeCommitQueue;
+                      if (beforeCommitQueue.length) {
+                        renderContext.beforeCommitQueue = [];
+                        for (const job of beforeCommitQueue) {
+                          callWithErrorHandling(
+                            job,
+                            job.vInstance,
+                            ErrorCodes.RENDER_FUNCTION
+                          );
+                        }
                       }
-                    }
 
-                    const commitQueue = renderContext.commitQueue;
-                    if (commitQueue.length) {
-                      renderContext.commitQueue = [];
-                      for (const job of commitQueue) {
-                        callWithErrorHandling(
-                          job,
-                          job.vInstance,
-                          ErrorCodes.RENDER_FUNCTION
-                        );
+                      const commitQueue = renderContext.commitQueue;
+                      if (commitQueue.length) {
+                        renderContext.commitQueue = [];
+                        for (const job of commitQueue) {
+                          callWithErrorHandling(
+                            job,
+                            job.vInstance,
+                            ErrorCodes.RENDER_FUNCTION
+                          );
+                        }
                       }
+
+                      flushCommitPhaseStateUpdates(renderContext);
+                    } finally {
+                      renderContext.flushingCommit = false;
                     }
                   }
                 }
@@ -514,6 +525,8 @@ export function reactToVue<C extends VuactReactComponentType>(
                   renderContext.currentUpdateRootInstance = undefined;
                   renderContext.beforeCommitQueue.length = 0;
                   renderContext.commitQueue.length = 0;
+                  renderContext.flushingCommit = false;
+                  renderContext.pendingCommitStateEntries = undefined;
                 }
               }
             };
