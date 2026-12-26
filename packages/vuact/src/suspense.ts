@@ -413,22 +413,41 @@ const VSuspense = defineComponent({
             retryInstance = current;
           }
         }
-        const internalInstance = (
-          retryInstance as VuactComponentInternalInstance
-        )?._$vuactInternalInstance;
-        const forceUpdate = (retryInstance as any)?._$forceUpdate;
-        if (internalInstance || forceUpdate || errorInstance._$shouldDestroy) {
+        // 重试目标必须包含"抛错的组件自己"。只重渲染外层包装组件是不够的：
+        // 包装组件再次渲染时会产出同一个 React element（例如 lazy 元素或
+        // Outlet 渲染出的路由元素），Vue patch 因 props/children 未变化而不会
+        // 重新执行被挂起组件的 render，该组件就永远停在 null 占位上。
+        const retryInstances: VuactComponentInternalInstance[] = [];
+        if (retryInstance) {
+          retryInstances.push(retryInstance);
+        }
+        if (
+          !errorInstance._$shouldDestroy &&
+          errorInstance !== retryInstance &&
+          ((errorInstance as VuactComponentInternalInstance)
+            ._$vuactInternalInstance ||
+            (errorInstance as any)._$forceUpdate)
+        ) {
+          retryInstances.push(errorInstance);
+        }
+        if (retryInstances.length || errorInstance._$shouldDestroy) {
           finishCallbacks.push(() => {
             if (errorInstance._$shouldDestroy) {
               errorInstance.vnode.key = Symbol();
             }
 
-            if (internalInstance) {
-              internalInstance.dirty = true;
-              internalInstance.force = true;
-              internalInstance.enqueueUpdate();
-            } else if (forceUpdate) {
-              forceUpdate();
+            for (const target of retryInstances) {
+              const targetInternalInstance = (
+                target as VuactComponentInternalInstance
+              )._$vuactInternalInstance;
+              const targetForceUpdate = (target as any)._$forceUpdate;
+              if (targetInternalInstance) {
+                targetInternalInstance.dirty = true;
+                targetInternalInstance.force = true;
+                targetInternalInstance.enqueueUpdate();
+              } else if (targetForceUpdate) {
+                targetForceUpdate();
+              }
             }
           });
         }
