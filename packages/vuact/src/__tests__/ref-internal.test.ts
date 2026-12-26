@@ -19,6 +19,26 @@ describe('ref internal bridge', () => {
     expect(values).toEqual(['mounted']);
   });
 
+  it('shares one React callback ref across several values without replaying', () => {
+    // React 允许同一个 callback ref 同时挂在多个元素上，每个元素各自拿到自己的值；
+    // 去重只针对「同一个值重复附着」，不能被别的值顶掉
+    const values: any[] = [];
+    const ref: any = (value: any) => values.push(value);
+    const vRef = reactRefToVueRef(ref);
+
+    vRef.value = 'a';
+    vRef.value = 'b';
+    expect(values).toEqual(['a', 'b']);
+
+    // 父级重渲染时 Vue 会拿同一个 vue ref 重放已挂载的节点
+    vRef.value = 'a';
+    vRef.value = 'b';
+    expect(values).toEqual(['a', 'b']);
+
+    vRef.value = null;
+    expect(values).toEqual(['a', 'b', null]);
+  });
+
   it('does not notify a stable React ref twice for the same value', () => {
     const values: any[] = [];
     const ref: any = (value: any) => values.push(value);

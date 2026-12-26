@@ -49,18 +49,30 @@ export function reactRefToVueRef(
 ) {
   let vRef = ref._$v_ref;
   if (!vRef) {
-    let currentValue: any;
+    // 同一个 callback ref 可以被多个元素同时使用（React 允许，且每个元素都会拿到
+    // 自己的值）。所以去重必须按「已附着的值」而不是「最后一个值」：只跳过同一个
+    // 节点重复附着的那次，不会因为中途挂到别的节点上就把先前的记录顶掉，否则父级
+    // 每次重渲染（Vue 会 clone 已挂载的 vnode 并重放 setRef）都会把 callback 重放一遍。
+    const attached = new Set<any>();
     vRef = (v: any) => {
-      if (Object.is(v, currentValue)) {
-        return;
-      }
-      currentValue = v;
-      if (renderContext?.currentUpdateRootInstance) {
-        if (v == null) {
+      if (v == null) {
+        if (attached.size === 0) {
+          return;
+        }
+        attached.clear();
+        if (renderContext?.currentUpdateRootInstance) {
           renderContext.beforeCommitQueue.push(() => setRef(ref, null));
         } else {
-          renderContext.commitQueue.push(() => setRef(ref, v));
+          setRef(ref, null);
         }
+        return;
+      }
+      if (attached.has(v)) {
+        return;
+      }
+      attached.add(v);
+      if (renderContext?.currentUpdateRootInstance) {
+        renderContext.commitQueue.push(() => setRef(ref, v));
       } else {
         setRef(ref, v);
       }
