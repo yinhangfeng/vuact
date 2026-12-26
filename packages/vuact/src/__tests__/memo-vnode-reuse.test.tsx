@@ -647,6 +647,88 @@ describe('memoVNodeReuse 与自定义 compare 的兼容性', () => {
     }
   });
 
+  it('compare 说不等时只调用一次，新 props 正常生效', async () => {
+    for (const mode of ['off', 'shallow'] as const) {
+      useReuse(mode);
+      const tick = ref(0);
+      let compareCalls = 0;
+      let renders = 0;
+
+      const Row = memo(
+        function Row(props: { label: string }) {
+          renders++;
+          return createElement('span', null, props.label);
+        },
+        (prev: any, next: any) => {
+          compareCalls++;
+          return prev.label === next.label;
+        }
+      );
+
+      function App() {
+        const n = tick.value;
+        return createElement(
+          'div',
+          null,
+          createElement(Row, { key: 'a', label: `v${n}` })
+        );
+      }
+
+      const { container, unmount } = mount(h(r2v(App) as any));
+
+      tick.value = 1;
+      await nextTick();
+      // 转换层比过并判定不等后，会把基准挂到 vnode 上，
+      // 子组件 beforeUpdate 采信后不再比第二次
+      expect(compareCalls, mode).toBe(1);
+      expect(renders, mode).toBe(2);
+      expect(container.innerHTML, mode).toBe('<div><span>v1</span></div>');
+
+      tick.value = 2;
+      await nextTick();
+      expect(compareCalls, mode).toBe(2);
+      expect(renders, mode).toBe(3);
+      expect(container.innerHTML, mode).toBe('<div><span>v2</span></div>');
+
+      unmount();
+    }
+  });
+
+  it('不参与复用时 compare 仍在子组件里执行', async () => {
+    useReuse('shallow');
+    const tick = ref(0);
+    let compareCalls = 0;
+    let renders = 0;
+
+    // 没有 key → 转换层不参与复用，compare 只能落到子组件自己的
+    // shouldComponentUpdate 里，这条路径必须保持可用
+    const Row = memo(
+      function Row(props: { label: string }) {
+        renders++;
+        return createElement('span', null, props.label);
+      },
+      (prev: any, next: any) => {
+        compareCalls++;
+        return prev.label === next.label;
+      }
+    );
+
+    function App() {
+      const n = tick.value;
+      return createElement('div', null, createElement(Row, { label: `v${n}` }));
+    }
+
+    const { container, unmount } = mount(h(r2v(App) as any));
+
+    tick.value = 1;
+    await nextTick();
+    expect(compareCalls).toBe(1);
+    expect(renders).toBe(2);
+    expect(container.innerHTML).toBe('<div><span>v1</span></div>');
+
+    unmount();
+  });
+
   it('compare 只在父级传入新 element 时调用，子组件自身更新不调用', async () => {
     useReuse('shallow');
     const tick = ref(0);
