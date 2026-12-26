@@ -231,6 +231,29 @@ function baseReducerOnRenderError(this: BaseReducerHook) {
 }
 
 /**
+ * commit 批次里已经算好的目标 state。
+ *
+ * 用独立包装而不是直接 push 值：pendingActions 里「函数」表示 updater，「值」表示
+ * 新状态，把算好的函数型 state 直接塞进去会被当成 updater 再调一次。
+ */
+const RESOLVED_STATE = Symbol.for('vuact.resolvedState');
+
+interface ResolvedStateEntry {
+  [RESOLVED_STATE]: true;
+  value: any;
+}
+
+function resolvedState(value: any): ResolvedStateEntry {
+  return { [RESOLVED_STATE]: true, value };
+}
+
+function isResolvedStateEntry(action: any): action is ResolvedStateEntry {
+  return (
+    action != null && (action as ResolvedStateEntry)[RESOLVED_STATE] === true
+  );
+}
+
+/**
  * React 语义：commit 阶段（ref 回调、layout effect）里的 setState 会被批处理，排空
  * commit 队列后统一判定一次；整批的净结果与上次渲染相同时直接丢弃、不触发重渲染。
  *
@@ -251,11 +274,45 @@ function batchCommitPhaseState(
     return false;
   }
   (hook.pendingCommitActions ??= []).push(action);
+  if (_isInTransition && !hook.pendingTransition) {
+    // transition 里的更新不能被降级成同步更新。这里必须**当场**登记 transition
+    // 结束回调：等到排空 commit 队列时 transition scope 已经返回，runningCount
+    // 归零，再登记就没人会调用了。
+    hook.pendingTransition = true;
+    addTransitionEndCallback(() => {
+      hook.pendingTransition = false;
+      markTransitionUpdate(instance.vInstance);
+      instance.enqueueForceUpdate();
+    });
+  }
   const entries = (renderContext.pendingCommitStateEntries ??= []);
   if (!entries.some((entry) => entry.hook === hook)) {
     entries.push({ hook, instance });
   }
   return true;
+}
+
+/**
+ * 排空 commit 队列，并就地处理「开窗」：
+ * 期间收到的 setState 先攒着（见 batchCommitPhaseState），排空后统一判定一次，
+ * 净结果与上次渲染相同就整批丢弃。
+ */
+export function runCommitPhaseJobs(
+  renderContext: RenderContext,
+  drainJobs: () => void
+) {
+  // 重入保护：嵌套排空（例如 job 里同步触发了另一棵树的 commit）只跑 job
+  if (renderContext.flushingCommit) {
+    drainJobs();
+    return;
+  }
+  renderContext.flushingCommit = true;
+  try {
+    drainJobs();
+    flushCommitPhaseStateUpdates(renderContext);
+  } finally {
+    renderContext.flushingCommit = false;
+  }
 }
 
 /** commit 队列排空后调用：合并批到的 setState，净结果没变就丢弃整批 */
@@ -271,31 +328,39 @@ export function flushCommitPhaseStateUpdates(renderContext: RenderContext) {
     if (!actions?.length) {
       continue;
     }
+    // React 对已卸载组件的 setState 是 no-op，这里别往死实例上塞更新
+    if ((instance.vInstance as { isUnmounted?: boolean })?.isUnmounted) {
+      continue;
+    }
     const isReducer = hook.type === HookType.Reducer;
-    // 已有普通待处理更新时并入其中，交给下一轮 render 一起处理
-    if (hook.pendingActions.length && !hook.pendingTransition) {
+    const reducer = (hook as unknown as ReducerHook).reducer;
+    if (hook.pendingActions.length) {
+      // 已有普通待处理更新时并入其中，交给下一轮 render 一起处理（此时不做急算，
+      // reducer / updater 只会被 render 跑一次）
       hook.pendingActions.push(...actions);
       instance.enqueueForceUpdate();
       continue;
     }
-    const reducer = (hook as ReducerHook).reducer;
     const currentState = hook.nextValue ? hook.nextValue[0] : hook.value[0];
     let nextState = currentState;
     for (const action of actions) {
-      nextState = isReducer
-        ? reducer!(nextState, action)
-        : typeof action === 'function'
-          ? action(nextState)
-          : action;
+      const previousState = nextState;
+      nextState = callWithErrorHandling(
+        () =>
+          isReducer
+            ? reducer!(previousState, action)
+            : typeof action === 'function'
+              ? action(previousState)
+              : action,
+        instance.vInstance,
+        ErrorCodes.RENDER_FUNCTION
+      );
     }
     if (Object.is(nextState, currentState)) {
       continue;
     }
-    if (isReducer) {
-      hook.pendingActions.push(...actions);
-    } else {
-      hook.pendingActions.push(nextState);
-    }
+    // 存算好的结果而不是原始 action：reducer / updater 只跑一次
+    hook.pendingActions.push(resolvedState(nextState));
     instance.enqueueForceUpdate();
   }
 }
@@ -375,7 +440,11 @@ export const useState: typeof React.useState = function useState<S>(
       let nextState: S = value[0];
       for (; i < length; ++i) {
         const action = pendingActions[i];
-        nextState = typeof action === 'function' ? action(nextState) : action;
+        nextState = isResolvedStateEntry(action)
+          ? action.value
+          : typeof action === 'function'
+            ? action(nextState)
+            : action;
       }
       hook.pendingActionIndex = i;
       value = hook.nextValue = [nextState, value[1]];
@@ -441,7 +510,9 @@ export const useReducer = function useReducer<S, A>(
       let nextState = value[0];
       for (; i < length; ++i) {
         const action = pendingActions[i];
-        nextState = hook.reducer(nextState, action);
+        nextState = isResolvedStateEntry(action)
+          ? action.value
+          : hook.reducer(nextState, action);
       }
       hook.pendingActionIndex = i;
       value = hook.nextValue = [nextState, value[1]];

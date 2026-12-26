@@ -4,6 +4,8 @@ import type {
   VuactInternalInstance,
 } from './types';
 import type { SchedulerJob } from './scheduler';
+// type-only：hooks 也 type-only 依赖本模块，两边都在编译后擦除，不会产生运行时环
+import type { BaseReducerHook } from './hooks';
 
 export let currentRenderingInstance: VuactInternalInstance | undefined;
 
@@ -33,21 +35,9 @@ export interface RenderContext {
   flushingCommit?: boolean;
   /** commit 阶段收到的 setState，待排空结束后统一判定 */
   pendingCommitStateEntries?: Array<{
-    hook: BaseReducerHookLike;
+    hook: BaseReducerHook;
     instance: VuactInternalFunctionInstance;
   }>;
-}
-
-/** 只用到 pendingActions/nextValue/value 这几个字段，避免 render-context 依赖 hooks 模块 */
-export interface BaseReducerHookLike {
-  type: number;
-  value: any;
-  nextValue?: any;
-  pendingActions: any[];
-  pendingActionIndex: number;
-  pendingTransition?: boolean;
-  pendingCommitActions?: any[];
-  reducer?: (state: any, action: any) => any;
 }
 
 const RenderInjectionKey: InjectionKey<RenderContext> = Symbol.for(

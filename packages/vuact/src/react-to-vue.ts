@@ -44,7 +44,7 @@ import {
   currentRenderingInstance,
   setCurrentRenderingInstance,
 } from './render-context';
-import { flushCommitPhaseStateUpdates } from './hooks';
+import { runCommitPhaseJobs } from './hooks';
 import { setupClassInternalInstance } from './class-internal-instance';
 import { setupFunctionInternalInstance } from './function-internal-instance';
 import { fixExternalDomModification } from './fix-external-dom-modification';
@@ -483,11 +483,9 @@ export function reactToVue<C extends VuactReactComponentType>(
                     renderContext.currentUpdateRootInstance === internalInstance
                   ) {
                     renderContext.currentUpdateRootInstance = undefined;
-                    // 排空 commit 队列期间收到的 setState 先攒着，排空后统一判定：
-                    // 净结果与上次渲染相同就整批丢弃（React 的批量语义，见 hooks.ts
-                    // 的 batchCommitPhaseState）
-                    renderContext.flushingCommit = true;
-                    try {
+                    // 排空 commit 队列期间收到的 setState 会被攒下来，排空后统一判定：
+                    // 净结果与上次渲染相同就整批丢弃（React 的批量语义，见 hooks.ts）
+                    runCommitPhaseJobs(renderContext, () => {
                       const beforeCommitQueue = renderContext.beforeCommitQueue;
                       if (beforeCommitQueue.length) {
                         renderContext.beforeCommitQueue = [];
@@ -511,11 +509,7 @@ export function reactToVue<C extends VuactReactComponentType>(
                           );
                         }
                       }
-
-                      flushCommitPhaseStateUpdates(renderContext);
-                    } finally {
-                      renderContext.flushingCommit = false;
-                    }
+                    });
                   }
                 }
               } finally {
