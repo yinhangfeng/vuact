@@ -3,6 +3,8 @@ import { REACT_VNODE_PROPS_PROTO } from './constants';
 import { reactStyleToVueStyle } from './style';
 import {
   CHANGE_EVENT_ELEMENTS,
+  INPUT_CHANGE_EVENT_TYPES,
+  callWithChangeEventType,
   createEventProxy,
   isOn,
   normalizeEventPropKey,
@@ -140,6 +142,22 @@ export function setupRenderer() {
               );
             }
             key = normalizeEventPropKey(key);
+            if (REACT_CHANGE_SLOTS[key]) {
+              const inputSlot =
+                key === 'onChange' ? 'on:input' : 'on:inputCapture';
+              // 两个原生事件都挂：input 槽只接文本类 target，change 槽只接其他
+              // target（见 wrapChangeSlotHandler）。这样祖先容器、contenteditable、
+              // 更新期 type 变化都自然对齐 React，也不需要在 type 变化时搬迁监听。
+              originPatchProp(
+                el,
+                inputSlot,
+                undefined,
+                wrapChangeSlotHandler(nextValue, true),
+                namespace,
+                parentComponent
+              );
+              nextValue = wrapChangeSlotHandler(nextValue, false);
+            }
           } else {
             if (__DEV__) {
               (globalThis as any).__VUACT_BENCH_RECORD__?.(
@@ -166,6 +184,75 @@ export interface VuactHTMLElement extends HTMLElement {
   _$originAddEventListener?: any;
   _$originRemoveEventListener?: any;
   _$changeEventEnhanced?: boolean;
+}
+
+/**
+ * 文本类控件的 React `onChange` 由 `input` 事件驱动，而不是原生 `change`。
+ *
+ * 浏览器除了在「值提交」时发 change，还会在**失焦且值变过**时补发一次 change
+ * （React 的 onChange 从来不会因此触发）。如果 onChange 直接挂在 change 上，
+ * 聚焦 → 改值 → 选中项 → 失焦 的流程会多触发一次 onChange：MUI Autocomplete
+ * 会因此把已经关掉的下拉重新打开，同级多个选择器互相串台。
+ *
+ * 做法是 `input` 与 `change` 两个原生事件都挂上，派发时按 `event.target` 的类型
+ * 二选一：文本类 target 只认 `input`，其他 target（select / checkbox / radio /
+ * file ...）只认 `change`。这样：
+ * - 文本控件不会因为失焦补发的 change 再触发一次；
+ * - 非文本控件保持原生 change 语义；
+ * - 祖先容器上的 onChange 依然能收到子控件的冒泡（React 的 onChange 是冒泡的
+ *   合成事件），且只收到一次；
+ * - 更新期 input.type 变化不需要搬监听，判定发生在派发时。
+ *
+ * input 槽位用 `on:<原生事件>` 而不是 Vue 的 `onInput`：fork 的 `parseEventName`
+ * 对 `name[2] === ':'` 直接取 `slice(3)` 当原生事件名（capture/once/passive 后缀
+ * 照旧解析），而 Vue 的 invoker 按 rawName 记账——`onInput` 本身也是真实存在的
+ * React prop，共用一个槽位会互相覆盖。
+ */
+const REACT_CHANGE_SLOTS: Record<string, boolean> = {
+  onChange: true,
+  onChangeCapture: true,
+};
+
+function isTextLikeChangeSource(target: any): boolean {
+  if (!target || typeof target.tagName !== 'string') {
+    return false;
+  }
+  if (target.tagName === 'TEXTAREA') {
+    return true;
+  }
+  if (target.tagName !== 'INPUT') {
+    return false;
+  }
+  return !!INPUT_CHANGE_EVENT_TYPES[
+    ((target as HTMLInputElement).type || '').toLowerCase()
+  ];
+}
+
+/**
+ * 给 onChange 的 handler 套一层过滤：
+ * - `forInput` 为 true 时接 `input` 事件，只处理文本类 target，并把事件的
+ *   `type` 归一成 `change`（React 报给 handler 的 type 恒为 change，
+ *   `nativeEvent.type` 仍是 input）；
+ * - `forInput` 为 false 时接原生 `change`，只处理非文本类 target。
+ */
+function wrapChangeSlotHandler(handler: any, forInput: boolean): any {
+  if (typeof handler !== 'function') {
+    return undefined;
+  }
+  if (forInput) {
+    return (event: Event) => {
+      if (!isTextLikeChangeSource(event.target)) {
+        return;
+      }
+      return callWithChangeEventType(event, () => handler(event));
+    };
+  }
+  return (event: Event) => {
+    if (isTextLikeChangeSource(event.target)) {
+      return;
+    }
+    return handler(event);
+  };
 }
 
 function addEventListener(

@@ -79,7 +79,7 @@ export const CHANGE_EVENT_ELEMENTS: Record<string, boolean> = {
   textarea: true,
 };
 
-const DELAY_CHANGE_INPUT_TYPES: Record<string, boolean> = {
+export const DELAY_CHANGE_INPUT_TYPES: Record<string, boolean> = {
   text: true,
   email: true,
   // XXX 加减箭头点击时是会立即触发 change 的
@@ -95,6 +95,37 @@ function isDelayChangeInputType(type: string | undefined) {
   return !type || !!DELAY_CHANGE_INPUT_TYPES[type];
 }
 
+/**
+ * React `supportedInputTypes` 的等价名单：这些 `<input>` 的 `onChange` 在
+ * react-dom 里由 `input` 事件驱动（ChangeEventPlugin 的 `isTextInputElement`）。
+ *
+ * 名单必须与 React 一致，否则 onChange 的触发时机/次数会对不上：
+ * - `range` 拖动过程中 React 每来一个 input 就触发一次，挂在原生 change 上
+ *   只会在松手时触发一次；
+ * - `date/time/month/week/color` 浏览器先发 input 再发 change，挂错事件会让
+ *   触发点整体后移。
+ *
+ * 注意它和 `DELAY_CHANGE_INPUT_TYPES` 不是一个概念：后者描述的是「change 在
+ * 提交时才来」的输入类型，用于给直接监听 change 的老代码补发事件。
+ */
+export const INPUT_CHANGE_EVENT_TYPES: Record<string, boolean> = {
+  color: true,
+  date: true,
+  datetime: true,
+  'datetime-local': true,
+  email: true,
+  month: true,
+  number: true,
+  password: true,
+  range: true,
+  search: true,
+  tel: true,
+  text: true,
+  time: true,
+  url: true,
+  week: true,
+};
+
 const CHANGE_EVENT_NAMES: Record<string, boolean> = {
   onChange: true,
   onChangeCapture: true,
@@ -104,17 +135,36 @@ const CHANGE_EVENT_NAMES: Record<string, boolean> = {
 
 export function onInputForChange(e: Event) {
   const target = e.target as HTMLElement;
-  if (
-    target &&
-    (target.tagName !== 'INPUT' ||
-      isDelayChangeInputType((target as HTMLInputElement).type))
-  ) {
-    target.dispatchEvent(
-      new Event('change', {
-        bubbles: true,
-        cancelable: true,
-      })
-    );
+  // select 的 value 提交本身就伴随原生 change（React 的 onChange 也只认 change），
+  // 这里再补一次合成 change 会让 onChange 触发两次。
+  if (target && target.tagName !== 'SELECT') {
+    if (
+      target.tagName !== 'INPUT' ||
+      isDelayChangeInputType((target as HTMLInputElement).type)
+    ) {
+      target.dispatchEvent(
+        new Event('change', {
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+    }
+  }
+}
+
+/**
+ * React 的 onChange 合成事件 `type` 恒为 `'change'`，即使底层是 `input` 事件
+ * （`nativeEvent.type` 才是 `input`）。这里在调用用户 handler 期间给原生事件打
+ * 一个标记，`createSyntheticEvent` 的 get 拦截会据此把 `type` 读成 `change`。
+ */
+export function callWithChangeEventType<T>(event: Event, callback: () => T): T {
+  const target = event as Event & { __vuactChangeType?: string };
+  const previous = target.__vuactChangeType;
+  target.__vuactChangeType = 'change';
+  try {
+    return callback();
+  } finally {
+    target.__vuactChangeType = previous;
   }
 }
 
@@ -185,6 +235,10 @@ export function createSyntheticEvent(ev: Event) {
   const boundMethods = new Map<PropertyKey, Function>();
   const syntheticEvent = new Proxy(event, {
     get(target, key) {
+      // onChange 由 input 事件驱动时，React 报给 handler 的 type 仍是 `change`
+      if (key === 'type' && (target as any).__vuactChangeType) {
+        return (target as any).__vuactChangeType;
+      }
       const value = Reflect.get(target, key, target);
       if (typeof value !== 'function' || key === 'constructor') {
         return value;
