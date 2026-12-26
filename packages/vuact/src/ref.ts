@@ -53,28 +53,67 @@ export function reactRefToVueRef(
     // 自己的值）。所以去重必须按「已附着的值」而不是「最后一个值」：只跳过同一个
     // 节点重复附着的那次，不会因为中途挂到别的节点上就把先前的记录顶掉，否则父级
     // 每次重渲染（Vue 会 clone 已挂载的 vnode 并重放 setRef）都会把 callback 重放一遍。
-    const attached = new Set<any>();
+    //
+    // cleanup 同样要按节点记账：React 19 里 callback 返回的函数只是**这个节点**的
+    // cleanup（没返回才退回 ref(null)）。如果只留一个槽位，先附着的节点的 cleanup
+    // 会被后附着的顶掉，那个节点永远清不掉；而「一个节点卸载就把整张表清空」还会
+    // 让剩下节点的卸载被当成空操作（两者在共享 ref 场景都能观察到）。
+    const attached: any[] = [];
+    const cleanups = new Map<any, () => void>();
+    // 对象 ref（{current}）没有 cleanup 这回事，附着/卸载都交回 setRef
+    const isCallbackRef = typeof ref == 'function';
+
+    // Vue 的 ref 回调在卸载时只给 null、不告诉我们是哪个节点，所以按「后附着先卸载」
+    // 的顺序摊还：常见形态（后来插入的兄弟先移除、整棵树按顺序卸载）与 React 一致，
+    // 至少不会丢 cleanup，也不会把剩余节点的卸载吞掉。
+    const detach = (value: any) => {
+      if (!isCallbackRef) {
+        setRef(ref, null);
+        return;
+      }
+      const cleanup = cleanups.get(value);
+      cleanups.delete(value);
+      if (cleanup) {
+        cleanup();
+      } else {
+        setRef(ref, null);
+      }
+    };
+
+    const attach = (value: any) => {
+      if (!isCallbackRef) {
+        setRef(ref, value);
+        return;
+      }
+      const maybeCleanup = ref(value);
+      if (typeof maybeCleanup === 'function') {
+        cleanups.set(value, maybeCleanup);
+      } else {
+        cleanups.delete(value);
+      }
+    };
+
     vRef = (v: any) => {
       if (v == null) {
-        if (attached.size === 0) {
+        if (attached.length === 0) {
           return;
         }
-        attached.clear();
+        const value = attached.pop();
         if (renderContext?.currentUpdateRootInstance) {
-          renderContext.beforeCommitQueue.push(() => setRef(ref, null));
+          renderContext.beforeCommitQueue.push(() => detach(value));
         } else {
-          setRef(ref, null);
+          detach(value);
         }
         return;
       }
-      if (attached.has(v)) {
+      if (attached.includes(v)) {
         return;
       }
-      attached.add(v);
+      attached.push(v);
       if (renderContext?.currentUpdateRootInstance) {
-        renderContext.commitQueue.push(() => setRef(ref, v));
+        renderContext.commitQueue.push(() => attach(v));
       } else {
-        setRef(ref, v);
+        attach(v);
       }
     };
     // 将函数伪装成 vue ref 使得 vue setRef 会回调 oldRef null

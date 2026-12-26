@@ -85,4 +85,45 @@ describe('ref internal bridge', () => {
     expect(ref._$cleanup).toBe(cleanup);
     expect(cleanup).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps one cleanup per attached value for a shared callback ref', () => {
+    // React 19：callback 返回的函数是这个节点的 cleanup，没返回才退回 ref(null)。
+    // 共享 ref 上两个节点各自的 cleanup 都要能跑，先附着的不会被后附着的顶掉。
+    const cleanups: string[] = [];
+    const ref: any = (value: any) => {
+      if (value == null) {
+        return;
+      }
+      return () => {
+        cleanups.push('cleanup:' + value);
+      };
+    };
+    const vRef = reactRefToVueRef(ref);
+
+    vRef.value = 'A';
+    vRef.value = 'B';
+    expect(cleanups).toEqual([]);
+
+    // 后附着的节点先卸载：只跑它自己的 cleanup
+    vRef.value = null;
+    expect(cleanups).toEqual(['cleanup:B']);
+
+    // 剩下那个节点卸载时不能被当成空操作吞掉
+    vRef.value = null;
+    expect(cleanups).toEqual(['cleanup:B', 'cleanup:A']);
+  });
+
+  it('notifies every detached value when the ref has no cleanup', () => {
+    // 没有 cleanup 的共享 ref：React 每个节点卸载都会回调一次 null，这里也一样
+    const values: any[] = [];
+    const ref: any = (value: any) => values.push(value);
+    const vRef = reactRefToVueRef(ref);
+
+    vRef.value = 'A';
+    vRef.value = 'B';
+    vRef.value = null;
+    vRef.value = null;
+
+    expect(values).toEqual(['A', 'B', null, null]);
+  });
 });
