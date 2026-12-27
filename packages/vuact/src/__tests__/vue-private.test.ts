@@ -7,6 +7,7 @@ import {
   h,
   getCurrentInstance,
   nextTick,
+  onBeforeMount,
   render,
   type ComponentInternalInstance,
 } from 'vue';
@@ -186,52 +187,65 @@ describe('vue private api', () => {
     expect(container.innerHTML).toBe('<span>count:2</span>');
   });
 
-  it('ComponentInternalInstance.effect', async () => {
+  it('组件 effect 在首轮 run 之前赋值，且 instance.effect 是普通 data 属性', async () => {
+    // sync-updated.ts 在这条缝上认领组件 effect：`instance.effect` 必须早于挂载那次
+    // `run()` 就挂到实例上（否则待挂载登记永远对不上）。同时**不能**把它重定义成
+    // 访问器 —— vue 的组件实例自带 effect 字段，data → accessor 会让整个实例退化成
+    // 字典模式，每个组件多出一个 ~1.5KB 的 PropertyArray。
     let instance: ComponentInternalInstance = null as any;
-    let setEffectCalledCount = 0;
-    let componentUpdateCalledCount = 0;
-    const ref1 = ref(0);
+    let effectAtBeforeMount: ReactiveEffect | null = null;
+    const count = ref(0);
 
     const Component = defineComponent({
       name: 'TestComponent',
       setup() {
         instance = getCurrentInstance()!;
-
-        Object.defineProperty(instance, 'effect', {
-          configurable: true,
-          set(effect: ReactiveEffect) {
-            ++setEffectCalledCount;
-            const originComponentUpdateFn = effect.fn;
-            effect.fn = function componentUpdateFn(this: ReactiveEffect) {
-              ++componentUpdateCalledCount;
-              originComponentUpdateFn.call(this);
-            };
-            Object.defineProperty(instance, 'effect', {
-              configurable: true,
-              writable: true,
-              value: effect,
-            });
-          },
+        onBeforeMount(() => {
+          // 挂载分支里 effect 已经赋值，接下来才是首轮 run
+          effectAtBeforeMount = instance.effect;
         });
-
-        return () => {
-          return h('div', {
-            class: `cls${ref1.value}`,
-          });
-        };
+        return () => h('div', { class: `cls${count.value}` });
       },
     });
 
     const container = document.createElement('div');
     render(h(Component), container);
-    expect(instance).toBeDefined();
-    expect(instance.effect).toBeDefined();
-    expect(setEffectCalledCount).toBe(1);
-    expect(componentUpdateCalledCount).toBe(1);
-    ref1.value++;
+
+    expect(effectAtBeforeMount).toBeInstanceOf(ReactiveEffect);
+    expect(instance.effect).toBe(effectAtBeforeMount);
+    expect(container.innerHTML).toBe('<div class="cls0"></div>');
+
+    // 必须是 data 属性（value），不能是被改写的 accessor
+    const descriptor = Object.getOwnPropertyDescriptor(instance, 'effect');
+    expect(descriptor?.get).toBeUndefined();
+    expect(descriptor?.set).toBeUndefined();
+    expect(descriptor?.value).toBe(effectAtBeforeMount);
+
+    // 更新沿用同一个 effect：sync-updated.ts 的前提是「组件 effect 只在挂载时创建一次」
+    count.value++;
     await nextTick();
-    expect(setEffectCalledCount).toBe(1);
-    expect(componentUpdateCalledCount).toBe(2);
     expect(container.innerHTML).toBe('<div class="cls1"></div>');
+    expect(instance.effect).toBe(effectAtBeforeMount);
+  });
+
+  it('ReactiveEffect.run 在原型上，且内部走 this.fn()（own fn 可以遮蔽）', () => {
+    // vuact 用一次性 patch `ReactiveEffect.prototype.run` 覆盖所有 effect，再给组件
+    // effect 写 own `fn` 来包装 componentUpdateFn：
+    // - 3.5 的 `fn` 是实例 own 属性；
+    // - 3.6 的 `SetupRenderEffect.fn` 是原型方法，own 属性照样遮蔽；
+    // 两个版本 run() 内部都走 `this.fn()`，所以「写 own fn 能改掉 run 的主体」成立。
+    expect(typeof ReactiveEffect.prototype.run).toBe('function');
+
+    const effect = new ReactiveEffect(() => 0);
+    // run 必须是原型方法：否则 patch 原型覆盖不到实例
+    expect(Object.prototype.hasOwnProperty.call(effect, 'run')).toBe(false);
+
+    let shadowedCalls = 0;
+    effect.fn = function shadowed(this: ReactiveEffect) {
+      ++shadowedCalls;
+      return 7;
+    };
+    expect(effect.run()).toBe(7);
+    expect(shadowedCalls).toBe(1);
   });
 });
