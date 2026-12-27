@@ -31,8 +31,20 @@ function onTransitionError(error?: any) {
   onTransitionFinish();
 }
 
+/**
+ * `startTransition` 接受的 scope。
+ *
+ * `@types/react` 18 的 `TransitionFunction` 是 `() => VoidOrUndefinedOnly`，不收
+ * 返回 Promise 的回调；但 vuact 的 transition 运行时本来就等 thenable settle
+ * （见下面的 `isThenable(scopeResult)` 分支，`addTransitionType` 在 continuation
+ * 里加的类型也不会丢），React 19 的类型也把 async scope 放开了。这里在 React 的
+ * 签名上并一条 async 形式，让「装 18 的类型」和「装 19 的类型」都能写
+ * `startTransition(async () => …)`。
+ */
+export type TransitionScope = React.TransitionFunction | (() => Promise<void>);
+
 export function startTransitionWithCallback(
-  scope: React.TransitionFunction,
+  scope: TransitionScope,
   callback?: (error?: any) => void
 ) {
   const previousTransitionTypes = activeTransitionTypes;
@@ -93,7 +105,7 @@ export function startTransitionWithCallback(
   }
 }
 
-export function startTransition(scope: React.TransitionFunction) {
+export function startTransition(scope: TransitionScope) {
   startTransitionWithCallback(scope);
 }
 
