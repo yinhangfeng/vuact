@@ -33,6 +33,33 @@ describe('review-fix: transition lifecycle and marker cleanup', () => {
     expect(getTransitionRunningCount()).toBe(0);
   });
 
+  it('accepts an async scope and counts it until the scope settles', async () => {
+    // 这条同时是类型守卫：`@types/react` 18 的 TransitionFunction 不收返回
+    // Promise 的回调，`TransitionScope` 允许 async 形式后，两个 @types/react
+    // 大版本下这行都要能编译（`tsc -b` 会带测试文件）。
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    startTransition(async () => {
+      addTransitionType('async-scope');
+      await gate;
+    });
+
+    // 同步部分结束后 `isInTransition()` 就翻回 false（和 sync 路径一致），
+    // 但 running count 在 scope settle 前一直挂着。
+    expect(isInTransition()).toBe(false);
+    expect(getTransitionRunningCount()).toBe(1);
+
+    release();
+    await gate;
+    await Promise.resolve();
+
+    expect(getTransitionRunningCount()).toBe(0);
+    expect(getActiveTransitionTypes()).toEqual(['async-scope']);
+  });
+
   it('records transition types added inside the transition', () => {
     startTransition(() => {
       addTransitionType('enter');
