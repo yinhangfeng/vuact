@@ -6,6 +6,7 @@ import {
   ErrorCodes,
   getCurrentInstance,
   inject,
+  nextTick,
   onBeforeMount,
   onBeforeUnmount,
   onBeforeUpdate,
@@ -18,6 +19,11 @@ import {
   Fragment as VFragment,
 } from 'vue';
 import { isReactClassComponent } from './utils/react';
+import {
+  installSyncUpdatedRunPatch,
+  removePendingMountInstance,
+  setPendingMountInstance,
+} from './sync-updated';
 import { isContext, useGlobalContext } from './context';
 import type {
   VuactComponentInternalInstance,
@@ -232,6 +238,12 @@ export function reactToVue<C extends VuactReactComponentType>(
         VuactInternalFunctionInstance;
       vInstance._$vuactInternalInstance = internalInstance;
       let lastRenderError = false;
+      // enableSyncUpdated 用：wrapper 是否已装上 / 同步 updated 是否真的跑过
+      // （决定 render() 里的退化兜底要不要挂）
+      let syncUpdatedInstalled = false;
+      let syncUpdatedRan = false;
+      let syncUpdatedFallbackScheduled = false;
+      let destroyed = false;
 
       if (isContext(componentTypeExtra.contextType)) {
         internalInstance.contextRef =
@@ -349,6 +361,30 @@ export function reactToVue<C extends VuactReactComponentType>(
       }
 
       function render() {
+        const installSyncUpdated = internalInstance.installSyncUpdated;
+        if (installSyncUpdated && !syncUpdatedInstalled) {
+          // 走到这里说明挂载那次 run 之前没把 wrapper 装上（待挂载登记没命中，
+          // 或者 vue 改了 effect 的创建时机）。这次挂载的同步 updated 已经丢了，
+          // 补装 wrapper 让后续更新走同步，同时把这次挂载的尾部（mounted 标记、
+          // didMount、useEffect / useLayoutEffect 初始回调、ref attach）退化到
+          // microtask 执行 —— 否则它会整块消失而且不报错。
+          // 正常路径上 syncUpdatedInstalled 在首轮 run 前就是 true，不会进这里。
+          installSyncUpdated();
+          if (!syncUpdatedFallbackScheduled) {
+            syncUpdatedFallbackScheduled = true;
+            if (__DEV__) {
+              console.error(
+                'vuact: enableSyncUpdated 没能在挂载前装上 effect wrapper，本次挂载退化为异步 updated'
+              );
+            }
+            nextTick(() => {
+              // 已经跑过同步路径、或者实例在挂载中途被卸载了，都不补
+              if (!syncUpdatedRan && !destroyed) {
+                asyncUpdated();
+              }
+            });
+          }
+        }
         // 在 render 内 track 的 reactive 会在更新时跳过 shouldComponentUpdate
         // track context
         // 按 react 规范，provider context 改变需要跳过 scu，所以放在这里 track
@@ -381,6 +417,10 @@ export function reactToVue<C extends VuactReactComponentType>(
       commit.vInstance = vInstance;
 
       function unmount() {
+        destroyed = true;
+        // 挂载失败的实例（setup 成功但 mount 阶段抛错）不会再 run，登记要摘掉，
+        // 否则登记表会一直持有它
+        removePendingMountInstance(internalInstance);
         internalInstance.beforeUnmount();
         internalInstance.mounted = false;
         internalInstance.element = undefined;
@@ -465,12 +505,22 @@ export function reactToVue<C extends VuactReactComponentType>(
       }
 
       if (config.enableSyncUpdated) {
-        Object.defineProperty(vInstance, 'effect', {
-          configurable: true,
-          set(effect: ReactiveEffect) {
+        // 注意：不能把 vInstance.effect 改成访问器。vue 组件实例在创建时就带 effect 字段，
+        // 把已有 data 属性重定义成 accessor 会让 V8 把整个实例 normalize 成字典模式，
+        // 每个组件多出一个 ~1.5KB 的 PropertyArray（见 e2e 性能对比里的堆差归因）。
+        // 改为由 sync-updated.ts 的 run patch 在挂载执行前拿到 vInstance.effect，再包装 effect.fn。
+        if (!config.isSSR) {
+          internalInstance.installSyncUpdated = () => {
+            if (syncUpdatedInstalled) return;
+            const effect = vInstance.effect as ReactiveEffect | null;
+            // vue 在 setup 返回之后才创建 effect，挂载前调用会读到 null
+            if (!effect) return;
+            syncUpdatedInstalled = true;
             // 在 compoinentUpdateFn 执行结束时同步执行 updated 代替 onMounted onUpdated
             // @private vInstance.effect effect.fn 为内部 api，可能有兼容性问题
             const originComponentUpdateFn = effect.fn;
+            // 3.6 的 SetupRenderEffect.fn 是原型方法、3.5 的是实例 own 属性，
+            // 这里写 own 属性两种形态都能遮蔽 run() 内部的 this.fn()
             effect.fn = function vuactComponentUpdateFn(this: ReactiveEffect) {
               if (!renderContext.currentUpdateRootInstance) {
                 renderContext.currentUpdateRootInstance = internalInstance;
@@ -478,6 +528,7 @@ export function reactToVue<C extends VuactReactComponentType>(
               try {
                 originComponentUpdateFn.call(this);
                 if (!lastRenderError) {
+                  syncUpdatedRan = true;
                   syncUpdated();
                   if (
                     renderContext.currentUpdateRootInstance === internalInstance
@@ -524,13 +575,15 @@ export function reactToVue<C extends VuactReactComponentType>(
                 }
               }
             };
-            Object.defineProperty(vInstance, 'effect', {
-              configurable: true,
-              writable: true,
-              value: effect,
-            });
-          },
-        });
+          };
+          // vue 在 setup 返回之后才创建 effect，这里登记待挂载实例，
+          // 由 sync-updated 里的 run patch 在挂载执行前把 effect.fn 包装好
+          installSyncUpdatedRunPatch();
+          setPendingMountInstance(internalInstance);
+        }
+        // else：SSR 不创建组件 effect（instance.effect 恒为 null，见
+        // ssr-no-render-effect.test.ts），登记永远不会被消费；而登记表是模块级
+        // 强引用，会顺着 vInstance.parent / subTree 留住整棵页面，所以服务端直接跳过。
         commit.instance = internalInstance;
         commit.vInstance = vInstance;
       } else {

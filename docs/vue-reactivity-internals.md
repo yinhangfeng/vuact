@@ -1,9 +1,10 @@
 # Vue 响应式内部契约
 
-vuact 把 React 组件的渲染函数放进一个自己 `new` 的 `ReactiveEffect` 里执行（`packages/vuact/src/react-to-vue.ts`），用 Vue 的响应式系统驱动 React 重渲染。这条链路依赖 Vue 没有从公共入口导出的三个内部点：
+vuact 把 React 组件的渲染函数放进一个自己 `new` 的 `ReactiveEffect` 里执行（`packages/vuact/src/react-to-vue.ts`），用 Vue 的响应式系统驱动 React 重渲染。这条链路依赖 Vue 没有从公共入口导出的四个内部点：
 
 - `ReactiveEffect` 的调度钩子与 `flags` 位
 - `ComponentInternalInstance.effect`（Vue 用它挂组件自己的渲染 effect）
+- 组件 effect 的执行时机（`ReactiveEffect.prototype.run` + `effect.fn`，见[组件 effect 的接管](#组件-effect-的接管enablesyncupdated)）
 - `VNode.ref` 的形状（`i` / `r` 字段）
 
 Vue 3.6 重写了 effect 的调度管线，钩子从 `scheduler` 换成了 `notify`。本文记录两个版本的差异、vuact 为什么两个钩子都装、以及升级 Vue 时必须复查什么。
@@ -84,6 +85,24 @@ vuact 靠两条保证「通知一定会被消费」：
 
 `vue-private.test.ts` 里有两个用例分别守这两点：普通组件与 `memo` 组件在 Vue `ref` 连续变化时都要更新。
 
+## 组件 effect 的接管（enableSyncUpdated）
+
+`enableSyncUpdated`（默认开）要让 React 的 `didMount` / `updated` 在组件自己的 render 尾部同步执行，必须拿到 Vue 内部 `componentUpdateFn` 执行结束的时机。这条链路依赖三个私有事实：
+
+| 事实 | 3.5 | 3.6 |
+| --- | --- | --- |
+| `instance.effect` 的赋值早于首轮 `run()` | ✓（`setupRenderEffect` 里先赋值再 `run()`） | ✓ |
+| `run()` 在 `ReactiveEffect.prototype` 上、内部走 `this.fn()` | ✓ | ✓（`SetupRenderEffect` 只 override `notify()` / `fn()`，不 override `run()`） |
+| 组件 effect 的 `fn` 形态 | 构造函数写入的 own 属性 | `SetupRenderEffect` 的原型方法 |
+
+接管方式（`packages/vuact/src/sync-updated.ts`）：setup 时把实例登记进「待挂载」集合 → 一次性 patch `ReactiveEffect.prototype.run`，在挂载那次 `run()` 之前按 `instance.effect === this` 认领 → 给 effect 写 own `fn` 包装 `componentUpdateFn`。两种 `fn` 形态下 own 属性都能遮蔽 `run()` 内部的 `this.fn()`。
+
+`instance.effect` 是组件实例创建时就带的字段（初值 `null`），**绝对不能重定义成访问器**去截获赋值：data → accessor 会让 V8 把整个实例 normalize 成字典模式，每个组件多出一个 ~1.5KB 的 `(object properties)` 数组（8000 组件实测约 12MB）。
+
+SSR 完全不创建组件 effect（`instance.effect` 恒为 `null`），所以服务端不登记：登记表是模块级强引用，留着会顺着 `vInstance.parent` / `subTree` 扣住整棵页面。
+
+降级路径：万一某次挂载前的认领没命中（登记被覆盖、Vue 改了 effect 的创建时机），`render()` 会补装 wrapper，并把这次挂载的尾部（mounted 标记、`didMount`、`useEffect` / `useLayoutEffect` 初始回调、ref attach）推到 `nextTick` 执行，而不是整块静默丢失；dev 下同时打一条 `console.error`。
+
 ## 测试与版本支持现状
 
 `packages/vuact/src/__tests__/vue-private.test.ts` 是私有 API 的兼容性测试，覆盖：
@@ -93,6 +112,13 @@ vuact 靠两条保证「通知一定会被消费」：
 - `PAUSED` / `STOP` 位由 `pause()` / `stop()` 探测得出，且两个版本分支都能通过
 - 暂停的 effect 不调度、`resume()` 后恢复；停止的 effect 不再调度
 - React 组件（含 `memo`）在 Vue `ref` 变化后更新 DOM
+- `ComponentInternalInstance.effect` 在首轮 `run()` 之前赋值、更新时沿用同一个 effect，且始终是普通 data 属性（不是访问器）
+- `ReactiveEffect.prototype.run` 在原型上且内部走 `this.fn()`：写 own `fn` 能改掉 `run()` 的主体（3.5 / 3.6 两种 `fn` 形态都成立）
+
+另外两个文件守 `enableSyncUpdated` 的接管链路：
+
+- `packages/vuact/src/__tests__/sync-updated.test.ts`：待挂载登记（交错登记两个实例都能认领、认领后幂等、不认领别人的 effect、摘除后不再认领），以及「挂载完成时组件 effect 已经被包装」
+- `packages/vuact-dom/src/__tests__/ssr-no-render-effect.test.ts`：服务端不创建组件 effect（`instance.effect` 恒为 `null`），SSR 因此不登记
 
 ### 版本线
 
@@ -170,6 +196,7 @@ pnpm vue:publish 3.6 --branch ci/vue-3.6 --dry-run  # 只生成提交，不 push
 1. 跑 `pnpm test:vuact` / `pnpm test:react18` / `pnpm test:react19`（本地，或看 `ci/vue-*` 分支上的 CI）。调度钩子断开时 `vue-private.test.ts` 会失败，不会静默；SSR 序列化差异则由 react18/19 的上游用例兜住。
 2. `new ReactiveEffect(fn)` 是否仍可直接构造；`notify` / `pause` / `resume` / `stop` 是否仍在原型上。
 3. `pause()` / `stop()` 是否仍可被探测（`VUE_EFFECT_FLAG_PAUSED !== 0`）。
-4. `ComponentInternalInstance.effect` 是否仍由 Vue 在 setup 之后赋值（`vue-private.test.ts` 的 `Object.defineProperty` 用例依赖它是 setter 写入）。
+4. `ComponentInternalInstance.effect` 是否仍是「实例创建时就有的 data 字段、由 Vue 在 setup 之后赋值」：vuact 依赖「赋值早于首轮 `run()`」，且不能再把它改成访问器（`vue-private.test.ts` 里两条用例分别守这两点）。
 5. `VNode.ref` 的 `i` / `r` 字段是否还在。
-6. 若 Vue 再次更换调度入口：`notify` 覆盖会失效但不会报错，必须靠第 1 条的响应式更新用例发现——这也是这条用例存在的唯一理由。
+6. 组件 effect 的接管链路是否还成立：`ReactiveEffect.prototype.run` 是否仍在原型上且内部走 `this.fn()`、组件 effect 的 `fn` 是否还能被 own 属性遮蔽（`vue-private.test.ts` / `sync-updated.test.ts`）；SSR 是否仍不创建组件 effect（`ssr-no-render-effect.test.ts`）。
+7. 若 Vue 再次更换调度入口：`notify` 覆盖会失效但不会报错，必须靠第 1 条的响应式更新用例发现——这也是这条用例存在的唯一理由。

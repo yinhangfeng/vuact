@@ -175,6 +175,9 @@ export interface VuactInternalInstance extends VuactOwner {
     info?: string
   ): boolean | void;
 
+  // enableSyncUpdated 时，挂载前把 vInstance.effect.fn 包装成同步 updated
+  // （幂等；SSR 下不设置——服务端不创建组件 effect）
+  installSyncUpdated?(): void;
   imperativeHandleRef?(ref: any): void;
   // vue 直接调用的 function react 组件的 handle
   imperativeHandle?: any;
