@@ -22,6 +22,12 @@
 
 **判断能不能进阶段 C**：React 组件已经只剩边缘页面，且这些页面不需要再长功能。否则宁可在 B 停久一点。
 
+**这套方案不适用的场景**（先排除，省得白做工）：
+
+- **Next.js App Router / RSC**：vuact 不支持 RSC，Next 又强绑 React 的 Server Component 协议，换不掉运行时。Pages Router 理论上能试，但 Next 对 React 内部的依赖比普通 SPA 深，风险很高。
+- **只能产 CJS 的老构建链**：vuact 只发 ESM。
+- **依赖 React 内部实现的库**：自定义 reconciler、Fiber 调度、DevTools 集成这类，不在兼容目标内（见第 6 节）。
+
 ## 2. 前置条件
 
 不满足这些就先别开始，否则后面每一个报错都会长得像 vuact 的 bug：
@@ -39,7 +45,7 @@
 ```js
 // vite.config.js
 import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
+import vue from '@vitejs/plugin-vue'; // 阶段 A 还不需要，阶段 B 开始写 .vue 时要加
 
 export default defineConfig({
   plugins: [vue()],
@@ -94,6 +100,8 @@ createRoot(document.getElementById('react-root'), {
 
 不传的话，所有 root 会共用一个内部的共享 app context（`vuact-dom` 自己维护），同样只有一份 Vue，但拿不到你宿主 app 里 provide 的东西。
 
+注意 `app._context` 是 Vue 的带下划线内部字段，行为稳定但没有类型契约；升级 Vue 大版本时要回归一次这个用法。
+
 ### 3.4 按需打开两个扩展
 
 - **React 语义事件**：`ElInput` 这类依赖 `change` 触发时机的行为需要渲染器扩展。
@@ -113,7 +121,7 @@ createRoot(document.getElementById('react-root'), {
   import 'vuact/setup-renderer';
   ```
 
-  `3.5.48-vuact.0` 是 `latest`，对应 Vue 3.5.48；Vue 3.6 线用 `beta`（`3.6.0-rc.20-vuact.0`），两条线不要混。
+  `3.5.48-vuact.0` 是 `latest`，对应 Vue 3.5.48；Vue 3.6 线用 `beta`（当前 `3.6.0-rc.21-vuact.0`，跟 `beta` / `next` tag 走，不保证与 README 里的版本号同步），两条线不要混。
 
 - **调度语义**：需要 `flushSync`、或者遇到 event 里同步读 DOM 的时序问题。
 
@@ -125,7 +133,7 @@ createRoot(document.getElementById('react-root'), {
 
 按顺序做，缺一项都不算过：
 
-1. **页面截图对比**：迁移前先存一份基线截图，迁移后逐页对比。内部实测口径是 45 个页面全量像素对比、零差异才算过。
+1. **页面截图对比**：迁移前先存一份基线截图，迁移后逐页对比，像素级一致才算过。页面多的项目值得为这一步单独搭个脚本。
 2. **关键链路 e2e**：登录、表单提交、列表分页、弹窗、路由跳转这几条至少各一条。
 3. **console 干净**：React 的 dev warning 不应新增；新增的 warning 优先当成不兼容信号。
 4. **性能 A/B**：同一台机器、同一份数据，看 median / p95 与首屏体积，不要只看均值。
@@ -155,7 +163,7 @@ export default function Page() {
 
 - **provide / inject 原生通**：Vue 组件库的 `ConfigProvider`、表单上下文、z-index 计数都在同一条注入链上。
 - **Teleport 正常**：Dialog / Dropdown 挂到 body 的行为是真 Vue 行为。
-- **错误边界双向接通**：React class 的 `componentDidCatch` 绑到了 Vue 的 `errorCaptured`，反向也接了，一边布边界就够。
+- **错误边界双向接通**：React class 的 `componentDidCatch` 绑到了 Vue 的 `errorCaptured`，反向也接了。但**未捕获错误的默认行为不一样**——React 会把整棵树卸载，Vue 是记录后继续渲染，所以关键区域两侧都布边界，不要依赖默认行为。
 
 props 映射：`className` → `class`，`style` 自动转 Vue 风格（无单位数值补 `px`），其余原样透传。
 
@@ -193,10 +201,12 @@ Vue 的 emit 和 React 的 `onXxx` 命名天然对齐，直接传即可。`v-mod
 ```tsx
 import { VueContextProvider } from 'vuact';
 
-<VueContextProvider injectionKey={counterKey} value={ctx}>
+<VueContextProvider contextKey={counterKey} value={ctx}>
   <RCounter />
 </VueContextProvider>
 ```
+
+注意属性名是 `contextKey`（`InjectionKey` 或字符串），不是 `injectionKey`。
 
 如果只是「组件库的全局配置」，直接把 `ConfigProvider` 这类 Vue 组件嵌在树里就行，不需要手动 provide——同树渲染下它天然生效。
 
@@ -204,7 +214,27 @@ import { VueContextProvider } from 'vuact';
 
 需要调 Vue 组件实例方法时用 ref 桥接（`v2r` 的 ref 会映射到 Vue 组件实例），细节见 `skills/vuact/references/v2r-ref.md`。
 
-### 4.6 阶段 B 必须定的规则
+### 4.6 路由与状态：双栈真正的硬骨头
+
+渲染层由 vuact 解决了，但这两件事在双栈期间会互相打架，**动手前先定方案**：
+
+- **路由只能有一个主人**。两种做法：
+  1. 保留 react-router 作为唯一路由（早期推荐）：Vue 组件不 import vue-router，跳转和参数通过 props 或回调传入。
+  2. 换成 vue-router 接管：React 区域用 `r2v` 包起来，路由信息从 props 注入，React 里原本 `useNavigate` 的地方换成注入的回调。
+
+  两套 router 同时监听 history 一定会出问题（重复拦截 `popstate`、`basename` 打架），不要试。
+
+- **状态只留一份 source of truth**。推荐放在 Vue 侧（Pinia），因为最终会落到 Vue；过渡期 React 组件通过 props 或 context 拿数据，**不要两边双写**。反过来（Redux 为主）也能做，只是收尾时要整体搬一次，成本提前算进去。
+
+### 4.7 样式共存
+
+Vue 组件库进来以后，两套 CSS 会同时在页面上：
+
+- 类名前缀通常不冲突（`el-` / `ant-` / `Mui`），冲突的是 **reset、`box-sizing`、字体、`z-index` 基准**。
+- 全局 reset 只保留一份，谁在最外层谁负责；组件库样式按需引入，不要全量 import。
+- 弹层都挂 `body`，两套库的层级会正面竞争，验收时单独看这一项。
+
+### 4.8 阶段 B 必须定的规则
 
 双栈不会自己收敛，没有硬规则就一定停在 60% 的混合态，那时候两套成本永久化，比不迁移更贵。开跑前把这几条写进团队约定：
 
@@ -239,7 +269,9 @@ export default r2v(LegacyPage, {
 });
 ```
 
-`elementProp: true` 表示传「已经渲染好的 element」，不加则传函数。React 组件里大量 render prop 的（表格、树、虚拟列表）都在这一层逐个对。
+`elementProp: true` 表示传「已经渲染好的 element」，不加则传函数（默认 default slot 是 `true`，具名 slot 是 `false`）。React 组件里大量 render prop 的（表格、树、虚拟列表）都在这一层逐个对。
+
+还有两个选项在真实项目里会用到：`transformVNode`（React 组件内部要用 `React.Children` / `cloneElement` 处理节点时打开）、`unwrapSingle`（组件要求 children 是单个 ReactElement，比如 Dropdown 这类，Vue slot 默认返回数组）。
 
 ### 5.3 清零与收尾
 
@@ -298,6 +330,8 @@ vuact 不追求与 React 逐字节等价。迁移前先把下面这些当成已�
 | 事件不触发 | Vue 组件没声明 `emits`，或 React 侧按原生事件语义写 | 组件侧补 `emits`；跨边界只依赖声明过的自定义事件 |
 | 列表 key 警告 | `key` 没落到 Vue vnode 上 | 走 `key` prop（vuact 会转发到 vnode），不要塞进 props |
 | CJS 引 ESM 报错 | 依赖是 CJS，被 external 了 | 让该依赖经过 Vite 解析（`ssr.noExternal` / `optimizeDeps.include`） |
+| 单测里跑的是真 React | vitest / jest 没配同样的别名 | 测试配置的 `resolve.alias` 与构建保持一致，否则测出来的行为和线上不一致 |
+| 样式突然错位 | 两套组件库的 reset / `box-sizing` 打架 | 全局 reset 只留一份，组件库样式按需引入 |
 
 ## 10. 回滚
 
