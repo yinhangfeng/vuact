@@ -121,7 +121,7 @@ createRoot(document.getElementById('react-root'), {
   import 'vuact/setup-renderer';
   ```
 
-  `3.5.48-vuact.0` 是 `latest`，对应 Vue 3.5.48；Vue 3.6 线用 `beta`（当前 `3.6.0-rc.21-vuact.0`，跟 `beta` / `next` tag 走，不保证与 README 里的版本号同步），两条线不要混。
+  `3.5.48-vuact.0` 是 `latest`，对应 Vue 3.5.48；Vue 3.6 线用 `beta`（当前 `3.6.0-rc.21-vuact.0`，以 `beta` / `next` dist-tag 为准），两条线不要混。
 
 - **调度语义**：需要 `flushSync`、或者遇到 event 里同步读 DOM 的时序问题。
 

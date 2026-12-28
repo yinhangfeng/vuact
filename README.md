@@ -185,8 +185,8 @@ package.json
   //...
   "pnpm": {
     "overrides": {
-      "react": "npm:vuact@^0.2.0",
-      "react-dom": "npm:vuact-dom@^0.2.0"
+      "react": "npm:vuact@^0.3.0",
+      "react-dom": "npm:vuact-dom@^0.3.0"
     }
   }
 }
@@ -242,7 +242,7 @@ package.json
   }
 }
 ```
-`3.5.48-vuact.0` is the current `latest`, matching Vue 3.5.48. A `beta` line (`3.6.0-rc.20-vuact.0`) is published for the Vue 3.6 RC — only use it together with Vue 3.6 pre-releases.
+`3.5.48-vuact.0` is the current `latest`, matching Vue 3.5.48. A `beta` line (currently `3.6.0-rc.21-vuact.0`, take the number from the `beta` dist-tag) is published for the Vue 3.6 RC — only use it together with Vue 3.6 pre-releases.
 
 - In your entry file, run setupRenderer before any other code. It extends rendererOptions internally.
 ```ts

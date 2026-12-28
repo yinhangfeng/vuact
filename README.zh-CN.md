@@ -180,8 +180,8 @@ package.json
   //...
   "pnpm": {
     "overrides": {
-      "react": "npm:vuact@^0.2.0",
-      "react-dom": "npm:vuact-dom@^0.2.0"
+      "react": "npm:vuact@^0.3.0",
+      "react-dom": "npm:vuact-dom@^0.3.0"
     }
   }
 }
@@ -238,7 +238,7 @@ package.json
   }
 }
 ```
-`3.5.48-vuact.0` 是当前 `latest`，对应 Vue 3.5.48。另有 `beta` 线（`3.6.0-rc.20-vuact.0`）对应 Vue 3.6 RC，仅应与 Vue 3.6 预发布版搭配使用。
+`3.5.48-vuact.0` 是当前 `latest`，对应 Vue 3.5.48。另有 `beta` 线（当前 `3.6.0-rc.21-vuact.0`，具体版本以 `beta` dist-tag 为准）对应 Vue 3.6 RC，仅应与 Vue 3.6 预发布版搭配使用。
 
 - 在入口文件中所有代码执行之前执行 setupRenderer，内部会对 rendererOptions 进行扩展
 ```ts
