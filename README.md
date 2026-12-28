@@ -5,12 +5,9 @@
 ## What is Vuact
 Vuact = Vue + React. It is a compatibility layer that simulates the React runtime in a Vue 3 environment. It lets you use the React component ecosystem in Vue projects, and can also be seen as a highly React-compatible “React-like” library.
 
-## ⚠️ Important Notice
-**This project is in early development, is still unstable, and is not recommended for production use.**
-
 ## Use Cases
 - Use React components in Vue apps
-- Migrate from React to Vue, or from Vue to React
+- Migrate from React to Vue ([guide](docs/migrate-react-to-vue.md)), or from Vue to React
 - Use Vue and React in the same app
 - Build a stack-agnostic component library in a React-like style
 
@@ -291,6 +288,7 @@ Overall performance is close to React for most interaction/rendering scenarios. 
 
 ## Documentation
 
+- [Migrating from React to Vue](docs/migrate-react-to-vue.md) — the staged migration path: run the existing React app on the Vue runtime first, then write new features in Vue, then retire React.
 - [docs/vuact-port.md](docs/vuact-port.md) — the port plan end to end: codegen schema and export-surface rules, the four test layers, the packaging contract, and the release pipeline.
 - [React 18 upstream test report](docs/react-18-upstream-test-report.md) — what passes against the React 18 test suite, and which upstream cases are still unexecuted.
 - [React 19 upstream test report](docs/react-19-upstream-test-report.md) — the same for React 19 (tracking upstream v19.3.1).

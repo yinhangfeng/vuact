@@ -5,12 +5,9 @@
 ## 什么是 Vuact
 Vuact = Vue + React 是一个在 Vue3 环境下模拟 React 运行时的兼容层，能够让开发者在 Vue 项目中调用 React 组件生态，也可将其视为一个高度兼容 React 的类 React 库。
 
-## ⚠️ 重要提示
-**当前项目处于早期开发阶段，仍不稳定，不建议在生产环境使用。**
-
 ## 使用场景
 - 在 Vue 应用中使用 React 组件
-- 从 React 迁移到 Vue 或者从 Vue 迁移到 React
+- 从 React 迁移到 Vue（[迁移指南](docs/migrate-react-to-vue.md)）或者从 Vue 迁移到 React
 - 在一个应用中同时使用 Vue 和 React
 - 使用类 React 方式开发技术栈无关的组件库
 
@@ -286,6 +283,7 @@ pnpm --filter @vuact/antd test:l2
 
 ## 文档索引
 
+- [从 React 迁移到 Vue](docs/migrate-react-to-vue.md) —— 分阶段迁移路径：先让存量 React 应用跑在 Vue 运行时上，再用 Vue 写新功能，最后下掉 React。
 - [docs/vuact-port.md](docs/vuact-port.md) —— 适配包方案全貌：codegen schema 与导出面规则、四层测试体系、产物与打包契约、发布流水线。
 - [React 18 上游测试兼容性报告](docs/react-18-upstream-test-report.md) —— 对 React 18 测试套件的通过情况，以及尚未执行的上游用例。
 - [React 19 上游测试兼容性报告](docs/react-19-upstream-test-report.md) —— 同上，针对 React 19（跟踪上游 v19.3.1）。
