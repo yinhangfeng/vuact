@@ -5,6 +5,12 @@
 ## What is Vuact
 Vuact = Vue + React. It is a compatibility layer that simulates the React runtime in a Vue 3 environment. It lets you use the React component ecosystem in Vue projects, and can also be seen as a highly React-compatible “React-like” library.
 
+## Architecture
+
+![Vuact architecture: React components and React ecosystem libraries go through the React-compatible API surface (vuact, vuact-dom) into the Vuact simulation layer, where r2v wraps each React component as a Vue component; a React component running on Vuact can render a Vue component through v2r, and the resulting VNode tree is rendered by the Vue 3 runtime. The @vuact/antd and @vuact/mui ports are r2v-wrapped React UI libraries that Vue projects import directly](docs/assets/vuact-architecture.svg)
+
+Vue components and React components end up in the same VNode tree, rendered by the Vue 3 runtime. For React code, `vuact` / `vuact-dom` replace `react` / `react-dom`: `r2v` wraps each React component as a Vue component, React elements become Vue VNodes, and React hooks run on Vue's reactivity, so no React runtime is needed. `v2r` goes the other way — a React component running on Vuact can render a Vue component. The `@vuact/antd` / `@vuact/mui` ports are `r2v`-wrapped React UI libraries that let a Vue project use popular React libraries seamlessly as native components.
+
 ## Use Cases
 - Use React components in Vue apps
 - Migrate from React to Vue ([guide](docs/migrate-react-to-vue.md)), or from Vue to React
