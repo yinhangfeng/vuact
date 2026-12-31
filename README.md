@@ -7,9 +7,9 @@ Vuact = Vue + React. It is a compatibility layer that simulates the React runtim
 
 ## Architecture
 
-![Vuact architecture: application code uses the React-compatible API surface vuact and vuact-dom; the Vuact runtime turns React components and elements into Vue components and VNodes; the Vue 3 runtime renders them to the browser DOM or SSR HTML](docs/assets/vuact-architecture.svg)
+![Vuact architecture: Vue components go straight to the Vue 3 runtime without passing through Vuact. React components and React ecosystem libraries go through the React-compatible API surface (vuact, vuact-dom) into the Vuact simulation layer, where r2v wraps each React component as a Vue component; the resulting VNode tree is rendered by the same Vue 3 runtime. The @vuact/antd and @vuact/mui ports are r2v-wrapped React UI libraries that Vue projects import directly](docs/assets/vuact-architecture.svg)
 
-Vuact replaces `react` / `react-dom` with `vuact` / `vuact-dom`: React components become Vue components, React elements become Vue VNodes, and React hooks run on Vue's reactivity, so the app renders through the Vue 3 runtime without installing React. `r2v` and `v2r` convert components in either direction, and the `@vuact/antd` / `@vuact/mui` ports are `r2v`-wrapped React UI libraries that Vue code can import like native components.
+Vue components stay native — they render directly on the Vue 3 runtime. React code runs through Vuact instead: `vuact` / `vuact-dom` replace `react` / `react-dom`, `r2v` wraps each React component as a Vue component, React elements become Vue VNodes in the same tree, and React hooks run on Vue's reactivity — so everything renders through the same Vue 3 runtime without installing React. `v2r` lets Vue components be used inside React code. The `@vuact/antd` / `@vuact/mui` ports are `r2v`-wrapped React UI libraries that let a Vue project use popular React libraries seamlessly as native components.
 
 ## Use Cases
 - Use React components in Vue apps
