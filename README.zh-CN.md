@@ -5,6 +5,12 @@
 ## 什么是 Vuact
 Vuact = Vue + React 是一个在 Vue3 环境下模拟 React 运行时的兼容层，能够让开发者在 Vue 项目中调用 React 组件生态，也可将其视为一个高度兼容 React 的类 React 库。
 
+## 架构
+
+![Vuact 架构：应用代码使用 vuact 与 vuact-dom 提供的 React 兼容 API；Vuact 运行时把 React 组件和元素转换成 Vue 组件与 VNode；Vue 3 运行时渲染到浏览器 DOM 或输出 SSR HTML](docs/assets/vuact-architecture.zh-CN.svg)
+
+Vuact 用 `vuact` / `vuact-dom` 替换 `react` / `react-dom`：React 组件变成 Vue 组件，React 元素变成 Vue VNode，React hooks 跑在 Vue 的响应式系统上，最终由 Vue 3 运行时完成渲染，不需要安装 React。`r2v` 与 `v2r` 支持组件双向转换；`@vuact/antd` / `@vuact/mui` 则是用 `r2v` 包装的 React UI 库，Vue 代码可以像引入原生组件一样直接使用。
+
 ## 使用场景
 - 在 Vue 应用中使用 React 组件
 - 从 React 迁移到 Vue（[迁移指南](docs/migrate-react-to-vue.md)）或者从 Vue 迁移到 React

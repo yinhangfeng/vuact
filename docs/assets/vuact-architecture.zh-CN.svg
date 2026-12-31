@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1130" width="1280" height="1130" role="img" aria-labelledby="vuact-arch-title vuact-arch-desc">
+  <title id="vuact-arch-title">Vuact 架构</title>
+  <desc id="vuact-arch-desc">Vuact 分层架构图。应用代码（Vue 组件、React 组件以及 @vuact/antd、@vuact/mui 适配包）使用 vuact 与 vuact-dom 提供的 React 兼容 API；Vuact 运行时把 React 组件和元素转换成 Vue 组件与 VNode；Vue 3 运行时负责渲染到浏览器 DOM 或输出 SSR HTML。r2v 与 v2r 提供组件双向转换。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1280" height="1130" rx="24" fill="#f8fafc"/>
+  <rect x="18" y="18" width="1244" height="1094" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="48" y="56" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="26" font-weight="700" fill="#0f172a">Vuact 架构</text>
+  <text x="48" y="86" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#64748b">在 Vue 3 运行时之上模拟 React API：React 组件、hooks 与 JSX 由 Vue 的渲染器和响应式系统驱动。</text>
+  <rect x="44" y="112" width="1192" height="150" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="68" y="140" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="17" font-weight="700" fill="#0f172a">应用代码</text>
+  <text x="1212" y="140" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#64748b" text-anchor="end">Vue 与 React 组件可以互相调用、自由嵌套</text>
+  <rect x="64" y="156" width="356" height="88" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+  <text x="84" y="184" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#14532d">Vue 组件</text>
+  <text x="84" y="214" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#334155">SFC · Composition API · Vue 生态</text>
+  <rect x="434" y="156" width="356" height="88" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="454" y="184" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#1e3a8a">React 组件</text>
+  <text x="454" y="214" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#334155">JSX · hooks · React 16–19 生态</text>
+  <rect x="804" y="156" width="410" height="88" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="824" y="184" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#7c2d12">Ports（适配包）</text>
+  <text x="824" y="207" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#334155"><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">@vuact/antd</tspan> · <tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">@vuact/mui</tspan> — React UI 库</text>
+  <text x="824" y="227" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#334155">用 r2v 包装，在 Vue 中当原生组件使用</text>
+  <path d="M 242 262 L 242 330" fill="none" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <path d="M 612 262 L 612 330" fill="none" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="260" y="274" width="250" height="42" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="276" y="292" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" fill="#1e40af">v2r(VueComponent)</text>
+  <text x="276" y="309" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="12.5" fill="#475569">→ React 组件</text>
+  <rect x="630" y="274" width="266" height="42" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="646" y="292" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" fill="#1e40af">r2v(ReactComponent)</text>
+  <text x="646" y="309" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="12.5" fill="#475569">→ Vue 组件</text>
+  <rect x="44" y="330" width="1192" height="184" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="68" y="358" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="17" font-weight="700" fill="#1e3a8a">React 兼容 API 层</text>
+  <text x="1212" y="358" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#64748b" text-anchor="end">在构建工具 alias 或 pnpm overrides 中把 react / react-dom 指向 vuact / vuact-dom</text>
+  <rect x="64" y="374" width="568" height="124" rx="12" fill="#ffffff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="88" y="402" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#475569"><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="700" fill="#1e40af" font-size="17">vuact</tspan> — 替代 react</text>
+  <circle cx="94" cy="426" r="2.5" fill="#3b82f6"/>
+  <text x="106" y="430" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#334155">JSX 运行时 → <tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">vuact/jsx-runtime</tspan></text>
+  <circle cx="94" cy="452" r="2.5" fill="#3b82f6"/>
+  <text x="106" y="456" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#334155">Hooks · Context · Suspense · memo · forwardRef · lazy</text>
+  <circle cx="94" cy="478" r="2.5" fill="#3b82f6"/>
+  <text x="106" y="482" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#334155">startTransition · act · StrictMode · Profiler</text>
+  <rect x="648" y="374" width="568" height="124" rx="12" fill="#ffffff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="672" y="402" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#475569"><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="700" fill="#1e40af" font-size="17">vuact-dom</tspan> — 替代 react-dom</text>
+  <circle cx="678" cy="426" r="2.5" fill="#3b82f6"/>
+  <text x="690" y="430" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#334155"><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">vuact-dom/client</tspan> — createRoot · hydrateRoot</text>
+  <circle cx="678" cy="452" r="2.5" fill="#3b82f6"/>
+  <text x="690" y="456" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#334155"><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">vuact-dom/server</tspan> — renderToString · 流式 SSR</text>
+  <circle cx="678" cy="478" r="2.5" fill="#3b82f6"/>
+  <text x="690" y="482" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#334155">document 元数据 · 表单控件 · test-utils</text>
+  <path d="M 640 514 L 640 552" fill="none" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="44" y="552" width="1192" height="210" rx="14" fill="#eef2ff" stroke="#a5b4fc" stroke-width="2"/>
+  <text x="68" y="580" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="17" font-weight="700" fill="#312e81">Vuact 运行时 — React 与 Vue 之间的桥</text>
+  <text x="1212" y="580" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="12.5" fill="#64748b" text-anchor="end">packages/vuact · packages/vuact-dom</text>
+  <rect x="64" y="596" width="277" height="150" rx="12" fill="#ffffff" stroke="#818cf8" stroke-width="2"/>
+  <text x="84" y="628" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15" font-weight="700" fill="#312e81">组件</text>
+  <text x="84" y="660" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">React 组件 → Vue 组件</text>
+  <text x="84" y="688" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">渲染在 Vue ReactiveEffect 里</text>
+  <text x="84" y="716" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">函数组件与 class 组件</text>
+  <rect x="355" y="596" width="277" height="150" rx="12" fill="#ffffff" stroke="#818cf8" stroke-width="2"/>
+  <text x="375" y="628" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15" font-weight="700" fill="#312e81">元素与 VNode</text>
+  <text x="375" y="660" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">React 元素 → Vue VNode</text>
+  <text x="375" y="688" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">Vue slot / VNode → React 元素</text>
+  <text x="375" y="716" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">props · 事件 · ref · context</text>
+  <rect x="646" y="596" width="277" height="150" rx="12" fill="#ffffff" stroke="#818cf8" stroke-width="2"/>
+  <text x="666" y="628" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15" font-weight="700" fill="#312e81">Hooks 与状态</text>
+  <text x="666" y="660" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">useState / useReducer / useEffect…</text>
+  <text x="666" y="688" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">hooks 挂在 Vue 组件实例上</text>
+  <text x="666" y="716" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">Vue ref 变化可驱动 React 重渲染</text>
+  <rect x="937" y="596" width="277" height="150" rx="12" fill="#ffffff" stroke="#818cf8" stroke-width="2"/>
+  <text x="957" y="628" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15" font-weight="700" fill="#312e81">调度与 SSR</text>
+  <text x="957" y="660" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">transition · Suspense · flushSync</text>
+  <text x="957" y="688" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">映射到 Vue 的更新队列</text>
+  <text x="957" y="716" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">SSR 经 @vue/server-renderer</text>
+  <path d="M 640 762 L 640 800" fill="none" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="44" y="800" width="1192" height="212" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+  <text x="68" y="828" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="17" font-weight="700" fill="#14532d">Vue 3 运行时</text>
+  <text x="1212" y="828" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#64748b" text-anchor="end">Vue 3.5.13+ · 支持 3.5 与 3.6 两条版本线</text>
+  <rect x="64" y="844" width="832" height="148" rx="12" fill="#ffffff" stroke="#4ade80" stroke-width="2"/>
+  <rect x="80" y="856" width="224" height="48" rx="24" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+  <text x="192" y="886" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14.5" font-weight="700" fill="#166534" text-anchor="middle">@vue/reactivity</text>
+  <path d="M 308 880 L 328 880" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <rect x="332" y="856" width="254" height="48" rx="24" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+  <text x="459" y="886" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14.5" font-weight="700" fill="#166534" text-anchor="middle">@vue/runtime-core</text>
+  <path d="M 590 880 L 610 880" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+  <rect x="614" y="856" width="262" height="48" rx="24" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+  <text x="745" y="886" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14.5" font-weight="700" fill="#166534" text-anchor="middle">@vue/runtime-dom</text>
+  <rect x="80" y="918" width="218" height="34" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="2"/>
+  <text x="189" y="940" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" fill="#166534" text-anchor="middle">@vue/server-renderer</text>
+  <text x="314" y="940" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" fill="#334155">vuact-dom/server 的 SSR 与水合基于它</text>
+  <text x="80" y="978" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="11.5" fill="#94a3b8">vuact 依赖的 Vue 内部点：ReactiveEffect、组件 effect、VNode.ref</text>
+  <rect x="912" y="844" width="304" height="148" rx="12" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+  <text x="932" y="870" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15" font-weight="700" fill="#581c87">可选扩展</text>
+  <text x="932" y="896" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" fill="#6b21a8">vuact/setup-scheduler</text>
+  <text x="932" y="915" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="12" fill="#475569">接管 Vue flushJobs，模拟 flushSync</text>
+  <text x="932" y="940" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" fill="#6b21a8">vuact/setup-renderer</text>
+  <text x="932" y="959" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="12" fill="#475569">扩展 rendererOptions（input/change）</text>
+  <text x="932" y="976" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="12" fill="#475569">需 @vuact/runtime-dom fork</text>
+  <path d="M 640 1012 L 640 1040" fill="none" stroke="#64748b" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="44" y="1040" width="1192" height="54" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="68" y="1073" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15" font-weight="700" fill="#0f172a">输出</text>
+  <rect x="220" y="1050" width="390" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="415" y="1072" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#334155" text-anchor="middle">浏览器 DOM — createRoot · hydrateRoot</text>
+  <rect x="630" y="1050" width="440" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="850" y="1072" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="14" fill="#334155" text-anchor="middle">HTML 字符串 / 流 — vuact-dom/server</text>
+</svg>
