@@ -7,9 +7,9 @@ Vuact = Vue + React 是一个在 Vue3 环境下模拟 React 运行时的兼容�
 
 ## 架构
 
-![Vuact 架构：Vue 组件不经过 Vuact，直接由 Vue 3 运行时渲染。React 组件与 React 生态库经过 React 兼容 API 层（vuact、vuact-dom）进入 Vuact 模拟层，每个 React 组件被 r2v 包装成 Vue 组件，产出的 VNode 树交给同一个 Vue 3 运行时渲染；@vuact/antd、@vuact/mui 等 Ports 包则是 r2v 预包装好的 React UI 库，Vue 项目直接引入使用](docs/assets/vuact-architecture.zh-CN.svg)
+![Vuact 架构：React 组件与 React 生态库经过 React 兼容 API 层（vuact、vuact-dom）进入 Vuact 模拟层，每个 React 组件被 r2v 包装成 Vue 组件；运行在 Vuact 上的 React 组件也可以通过 v2r 调用 Vue 组件，产出的 VNode 树由 Vue 3 运行时渲染。@vuact/antd、@vuact/mui 等 Ports 包则是 r2v 预包装好的 React UI 库，Vue 项目直接引入使用](docs/assets/vuact-architecture.zh-CN.svg)
 
-Vue 组件保持原生：直接由 Vue 3 运行时渲染，不经过 Vuact。React 代码则走 Vuact：`vuact` / `vuact-dom` 替换 `react` / `react-dom`，`r2v` 把每个 React 组件包成 Vue 组件，React 元素变成同一棵 VNode 树里的 Vue VNode，React hooks 跑在 Vue 的响应式系统上——最终由同一个 Vue 3 运行时渲染，不需要安装 React。`v2r` 让 Vue 组件可以放进 React 代码里使用。`@vuact/antd` / `@vuact/mui` 则是 `r2v` 预包装好的 React UI 库，让 Vue 项目能像使用原生组件一样无缝使用流行的 React 库。
+Vue 组件和 React 组件最终落在同一棵 VNode 树里，由 Vue 3 运行时渲染。React 代码使用 `vuact` / `vuact-dom` 替换 `react` / `react-dom`：`r2v` 把每个 React 组件包成 Vue 组件，React 元素变成 Vue VNode，React hooks 跑在 Vue 的响应式系统上，不需要安装 React。`v2r` 反过来让运行在 Vuact 上的 React 组件可以调用 Vue 组件。`@vuact/antd` / `@vuact/mui` 等 ports 是 `r2v` 预包装好的 React UI 库，让 Vue 项目能像使用原生组件一样无缝使用流行的 React 库。
 
 ## 使用场景
 - 在 Vue 应用中使用 React 组件

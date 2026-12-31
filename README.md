@@ -7,9 +7,9 @@ Vuact = Vue + React. It is a compatibility layer that simulates the React runtim
 
 ## Architecture
 
-![Vuact architecture: Vue components go straight to the Vue 3 runtime without passing through Vuact. React components and React ecosystem libraries go through the React-compatible API surface (vuact, vuact-dom) into the Vuact simulation layer, where r2v wraps each React component as a Vue component; the resulting VNode tree is rendered by the same Vue 3 runtime. The @vuact/antd and @vuact/mui ports are r2v-wrapped React UI libraries that Vue projects import directly](docs/assets/vuact-architecture.svg)
+![Vuact architecture: React components and React ecosystem libraries go through the React-compatible API surface (vuact, vuact-dom) into the Vuact simulation layer, where r2v wraps each React component as a Vue component; a React component running on Vuact can render a Vue component through v2r, and the resulting VNode tree is rendered by the Vue 3 runtime. The @vuact/antd and @vuact/mui ports are r2v-wrapped React UI libraries that Vue projects import directly](docs/assets/vuact-architecture.svg)
 
-Vue components stay native — they render directly on the Vue 3 runtime. React code runs through Vuact instead: `vuact` / `vuact-dom` replace `react` / `react-dom`, `r2v` wraps each React component as a Vue component, React elements become Vue VNodes in the same tree, and React hooks run on Vue's reactivity — so everything renders through the same Vue 3 runtime without installing React. `v2r` lets Vue components be used inside React code. The `@vuact/antd` / `@vuact/mui` ports are `r2v`-wrapped React UI libraries that let a Vue project use popular React libraries seamlessly as native components.
+Vue components and React components end up in the same VNode tree, rendered by the Vue 3 runtime. For React code, `vuact` / `vuact-dom` replace `react` / `react-dom`: `r2v` wraps each React component as a Vue component, React elements become Vue VNodes, and React hooks run on Vue's reactivity, so no React runtime is needed. `v2r` goes the other way — a React component running on Vuact can render a Vue component. The `@vuact/antd` / `@vuact/mui` ports are `r2v`-wrapped React UI libraries that let a Vue project use popular React libraries seamlessly as native components.
 
 ## Use Cases
 - Use React components in Vue apps
