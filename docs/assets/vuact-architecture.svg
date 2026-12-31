@@ -31,10 +31,10 @@
   <text x="760" y="184" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#7c2d12">Ports — use popular React libraries seamlessly</text>
   <text x="760" y="207" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#334155"><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">@vuact/antd</tspan> ← antd · <tspan font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">@vuact/mui</tspan> ← MUI</text>
   <text x="760" y="227" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13" fill="#334155">r2v-wrapped Vue components — import them in Vue like native ones</text>
-  <path d="M 384 200 L 362 200" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+  <path d="M 284 200 L 306 200" fill="none" stroke="#2563eb" stroke-width="2.4"/>
   <rect x="308" y="186" width="52" height="28" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
   <text x="334" y="205" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" fill="#1e40af" text-anchor="middle">v2r</text>
-  <path d="M 306 200 L 288 200" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
+  <path d="M 362 200 L 380 200" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arrow-blue)"/>
   <path d="M 174 262 L 174 824" fill="none" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arrow-green)"/>
   <rect x="200" y="274" width="348" height="42" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
   <text x="216" y="292" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#1e40af">v2r(Vue) → in a React component</text>
